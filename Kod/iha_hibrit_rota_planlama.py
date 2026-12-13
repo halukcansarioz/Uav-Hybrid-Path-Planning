@@ -313,7 +313,7 @@ def _proj_grad(x: np.ndarray, g: np.ndarray, lb: np.ndarray, ub: np.ndarray) -> 
 
 
 def lbfgs_b_sifirdan(fn_ve_grad, x0: np.ndarray, lb: np.ndarray, ub: np.ndarray, m: int = 10, maxiter: int = 130, gtol: float = 1e-5, ftol: float = 1e-9):
-    """Kutu kısıtlı L-BFGS-B çözücüsü (iki-döngülü özyineleme + Armijo geri izlemeli adım seçimi)."""
+    """Eğitim/test amaçlı kutu kısıtlı L-BFGS benzeri çözücü (ana akışta yontem='lbfgs' SciPy L-BFGS-B kullanır)."""
     x = np.clip(x0.copy(), lb, ub)
     f, g = fn_ve_grad(x)
     gecmis = [f]
@@ -642,22 +642,22 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
         "pure_gradient": {
             "length_m": m_pg["uzunluk_m"], "min_clearance_m": m_pg["min_aciklik_m"],
             "max_turn_deg": m_pg["maks_donus_deg"], "max_curvature": m_pg["maks_egrilik"],
-            "mean_curvature": m_pg["ort_egrilik"], "acc_rms": m_pg["acc_rms"],
-            "jerk_sq_mean": m_pg["jerk_kare_ort"], "time_s": round(t_pg, 3),
+            "mean_curvature": m_pg["ort_egrilik"], "acc_rms_param": m_pg["acc_rms"],
+            "jerk_kare_ort_param": m_pg["jerk_kare_ort"], "time_s": round(t_pg, 3),
         },
         "pure_pso": {
             "length_m": m_pso["uzunluk_m"], "min_clearance_m": m_pso["min_aciklik_m"],
             "max_turn_deg": m_pso["maks_donus_deg"], "max_curvature": m_pso["maks_egrilik"],
-            "mean_curvature": m_pso["ort_egrilik"], "acc_rms": m_pso["acc_rms"],
-            "jerk_sq_mean": m_pso["jerk_kare_ort"], "time_s": round(t_pso, 3),
+            "mean_curvature": m_pso["ort_egrilik"], "acc_rms_param": m_pso["acc_rms"],
+            "jerk_kare_ort_param": m_pso["jerk_kare_ort"], "time_s": round(t_pso, 3),
         },
         "hybrid_pso_grad": {
             "length_m": m_hyb["uzunluk_m"], "min_clearance_m": m_hyb["min_aciklik_m"],
             "max_turn_deg": m_hyb["maks_donus_deg"], "max_curvature": m_hyb["maks_egrilik"],
-            "mean_curvature": m_hyb["ort_egrilik"], "acc_rms": m_hyb["acc_rms"],
+            "mean_curvature": m_hyb["ort_egrilik"], "acc_rms_param": m_hyb["acc_rms"],
             "min_clearance_raw_150_m": round(float(np.min(engel_mesafesi_3b(P_hyb))), 4),
             "min_clearance_10000_m": round(min_hyb_10k, 4),
-            "jerk_sq_mean": m_hyb["jerk_kare_ort"], "time_s": round(t_pso + t_hyb_grad, 3),
+            "jerk_kare_ort_param": m_hyb["jerk_kare_ort"], "time_s": round(t_pso + t_hyb_grad, 3),
             "grad_time_s": round(t_hyb_grad, 3),
         },
     }
@@ -665,9 +665,9 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
         json.dump(sim_json, f, ensure_ascii=False, indent=2)
 
     with open(os.path.join(results_dir, "comparison.csv"), "w", encoding="utf-8") as f:
-        f.write("method,length_m,min_clearance_m,max_turn_deg,max_curvature,acc_rms,jerk_sq_mean,time_s\n")
+        f.write("method,length_m,min_clearance_m,max_turn_deg,max_curvature,acc_rms_param,jerk_kare_ort_param,time_s\n")
         for label, d in [("Sadece Gradyan (L-BFGS-B)", sim_json["pure_gradient"]), ("Sadece PSO", sim_json["pure_pso"]), ("Hibrit (PSO + L-BFGS-B)", sim_json["hybrid_pso_grad"])]:
-            f.write(f"{label},{d['length_m']},{d['min_clearance_m']},{d['max_turn_deg']},{d['max_curvature']},{d['acc_rms']},{d['jerk_sq_mean']},{d['time_s']}\n")
+            f.write(f"{label},{d['length_m']},{d['min_clearance_m']},{d['max_turn_deg']},{d['max_curvature']},{d['acc_rms_param']},{d['jerk_kare_ort_param']},{d['time_s']}\n")
 
     tum_yontemleri_karsilastir(results_dir)
 
