@@ -1,0 +1,4 @@
+method,length_m,min_clearance_m,max_turn_deg,max_curvature,acc_rms,jerk_sq_mean,time_s
+Sadece Gradyan (L-BFGS-B),151.07,-0.7,6.08,0.2028,1063.27,96717902.9,0.084
+Sadece PSO,150.91,3.02,41.25,0.2928,1089.98,9677958026.4,1.851
+Hibrit (PSO + L-BFGS-B),150.93,3.33,1.18,0.0234,271.05,524231.6,1.937

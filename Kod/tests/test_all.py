@@ -1,0 +1,149 @@
+"""İHA Hibrit 3B Rota Planlama, Analitik Gradyan, Güvenlik Sınırı ve Çoklu Çözücü Testleri."""
+import json
+import os
+import sys
+import unittest
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+for _p in (ROOT, os.path.join(ROOT, "src")):
+    if os.path.isdir(_p) and _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import iha_hibrit_rota_planlama as sim
+
+
+class TestHybridUAVPlanner(unittest.TestCase):
+    def test_bspline_endpoints_preserved(self):
+        ctrl = np.linspace(sim.BASLANGIC, sim.HEDEF, 20)
+        B0, _, _, _ = sim.bspline_matrisleri_olustur(20, 3, 150)
+        P = B0 @ ctrl
+        self.assertEqual(P.shape, (150, 3))
+        self.assertTrue(np.allclose(P[0], sim.BASLANGIC, atol=1e-6))
+        self.assertTrue(np.allclose(P[-1], sim.HEDEF, atol=1e-6))
+
+    def test_analytical_gradient_matches_finite_difference(self):
+        np.random.seed(42)
+        B, d1B, d2B, d3B = sim.bspline_matrisleri_olustur(20, 3, 150)
+        for scale in (0.5, 4.0):
+            x = np.linspace(sim.BASLANGIC, sim.HEDEF, 20)[1:-1].flatten() + np.random.randn(54) * scale
+            _, g_ana = sim.amac_ve_analitik_gradyan(x, B, d1B, d2B, d3B, engel_agirlik=28.0)
+
+            eps = 1e-6
+            g_num = np.zeros_like(x)
+            for i in range(len(x)):
+                xp = x.copy(); xp[i] += eps
+                xm = x.copy(); xm[i] -= eps
+                fp, _ = sim.amac_ve_analitik_gradyan(xp, B, d1B, d2B, d3B, engel_agirlik=28.0)
+                fm, _ = sim.amac_ve_analitik_gradyan(xm, B, d1B, d2B, d3B, engel_agirlik=28.0)
+                g_num[i] = (fp - fm) / (2 * eps)
+
+            rel_err = np.linalg.norm(g_ana - g_num) / (np.linalg.norm(g_num) + 1e-12)
+            self.assertLess(rel_err, 1e-6)
+
+    def test_all_gradient_optimizers_improve_pso_draft(self):
+        np.random.seed(42)
+        wps, _, _ = sim.pso_calistir(n_wp=6, n_parcacik=30, n_iter=40)
+        ctrl = sim.cokgen_ornekle(wps, n_ornek=20)
+        m_raw = sim.metrik_hesapla(sim.cokgen_ornekle(wps, n_ornek=150), ham_waypointler=wps)
+
+        for opt in ("lbfgs", "armijo_gd", "nesterov", "adam"):
+            _, P_h, V_h, A_h, J_h, _, _ = sim.gradyan_bspline_optimize_et(ctrl, engel_agirlik=28.0, yontem=opt)
+            m = sim.metrik_hesapla(P_h, V_h, A_h, J_h)
+            self.assertGreater(m["min_aciklik_m"], 0.0, f"{opt} collided")
+            self.assertLess(m["maks_donus_deg"], m_raw["maks_donus_deg"], f"{opt} did not smooth turns")
+
+    def test_ga_global_planner_produces_safe_draft(self):
+        np.random.seed(42)
+        wps_ga, _, _ = sim.ga_calistir(n_wp=6, n_birey=30, n_nesil=40)
+        m_ga = sim.metrik_hesapla(sim.cokgen_ornekle(wps_ga, n_ornek=150), ham_waypointler=wps_ga)
+        self.assertGreater(m_ga["min_aciklik_m"], 0.0)
+
+    def test_hybrid_meets_minimum_safety_clearance_3m(self):
+        np.random.seed(42)
+        wps, _, _ = sim.pso_calistir(n_wp=6, n_parcacik=60, n_iter=120)
+        ctrl = sim.cokgen_ornekle(wps, n_ornek=20)
+        Q_h, P_h, _, _, _, _, _ = sim.gradyan_bspline_optimize_et(ctrl, engel_agirlik=28.0, yontem="lbfgs")
+        raw_150 = float(np.min(sim.engel_mesafesi_3b(P_h)))
+        B_10k, _, _, _ = sim.bspline_matrisleri_olustur(len(Q_h), derece=3, n_ornek=10000)
+        raw_10k = float(np.min(sim.engel_mesafesi_3b(B_10k @ Q_h)))
+        self.assertGreaterEqual(raw_150, sim.GUVENLIK_PAYI, f"150 nokta ham açıklık < 3.0 m: {raw_150:.4f}")
+        self.assertGreaterEqual(raw_10k, sim.GUVENLIK_PAYI, f"10.000 nokta ham açıklık < 3.0 m: {raw_10k:.4f}")
+
+    def test_pso_true_waypoint_turn_angle_computed_from_raw_waypoints(self):
+        np.random.seed(42)
+        wps, _, _ = sim.pso_calistir(n_wp=6, n_parcacik=60, n_iter=120)
+        P_150 = sim.cokgen_ornekle(wps, n_ornek=150)
+        m_wp = sim.metrik_hesapla(P_150, ham_waypointler=wps)
+        m_diluted = sim.metrik_hesapla(P_150)
+        self.assertGreater(m_wp["maks_donus_deg"], m_diluted["maks_donus_deg"])
+        self.assertGreater(m_wp["maks_donus_deg"], 35.0)
+
+    def test_lbfgs_b_sifirdan_reduces_cost_and_respects_bounds(self):
+        np.random.seed(42)
+        wps, _, _ = sim.pso_calistir(n_wp=6, n_parcacik=30, n_iter=40)
+        ctrl = sim.cokgen_ornekle(wps, n_ornek=20)
+        B, d1B, d2B, d3B = sim.bspline_matrisleri_olustur(20, 3, 150)
+        x0 = ctrl[1:-1].flatten()
+        lb = np.tile([2.0, 2.0, sim.Z_MIN], 18)
+        ub = np.tile([98.0, 98.0, sim.Z_MAX], 18)
+        fn = lambda x: sim.amac_ve_analitik_gradyan(x, B, d1B, d2B, d3B, engel_agirlik=28.0)
+        x_opt, hist = sim.lbfgs_b_sifirdan(fn, x0, lb, ub, maxiter=60)
+        self.assertLess(hist[-1], hist[0])
+        self.assertTrue(np.all(x_opt >= lb - 1e-9))
+        self.assertTrue(np.all(x_opt <= ub + 1e-9))
+
+    def test_deterministic_reproducibility_with_seed(self):
+        np.random.seed(42)
+        w1, _, _ = sim.pso_calistir(n_wp=6, n_parcacik=25, n_iter=30)
+        np.random.seed(42)
+        w2, _, _ = sim.pso_calistir(n_wp=6, n_parcacik=25, n_iter=30)
+        self.assertTrue(np.allclose(w1, w2, atol=1e-12))
+
+    def test_altitude_stays_within_box_bounds(self):
+        np.random.seed(42)
+        wps, _, _ = sim.pso_calistir(n_wp=6, n_parcacik=30, n_iter=40)
+        ctrl = sim.cokgen_ornekle(wps, n_ornek=20)
+        Q_opt, P_h, _, _, _, _, _ = sim.gradyan_bspline_optimize_et(ctrl, engel_agirlik=28.0, yontem="lbfgs")
+        self.assertTrue(np.all(Q_opt[:, 2] >= sim.Z_MIN - 1e-6))
+        self.assertTrue(np.all(Q_opt[:, 2] <= sim.Z_MAX + 1e-6))
+        self.assertTrue(np.all(P_h[:, 2] >= sim.Z_MIN - 1e-3))
+        self.assertTrue(np.all(P_h[:, 2] <= sim.Z_MAX + 1e-3))
+
+    def test_bspline_c2_continuity_smoothness(self):
+        np.random.seed(42)
+        ctrl = np.linspace(sim.BASLANGIC, sim.HEDEF, 20)
+        ctrl[1:-1, 0] += 8.0 * np.sin(np.linspace(0, np.pi, 18))
+        _, _, d2B_150, _ = sim.bspline_matrisleri_olustur(20, 3, 150)
+        _, _, d2B_300, _ = sim.bspline_matrisleri_olustur(20, 3, 300)
+        A150 = d2B_150 @ ctrl
+        A300 = d2B_300 @ ctrl
+        self.assertTrue(np.all(np.isfinite(A150)))
+        j150 = float(np.max(np.abs(np.diff(A150[20:-20], axis=0))))
+        j300 = float(np.max(np.abs(np.diff(A300[40:-40], axis=0))))
+        self.assertLess(j300, j150 * 0.65)
+
+    def test_results_artifacts_exist_and_consistent(self):
+        res_dir = os.path.join(ROOT, "results")
+        sim_path = os.path.join(res_dir, "sim_results.json")
+        all_path = os.path.join(res_dir, "all_optimizers_summary.json")
+        self.assertTrue(os.path.isfile(sim_path))
+        self.assertTrue(os.path.isfile(all_path))
+        with open(sim_path, encoding="utf-8") as f:
+            sim_data = json.load(f)
+        with open(all_path, encoding="utf-8") as f:
+            all_data = json.load(f)
+        self.assertEqual(sim_data["hybrid_pso_grad"]["length_m"], all_data["Hibrit (PSO + L-BFGS-B)"]["uzunluk_m"])
+        self.assertTrue(all_data["Hibrit (PSO + L-BFGS-B)"]["guvenlik_3m_saglandi"])
+        self.assertIn("guvenlik_3m_saglandi", all_data["Hibrit (PSO + Armijo GD)"])
+        for fig_name in (
+            "fig1_3d_trajectories.png",
+            "fig2_top_and_altitude.png",
+            "fig3_curvature_and_smoothness.png",
+            "fig4_convergence_and_metrics.png",
+        ):
+            self.assertTrue(os.path.isfile(os.path.join(res_dir, "figures", fig_name)))
+
+
+if __name__ == "__main__":
+    unittest.main()

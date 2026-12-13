@@ -1,0 +1,35 @@
+{
+  "pure_gradient": {
+    "length_m": 151.07,
+    "min_clearance_m": -0.7,
+    "max_turn_deg": 6.08,
+    "max_curvature": 0.2028,
+    "mean_curvature": 0.0486,
+    "acc_rms": 1063.27,
+    "jerk_sq_mean": 96717902.9,
+    "time_s": 0.084
+  },
+  "pure_pso": {
+    "length_m": 150.91,
+    "min_clearance_m": 3.02,
+    "max_turn_deg": 41.25,
+    "max_curvature": 0.2928,
+    "mean_curvature": 0.0148,
+    "acc_rms": 1089.98,
+    "jerk_sq_mean": 9677958026.4,
+    "time_s": 1.851
+  },
+  "hybrid_pso_grad": {
+    "length_m": 150.93,
+    "min_clearance_m": 3.33,
+    "max_turn_deg": 1.18,
+    "max_curvature": 0.0234,
+    "mean_curvature": 0.011,
+    "acc_rms": 271.05,
+    "min_clearance_raw_150_m": 3.328,
+    "min_clearance_10000_m": 3.3188,
+    "jerk_sq_mean": 524231.6,
+    "time_s": 1.937,
+    "grad_time_s": 0.086
+  }
+}

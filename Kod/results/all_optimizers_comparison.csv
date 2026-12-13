@@ -1,0 +1,9 @@
+method,uzunluk_m,min_aciklik_m,min_aciklik_10k_m,guvenlik_3m_saglandi,maks_donus_deg,maks_egrilik,acc_rms_param,jerk_kare_ort_param,egri_tipi,sure_s
+Sadece Gradyan (L-BFGS-B),151.07,-0.7,-0.697,False,6.08,0.2028,1063.27,96717902.9,bspline_c2,0.082
+Sadece PSO,150.91,3.02,3.016,True,41.25,0.2928,1089.98,9677958026.4,discrete_proxy (parcali_dogrusal),1.854
+Sadece GA (Genetik Alg.),150.14,3.09,3.0878,True,22.15,0.1692,716.19,4272605863.0,discrete_proxy (parcali_dogrusal),1.98
+Hibrit (PSO + Armijo GD),149.05,2.22,2.2057,False,1.17,0.0241,390.02,3107599.0,bspline_c2,2.456
+Hibrit (PSO + Nesterov),149.17,2.45,2.4463,False,1.27,0.026,343.96,1693405.3,bspline_c2,1.934
+Hibrit (PSO + Adam),150.36,3.03,3.0299,True,1.5,0.032,453.86,3753956.6,bspline_c2,1.895
+Hibrit (PSO + L-BFGS-B),150.93,3.33,3.3188,True,1.18,0.0234,271.05,524231.6,bspline_c2,1.939
+Hibrit (GA + L-BFGS-B),150.33,3.01,2.9933,False,1.24,0.0255,272.24,553704.6,bspline_c2,2.066
