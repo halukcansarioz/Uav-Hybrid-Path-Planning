@@ -1,0 +1,74 @@
+[
+  {
+    "scenario": "kocaeli_ankara",
+    "active_obstacles": 28,
+    "hybrid_length_km": 280.47,
+    "min_clearance_km": 4.73,
+    "max_curvature": 0.0184,
+    "max_slope_deg": 0.19,
+    "has_nan": false
+  },
+  {
+    "scenario": "istanbul_bursa",
+    "active_obstacles": 11,
+    "hybrid_length_km": 105.6,
+    "min_clearance_km": 7.05,
+    "max_curvature": 0.071,
+    "max_slope_deg": 0.68,
+    "has_nan": false
+  },
+  {
+    "scenario": "ankara_konya",
+    "active_obstacles": 14,
+    "hybrid_length_km": 242.02,
+    "min_clearance_km": 4.8,
+    "max_curvature": 0.0236,
+    "max_slope_deg": 0.07,
+    "has_nan": false
+  },
+  {
+    "scenario": "izmir_antalya",
+    "active_obstacles": 14,
+    "hybrid_length_km": 367.64,
+    "min_clearance_km": 5.22,
+    "max_curvature": 0.0105,
+    "max_slope_deg": 0.29,
+    "has_nan": false
+  },
+  {
+    "scenario": "erzurum_trabzon",
+    "active_obstacles": 9,
+    "hybrid_length_km": 179.46,
+    "min_clearance_km": 5.84,
+    "max_curvature": 0.039,
+    "max_slope_deg": 0.93,
+    "has_nan": false
+  },
+  {
+    "scenario": "short_25km",
+    "active_obstacles": 12,
+    "hybrid_length_km": 25.16,
+    "min_clearance_km": 32.44,
+    "max_curvature": 0,
+    "max_slope_deg": 0.46,
+    "has_nan": false
+  },
+  {
+    "scenario": "long_2500km",
+    "active_obstacles": 84,
+    "hybrid_length_km": 2509.36,
+    "min_clearance_km": -3.45,
+    "max_curvature": 0,
+    "max_slope_deg": 0,
+    "has_nan": false
+  },
+  {
+    "scenario": "dateline_180",
+    "active_obstacles": 0,
+    "hybrid_length_km": 722.74,
+    "min_clearance_km": 1000000,
+    "max_curvature": 0,
+    "max_slope_deg": 0.01,
+    "has_nan": false
+  }
+]

@@ -1,0 +1,9 @@
+scenario,active_obstacles,hybrid_length_km,min_clearance_km,max_curvature,max_slope_deg,has_nan
+kocaeli_ankara,28,280.47,4.73,0.0184,0.19,False
+istanbul_bursa,11,105.6,7.05,0.071,0.68,False
+ankara_konya,14,242.02,4.8,0.0236,0.07,False
+izmir_antalya,14,367.64,5.22,0.0105,0.29,False
+erzurum_trabzon,9,179.46,5.84,0.039,0.93,False
+short_25km,12,25.16,32.44,0,0.46,False
+long_2500km,84,2509.36,-3.45,0,0,False
+dateline_180,0,722.74,1000000,0,0.01,False
