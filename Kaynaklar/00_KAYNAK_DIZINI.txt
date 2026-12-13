@@ -1,0 +1,58 @@
+KOCAELİ ÜNİVERSİTESİ - FEN BİLİMLERİ ENSTİTÜSÜ
+BİLGİSAYAR MÜHENDİSLİĞİ ANABİLİM DALI
+BLM 599 OPTİMİZASYON TEORİSİ (GÜZ 2026)
+
+Proje: İnsansız Hava Araçları (İHA) İçin Parçacık Sürüsü Optimizasyonu (PSO) ve Analitik Gradyan (L-BFGS-B) Tabanlı Hibrit 3B Rota Planlama
+Öğrenci: Haluk Can Sarıöz (255112046)
+Öğretim Üyesi: Prof. Dr. Yaşar Becerikli
+Tarih: 9 Aralık 2026
+
+========================================================================
+KAYNAKÇA DİZİNİ VE ARŞİV DURUMU (31 KAYNAK)
+========================================================================
+
+[KLASÖRDE YER ALAN AÇIK ERİŞİM PDF DOSYALARI (10 ADET)]
+- [02] 02_Boyd_Vandenberghe_2004_Convex_Optimization.pdf
+       Boyd, S., & Vandenberghe, L. (2004). Convex Optimization. Cambridge University Press.
+- [07] 07_Zucker_CHOMP_2013_IJRR.pdf
+       Zucker, M. et al. (2013). CHOMP: Covariant Hamiltonian Optimization for Motion Planning. IJRR, 32(9-10), 1164-1193.
+- [08] 08_Zhou_2019_Fast_Autonomous_Flight_arXiv.pdf
+       Zhou, B. et al. (2019). Robust and Efficient Quadrotor Trajectory Generation for Fast Autonomous Flight. IEEE RA-L, 4(4), 3529-3536.
+- [11] 11_Eren_2024_IHA_Tezler_Bibliyometrik.pdf
+       Eren, F. (2024). İHA Rota Planlama Tezleri Üzerine Bibliyometrik İnceleme.
+- [12] 12_Aydin_Altun_2021_Hesapsal_Zeka_IHA.pdf
+       Aydın, Ö., & Altun, A. A. (2021). Hesapsal Zeka Yöntemleri ile İHA Rota Planlama.
+- [13] 13_Cavus_Tuncer_2017_YAB_IHA_Rota.pdf
+       Çavuş, Ş., & Tuncer, A. (2017). Yapay Arı Kolonisi ile İHA Rota Planlama.
+- [15] 15_Ercan_Gencer_2013_IHS_Dinamik_Rota.pdf
+       Ercan, C., & Gencer, C. (2013). İHA Dinamik Rota Planlaması.
+- [23] 23_Ratliff_2009_CHOMP_ICRA.pdf
+       Ratliff, N. et al. (2009). CHOMP: Gradient Optimization Techniques for Efficient Motion Planning. IEEE ICRA, 489-496.
+- [28] 28_Xu_2025_UAV_Trajectory_Thesis.pdf
+       Xu, Z. (2025). UAV Trajectory Optimization (Thesis).
+- [29] 29_HRI_2020_MultiObjective_3D_UAV_Path.pdf
+       HRI (2020). Multi-Objective 3D UAV Path Planning.
+
+[YAYINCI / KİTAP / KISITLI ERİŞİM NEDENİYLE HARİCİ BAĞLANTILARI RAPORDA YER ALAN KAYNAKLAR (21 ADET)]
+Raporun Kaynakça bölümünde (01_Rapor/Rapor - Haluk Can Sarıöz 255112046.docx & .pdf) tüm 31 kaynağın tıklanabilir DOI/URL bağlantıları eksiksiz yer almaktadır:
+[01] Nocedal, J., & Wright, S. J. (2006). Numerical Optimization (2nd ed.). Springer.
+[03] Beard, R. W., & McLain, T. W. (2012). Small Unmanned Aircraft: Theory and Practice. Princeton University Press.
+[04] LaValle, S. M. (2006). Planning Algorithms. Cambridge University Press.
+[05] Rao, S. S. (2019). Engineering Optimization: Theory and Practice (5th ed.). Wiley.
+[06] Liu, D. C., & Nocedal, J. (1989). On the limited memory BFGS method for large scale optimization. Mathematical Programming, 45(1-3), 503-528.
+[09] Zhou, X. et al. (2020). EGO-Planner: An ESDF-Free Gradient-Based Local Planner for Quadrotors. IEEE RA-L.
+[10] Ding, W. et al. (2019). An Efficient B-Spline-Based Kinodynamic Replanning Framework for Quadrotors. IEEE T-RO.
+[14] Pakkan, F. (2010). İHA Rota Planlama Çalışması.
+[16] Acar, M. (2023). İHA Yol Planlama Optimizasyonu.
+[17] Beşkirli, M. (2021). Metasezgisel Algoritmalar ile İHA Rota Planlama.
+[18] Sun, J. et al. (2024). Improved PSO/Hybrid UAV Path Planning.
+[19] Geocarto International (2025). 3D UAV Trajectory Optimization Study.
+[20] Chinese Journal of Aeronautics (2026). Hybrid UAV Path Planning.
+[21] Kennedy, J., & Eberhart, R. (1995). Particle Swarm Optimization. IEEE ICNN, 1942-1948.
+[22] Mellinger, D., & Kumar, V. (2011). Minimum Snap Trajectory Generation and Control for Quadrotors. IEEE ICRA.
+[24] Oleynikova, H. et al. (2016). Continuous-Time Trajectory Optimization for Online UAV Replanning. IEEE/RSJ IROS.
+[25] Ergezer, H. (2013). Evolutionary Path Planning for UAVs.
+[26] Koyuncu, E. (2006). Otonom İHA Rota Planlama.
+[27] Pullu, M. (2023). İHA Yörünge Optimizasyonu.
+[30] SciPy Optimize (L-BFGS-B) Resmi Dokümantasyonu.
+[31] HKUST Aerial Robotics Group — Fast-Planner GitHub Deposu (github.com/HKUST-Aerial-Robotics/Fast-Planner).
