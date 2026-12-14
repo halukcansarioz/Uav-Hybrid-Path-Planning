@@ -1,4 +1,5 @@
 """İHA Hibrit 3B Rota Planlama, Analitik Gradyan, Güvenlik Sınırı ve Çoklu Çözücü Testleri."""
+import csv
 import json
 import os
 import sys
@@ -136,6 +137,15 @@ class TestHybridUAVPlanner(unittest.TestCase):
         j150 = float(np.max(np.abs(np.diff(A150[20:-20], axis=0))))
         j300 = float(np.max(np.abs(np.diff(A300[40:-40], axis=0))))
         self.assertLess(j300, j150 * 0.65)
+        B_d, d1B_d, d2B_d, _ = sim.bspline_matrisleri_olustur(20, 3, 400)
+        P_d = B_d @ ctrl
+        V_d = d1B_d @ ctrl
+        A_d = d2B_d @ ctrl
+        du = 1.0 / (400 - 1)
+        V_num = (P_d[2:] - P_d[:-2]) / (2.0 * du)
+        A_num = (V_d[2:] - V_d[:-2]) / (2.0 * du)
+        self.assertLess(np.linalg.norm(V_d[1:-1] - V_num) / np.linalg.norm(V_d[1:-1]), 1e-3)
+        self.assertLess(np.linalg.norm(A_d[1:-1] - A_num) / np.linalg.norm(A_d[1:-1]), 2e-2)
 
     def test_results_artifacts_exist_and_consistent(self):
         res_dir = os.path.join(ROOT, "results")
@@ -158,12 +168,64 @@ class TestHybridUAVPlanner(unittest.TestCase):
         ):
             self.assertTrue(os.path.isfile(os.path.join(res_dir, "figures", fig_name)))
 
+    def test_mandatory_safety_acceptance_gate_rejects_unsafe_and_accepts_hybrid(self):
+        np.random.seed(42)
+        duz_ctrl = np.linspace(sim.BASLANGIC, sim.HEDEF, 20)
+        Q_pg, _, _, _, _, _, _ = sim.gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs")
+        gate_pg = sim.guvenlik_kabul_kontrolu(Q_pg, bspline=True)
+        self.assertFalse(gate_pg["kabul_edildi"])
+        self.assertFalse(gate_pg["carpisma_yok"])
+
+        wps, _, _ = sim.pso_calistir(n_wp=6, n_parcacik=60, n_iter=120)
+        ctrl = sim.cokgen_ornekle(wps, n_ornek=20)
+        Q_hyb, _, _, _, _, _, _ = sim.gradyan_bspline_optimize_et(ctrl, engel_agirlik=28.0, yontem="lbfgs")
+        gate_hyb = sim.guvenlik_kabul_kontrolu(Q_hyb, bspline=True)
+        self.assertTrue(gate_hyb["kabul_edildi"])
+        self.assertTrue(gate_hyb["carpisma_yok"])
+        self.assertGreaterEqual(gate_hyb["min_aciklik_m"], sim.GUVENLIK_PAYI)
+        self.assertGreater(gate_hyb["degerlendirilen_nokta"], 10000)
+
+    def test_all_eight_optimizers_safety_classification_and_csv_consistency(self):
+        res_dir = os.path.join(ROOT, "results")
+        with open(os.path.join(res_dir, "all_optimizers_summary.json"), encoding="utf-8") as f:
+            all_data = json.load(f)
+        self.assertEqual(len(all_data), 8)
+        self.assertTrue(all_data["Hibrit (PSO + L-BFGS-B)"]["guvenlik_3m_saglandi"])
+        self.assertTrue(all_data["Hibrit (PSO + Adam)"]["guvenlik_3m_saglandi"])
+        self.assertFalse(all_data["Sadece Gradyan (L-BFGS-B)"]["guvenlik_3m_saglandi"])
+        self.assertLess(all_data["Sadece Gradyan (L-BFGS-B)"]["min_aciklik_10k_m"], 0.0)
+        self.assertFalse(all_data["Hibrit (PSO + Armijo GD)"]["guvenlik_3m_saglandi"])
+        self.assertFalse(all_data["Hibrit (PSO + Nesterov)"]["guvenlik_3m_saglandi"])
+        self.assertFalse(all_data["Hibrit (GA + L-BFGS-B)"]["guvenlik_3m_saglandi"])
+
+        with open(os.path.join(res_dir, "comparison.csv"), encoding="utf-8") as f:
+            comp_rows = list(csv.DictReader(f))
+        self.assertEqual(len(comp_rows), 3)
+        for row in comp_rows:
+            self.assertTrue(np.isfinite(float(row["length_m"])))
+            self.assertTrue(np.isfinite(float(row["jerk_kare_ort_param"])))
+
+        with open(os.path.join(res_dir, "all_optimizers_comparison.csv"), encoding="utf-8") as f:
+            all_rows = list(csv.DictReader(f))
+        self.assertEqual(len(all_rows), 8)
+        for row in all_rows:
+            m_name = row["method"]
+            self.assertAlmostEqual(float(row["uzunluk_m"]), all_data[m_name]["uzunluk_m"], places=2)
+            self.assertAlmostEqual(float(row["min_aciklik_10k_m"]), all_data[m_name]["min_aciklik_10k_m"], places=4)
+            self.assertEqual(row["guvenlik_3m_saglandi"] == "True", all_data[m_name]["guvenlik_3m_saglandi"])
+
     def test_cbs_corridor_results_invariants(self):
-        cbs_path = os.path.join(os.path.dirname(ROOT), "CBS", "cbs_corridor_results.json")
+        cbs_dir = os.path.join(os.path.dirname(ROOT), "CBS")
+        cbs_path = os.path.join(cbs_dir, "cbs_corridor_results.json")
+        cbs_csv = os.path.join(cbs_dir, "cbs_corridor_results.csv")
         self.assertTrue(os.path.isfile(cbs_path), f"Missing {cbs_path}")
+        self.assertTrue(os.path.isfile(cbs_csv), f"Missing {cbs_csv}")
         with open(cbs_path, encoding="utf-8") as f:
             rows = json.load(f)
-        self.assertGreaterEqual(len(rows), 8)
+        with open(cbs_csv, encoding="utf-8") as f:
+            csv_rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), 8)
+        self.assertEqual(len(csv_rows), 8)
         by_id = {r["scenario"]: r for r in rows}
         for r in rows:
             self.assertFalse(r["has_nan"], f"NaN in CBS scenario {r['scenario']}")
@@ -171,9 +233,14 @@ class TestHybridUAVPlanner(unittest.TestCase):
             if r["active_obstacles"] > 0:
                 self.assertIsNotNone(r["min_clearance_km"], f"Expected non-null clearance for {r['scenario']}")
                 self.assertGreater(r["min_clearance_km"], 0.0, f"Collision in CBS scenario {r['scenario']}")
+                if not r["safety_6km_met"]:
+                    self.assertAlmostEqual(r["min_clearance_km"], r["endpoint_min_clearance_km"], places=2)
+        for ok_id in ("istanbul_bursa", "erzurum_trabzon", "short_25km", "long_2500km"):
+            self.assertTrue(by_id[ok_id]["safety_6km_met"], f"{ok_id} should satisfy 6 km")
         self.assertIn("dateline_180", by_id)
         self.assertEqual(by_id["dateline_180"]["active_obstacles"], 0)
         self.assertIsNone(by_id["dateline_180"]["min_clearance_km"])
+        self.assertIsNone(by_id["dateline_180"]["safety_6km_met"])
 
 
 if __name__ == "__main__":
