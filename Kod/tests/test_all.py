@@ -40,8 +40,14 @@ class TestHybridUAVPlanner(unittest.TestCase):
     def test_analytical_gradient_matches_finite_difference(self):
         np.random.seed(42)
         B, d1B, d2B, d3B = sim.bspline_matrisleri_olustur(20, 3, 150)
-        for scale in (0.5, 4.0):
-            x = np.linspace(sim.BASLANGIC, sim.HEDEF, 20)[1:-1].flatten() + np.random.randn(54) * scale
+        candidates = [
+            np.linspace(sim.BASLANGIC, sim.HEDEF, 20)[1:-1].flatten() + np.random.randn(54) * 0.5,
+            np.linspace(sim.BASLANGIC, sim.HEDEF, 20)[1:-1].flatten() + np.random.randn(54) * 4.0,
+            np.tile([25.0, 25.0, 20.0], 18) + np.random.randn(54) * 0.2,      # Derin engel ihlali (sigmoid ~ 1)
+            np.tile([-150.0, -150.0, 20.0], 18) + np.random.randn(54) * 0.5,  # Engelden tamamen uzak (sigmoid ~ 0)
+            np.linspace(sim.BASLANGIC, sim.BASLANGIC + 0.05, 20)[1:-1].flatten(),  # Düşük hız rejimi (V -> 0)
+        ]
+        for x in candidates:
             _, g_ana = sim.amac_ve_analitik_gradyan(x, B, d1B, d2B, d3B, engel_agirlik=28.0)
 
             eps = 1e-6
@@ -58,15 +64,20 @@ class TestHybridUAVPlanner(unittest.TestCase):
 
     def test_all_gradient_optimizers_improve_pso_draft(self):
         np.random.seed(42)
-        wps, _, _ = sim.pso_calistir(n_wp=6, n_parcacik=30, n_iter=40)
+        wps, _, _ = sim.pso_calistir(n_wp=6, n_parcacik=60, n_iter=120)
         ctrl = sim.cokgen_ornekle(wps, n_ornek=20)
         m_raw = sim.metrik_hesapla(sim.cokgen_ornekle(wps, n_ornek=150), ham_waypointler=wps)
 
         for opt in ("lbfgs", "armijo_gd", "nesterov", "adam"):
-            _, P_h, V_h, A_h, J_h, _, _ = sim.gradyan_bspline_optimize_et(ctrl, engel_agirlik=28.0, yontem=opt)
+            Q_h, P_h, V_h, A_h, J_h, _, _ = sim.gradyan_bspline_optimize_et(ctrl, engel_agirlik=28.0, yontem=opt)
             m = sim.metrik_hesapla(P_h, V_h, A_h, J_h)
+            gate = sim.guvenlik_kabul_kontrolu(Q_h, bspline=True)
             self.assertGreater(m["min_aciklik_m"], 0.0, f"{opt} collided")
             self.assertLess(m["maks_donus_deg"], m_raw["maks_donus_deg"], f"{opt} did not smooth turns")
+            if opt in ("lbfgs", "adam"):
+                self.assertTrue(gate["kabul_edildi"], f"{opt} should pass 3 m gate")
+            else:
+                self.assertFalse(gate["kabul_edildi"], f"{opt} expected below 3 m gate")
 
     def test_ga_global_planner_produces_safe_draft(self):
         np.random.seed(42)
@@ -201,9 +212,13 @@ class TestHybridUAVPlanner(unittest.TestCase):
         with open(os.path.join(res_dir, "comparison.csv"), encoding="utf-8") as f:
             comp_rows = list(csv.DictReader(f))
         self.assertEqual(len(comp_rows), 3)
+        comp_by_m = {r["method"]: r for r in comp_rows}
         for row in comp_rows:
-            self.assertTrue(np.isfinite(float(row["length_m"])))
+            self.assertTrue(np.isfinite(float(row["uzunluk_m"])))
+            self.assertTrue(np.isfinite(float(row["min_aciklik_10k_m"])))
             self.assertTrue(np.isfinite(float(row["jerk_kare_ort_param"])))
+            self.assertIn(row["guvenlik_3m_saglandi"], ("True", "False"))
+        self.assertEqual(float(comp_by_m["Sadece PSO"]["sure_s"]), all_data["Sadece PSO"]["sure_s"])
 
         with open(os.path.join(res_dir, "all_optimizers_comparison.csv"), encoding="utf-8") as f:
             all_rows = list(csv.DictReader(f))
@@ -233,10 +248,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
             if r["active_obstacles"] > 0:
                 self.assertIsNotNone(r["min_clearance_km"], f"Expected non-null clearance for {r['scenario']}")
                 self.assertGreater(r["min_clearance_km"], 0.0, f"Collision in CBS scenario {r['scenario']}")
-                if not r["safety_6km_met"]:
-                    self.assertAlmostEqual(r["min_clearance_km"], r["endpoint_min_clearance_km"], places=2)
-        for ok_id in ("istanbul_bursa", "erzurum_trabzon", "short_25km", "long_2500km"):
-            self.assertTrue(by_id[ok_id]["safety_6km_met"], f"{ok_id} should satisfy 6 km")
+                self.assertTrue(r["safety_6km_met"], f"{r['scenario']} failed 6 km clearance: {r['min_clearance_km']}")
         self.assertIn("dateline_180", by_id)
         self.assertEqual(by_id["dateline_180"]["active_obstacles"], 0)
         self.assertIsNone(by_id["dateline_180"]["min_clearance_km"])

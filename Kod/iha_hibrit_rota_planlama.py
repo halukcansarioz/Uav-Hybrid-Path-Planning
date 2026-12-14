@@ -17,11 +17,12 @@ import numpy as np
 from scipy.interpolate import BSpline
 from scipy.optimize import minimize
 import matplotlib
-matplotlib.use("Agg")
+if not os.environ.get("MPLBACKEND"):
+    matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D  # noqa: F401
 
-np.random.seed(42)
+_DEFAULT_SEED = 42  # Tekrarlanabilirlik için varsayılan tohum
 
 # 1. UÇUŞ SAHASI VE ENGEL TANIMLARI (100m x 100m x 50m)
 BASLANGIC = np.array([5.0, 5.0, 8.0])
@@ -52,7 +53,9 @@ def engel_mesafesi_3b(noktalar: np.ndarray) -> np.ndarray:
 def engel_mesafesi_ve_gradyani_3b(noktalar: np.ndarray):
     """Her 3B nokta için en yakın engele olan işaretli mesafe d(p) ve gradyanı ∇_p d(p)."""
     n_nokta = len(noktalar)
-    min_aciklik = np.full(n_nokta, 1e6)
+    if not ENGELLER:
+        return np.full(n_nokta, np.inf), np.zeros((n_nokta, 3))
+    min_aciklik = np.full(n_nokta, np.inf)
     grad_d = np.zeros((n_nokta, 3))
 
     for cx, cy, r, h in ENGELLER:
@@ -287,7 +290,7 @@ def amac_ve_analitik_gradyan(
 
     aciklik, grad_d = engel_mesafesi_ve_gradyani_3b(P)
     ks = 3.5
-    ihlal = (GUVENLIK_PAYI + 0.72) - aciklik
+    ihlal = (GUVENLIK_PAYI + 0.72) - aciklik  # +0.72 m: Kübik B-spline köşe kesme/salınım payı (10k eğride >= 3.0 m için)
     soft_ihlal = np.logaddexp(0.0, ks * ihlal) / ks
     engel_maliyeti = np.sum(soft_ihlal ** 2) * engel_agirlik
     sigmoid = 1.0 / (1.0 + np.exp(-np.clip(ks * ihlal, -60.0, 60.0)))
@@ -603,7 +606,7 @@ def metrik_hesapla(noktalar, V=None, A=None, J=None, ham_waypointler=None):
     }
 
 
-def tum_yontemleri_karsilastir(cikti_dizini: str | None = None):
+def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None):
     """Tekil yöntemler ile PSO/GA + (L-BFGS-B, Armijo GD, Nesterov, Adam) hibritlerini adil ağırlıklarla (w=28.0) kıyaslar."""
     np.random.seed(42)
     n_ctrl = 20
@@ -622,8 +625,11 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None):
         "sure_s": round(t_pg, 3),
     }
 
-    np.random.seed(42)
-    wps_pso, _, t_pso = pso_calistir(n_wp=6, n_parcacik=60, n_iter=120)
+    if pso_sonuc is None:
+        np.random.seed(_DEFAULT_SEED)
+        wps_pso, _, t_pso = pso_calistir(n_wp=6, n_parcacik=60, n_iter=120)
+    else:
+        wps_pso, t_pso = pso_sonuc
     P_pso = cokgen_ornekle(wps_pso, n_ornek=150)
     kabul_pso = guvenlik_kabul_kontrolu(wps_pso, bspline=False)
     m10k_pso = kabul_pso["min_aciklik_m"]
@@ -744,12 +750,22 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
     with open(os.path.join(results_dir, "sim_results.json"), "w", encoding="utf-8") as f:
         json.dump(sim_json, f, ensure_ascii=False, indent=2)
 
+    # Ana 3 yöntem için comparison.csv şemasını all_optimizers_comparison.csv ile birebir hizala
+    m10k_pg_main = guvenlik_kabul_kontrolu(
+        gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs")[0], bspline=True
+    )["min_aciklik_m"]
+    m10k_pso_main = guvenlik_kabul_kontrolu(wps_pso, bspline=False)["min_aciklik_m"]
     with open(os.path.join(results_dir, "comparison.csv"), "w", encoding="utf-8") as f:
-        f.write("method,length_m,min_clearance_m,max_turn_deg,max_curvature,acc_rms_param,jerk_kare_ort_param,time_s\n")
-        for label, d in [("Sadece Gradyan (L-BFGS-B)", sim_json["pure_gradient"]), ("Sadece PSO", sim_json["pure_pso"]), ("Hibrit (PSO + L-BFGS-B)", sim_json["hybrid_pso_grad"])]:
-            f.write(f"{label},{d['length_m']},{d['min_clearance_m']},{d['max_turn_deg']},{d['max_curvature']},{d['acc_rms_param']},{d['jerk_kare_ort_param']},{d['time_s']}\n")
+        f.write("method,uzunluk_m,min_aciklik_m,min_aciklik_10k_m,guvenlik_3m_saglandi,maks_donus_deg,maks_egrilik,acc_rms_param,jerk_kare_ort_param,sure_s\n")
+        for label, d, m10k in [
+            ("Sadece Gradyan (L-BFGS-B)", sim_json["pure_gradient"], m10k_pg_main),
+            ("Sadece PSO", sim_json["pure_pso"], m10k_pso_main),
+            ("Hibrit (PSO + L-BFGS-B)", sim_json["hybrid_pso_grad"], min_hyb_10k),
+        ]:
+            ok3 = bool(m10k >= GUVENLIK_PAYI)
+            f.write(f"{label},{d['length_m']},{d['min_clearance_m']},{m10k},{ok3},{d['max_turn_deg']},{d['max_curvature']},{d['acc_rms_param']},{d['jerk_kare_ort_param']},{d['time_s']}\n")
 
-    tum_yontemleri_karsilastir(results_dir)
+    tum_yontemleri_karsilastir(results_dir, pso_sonuc=(wps_pso, t_pso))
 
     # Şekil 1: 3B Rotalar
     fig = plt.figure(figsize=(8.2, 6.2), dpi=220)

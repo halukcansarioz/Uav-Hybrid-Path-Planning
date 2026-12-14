@@ -10,7 +10,7 @@
     "min_aciklik_10k_m": -0.697,
     "guvenlik_3m_saglandi": false,
     "egri_tipi": "bspline_c2",
-    "sure_s": 0.124
+    "sure_s": 0.119
   },
   "Sadece PSO": {
     "uzunluk_m": 150.91,
@@ -23,7 +23,7 @@
     "min_aciklik_10k_m": 3.016,
     "guvenlik_3m_saglandi": true,
     "egri_tipi": "discrete_proxy (parcali_dogrusal)",
-    "sure_s": 2.548
+    "sure_s": 2.45
   },
   "Sadece GA (Genetik Alg.)": {
     "uzunluk_m": 150.14,
@@ -36,7 +36,7 @@
     "min_aciklik_10k_m": 3.0878,
     "guvenlik_3m_saglandi": true,
     "egri_tipi": "discrete_proxy (parcali_dogrusal)",
-    "sure_s": 2.713
+    "sure_s": 2.653
   },
   "Hibrit (PSO + Armijo GD)": {
     "uzunluk_m": 149.05,
@@ -49,7 +49,7 @@
     "min_aciklik_10k_m": 2.2057,
     "guvenlik_3m_saglandi": false,
     "egri_tipi": "bspline_c2",
-    "sure_s": 3.463
+    "sure_s": 3.326
   },
   "Hibrit (PSO + Nesterov)": {
     "uzunluk_m": 149.17,
@@ -62,7 +62,7 @@
     "min_aciklik_10k_m": 2.4463,
     "guvenlik_3m_saglandi": false,
     "egri_tipi": "bspline_c2",
-    "sure_s": 2.663
+    "sure_s": 2.57
   },
   "Hibrit (PSO + Adam)": {
     "uzunluk_m": 150.36,
@@ -75,7 +75,7 @@
     "min_aciklik_10k_m": 3.0299,
     "guvenlik_3m_saglandi": true,
     "egri_tipi": "bspline_c2",
-    "sure_s": 2.611
+    "sure_s": 2.506
   },
   "Hibrit (PSO + L-BFGS-B)": {
     "uzunluk_m": 150.93,
@@ -88,7 +88,7 @@
     "min_aciklik_10k_m": 3.3188,
     "guvenlik_3m_saglandi": true,
     "egri_tipi": "bspline_c2",
-    "sure_s": 2.682
+    "sure_s": 2.571
   },
   "Hibrit (GA + L-BFGS-B)": {
     "uzunluk_m": 150.33,
@@ -101,6 +101,6 @@
     "min_aciklik_10k_m": 2.9933,
     "guvenlik_3m_saglandi": false,
     "egri_tipi": "bspline_c2",
-    "sure_s": 2.844
+    "sure_s": 2.78
   }
 }
