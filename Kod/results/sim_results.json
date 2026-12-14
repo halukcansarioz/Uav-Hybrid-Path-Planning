@@ -7,7 +7,7 @@
     "mean_curvature": 0.0486,
     "acc_rms_param": 1063.27,
     "jerk_kare_ort_param": 96717902.9,
-    "time_s": 0.084
+    "time_s": 0.122
   },
   "pure_pso": {
     "length_m": 150.91,
@@ -17,7 +17,7 @@
     "mean_curvature": 0.0148,
     "acc_rms_param": 1089.98,
     "jerk_kare_ort_param": 9677958026.4,
-    "time_s": 1.867
+    "time_s": 2.42
   },
   "hybrid_pso_grad": {
     "length_m": 150.93,
@@ -29,7 +29,7 @@
     "min_clearance_raw_150_m": 3.328,
     "min_clearance_10000_m": 3.3188,
     "jerk_kare_ort_param": 524231.6,
-    "time_s": 1.954,
-    "grad_time_s": 0.088
+    "time_s": 2.551,
+    "grad_time_s": 0.13
   }
 }

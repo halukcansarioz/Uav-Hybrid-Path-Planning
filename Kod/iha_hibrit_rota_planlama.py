@@ -103,26 +103,30 @@ def cokgen_ornekle(yol_noktalari: np.ndarray, n_ornek: int = 150) -> np.ndarray:
 # =====================================================================
 # AŞAMA 1: KÜRESEL TASLAK ARAMA (PSO VE ALTERNATİF GENETİK ALGORİTMA)
 # =====================================================================
-def pso_maliyet(duz_vektor: np.ndarray, n_wp: int = 6) -> float:
-    """Aday taslak rotanın uzunluk + engel çarpışma cezası maliyetini hesaplar."""
+def taslak_maliyet(duz_vektor: np.ndarray, n_wp: int = 6) -> float:
+    """Aday taslak rotanın (PSO/GA) uzunluk + engel çarpışma + dönüş cezası maliyetini vektörel hesaplar."""
     ara_noktalar = duz_vektor.reshape(n_wp, 3)
     yol = np.vstack([BASLANGIC, ara_noktalar, HEDEF])
-    uzunluk = np.sum(np.linalg.norm(np.diff(yol, axis=0), axis=1))
+    farklar = np.diff(yol, axis=0)
+    normlar = np.linalg.norm(farklar, axis=1)
+    uzunluk = np.sum(normlar)
 
     ornekliler = cokgen_ornekle(yol, n_ornek=160)
     aciklik = engel_mesafesi_3b(ornekliler)
     ihlal = np.maximum(0.0, GUVENLIK_PAYI - aciklik)
     engel_cezasi = np.sum(ihlal ** 2) * 280.0 + np.sum(aciklik < GUVENLIK_PAYI) * 22.0
 
-    farklar = np.diff(yol, axis=0)
-    donus_cezasi = 0.0
-    for i in range(len(farklar) - 1):
-        n1, n2 = np.linalg.norm(farklar[i]), np.linalg.norm(farklar[i + 1])
-        if n1 > 1e-6 and n2 > 1e-6:
-            cos_a = np.clip(np.dot(farklar[i], farklar[i + 1]) / (n1 * n2), -1.0, 1.0)
-            donus_cezasi += (1.0 - cos_a) * 10.0
+    payda = normlar[:-1] * normlar[1:]
+    gecerli = payda > 1e-12
+    ic_carpim = np.einsum("ij,ij->i", farklar[:-1], farklar[1:])
+    cos_a = np.ones_like(payda)
+    cos_a[gecerli] = np.clip(ic_carpim[gecerli] / payda[gecerli], -1.0, 1.0)
+    donus_cezasi = np.sum((1.0 - cos_a[gecerli]) * 10.0)
 
     return float(uzunluk + engel_cezasi + donus_cezasi)
+
+
+pso_maliyet = taslak_maliyet
 
 
 def pso_calistir(n_wp: int = 6, n_parcacik: int = 60, n_iter: int = 120):
@@ -414,6 +418,8 @@ def nesterov_sifirdan(fn_ve_grad, x0: np.ndarray, lb: np.ndarray, ub: np.ndarray
         x_yeni = np.clip(x + v_yeni, lb, ub)
         f_yeni, _ = fn_ve_grad(x_yeni)
         if f_yeni > f * 1.05:
+            # Uyarlamalı yeniden başlatma: maliyet %5'ten fazla sıçrarsa x güncellenmez,
+            # momentum sıfırlanır ve adım boyu yarıya indirilir.
             v = np.zeros_like(x)
             lr *= 0.5
         else:
@@ -423,7 +429,7 @@ def nesterov_sifirdan(fn_ve_grad, x0: np.ndarray, lb: np.ndarray, ub: np.ndarray
     return x, gecmis
 
 
-def adam_sifirdan(fn_ve_grad, x0: np.ndarray, lb: np.ndarray, ub: np.ndarray, lr: float = 0.22, beta1: float = 0.9, beta2: float = 0.999, eps: float = 1e-8, maxiter: int = 130):
+def adam_sifirdan(fn_ve_grad, x0: np.ndarray, lb: np.ndarray, ub: np.ndarray, lr: float = 0.22, beta1: float = 0.9, beta2: float = 0.999, eps: float = 1e-8, maxiter: int = 130, gtol: float = 1e-5):
     """Kutu kısıtlı Adam (Adaptive Moment Estimation) çözücüsü."""
     x = np.clip(x0.copy(), lb, ub)
     m_v = np.zeros_like(x)
@@ -432,6 +438,8 @@ def adam_sifirdan(fn_ve_grad, x0: np.ndarray, lb: np.ndarray, ub: np.ndarray, lr
     gecmis = [f]
 
     for t in range(1, maxiter + 1):
+        if np.linalg.norm(_proj_grad(x, g, lb, ub), ord=np.inf) < gtol:
+            break
         m_v = beta1 * m_v + (1.0 - beta1) * g
         v_v = beta2 * v_v + (1.0 - beta2) * (g ** 2)
         m_hat = m_v / (1.0 - beta1 ** t)
@@ -759,7 +767,7 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
     ]
     bars = ax2.bar(cats, drops, color=["#10b981", "#0ea5e9", "#6366f1", "#8b5cf6"])
     for b, val in zip(bars, drops):
-        ax2.text(b.get_x() + b.get_width() / 2, val + 1.5, f"%{val:.1f}", ha="center", fontsize=8.5, fontweight="bold")
+        ax2.text(b.get_x() + b.get_width() / 2, val + 1.5, f"%{val:.3f}" if val > 99.9 else f"%{val:.1f}", ha="center", fontsize=8.5, fontweight="bold")
     len_diff_pct = (m_hyb["uzunluk_m"] - m_pso["uzunluk_m"]) / m_pso["uzunluk_m"] * 100.0
     ax2.text(0.5, 0.92, f"Rota Uzunluğu: {m_pso['uzunluk_m']:.2f} m -> {m_hyb['uzunluk_m']:.2f} m ({len_diff_pct:+.2f}% — pratikte değişmedi)",
              transform=ax2.transAxes, ha="center", fontsize=7.6, bbox=dict(boxstyle="round,pad=0.25", fc="#f8fafc", ec="#cbd5e1"))

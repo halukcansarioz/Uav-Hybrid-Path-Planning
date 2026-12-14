@@ -14,6 +14,20 @@ import iha_hibrit_rota_planlama as sim
 
 
 class TestHybridUAVPlanner(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        res_dir = os.path.join(ROOT, "results")
+        required = [
+            os.path.join(res_dir, "sim_results.json"),
+            os.path.join(res_dir, "all_optimizers_summary.json"),
+            os.path.join(res_dir, "figures", "fig1_3d_trajectories.png"),
+            os.path.join(res_dir, "figures", "fig2_top_and_altitude.png"),
+            os.path.join(res_dir, "figures", "fig3_curvature_and_smoothness.png"),
+            os.path.join(res_dir, "figures", "fig4_convergence_and_metrics.png"),
+        ]
+        if not all(os.path.isfile(p) for p in required):
+            sim.tum_sonuclari_ve_grafikleri_uret()
+
     def test_bspline_endpoints_preserved(self):
         ctrl = np.linspace(sim.BASLANGIC, sim.HEDEF, 20)
         B0, _, _, _ = sim.bspline_matrisleri_olustur(20, 3, 150)
@@ -143,6 +157,23 @@ class TestHybridUAVPlanner(unittest.TestCase):
             "fig4_convergence_and_metrics.png",
         ):
             self.assertTrue(os.path.isfile(os.path.join(res_dir, "figures", fig_name)))
+
+    def test_cbs_corridor_results_invariants(self):
+        cbs_path = os.path.join(os.path.dirname(ROOT), "CBS", "cbs_corridor_results.json")
+        self.assertTrue(os.path.isfile(cbs_path), f"Missing {cbs_path}")
+        with open(cbs_path, encoding="utf-8") as f:
+            rows = json.load(f)
+        self.assertGreaterEqual(len(rows), 8)
+        by_id = {r["scenario"]: r for r in rows}
+        for r in rows:
+            self.assertFalse(r["has_nan"], f"NaN in CBS scenario {r['scenario']}")
+            self.assertGreater(r["hybrid_length_km"], 0.0)
+            if r["active_obstacles"] > 0:
+                self.assertIsNotNone(r["min_clearance_km"], f"Expected non-null clearance for {r['scenario']}")
+                self.assertGreater(r["min_clearance_km"], 0.0, f"Collision in CBS scenario {r['scenario']}")
+        self.assertIn("dateline_180", by_id)
+        self.assertEqual(by_id["dateline_180"]["active_obstacles"], 0)
+        self.assertIsNone(by_id["dateline_180"]["min_clearance_km"])
 
 
 if __name__ == "__main__":
