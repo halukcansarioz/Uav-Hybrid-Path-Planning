@@ -1050,7 +1050,8 @@
       const prevQ = initCtrl.map(p => [...p]);
       const prevG = Array.from({ length: M }, () => [0, 0, 0]);
       const routeDist = Math.max(20, dist3(initCtrl[0], initCtrl[M - 1]));
-      const obsScale = Math.min(2.5, Math.max(1.0, (routeDist / M) / 18));
+      const obsScale = Math.min(8.0, Math.max(1.0, (routeDist / M) / 12));
+      const obsBuf = marginKm + Math.min(8.0, Math.max(1.5, (routeDist / M) * 0.08));
       const maxObsStep = Math.max(3.5, (routeDist / M) * 0.35);
       const nEvalPts = Math.max(110, Math.min(200, Math.ceil(routeDist / 20)));
       const sw = smoothW * 0.25;
@@ -1065,9 +1066,9 @@
           gs1 = ptsArr[i - 2][1] - 4 * ptsArr[i - 1][1] + 6 * ptsArr[i][1] - 4 * ptsArr[i + 1][1] + ptsArr[i + 2][1];
           gs2 = ptsArr[i - 2][2] - 4 * ptsArr[i - 1][2] + 6 * ptsArr[i][2] - 4 * ptsArr[i + 1][2] + ptsArr[i + 2][2];
         }
-        const gC = obstacleRepulsionGradKm(ptsArr[i], marginKm + 1.5, relevantObstaclesKm);
-        const gL = obstacleRepulsionGradKm([(ptsArr[i - 1][0] + ptsArr[i][0]) * 0.5, (ptsArr[i - 1][1] + ptsArr[i][1]) * 0.5, (ptsArr[i - 1][2] + ptsArr[i][2]) * 0.5], marginKm + 1.5, relevantObstaclesKm);
-        const gR = obstacleRepulsionGradKm([(ptsArr[i][0] + ptsArr[i + 1][0]) * 0.5, (ptsArr[i][1] + ptsArr[i + 1][1]) * 0.5, (ptsArr[i][2] + ptsArr[i + 1][2]) * 0.5], marginKm + 1.5, relevantObstaclesKm);
+        const gC = obstacleRepulsionGradKm(ptsArr[i], obsBuf, relevantObstaclesKm);
+        const gL = obstacleRepulsionGradKm([(ptsArr[i - 1][0] + ptsArr[i][0]) * 0.5, (ptsArr[i - 1][1] + ptsArr[i][1]) * 0.5, (ptsArr[i - 1][2] + ptsArr[i][2]) * 0.5], obsBuf, relevantObstaclesKm);
+        const gR = obstacleRepulsionGradKm([(ptsArr[i][0] + ptsArr[i + 1][0]) * 0.5, (ptsArr[i][1] + ptsArr[i + 1][1]) * 0.5, (ptsArr[i][2] + ptsArr[i + 1][2]) * 0.5], obsBuf, relevantObstaclesKm);
         const gObs = [gC[0] + 0.5 * (gL[0] + gR[0]), gC[1] + 0.5 * (gL[1] + gR[1]), gC[2] + 0.5 * (gL[2] + gR[2])];
         const ox = Math.max(-maxObsStep, Math.min(maxObsStep, obsW * obsScale * gObs[0]));
         const oy = Math.max(-maxObsStep, Math.min(maxObsStep, obsW * obsScale * gObs[1]));
@@ -1196,7 +1197,7 @@
           if (k > maxCurv) maxCurv = k;
         }
       }
-      return { len, minC, maxCurv, maxSlopeDeg };
+      return { len, minC: relevantObstaclesKm.length > 0 ? minC : null, maxCurv, maxSlopeDeg };
     }
 
     // --- LEAFLET HARİTA KURULUMU ---
@@ -1871,11 +1872,13 @@
       const c2Val = clampNumericField("inpC2");
       const dirBias = document.getElementById("selDirBias").value;
 
+      const effWp = routeDist > 900 ? Math.max(wpCount, Math.min(18, Math.ceil(routeDist / 180))) : wpCount;
+      const effCtrl = routeDist > 900 ? Math.max(ctrlCount, Math.min(36, Math.ceil(routeDist / 90))) : ctrlCount;
       const t0P = performance.now();
       const stage1Opts = { randMode, seed: seedVal, c1: c1Val, c2: c2Val, dirBias };
       const resPso = stage1 === "ga"
-        ? runGA(wpCount, nParticles, stage1Iters, marginKm, stage1Opts)
-        : runPSO(wpCount, nParticles, stage1Iters, marginKm, stage1Opts);
+        ? runGA(effWp, nParticles, stage1Iters, marginKm, stage1Opts)
+        : runPSO(effWp, nParticles, stage1Iters, marginKm, stage1Opts);
       const tPsoMs = performance.now() - t0P;
       if (countryFeatures.length && !singleCountryLock) {
         const prevCount = crossedFeatures.length;
@@ -1889,7 +1892,7 @@
       const mPso = computeMetricsKm(psoDense);
 
       const t0H = performance.now();
-      const resHyb = runGradientBSpline(samplePolyline(resPso.wps, ctrlCount), smoothW, marginKm, 1.8, gradIters, stage2);
+      const resHyb = runGradientBSpline(samplePolyline(resPso.wps, effCtrl), smoothW, marginKm, 1.8, gradIters, stage2);
       const tHybMs = tPsoMs + (performance.now() - t0H);
       const mHyb = computeMetricsKm(resHyb.pts);
 
