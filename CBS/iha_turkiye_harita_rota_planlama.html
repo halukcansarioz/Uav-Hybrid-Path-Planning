@@ -1892,9 +1892,17 @@
       const mPso = computeMetricsKm(psoDense);
 
       const t0H = performance.now();
-      const resHyb = runGradientBSpline(samplePolyline(resPso.wps, effCtrl), smoothW, marginKm, 1.8, gradIters, stage2);
+      let resHyb = runGradientBSpline(samplePolyline(resPso.wps, effCtrl), smoothW, marginKm, 1.8, gradIters, stage2);
+      let mHyb = computeMetricsKm(resHyb.pts);
+      for (let esc = 1; mHyb.minC !== null && mHyb.minC < marginKm && esc <= 3; esc++) {
+        const cand = runGradientBSpline(samplePolyline(resPso.wps, effCtrl), smoothW, marginKm + esc * 1.2, 1.8 * (1 + esc * 1.5), gradIters + 20, stage2);
+        const mCand = computeMetricsKm(cand.pts);
+        if (mCand.minC !== null && mCand.minC > mHyb.minC) {
+          resHyb = cand;
+          mHyb = mCand;
+        }
+      }
       const tHybMs = tPsoMs + (performance.now() - t0H);
-      const mHyb = computeMetricsKm(resHyb.pts);
 
       const dMinLat = Math.min(startPt.lat, goalPt.lat) - 0.8;
       const dMaxLat = Math.max(startPt.lat, goalPt.lat) + 0.8;

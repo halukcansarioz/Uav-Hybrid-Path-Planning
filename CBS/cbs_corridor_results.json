@@ -2,9 +2,11 @@
   {
     "scenario": "kocaeli_ankara",
     "active_obstacles": 28,
-    "hybrid_length_km": 281.02,
-    "min_clearance_km": 4.76,
-    "max_curvature": 0.0195,
+    "hybrid_length_km": 282.99,
+    "min_clearance_km": 4.8,
+    "endpoint_min_clearance_km": 4.8,
+    "safety_6km_met": false,
+    "max_curvature": 0.0225,
     "max_slope_deg": 0.19,
     "has_nan": false
   },
@@ -13,6 +15,8 @@
     "active_obstacles": 12,
     "hybrid_length_km": 106.48,
     "min_clearance_km": 7.38,
+    "endpoint_min_clearance_km": 8.68,
+    "safety_6km_met": true,
     "max_curvature": 0.0685,
     "max_slope_deg": 1.28,
     "has_nan": false
@@ -22,6 +26,8 @@
     "active_obstacles": 17,
     "hybrid_length_km": 242.32,
     "min_clearance_km": 4.79,
+    "endpoint_min_clearance_km": 4.79,
+    "safety_6km_met": false,
     "max_curvature": 0.023,
     "max_slope_deg": 0.03,
     "has_nan": false
@@ -31,6 +37,8 @@
     "active_obstacles": 18,
     "hybrid_length_km": 368.27,
     "min_clearance_km": 5.5,
+    "endpoint_min_clearance_km": 5.5,
+    "safety_6km_met": false,
     "max_curvature": 0.0095,
     "max_slope_deg": 0.29,
     "has_nan": false
@@ -40,6 +48,8 @@
     "active_obstacles": 9,
     "hybrid_length_km": 179.77,
     "min_clearance_km": 6.36,
+    "endpoint_min_clearance_km": 10.32,
+    "safety_6km_met": true,
     "max_curvature": 0.0446,
     "max_slope_deg": 0.64,
     "has_nan": false
@@ -49,6 +59,8 @@
     "active_obstacles": 17,
     "hybrid_length_km": 24.95,
     "min_clearance_km": 15.88,
+    "endpoint_min_clearance_km": 15.88,
+    "safety_6km_met": true,
     "max_curvature": 0,
     "max_slope_deg": 0.23,
     "has_nan": false
@@ -56,9 +68,11 @@
   {
     "scenario": "long_2500km",
     "active_obstacles": 120,
-    "hybrid_length_km": 2499.11,
-    "min_clearance_km": 5.65,
-    "max_curvature": 0.0008,
+    "hybrid_length_km": 2499.29,
+    "min_clearance_km": 7.65,
+    "endpoint_min_clearance_km": 12.38,
+    "safety_6km_met": true,
+    "max_curvature": 0.0009,
     "max_slope_deg": 0.04,
     "has_nan": false
   },
@@ -67,6 +81,8 @@
     "active_obstacles": 0,
     "hybrid_length_km": 719.93,
     "min_clearance_km": null,
+    "endpoint_min_clearance_km": null,
+    "safety_6km_met": null,
     "max_curvature": 0,
     "max_slope_deg": 0.02,
     "has_nan": false
