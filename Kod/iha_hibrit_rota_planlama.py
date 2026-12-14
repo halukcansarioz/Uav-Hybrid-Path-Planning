@@ -835,7 +835,7 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
     # Şekil 4: Yakınsama (Çift Ölçek) ve İyileşme Oranları
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 4.3), dpi=220)
     l1 = ax1.plot(range(len(hist_pso)), hist_pso, color="#f59e0b", lw=2.0, label="Aşama 1: PSO Maliyeti (Sol Eksen)")
-    ax1.set_xlabel("İterasyon"); ax1.set_ylabel("PSO Amaç Fonksiyonu", color="#b45309")
+    ax1.set_xlabel("İterasyon (Aşama 1: PSO | Aşama 2: L-BFGS-B)"); ax1.set_ylabel("PSO Amaç Fonksiyonu", color="#b45309")
     ax1.tick_params(axis="y", labelcolor="#b45309")
     ax1_r = ax1.twinx()
     l2 = ax1_r.plot(range(len(hist_pso), len(hist_pso) + len(hist_hyb)), hist_hyb, color="#10b981", lw=2.2, label="Aşama 2: L-BFGS-B Maliyeti (Sağ Eksen)")
@@ -869,6 +869,7 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
 
 
 def main():
+    """Hızlı konsol karşılaştırması yapar (dosya üretmez; results/ için experiments/run_all.py kullanın)."""
     sonuclar = tum_yontemleri_karsilastir()
     print("\n--- 3B İHA ROTA PLANLAMA: TÜM YÖNTEMLERİN KARŞILAŞTIRMASI ---")
     for ad, m in sonuclar.items():

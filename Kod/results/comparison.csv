@@ -1,4 +1,4 @@
 method,uzunluk_m,min_aciklik_m,min_aciklik_10k_m,guvenlik_3m_saglandi,maks_donus_deg,maks_egrilik,acc_rms_param,jerk_kare_ort_param,sure_s
-Sadece Gradyan (L-BFGS-B),151.07,-0.7,-0.697,False,6.08,0.2028,1063.27,96717902.9,0.122
-Sadece PSO,150.91,3.02,3.016,True,41.25,0.2928,1089.98,9677958026.4,2.45
-Hibrit (PSO + L-BFGS-B),150.93,3.33,3.3188,True,1.18,0.0234,271.05,524231.6,2.572
+Sadece Gradyan (L-BFGS-B),151.07,-0.7,-0.697,False,6.08,0.2028,1063.27,96717902.9,0.118
+Sadece PSO,150.91,3.02,3.016,True,41.25,0.2928,1089.98,9677958026.4,2.396
+Hibrit (PSO + L-BFGS-B),150.93,3.33,3.3188,True,1.18,0.0234,271.05,524231.6,2.522
