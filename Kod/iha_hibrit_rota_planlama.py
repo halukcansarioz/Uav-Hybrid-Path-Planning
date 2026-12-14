@@ -608,7 +608,7 @@ def metrik_hesapla(noktalar, V=None, A=None, J=None, ham_waypointler=None):
 
 def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None):
     """Tekil yöntemler ile PSO/GA + (L-BFGS-B, Armijo GD, Nesterov, Adam) hibritlerini adil ağırlıklarla (w=28.0) kıyaslar."""
-    np.random.seed(42)
+    np.random.seed(_DEFAULT_SEED)
     n_ctrl = 20
     B_10k, _, _, _ = bspline_matrisleri_olustur(n_ctrl, derece=3, n_ornek=10000)
     sonuclar = {}
@@ -641,7 +641,7 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None):
         "sure_s": round(t_pso, 3),
     }
 
-    np.random.seed(42)
+    np.random.seed(_DEFAULT_SEED)
     wps_ga, _, t_ga = ga_calistir(n_wp=6, n_birey=60, n_nesil=120)
     P_ga = cokgen_ornekle(wps_ga, n_ornek=150)
     kabul_ga = guvenlik_kabul_kontrolu(wps_ga, bspline=False)
@@ -705,13 +705,13 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
     fig_dir = os.path.join(results_dir, "figures")
     os.makedirs(fig_dir, exist_ok=True)
 
-    np.random.seed(42)
+    np.random.seed(_DEFAULT_SEED)
     n_ctrl = 20
     duz_ctrl = np.linspace(BASLANGIC, HEDEF, n_ctrl)
     _, P_pg, V_pg, A_pg, J_pg, hist_pg, t_pg = gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs")
     m_pg = metrik_hesapla(P_pg, V_pg, A_pg, J_pg)
 
-    np.random.seed(42)
+    np.random.seed(_DEFAULT_SEED)
     wps_pso, hist_pso, t_pso = pso_calistir(n_wp=6, n_parcacik=60, n_iter=120)
     P_pso = cokgen_ornekle(wps_pso, n_ornek=150)
     m_pso = metrik_hesapla(P_pso, ham_waypointler=wps_pso)
