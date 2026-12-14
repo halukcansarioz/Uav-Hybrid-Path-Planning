@@ -10,6 +10,7 @@ Gereksinimler: numpy, scipy (B-spline ve standart L-BFGS-B çözücüsü için),
 Çalıştırma: python3 iha_hibrit_rota_planlama.py
 """
 
+from functools import lru_cache
 import json
 import os
 import time
@@ -498,30 +499,43 @@ def gradyan_bspline_optimize_et(
 
 
 
+@lru_cache(maxsize=8)
+def _bspline_yogun_matris(n_ctrl: int, n_yogun: int = 10000):
+    B_yogun, _, _, _ = bspline_matrisleri_olustur(n_ctrl, derece=3, n_ornek=n_yogun)
+    return B_yogun
+
+
 def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLIK_PAYI, n_yogun=10000, adaptif_alt_bolum=8):
     """Optimizasyon sonrası zorunlu güvenlik kabul kapısı ve adaptif segment-tabanlı çarpışma kontrolü.
 
     10.000 yoğun nokta üzerinde minimum engel açıklığını hesaplar; güvenlik sınırına yakın
-    (d < guvenlik_payi + 1.0 m) tüm kritik eğri/çokgen segmentlerini alt-örnekleyerek
+    (d < guvenlik_payi + 1.0 m) tüm kritik eğri/çokgen segmentlerini vektörel alt-örnekleyerek
     (adaptif rafinasyon) ara noktalardaki olası ihlalleri de denetler.
     """
     if bspline:
-        n_ctrl = len(noktalar_veya_Q)
-        B_yogun, _, _, _ = bspline_matrisleri_olustur(n_ctrl, derece=3, n_ornek=n_yogun)
+        B_yogun = _bspline_yogun_matris(len(noktalar_veya_Q), n_yogun)
         P = B_yogun @ noktalar_veya_Q
     else:
         P = cokgen_ornekle(noktalar_veya_Q, n_ornek=n_yogun)
+
+    if not ENGELLER:
+        return {
+            "min_aciklik_m": None,
+            "carpisma_yok": True,
+            "guvenlik_3m_saglandi": True,
+            "kabul_edildi": True,
+            "degerlendirilen_nokta": int(len(P)),
+        }
 
     d_yogun = engel_mesafesi_3b(P)
     min_c = float(np.min(d_yogun))
     toplam_nokta = int(len(P))
 
-    # Kritik segmentlerde adaptif alt-örnekleme (segment-tabanlı ek kontrol)
+    # Kritik segmentlerde vektörel adaptif alt-örnekleme (segment-tabanlı ek kontrol)
     kritik_mask = np.minimum(d_yogun[:-1], d_yogun[1:]) < (guvenlik_payi + 1.0)
     kritik_idx = np.where(kritik_mask)[0]
     if len(kritik_idx) > 0:
-        u_grid = np.linspace(0.0, 1.0, n_yogun)
-        alt_noktalar = []
+        alphas = np.linspace(0.0, 1.0, adaptif_alt_bolum + 2)[1:-1]
         if bspline:
             n_ctrl = len(noktalar_veya_Q)
             derece = 3
@@ -531,27 +545,19 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
                 np.linspace(0.0, 1.0, n_ic + 2)[1:-1],
                 np.ones(derece + 1),
             ])
-            from scipy.interpolate import BSpline as _BSpline
-            for idx in kritik_idx:
-                u_alt = np.linspace(u_grid[idx], u_grid[idx + 1], adaptif_alt_bolum + 2)[1:-1]
-                for uv in u_alt:
-                    basis = np.array([
-                        _BSpline.basis_element(dugumler[j : j + derece + 2], extrapolate=False)(uv)
-                        for j in range(n_ctrl)
-                    ])
-                    basis = np.nan_to_num(basis, nan=0.0)
-                    alt_noktalar.append(basis @ noktalar_veya_Q)
+            u_grid = np.linspace(0.0, 1.0, n_yogun)
+            u0 = u_grid[kritik_idx][:, None]
+            u1 = u_grid[kritik_idx + 1][:, None]
+            u_all = (u0 + (u1 - u0) * alphas[None, :]).ravel()
+            P_alt = BSpline(dugumler, noktalar_veya_Q, derece)(u_all)
         else:
-            for idx in kritik_idx:
-                alphas = np.linspace(0.0, 1.0, adaptif_alt_bolum + 2)[1:-1]
-                for al in alphas:
-                    alt_noktalar.append((1.0 - al) * P[idx] + al * P[idx + 1])
+            p0 = P[kritik_idx][:, None, :]
+            p1 = P[kritik_idx + 1][:, None, :]
+            P_alt = ((1.0 - alphas[None, :, None]) * p0 + alphas[None, :, None] * p1).reshape(-1, 3)
 
-        if alt_noktalar:
-            P_alt = np.asarray(alt_noktalar, dtype=float)
-            min_alt = float(np.min(engel_mesafesi_3b(P_alt)))
-            min_c = min(min_c, min_alt)
-            toplam_nokta += int(len(P_alt))
+        min_alt = float(np.min(engel_mesafesi_3b(P_alt)))
+        min_c = min(min_c, min_alt)
+        toplam_nokta += int(len(P_alt))
 
     return {
         "min_aciklik_m": round(min_c, 4),
@@ -606,15 +612,17 @@ def metrik_hesapla(noktalar, V=None, A=None, J=None, ham_waypointler=None):
     }
 
 
-def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None):
+def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, grad_sonuc=None, hibrit_sonuc=None):
     """Tekil yöntemler ile PSO/GA + (L-BFGS-B, Armijo GD, Nesterov, Adam) hibritlerini adil ağırlıklarla (w=28.0) kıyaslar."""
     np.random.seed(_DEFAULT_SEED)
     n_ctrl = 20
-    B_10k, _, _, _ = bspline_matrisleri_olustur(n_ctrl, derece=3, n_ornek=10000)
     sonuclar = {}
 
-    duz_ctrl = np.linspace(BASLANGIC, HEDEF, n_ctrl)
-    Q_pg, P_pg, V_pg, A_pg, J_pg, _, t_pg = gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs")
+    if grad_sonuc is None:
+        duz_ctrl = np.linspace(BASLANGIC, HEDEF, n_ctrl)
+        Q_pg, P_pg, V_pg, A_pg, J_pg, _, t_pg = gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs")
+    else:
+        Q_pg, P_pg, V_pg, A_pg, J_pg, t_pg = grad_sonuc
     kabul_pg = guvenlik_kabul_kontrolu(Q_pg, bspline=True)
     m10k_pg = kabul_pg["min_aciklik_m"]
     sonuclar["Sadece Gradyan (L-BFGS-B)"] = {
@@ -661,7 +669,10 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None):
         ("Hibrit (PSO + Adam)", "adam"),
         ("Hibrit (PSO + L-BFGS-B)", "lbfgs"),
     ]:
-        Q_h, P_h, V_h, A_h, J_h, _, t_h = gradyan_bspline_optimize_et(pso_ctrl, engel_agirlik=28.0, yontem=kod)
+        if kod == "lbfgs" and hibrit_sonuc is not None:
+            Q_h, P_h, V_h, A_h, J_h, t_h = hibrit_sonuc
+        else:
+            Q_h, P_h, V_h, A_h, J_h, _, t_h = gradyan_bspline_optimize_et(pso_ctrl, engel_agirlik=28.0, yontem=kod)
         kabul_h = guvenlik_kabul_kontrolu(Q_h, bspline=True)
         m10k_h = kabul_h["min_aciklik_m"]
         sonuclar[ad] = {
@@ -708,7 +719,7 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
     np.random.seed(_DEFAULT_SEED)
     n_ctrl = 20
     duz_ctrl = np.linspace(BASLANGIC, HEDEF, n_ctrl)
-    _, P_pg, V_pg, A_pg, J_pg, hist_pg, t_pg = gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs")
+    Q_pg, P_pg, V_pg, A_pg, J_pg, hist_pg, t_pg = gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs")
     m_pg = metrik_hesapla(P_pg, V_pg, A_pg, J_pg)
 
     np.random.seed(_DEFAULT_SEED)
@@ -719,7 +730,6 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
     pso_ctrl = cokgen_ornekle(wps_pso, n_ornek=n_ctrl)
     Q_hyb, P_hyb, V_hyb, A_hyb, J_hyb, hist_hyb, t_hyb_grad = gradyan_bspline_optimize_et(pso_ctrl, engel_agirlik=28.0, yontem="lbfgs")
     m_hyb = metrik_hesapla(P_hyb, V_hyb, A_hyb, J_hyb)
-    B_10k, _, _, _ = bspline_matrisleri_olustur(n_ctrl, derece=3, n_ornek=10000)
     kabul_hyb = guvenlik_kabul_kontrolu(Q_hyb, bspline=True)
     min_hyb_10k = kabul_hyb["min_aciklik_m"]
 
@@ -751,21 +761,24 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
         json.dump(sim_json, f, ensure_ascii=False, indent=2)
 
     # Ana 3 yöntem için comparison.csv şemasını all_optimizers_comparison.csv ile birebir hizala
-    m10k_pg_main = guvenlik_kabul_kontrolu(
-        gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs")[0], bspline=True
-    )["min_aciklik_m"]
+    m10k_pg_main = guvenlik_kabul_kontrolu(Q_pg, bspline=True)["min_aciklik_m"]
     m10k_pso_main = guvenlik_kabul_kontrolu(wps_pso, bspline=False)["min_aciklik_m"]
     with open(os.path.join(results_dir, "comparison.csv"), "w", encoding="utf-8") as f:
-        f.write("method,uzunluk_m,min_aciklik_m,min_aciklik_10k_m,guvenlik_3m_saglandi,maks_donus_deg,maks_egrilik,acc_rms_param,jerk_kare_ort_param,sure_s\n")
-        for label, d, m10k in [
-            ("Sadece Gradyan (L-BFGS-B)", sim_json["pure_gradient"], m10k_pg_main),
-            ("Sadece PSO", sim_json["pure_pso"], m10k_pso_main),
-            ("Hibrit (PSO + L-BFGS-B)", sim_json["hybrid_pso_grad"], min_hyb_10k),
+        f.write("method,uzunluk_m,min_aciklik_m,min_aciklik_10k_m,guvenlik_3m_saglandi,maks_donus_deg,maks_egrilik,acc_rms_param,jerk_kare_ort_param,egri_tipi,sure_s\n")
+        for label, d, m10k, etip in [
+            ("Sadece Gradyan (L-BFGS-B)", sim_json["pure_gradient"], m10k_pg_main, "bspline_c2"),
+            ("Sadece PSO", sim_json["pure_pso"], m10k_pso_main, "discrete_proxy (parcali_dogrusal)"),
+            ("Hibrit (PSO + L-BFGS-B)", sim_json["hybrid_pso_grad"], min_hyb_10k, "bspline_c2"),
         ]:
             ok3 = bool(m10k >= GUVENLIK_PAYI)
-            f.write(f"{label},{d['length_m']},{d['min_clearance_m']},{m10k},{ok3},{d['max_turn_deg']},{d['max_curvature']},{d['acc_rms_param']},{d['jerk_kare_ort_param']},{d['time_s']}\n")
+            f.write(f"{label},{d['length_m']},{d['min_clearance_m']},{m10k},{ok3},{d['max_turn_deg']},{d['max_curvature']},{d['acc_rms_param']},{d['jerk_kare_ort_param']},{etip},{d['time_s']}\n")
 
-    tum_yontemleri_karsilastir(results_dir, pso_sonuc=(wps_pso, t_pso))
+    tum_yontemleri_karsilastir(
+        results_dir,
+        pso_sonuc=(wps_pso, t_pso),
+        grad_sonuc=(Q_pg, P_pg, V_pg, A_pg, J_pg, t_pg),
+        hibrit_sonuc=(Q_hyb, P_hyb, V_hyb, A_hyb, J_hyb, t_hyb_grad),
+    )
 
     # Şekil 1: 3B Rotalar
     fig = plt.figure(figsize=(8.2, 6.2), dpi=220)

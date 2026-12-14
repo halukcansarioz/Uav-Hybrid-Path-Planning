@@ -27,7 +27,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
             os.path.join(res_dir, "figures", "fig4_convergence_and_metrics.png"),
         ]
         if not all(os.path.isfile(p) for p in required):
-            sim.tum_sonuclari_ve_grafikleri_uret()
+            sim.tum_sonuclari_ve_grafikleri_uret(res_dir)
 
     def test_bspline_endpoints_preserved(self):
         ctrl = np.linspace(sim.BASLANGIC, sim.HEDEF, 20)
@@ -218,7 +218,9 @@ class TestHybridUAVPlanner(unittest.TestCase):
             self.assertTrue(np.isfinite(float(row["min_aciklik_10k_m"])))
             self.assertTrue(np.isfinite(float(row["jerk_kare_ort_param"])))
             self.assertIn(row["guvenlik_3m_saglandi"], ("True", "False"))
-        self.assertEqual(float(comp_by_m["Sadece PSO"]["sure_s"]), all_data["Sadece PSO"]["sure_s"])
+        for m_name in ("Sadece Gradyan (L-BFGS-B)", "Sadece PSO", "Hibrit (PSO + L-BFGS-B)"):
+            self.assertEqual(float(comp_by_m[m_name]["sure_s"]), all_data[m_name]["sure_s"])
+            self.assertEqual(comp_by_m[m_name]["egri_tipi"], all_data[m_name]["egri_tipi"])
 
         with open(os.path.join(res_dir, "all_optimizers_comparison.csv"), encoding="utf-8") as f:
             all_rows = list(csv.DictReader(f))
