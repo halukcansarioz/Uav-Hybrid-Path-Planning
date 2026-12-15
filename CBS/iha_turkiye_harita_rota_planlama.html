@@ -2588,7 +2588,13 @@
 
     // Tam Ekran Harita / Panel Gizleme
     function isBrowserFullscreen() {
-      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+      return !!(
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement ||
+        document.msFullscreenElement ||
+        (window.innerHeight >= window.screen.height - 2 && window.innerWidth >= window.screen.width - 2)
+      );
     }
     function updateFullscreenButton() {
       const btn = document.getElementById("btnFullscreenMap");
@@ -2610,7 +2616,8 @@
       document.getElementById("mainSidebar").classList.toggle("hidden", on);
       document.getElementById("mapLegend").classList.toggle("hidden", on);
       document.getElementById("restoreControls").classList.toggle("hidden", !on);
-      updateFullscreenButton();
+      window.addEventListener("resize", updateFullscreenButton);
+    updateFullscreenButton();
       setTimeout(() => {
         map.invalidateSize();
         projDirty = true;
