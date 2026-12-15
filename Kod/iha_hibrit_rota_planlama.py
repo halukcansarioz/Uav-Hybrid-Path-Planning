@@ -731,7 +731,11 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, 
         "guvenlik_3m_saglandi": bool(m10k_pg >= GUVENLIK_PAYI),
         "egri_tipi": "bspline_c2",
         "sure_s": round(t_pg, 3),
-        "lbfgs_meta": getattr(gradyan_bspline_optimize_et, "son_lbfgs_durum", None),
+        "lbfgs_meta": (
+            getattr(gradyan_bspline_optimize_et, "_cached_pg_lbfgs_meta", None)
+            if grad_sonuc is not None
+            else getattr(gradyan_bspline_optimize_et, "son_lbfgs_durum", None)
+        ),
     }
 
     if pso_sonuc is None:
@@ -829,6 +833,8 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
     n_ctrl = 20
     duz_ctrl = np.linspace(BASLANGIC, HEDEF, n_ctrl)
     Q_pg, P_pg, V_pg, A_pg, J_pg, hist_pg, t_pg = gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs")
+    _pg_lbfgs_meta = getattr(gradyan_bspline_optimize_et, "son_lbfgs_durum", None)
+    gradyan_bspline_optimize_et._cached_pg_lbfgs_meta = _pg_lbfgs_meta
     m_pg = metrik_hesapla(P_pg, V_pg, A_pg, J_pg)
 
     np.random.seed(_DEFAULT_SEED)
@@ -838,6 +844,8 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
 
     pso_ctrl = cokgen_ornekle(wps_pso, n_ornek=n_ctrl)
     Q_hyb, P_hyb, V_hyb, A_hyb, J_hyb, hist_hyb, t_hyb_grad = gradyan_bspline_optimize_et(pso_ctrl, engel_agirlik=28.0, yontem="lbfgs")
+    _hyb_lbfgs_meta = getattr(gradyan_bspline_optimize_et, "son_lbfgs_durum", None)
+    gradyan_bspline_optimize_et._cached_hyb_lbfgs_meta = _hyb_lbfgs_meta
     m_hyb = metrik_hesapla(P_hyb, V_hyb, A_hyb, J_hyb)
     kabul_hyb = guvenlik_kabul_kontrolu(Q_hyb, bspline=True)
     min_hyb_10k = kabul_hyb["min_aciklik_m"]
@@ -848,6 +856,7 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
             "max_turn_deg": m_pg["maks_donus_deg"], "max_curvature": m_pg["maks_egrilik"],
             "mean_curvature": m_pg["ort_egrilik"], "acc_rms_param": m_pg["acc_rms"],
             "jerk_kare_ort_param": m_pg["jerk_kare_ort"], "time_s": round(t_pg, 3),
+            "lbfgs_meta": _pg_lbfgs_meta,
         },
         "pure_pso": {
             "length_m": m_pso["uzunluk_m"], "min_clearance_m": m_pso["min_aciklik_m"],
@@ -864,6 +873,7 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
             "safety_3m_accepted": kabul_hyb["kabul_edildi"],
             "jerk_kare_ort_param": m_hyb["jerk_kare_ort"], "time_s": round(t_pso + t_hyb_grad, 3),
             "grad_time_s": round(t_hyb_grad, 3),
+            "lbfgs_meta": _hyb_lbfgs_meta,
         },
     }
     with open(os.path.join(results_dir, "sim_results.json"), "w", encoding="utf-8") as f:

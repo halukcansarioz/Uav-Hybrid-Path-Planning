@@ -7,7 +7,14 @@
     "mean_curvature": 0.0502,
     "acc_rms_param": 1075.33,
     "jerk_kare_ort_param": 98610000.8,
-    "time_s": 0.201
+    "time_s": 0.17,
+    "lbfgs_meta": {
+      "success": true,
+      "status": 0,
+      "nit": 196,
+      "fun": 61508.887466,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH"
+    }
   },
   "pure_pso": {
     "length_m": 150.91,
@@ -17,7 +24,7 @@
     "mean_curvature": 0.0148,
     "acc_rms_param": 1089.98,
     "jerk_kare_ort_param": 9677958026.4,
-    "time_s": 2.434
+    "time_s": 2.181
   },
   "hybrid_pso_grad": {
     "length_m": 151.26,
@@ -30,7 +37,14 @@
     "min_clearance_10000_m": 3.3276,
     "safety_3m_accepted": true,
     "jerk_kare_ort_param": 287239.6,
-    "time_s": 3.515,
-    "grad_time_s": 1.081
+    "time_s": 3.19,
+    "grad_time_s": 1.009,
+    "lbfgs_meta": {
+      "success": true,
+      "status": 0,
+      "nit": 1168,
+      "fun": 1267.802925,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH"
+    }
   }
 }
