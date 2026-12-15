@@ -10,7 +10,14 @@
     "min_aciklik_10k_m": -0.697,
     "guvenlik_3m_saglandi": false,
     "egri_tipi": "bspline_c2",
-    "sure_s": 0.128
+    "sure_s": 0.126,
+    "lbfgs_meta": {
+      "success": false,
+      "status": 1,
+      "nit": 130,
+      "fun": 1405.821643,
+      "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT"
+    }
   },
   "Sadece PSO": {
     "uzunluk_m": 150.91,
@@ -23,7 +30,7 @@
     "min_aciklik_10k_m": 3.016,
     "guvenlik_3m_saglandi": true,
     "egri_tipi": "discrete_proxy (parcali_dogrusal)",
-    "sure_s": 2.554
+    "sure_s": 2.618
   },
   "Sadece GA (Genetik Alg.)": {
     "uzunluk_m": 150.14,
@@ -36,7 +43,7 @@
     "min_aciklik_10k_m": 3.0878,
     "guvenlik_3m_saglandi": true,
     "egri_tipi": "discrete_proxy (parcali_dogrusal)",
-    "sure_s": 2.766
+    "sure_s": 2.739
   },
   "Hibrit (PSO + Armijo GD)": {
     "uzunluk_m": 149.05,
@@ -49,7 +56,7 @@
     "min_aciklik_10k_m": 2.2057,
     "guvenlik_3m_saglandi": false,
     "egri_tipi": "bspline_c2",
-    "sure_s": 3.438
+    "sure_s": 3.525
   },
   "Hibrit (PSO + Nesterov)": {
     "uzunluk_m": 149.17,
@@ -62,7 +69,7 @@
     "min_aciklik_10k_m": 2.4463,
     "guvenlik_3m_saglandi": false,
     "egri_tipi": "bspline_c2",
-    "sure_s": 2.669
+    "sure_s": 2.739
   },
   "Hibrit (PSO + Adam)": {
     "uzunluk_m": 150.36,
@@ -75,7 +82,7 @@
     "min_aciklik_10k_m": 3.0299,
     "guvenlik_3m_saglandi": true,
     "egri_tipi": "bspline_c2",
-    "sure_s": 2.619
+    "sure_s": 2.679
   },
   "Hibrit (PSO + L-BFGS-B)": {
     "uzunluk_m": 150.93,
@@ -88,7 +95,8 @@
     "min_aciklik_10k_m": 3.3188,
     "guvenlik_3m_saglandi": true,
     "egri_tipi": "bspline_c2",
-    "sure_s": 2.685
+    "sure_s": 2.752,
+    "lbfgs_meta": null
   },
   "Hibrit (GA + L-BFGS-B)": {
     "uzunluk_m": 150.33,
@@ -101,6 +109,13 @@
     "min_aciklik_10k_m": 2.9933,
     "guvenlik_3m_saglandi": false,
     "egri_tipi": "bspline_c2",
-    "sure_s": 2.893
+    "sure_s": 2.869,
+    "lbfgs_meta": {
+      "success": false,
+      "status": 1,
+      "nit": 130,
+      "fun": 1453.77076,
+      "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT"
+    }
   }
 }

@@ -731,6 +731,7 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, 
         "guvenlik_3m_saglandi": bool(m10k_pg >= GUVENLIK_PAYI),
         "egri_tipi": "bspline_c2",
         "sure_s": round(t_pg, 3),
+        "lbfgs_meta": getattr(gradyan_bspline_optimize_et, "son_lbfgs_durum", None),
     }
 
     if pso_sonuc is None:
@@ -775,13 +776,16 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, 
             Q_h, P_h, V_h, A_h, J_h, _, t_h = gradyan_bspline_optimize_et(pso_ctrl, engel_agirlik=28.0, yontem=kod)
         kabul_h = guvenlik_kabul_kontrolu(Q_h, bspline=True)
         m10k_h = kabul_h["min_aciklik_m"]
-        sonuclar[ad] = {
+        entry_h = {
             **metrik_hesapla(P_h, V_h, A_h, J_h),
             "min_aciklik_10k_m": round(m10k_h, 4),
             "guvenlik_3m_saglandi": bool(m10k_h >= GUVENLIK_PAYI),
             "egri_tipi": "bspline_c2",
             "sure_s": round(t_pso + t_h, 3),
         }
+        if kod == "lbfgs":
+            entry_h["lbfgs_meta"] = getattr(gradyan_bspline_optimize_et, "son_lbfgs_durum", None)
+        sonuclar[ad] = entry_h
 
     ga_ctrl = cokgen_ornekle(wps_ga, n_ornek=n_ctrl)
     Q_gah, P_gah, V_gah, A_gah, J_gah, _, t_gah = gradyan_bspline_optimize_et(ga_ctrl, engel_agirlik=28.0, yontem="lbfgs")
@@ -793,6 +797,7 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, 
         "guvenlik_3m_saglandi": bool(m10k_gah >= GUVENLIK_PAYI),
         "egri_tipi": "bspline_c2",
         "sure_s": round(t_ga + t_gah, 3),
+        "lbfgs_meta": getattr(gradyan_bspline_optimize_et, "son_lbfgs_durum", None),
     }
 
     if cikti_dizini:

@@ -68,7 +68,7 @@ python -m unittest discover -s Kod/tests -p "test_*.py" -v
 
 * **Zorunlu Güvenlik Kabul Kapısı (`guvenlik_kabul_kontrolu`):** Optimizasyon sonrasında 10.000 nokta ve kritik segmentlerde adaptif alt-örnekleme uygulanır; yalnızca `min_aciklik >= 3,0 m` koşulunu sağlayan rotalar (`PSO + L-BFGS-B` `3,3188 m`, `PSO + Adam` `3,0299 m`) kabul edilir, altındaki hibritler (`Armijo GD`, `Nesterov`, `GA + L-BFGS-B`) başarısız işaretlenir.
 
-* **Algoritma Notu:** Ana hibrit akış (`yontem="lbfgs"`) standart **SciPy `L-BFGS-B`** çözücüsünü kullanır. Kodda ayrıca eğitim/test karşılaştırması için tanımlı `lbfgs_b_sifirdan()` (kutu projeksiyonlu L-BFGS benzeri özel çözücü) yer alır.
+* **Algoritma ve Yakınsama Politikası:** Ana hibrit akış (`yontem="lbfgs"`) sabit iterasyon bütçeli (`maxiter=130, ftol=1e-9, gtol=1e-5`) **SciPy `L-BFGS-B`** çözücüsünü kullanır. Olağandışı çözücü hataları (`status not in (0, 1)` veya `NaN`) her zaman `RuntimeError` fırlatır; `maxiter=130` sınırında durma (`status=1`) ise `lbfgs_meta` (`nit`, `status`, `success`, `message`) alanıyla JSON çıktısına kaydedilir ve katı yakınsama gerektiğinde `zorunlu_yakinsama=True` parametresiyle zorunlu tutulabilir. Kodda ayrıca eğitim/test karşılaştırması için tanımlı `lbfgs_b_sifirdan()` yer alır.
 
 ### Çoklu Tohum (Monte Carlo) Deney Sonuçları (`30 Farklı Seed: 0–29`)
 
