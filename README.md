@@ -82,6 +82,8 @@ Tekil başlangıç değerine bağlı yanlılığı ortadan kaldırmak için `Kod
 
 \* *Eşit Hesaplama Bütçesi ve Yakınsama Notu (`n = 30`):* Eşit tek-deneme bütçesinde (`n_parcacik=60`) ilk deneme başarısı **Hibrit (`17/30`, `%56,67`)** ve **Sadece PSO (`10/30`, `%33,33`)** şeklindedir. Eşit 4-deneme kurtarma bütçesinde (`60–120` parçacık) **Hibrit + Kurtarma `30/30` (`%100,00`)** başarıya ve **`28/30` (`%93,33`)** L-BFGS-B tam yakınsamasına ulaşırken (`6,5281 ± 4,3767 s`), **Sadece PSO + Kurtarma `24/30` (`%80,00`)** oranında kalmış ve daha uzun sürmüştür (`7,8857 ± 5,4406 s`); `n = 30` sınırlı bir simülasyon örneklemidir.
 
+> **Simülasyon Sınırı:** Bu çalışmadaki tüm metrikler ve `%100,00 (30/30)` başarı oranı, rüzgar bozuntusu, sensör/GPS gürültüsü, dinamik engeller ve fiziksel donanım uçuş testlerini içermeyen **idealize edilmiş 3B küresel engel bilgisayar simülasyonuna** aittir; gerçek uçuş başarısı olarak yorumlanmamalıdır.
+
 ## Proje Dosyaları ve Bağlantılar
 
 - **Rapor:** [`Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf`](Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf) · [`DOCX`](Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx)
