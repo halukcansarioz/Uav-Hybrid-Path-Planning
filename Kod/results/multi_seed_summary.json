@@ -1,0 +1,58 @@
+{
+  "n_seeds": 30,
+  "pso": {
+    "pass_rate_pct": 33.33,
+    "length_m": {
+      "mean": 229.5033,
+      "std": 86.4381,
+      "min": 151.81,
+      "max": 393.7
+    },
+    "min_clearance_m": {
+      "mean": 2.4328,
+      "std": 0.917,
+      "min": -1.0846,
+      "max": 3.0657
+    },
+    "time_s": {
+      "mean": 2.5808,
+      "std": 0.0741,
+      "min": 2.3749,
+      "max": 2.6715
+    }
+  },
+  "hybrid_with_fallback": {
+    "pass_rate_pct": 96.67,
+    "first_attempt_pass_rate_pct": 16.67,
+    "length_m": {
+      "mean": 153.4033,
+      "std": 3.2351,
+      "min": 146.88,
+      "max": 163.19
+    },
+    "min_clearance_m": {
+      "mean": 3.3941,
+      "std": 0.3392,
+      "min": 2.462,
+      "max": 3.9577
+    },
+    "max_curvature": {
+      "mean": 0.0324,
+      "std": 0.0155,
+      "min": 0.0164,
+      "max": 0.0646
+    },
+    "max_turn_deg": {
+      "mean": 1.5407,
+      "std": 0.6273,
+      "min": 0.89,
+      "max": 2.71
+    },
+    "time_s": {
+      "mean": 3.9493,
+      "std": 0.7841,
+      "min": 2.7119,
+      "max": 5.4974
+    }
+  }
+}

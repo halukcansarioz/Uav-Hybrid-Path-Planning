@@ -612,6 +612,52 @@ def metrik_hesapla(noktalar, V=None, A=None, J=None, ham_waypointler=None):
     }
 
 
+def hibrit_guvenli_rota_uret(
+    tohum: int = _DEFAULT_SEED,
+    baslangic_engel_agirlik: float = 28.0,
+    baslangic_parcacik: int = 60,
+    n_iter_pso: int = 120,
+    n_ctrl: int = 20,
+    max_deneme: int = 4,
+    guvenlik_payi: float = GUVENLIK_PAYI,
+):
+    """Hibrit PSO + L-BFGS-B rotasını üretir; güvenlik kapısı başarısız olursa
+    engel cezasını ve parçacık sayısını artırarak otomatik yeniden optimizasyon yapar."""
+    en_iyi = None
+    for deneme in range(max_deneme):
+        aktif_tohum = int(tohum) + deneme * 17
+        aktif_parcacik = int(baslangic_parcacik) + deneme * 20
+        aktif_w_obs = float(baslangic_engel_agirlik) if deneme == 0 else max(float(baslangic_engel_agirlik) * (2.0 ** deneme), 28.0 * (1.5 ** (deneme - 1)))
+
+        np.random.seed(aktif_tohum)
+        wps_pso, hist_pso, t_pso = pso_calistir(
+            n_wp=6, n_parcacik=aktif_parcacik, n_iter=n_iter_pso
+        )
+        pso_ctrl = cokgen_ornekle(wps_pso, n_ornek=n_ctrl)
+        Q_hyb, P_hyb, V_hyb, A_hyb, J_hyb, hist_hyb, t_grad = gradyan_bspline_optimize_et(
+            pso_ctrl, engel_agirlik=aktif_w_obs, yontem="lbfgs"
+        )
+        kabul = guvenlik_kabul_kontrolu(Q_hyb, bspline=True, guvenlik_payi=guvenlik_payi)
+        aday = {
+            "Q": Q_hyb,
+            "P": P_hyb,
+            "V": V_hyb,
+            "A": A_hyb,
+            "J": J_hyb,
+            "wps_pso": wps_pso,
+            "kabul": kabul,
+            "deneme_sayisi": deneme + 1,
+            "kullanilan_w_obs": aktif_w_obs,
+            "kullanilan_tohum": aktif_tohum,
+            "sure_s": t_pso + t_grad,
+        }
+        if en_iyi is None or kabul["min_aciklik_m"] > en_iyi["kabul"]["min_aciklik_m"]:
+            en_iyi = aday
+        if kabul["kabul_edildi"]:
+            return aday
+    return en_iyi
+
+
 def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, grad_sonuc=None, hibrit_sonuc=None):
     """Tekil yöntemler ile PSO/GA + (L-BFGS-B, Armijo GD, Nesterov, Adam) hibritlerini adil ağırlıklarla (w=28.0) kıyaslar."""
     np.random.seed(_DEFAULT_SEED)

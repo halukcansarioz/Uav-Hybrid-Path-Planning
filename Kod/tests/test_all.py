@@ -257,5 +257,16 @@ class TestHybridUAVPlanner(unittest.TestCase):
         self.assertIsNone(by_id["dateline_180"]["safety_6km_met"])
 
 
+
+    def test_fallback_reoptimization_recovers_from_low_w_obs(self):
+        """Güvenlik kapısı ilk denemede başarısız olursa otomatik ceza artırımıyla güvenli rota üretmelidir."""
+        res = sim.hibrit_guvenli_rota_uret(
+            tohum=42, baslangic_engel_agirlik=1.0, max_deneme=5
+        )
+        self.assertTrue(res["kabul"]["kabul_edildi"])
+        self.assertGreaterEqual(res["kabul"]["min_aciklik_m"], sim.GUVENLIK_PAYI)
+        self.assertGreaterEqual(res["deneme_sayisi"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
