@@ -26,9 +26,11 @@ def run_multi_seed(n_seeds: int = 30, results_dir: str = None):
         m_pso = sim.metrik_hesapla(P_pso, ham_waypointler=wps_pso)
         kabul_pso = sim.guvenlik_kabul_kontrolu(wps_pso, bspline=False)
 
-        res_hyb = sim.hibrit_guvenli_rota_uret(tohum=seed, max_deneme=4)
+        res_hyb = sim.hibrit_guvenli_rota_uret(tohum=seed, max_deneme=4, zorunlu_kabul=False)
         m_hyb = sim.metrik_hesapla(res_hyb["P"], res_hyb["V"], res_hyb["A"], res_hyb["J"])
         kabul_hyb = res_hyb["kabul"]
+        if not kabul_hyb["kabul_edildi"]:
+            print(f"[REDDEDİLDİ] seed={seed}: tüm kurtarma denemelerine rağmen min_aciklik={kabul_hyb['min_aciklik_m']:.4f} m < 3.0 m")
 
         rows.append({
             "seed": seed,

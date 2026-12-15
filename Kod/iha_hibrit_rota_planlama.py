@@ -1,5 +1,5 @@
 """
-İnsansız Hava Araçlarında (İHA) Yapay Zeka (PSO / GA) ve Analitik Gradyan Tabanlı
+İnsansız Hava Araçlarında (İHA) Meta-Sezgisel (PSO / GA) ve Analitik Gradyan Tabanlı
 (L-BFGS-B, Armijo GD, Nesterov, Adam) Hibrit 3 Boyutlu Rota Planlama Uygulaması
 
 - Aşama 1 (Küresel Arama): PSO veya Genetik Algoritma (GA)
@@ -620,9 +620,15 @@ def hibrit_guvenli_rota_uret(
     n_ctrl: int = 20,
     max_deneme: int = 4,
     guvenlik_payi: float = GUVENLIK_PAYI,
+    zorunlu_kabul: bool = False,
 ):
     """Hibrit PSO + L-BFGS-B rotasını üretir; güvenlik kapısı başarısız olursa
-    engel cezasını ve parçacık sayısını artırarak otomatik yeniden optimizasyon yapar."""
+    engel cezasını ve parçacık sayısını artırarak otomatik yeniden optimizasyon yapar.
+
+    UYARI: zorunlu_kabul=False iken tüm denemeler başarısız olursa en yüksek açıklıklı
+    aday döndürülür; çağıran kod sonuc['kabul']['kabul_edildi'] (veya sonuc['guvenli'])
+    alanını mutlaka kontrol etmelidir. zorunlu_kabul=True verilirse güvenli rota
+    bulunamadığında RuntimeError fırlatılır."""
     en_iyi = None
     for deneme in range(max_deneme):
         aktif_tohum = int(tohum) + deneme * 17
@@ -646,6 +652,7 @@ def hibrit_guvenli_rota_uret(
             "J": J_hyb,
             "wps_pso": wps_pso,
             "kabul": kabul,
+            "guvenli": bool(kabul["kabul_edildi"]),
             "deneme_sayisi": deneme + 1,
             "kullanilan_w_obs": aktif_w_obs,
             "kullanilan_tohum": aktif_tohum,
@@ -655,6 +662,11 @@ def hibrit_guvenli_rota_uret(
             en_iyi = aday
         if kabul["kabul_edildi"]:
             return aday
+    if zorunlu_kabul:
+        raise RuntimeError(
+            f"Güvenlik kabul kapısı {max_deneme} denemede sağlanamadı "
+            f"(en iyi açıklık: {en_iyi['kabul']['min_aciklik_m']:.4f} m < {guvenlik_payi:.2f} m)."
+        )
     return en_iyi
 
 
