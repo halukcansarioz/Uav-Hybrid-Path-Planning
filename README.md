@@ -47,7 +47,7 @@ python -m unittest discover -s Kod/tests -p "test_*.py" -v
 
 ```
 
-> **Son yerel test çalıştırması:** `Ran 17 tests in 26.033s — OK` (`17/17` başarılı; analitik gradyan sonlu fark doğrulaması, 10.000 noktalı + adaptif segment tabanlı zorunlu `guvenlik_kabul_kontrolu`, güvenlik başarısızlığında otomatik yeniden rota üretimi (`hibrit_guvenli_rota_uret`, varsayılan `zorunlu_kabul=True` ile başarısızlıkta `RuntimeError` ve `max_deneme >= 1` sınır doğrulaması), 8 çözücünün tamamı için güvenlik sınıflandırması, `B-spline` $d_1/d_2$ sonlu fark türev tutarlılığı, tüm JSON/CSV çıktılarının doğrulaması ve CBS 8 senaryo değişmezlik kontrolleri dahil).
+> **Son yerel test çalıştırması:** `Ran 17 tests in 24.994s — OK` (`17/17` başarılı). Paket iki gruptan oluşur: **(1) Algoritma yürütme testleri** (analitik gradyan sonlu fark doğrulaması, 10.000 noktalı + adaptif segment tabanlı zorunlu `guvenlik_kabul_kontrolu`, güvenlik başarısızlığında otomatik yeniden rota üretimi (`hibrit_guvenli_rota_uret`, varsayılan `zorunlu_kabul=True` ile başarısızlıkta `RuntimeError`, birikimli toplam süre ölçümü ve katı tam sayı `max_deneme >= 1` sınır doğrulaması), 8 çözücünün canlı güvenlik sınıflandırması, `B-spline` $d_1/d_2$ sonlu fark türev tutarlılığı ve CBS 8 senaryo değişmezlik kontrolleri) ve **(2) Üretilmiş çıktı tutarlılık testleri** (`test_all_eight_optimizers_safety_classification_and_csv_consistency` ile önceden üretilmiş JSON/CSV dosyalarının doğrulaması).
 
 ## Deney Sonuçları (`100 × 100 × 50 m`, 8 Engel, `d_güv = 3,0 m`, `w_obs = 28,0`)
 
@@ -76,8 +76,8 @@ Tekil başlangıç değerine bağlı yanlılığı ortadan kaldırmak için `Kod
 
 | Yöntem (`n = 30`) | Başarı Oranı (`≥ 3,0 m`) | Rota Uzunluğu (Ort ± SS) | Min. Açıklık (Ort ± SS) | Maks. Dönüş / Eğrilik | Çalışma Süresi (Ort ± SS) | 
 | ----- | ----- | ----- | ----- | ----- | ----- | 
-| Sadece PSO | %33,33 (`10/30`) | `229,50 ± 86,44 m` | `2,4328 ± 0,9170 m` | — | `2,5808 ± 0,0741 s` | 
-| **Hibrit (PSO + L-BFGS-B + Güvenlik Kurtarma)** | **%96,67** (`29/30`)\* | **`153,40 ± 3,24 m`** | **`3,3941 ± 0,3392 m`** | `1,54 ± 0,63°` / `0,0324 ± 0,0155` | `3,9493 ± 0,7841 s` | 
+| Sadece PSO | %33,33 (`10/30`) | `229,50 ± 86,44 m` | `2,4328 ± 0,9170 m` | — | `2,5584 ± 0,0629 s` | 
+| **Hibrit (PSO + L-BFGS-B + Güvenlik Kurtarma)** | **%96,67** (`29/30`)\* | **`153,40 ± 3,24 m`** | **`3,3941 ± 0,3392 m`** | `1,54 ± 0,63°` / `0,0324 ± 0,0155` | `8,1927 ± 3,8327 s (birikimli)` | 
 
 \\* *Sınırlı Örneklem ve %95 Güven Aralığı (`n = 30`):** İlk denemede L-BFGS-B hibritinin tek başına başarı oranı **`5/30` (`%16,67`, %95 Wilson GA: `%7,34–%33,56`)** iken, `hibrit_guvenli_rota_uret()` otomatik yeniden deneme/kurtarma mekanizması devreye alındığında toplam başarı **`29/30` (`%96,67`, %95 Wilson GA: `%83,33–%99,41`)** seviyesine çıkmıştır; **Sadece PSO** ise **`10/30` (`%33,33`, %95 Wilson GA: `%19,23–%51,22`)** oranında kalmıştır. Hibrit + kurtarma için %95 $t$-güven aralıkları rota uzunluğunda `[152,20; 154,61] m`, minimum açıklıkta `[3,2675; 3,5207] m` (Sadece PSO: `[197,23; 261,78] m` ve `[2,0904; 2,7752] m`) olarak hesaplanmıştır; `n = 30` sınırlı bir örneklem olup simülasyon tabanlıdır.*
 

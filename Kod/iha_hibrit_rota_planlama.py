@@ -633,6 +633,8 @@ def hibrit_guvenli_rota_uret(
     if isinstance(max_deneme, bool) or not isinstance(max_deneme, (int, np.integer)) or int(max_deneme) < 1:
         raise ValueError(f"max_deneme en az 1 olan bir tam sayı olmalıdır (verilen: {max_deneme!r}).")
     en_iyi = None
+    toplam_sure = 0.0
+    toplam_grad_sure = 0.0
     for deneme in range(int(max_deneme)):
         aktif_tohum = int(tohum) + deneme * 17
         aktif_parcacik = int(baslangic_parcacik) + deneme * 20
@@ -646,6 +648,8 @@ def hibrit_guvenli_rota_uret(
         Q_hyb, P_hyb, V_hyb, A_hyb, J_hyb, hist_hyb, t_grad = gradyan_bspline_optimize_et(
             pso_ctrl, engel_agirlik=aktif_w_obs, yontem="lbfgs"
         )
+        toplam_sure += t_pso + t_grad
+        toplam_grad_sure += t_grad
         kabul = guvenlik_kabul_kontrolu(Q_hyb, bspline=True, guvenlik_payi=guvenlik_payi)
         aday = {
             "Q": Q_hyb,
@@ -659,7 +663,10 @@ def hibrit_guvenli_rota_uret(
             "deneme_sayisi": deneme + 1,
             "kullanilan_w_obs": aktif_w_obs,
             "kullanilan_tohum": aktif_tohum,
-            "sure_s": t_pso + t_grad,
+            "sure_s": toplam_sure,
+            "son_deneme_sure_s": t_pso + t_grad,
+            "grad_time_s": t_grad,
+            "toplam_grad_time_s": toplam_grad_sure,
         }
         if en_iyi is None or kabul["min_aciklik_m"] > en_iyi["kabul"]["min_aciklik_m"]:
             en_iyi = aday

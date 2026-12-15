@@ -266,6 +266,8 @@ class TestHybridUAVPlanner(unittest.TestCase):
         self.assertTrue(res["kabul"]["kabul_edildi"])
         self.assertGreaterEqual(res["kabul"]["min_aciklik_m"], sim.GUVENLIK_PAYI)
         self.assertGreater(res["deneme_sayisi"], 1)
+        self.assertGreater(res["sure_s"], res["son_deneme_sure_s"])
+        self.assertGreater(res["toplam_grad_time_s"], res["grad_time_s"])
 
 
     def test_mandatory_safety_raises_runtime_error_when_all_attempts_fail(self):
