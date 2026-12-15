@@ -52,44 +52,65 @@ def engel_mesafesi_3b(noktalar: np.ndarray) -> np.ndarray:
 
 
 def engel_mesafesi_ve_gradyani_3b(noktalar: np.ndarray):
-    """Her 3B nokta için en yakın engele olan işaretli mesafe d(p) ve gradyanı ∇_p d(p)."""
+    """Sonlu dikey silindirler için işaretli mesafe (SDF) ve analitik gradyan.
+
+    Silindir katısı, x-y düzlemindeki yarıçapı r olan disk ile z in [0, h]
+    aralığının Kartezyen çarpımıdır. SDF içeride negatif, sınırda sıfırdır.
+    Türevlenebilir olmayan noktalarda deterministik bir alt-gradyan seçilir.
+    """
+    noktalar = np.asarray(noktalar, dtype=float)
+    if noktalar.ndim != 2 or noktalar.shape[1] != 3:
+        raise ValueError("noktalar (N, 3) biçiminde bir dizi olmalıdır.")
     n_nokta = len(noktalar)
     if not ENGELLER:
         return np.full(n_nokta, np.inf), np.zeros((n_nokta, 3))
+
     min_aciklik = np.full(n_nokta, np.inf)
     grad_d = np.zeros((n_nokta, 3))
 
     for cx, cy, r, h in ENGELLER:
         dx = noktalar[:, 0] - cx
         dy = noktalar[:, 1] - cy
-        r_xy = np.sqrt(dx ** 2 + dy ** 2 + 1e-12)
-        d_xy = r_xy - r
-        ustunde = noktalar[:, 2] > h
-        d_z = noktalar[:, 2] - h
+        rho = np.hypot(dx, dy)
+        q_r = rho - r
+        z_merkez = noktalar[:, 2] - 0.5 * h
+        q_z = np.abs(z_merkez) - 0.5 * h
+        q_r_dis = np.maximum(q_r, 0.0)
+        q_z_dis = np.maximum(q_z, 0.0)
+        dis_norm = np.hypot(q_r_dis, q_z_dis)
+        d_engel = dis_norm + np.minimum(np.maximum(q_r, q_z), 0.0)
 
-        d_xy_pos = np.maximum(d_xy, 0.0)
-        d_top = np.sqrt(d_xy_pos ** 2 + d_z ** 2 + 1e-12)
-        d_engel = np.where(ustunde, d_top, d_xy)
+        grad_qr = np.zeros((n_nokta, 3))
+        radial_mask = rho > 1e-12
+        grad_qr[radial_mask, 0] = dx[radial_mask] / rho[radial_mask]
+        grad_qr[radial_mask, 1] = dy[radial_mask] / rho[radial_mask]
+        grad_qz = np.zeros((n_nokta, 3))
+        z_mask = np.abs(z_merkez) > 1e-12
+        grad_qz[z_mask, 2] = np.sign(z_merkez[z_mask])
 
         g_k = np.zeros((n_nokta, 3))
-        ux, uy = dx / r_xy, dy / r_xy
+        dis_mask = dis_norm > 1e-12
+        if np.any(dis_mask):
+            katsayi_r = np.zeros(n_nokta)
+            katsayi_z = np.zeros(n_nokta)
+            katsayi_r[dis_mask] = q_r_dis[dis_mask] / dis_norm[dis_mask]
+            katsayi_z[dis_mask] = q_z_dis[dis_mask] / dis_norm[dis_mask]
+            g_k[dis_mask] = (
+                katsayi_r[dis_mask, None] * grad_qr[dis_mask]
+                + katsayi_z[dis_mask, None] * grad_qz[dis_mask]
+            )
 
-        mask_yan = ~ustunde
-        g_k[mask_yan, 0] = ux[mask_yan]
-        g_k[mask_yan, 1] = uy[mask_yan]
-
-        mask_ust = ustunde
-        olcek_xy = np.where(d_xy > 0.0, d_xy_pos / d_top, 0.0)
-        g_k[mask_ust, 0] = olcek_xy[mask_ust] * ux[mask_ust]
-        g_k[mask_ust, 1] = olcek_xy[mask_ust] * uy[mask_ust]
-        g_k[mask_ust, 2] = d_z[mask_ust] / d_top[mask_ust]
+        ic_mask = ~dis_mask
+        r_yakin = ic_mask & (q_r >= q_z)
+        z_yakin = ic_mask & (q_r < q_z)
+        g_k[r_yakin] = grad_qr[r_yakin]
+        g_k[z_yakin] = grad_qz[z_yakin]
 
         daha_yakin = d_engel < min_aciklik
         min_aciklik = np.where(daha_yakin, d_engel, min_aciklik)
         grad_d[daha_yakin] = g_k[daha_yakin]
 
     return min_aciklik, grad_d
-
 
 def cokgen_ornekle(yol_noktalari: np.ndarray, n_ornek: int = 150) -> np.ndarray:
     """Parçalı doğrusal rotayı yay uzunluğu boyunca eşit aralıklarla örnekler."""
@@ -265,7 +286,7 @@ def amac_ve_analitik_gradyan(
     d1B: np.ndarray,
     d2B: np.ndarray,
     d3B: np.ndarray,
-    engel_agirlik: float = 28.0,
+    engel_agirlik: float = 4200.0,
 ):
     """4 bileşenli amaç fonksiyonu J(Q) ve kapalı form analitik gradyanı ∇_Q J(Q) hesaplar."""
     n_ctrl = B.shape[1]
@@ -293,9 +314,9 @@ def amac_ve_analitik_gradyan(
     ks = 3.5
     ihlal = (GUVENLIK_PAYI + 0.72) - aciklik  # +0.72 m: Kübik B-spline köşe kesme/salınım payı (10k eğride >= 3.0 m için)
     soft_ihlal = np.logaddexp(0.0, ks * ihlal) / ks
-    engel_maliyeti = np.sum(soft_ihlal ** 2) * engel_agirlik
+    engel_maliyeti = np.mean(soft_ihlal ** 2) * engel_agirlik
     sigmoid = 1.0 / (1.0 + np.exp(-np.clip(ks * ihlal, -60.0, 60.0)))
-    G_P_obs = (-2.0 * engel_agirlik * soft_ihlal * sigmoid)[:, None] * grad_d
+    G_P_obs = (-2.0 * engel_agirlik / n_ornek * soft_ihlal * sigmoid)[:, None] * grad_d
 
     w_k = 55.0 / n_ornek
     v_norm_sq = np.sum(V ** 2, axis=1)
@@ -526,6 +547,13 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
     (d < guvenlik_payi + 1.0 m) tüm kritik eğri/çokgen segmentlerini vektörel alt-örnekleyerek
     (adaptif rafinasyon) ara noktalardaki olası ihlalleri de denetler.
     """
+    if not np.isfinite(guvenlik_payi) or guvenlik_payi <= 0:
+        raise ValueError("guvenlik_payi pozitif ve sonlu olmalıdır.")
+    if isinstance(n_yogun, bool) or not isinstance(n_yogun, (int, np.integer)) or n_yogun < 2:
+        raise ValueError("n_yogun en az 2 olan bir tam sayı olmalıdır.")
+    if isinstance(adaptif_alt_bolum, bool) or not isinstance(adaptif_alt_bolum, (int, np.integer)) or adaptif_alt_bolum < 0:
+        raise ValueError("adaptif_alt_bolum negatif olmayan bir tam sayı olmalıdır.")
+
     if bspline:
         B_yogun = _bspline_yogun_matris(len(noktalar_veya_Q), n_yogun)
         P = B_yogun @ noktalar_veya_Q
@@ -577,7 +605,7 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
         "min_aciklik_m": round(min_c, 4),
         "carpisma_yok": bool(min_c > 0.0),
         "guvenlik_3m_saglandi": bool(min_c >= guvenlik_payi),
-        "kabul_edildi": bool(min_c >= guvenlik_payi),
+        "kabul_edildi": bool(min_c > 0.0 and min_c >= guvenlik_payi),
         "degerlendirilen_nokta": toplam_nokta,
     }
 
@@ -628,7 +656,7 @@ def metrik_hesapla(noktalar, V=None, A=None, J=None, ham_waypointler=None):
 
 def hibrit_guvenli_rota_uret(
     tohum: int = _DEFAULT_SEED,
-    baslangic_engel_agirlik: float = 28.0,
+    baslangic_engel_agirlik: float = 4200.0,
     baslangic_parcacik: int = 60,
     n_iter_pso: int = 120,
     n_ctrl: int = 20,
@@ -653,7 +681,7 @@ def hibrit_guvenli_rota_uret(
     for deneme in range(int(max_deneme)):
         aktif_tohum = int(tohum) + deneme * 17
         aktif_parcacik = int(baslangic_parcacik) + deneme * 20
-        aktif_w_obs = float(baslangic_engel_agirlik) if deneme == 0 else max(float(baslangic_engel_agirlik) * (2.0 ** deneme), 28.0 * (1.5 ** (deneme - 1)))
+        aktif_w_obs = float(baslangic_engel_agirlik) if deneme == 0 else max(float(baslangic_engel_agirlik) * (2.0 ** deneme), 4200.0 * (1.5 ** (deneme - 1)))
 
         np.random.seed(aktif_tohum)
         wps_pso, hist_pso, t_pso = pso_calistir(
@@ -713,14 +741,14 @@ def hibrit_guvenli_rota_uret(
 
 
 def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, grad_sonuc=None, hibrit_sonuc=None):
-    """Tekil yöntemler ile PSO/GA + (L-BFGS-B, Armijo GD, Nesterov, Adam) hibritlerini adil ağırlıklarla (w=28.0) kıyaslar."""
+    """Tekil yöntemler ile PSO/GA + (L-BFGS-B, Armijo GD, Nesterov, Adam) hibritlerini adil ağırlıklarla (w=4200.0) kıyaslar."""
     np.random.seed(_DEFAULT_SEED)
     n_ctrl = 20
     sonuclar = {}
 
     if grad_sonuc is None:
         duz_ctrl = np.linspace(BASLANGIC, HEDEF, n_ctrl)
-        Q_pg, P_pg, V_pg, A_pg, J_pg, _, t_pg = gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs")
+        Q_pg, P_pg, V_pg, A_pg, J_pg, _, t_pg = gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=4200.0, yontem="lbfgs")
     else:
         Q_pg, P_pg, V_pg, A_pg, J_pg, t_pg = grad_sonuc
     kabul_pg = guvenlik_kabul_kontrolu(Q_pg, bspline=True)
@@ -946,7 +974,7 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
     plt.close(fig)
 
     # Şekil 3: Eğrilik ve İvme Karşılaştırması
-    dt_p = 1.0 / len(P_pso)
+    dt_p = 1.0 / (len(P_pso) - 1)
     Vp = np.gradient(P_pso, dt_p, axis=0); Ap = np.gradient(Vp, dt_p, axis=0)
     kp_pso = np.linalg.norm(np.cross(Vp, Ap), axis=1) / ((np.linalg.norm(Vp, axis=1) + 1e-6) ** 3)
     kp_hyb = np.linalg.norm(np.cross(V_hyb, A_hyb), axis=1) / ((np.linalg.norm(V_hyb, axis=1) + 1e-6) ** 3)
