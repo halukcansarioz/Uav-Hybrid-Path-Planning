@@ -290,5 +290,55 @@ class TestHybridUAVPlanner(unittest.TestCase):
                 sim.hibrit_guvenli_rota_uret(max_deneme=bad_val)
 
 
+
+    def test_failed_recovery_accumulates_total_time_in_best_candidate(self):
+        """zorunlu_kabul=False iken tüm denemeler başarısız olsa bile en_iyi tüm denemelerin toplam süresini taşımalıdır."""
+        res = sim.hibrit_guvenli_rota_uret(
+            tohum=13,
+            baslangic_parcacik=12,
+            n_iter_pso=20,
+            max_deneme=2,
+            guvenlik_payi=10.0,
+            zorunlu_kabul=False,
+        )
+        self.assertFalse(res["guvenli"])
+        self.assertAlmostEqual(res["sure_s"], res["optimization_time_s"], places=9)
+        self.assertGreater(res["safety_check_time_s"], 0.0)
+        self.assertGreater(res["total_pipeline_time_s"], res["optimization_time_s"])
+        self.assertGreater(res["optimization_time_s"], res["son_deneme_sure_s"])
+        self.assertGreater(res["toplam_grad_time_s"], res["grad_time_s"])
+
+    def test_lbfgs_convergence_metadata_and_strict_flag(self):
+        """L-BFGS-B yakınsama meta verileri (nit, fun, status, message) kaydedilmeli ve zorunlu_yakinsama=True denetlenmelidir."""
+        np.random.seed(42)
+        duz_ctrl = np.linspace(sim.BASLANGIC, sim.HEDEF, 20)
+        sim.gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs")
+        meta = sim.gradyan_bspline_optimize_et.son_lbfgs_durum
+        self.assertIsNotNone(meta)
+        for key in ("success", "status", "nit", "fun", "message"):
+            self.assertIn(key, meta)
+        self.assertGreater(meta["nit"], 0)
+        if not meta["success"]:
+            with self.assertRaises(RuntimeError):
+                sim.gradyan_bspline_optimize_et(
+                    duz_ctrl, engel_agirlik=28.0, yontem="lbfgs", zorunlu_yakinsama=True
+                )
+
+    def test_ga_plus_lbfgs_b_live_optimization(self):
+        """GA + L-BFGS-B birleşimi canlı olarak çalıştırılıp güvenlik kapısı ile değerlendirilebilmelidir."""
+        np.random.seed(42)
+        wps_ga, _, _ = sim.ga_calistir(n_wp=6, n_birey=60, n_nesil=120)
+        ga_ctrl = sim.cokgen_ornekle(wps_ga, n_ornek=20)
+        Q_ga, P_ga, V_ga, A_ga, J_ga, _, _ = sim.gradyan_bspline_optimize_et(
+            ga_ctrl, engel_agirlik=28.0, yontem="lbfgs"
+        )
+        metrik = sim.metrik_hesapla(P_ga, V_ga, A_ga, J_ga)
+        kabul = sim.guvenlik_kabul_kontrolu(Q_ga, bspline=True)
+        self.assertLess(metrik["maks_donus_deg"], 5.0)
+        self.assertLess(metrik["maks_egrilik"], 0.05)
+        self.assertLess(kabul["min_aciklik_m"], sim.GUVENLIK_PAYI)
+        self.assertFalse(kabul["kabul_edildi"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -459,6 +459,7 @@ def gradyan_bspline_optimize_et(
     n_ornek: int = 150,
     engel_agirlik: float = 28.0,
     yontem: str = "lbfgs",
+    zorunlu_yakinsama: bool = False,
 ):
     """B-spline kontrol noktalarını seçilen analitik gradyan çözücüsüyle pürüzsüzleştirir.
     yontem: 'lbfgs' | 'armijo_gd' | 'nesterov' | 'adam'
@@ -471,6 +472,7 @@ def gradyan_bspline_optimize_et(
     lb = np.tile([2.0, 2.0, Z_MIN], n_ctrl - 2)
     ub = np.tile([98.0, 98.0, Z_MAX], n_ctrl - 2)
     fn = lambda x: amac_ve_analitik_gradyan(x, B, d1B, d2B, d3B, engel_agirlik)
+    gradyan_bspline_optimize_et.son_lbfgs_durum = None
 
     if yontem == "lbfgs":
         f0, _ = fn(x0)
@@ -483,6 +485,18 @@ def gradyan_bspline_optimize_et(
             fn, x0, method="L-BFGS-B", jac=True, bounds=bounds, callback=_cb,
             options={"maxiter": 130, "ftol": 1e-9, "gtol": 1e-5, "maxcor": 10}
         )
+        lbfgs_meta = {
+            "success": bool(res_opt.success),
+            "status": int(res_opt.status),
+            "nit": int(res_opt.nit),
+            "fun": round(float(res_opt.fun), 6),
+            "message": str(res_opt.message),
+        }
+        gradyan_bspline_optimize_et.son_lbfgs_durum = lbfgs_meta
+        if res_opt.status not in (0, 1) or not np.isfinite(res_opt.fun):
+            raise RuntimeError(f"L-BFGS-B olağandışı sonlandı: {res_opt.message}")
+        if zorunlu_yakinsama and not res_opt.success:
+            raise RuntimeError(f"L-BFGS-B yakınsamadı: {res_opt.message}")
         x_opt = res_opt.x
     elif yontem == "armijo_gd":
         x_opt, gecmis = armijo_gd_sifirdan(fn, x0, lb, ub, maxiter=130)
@@ -633,8 +647,9 @@ def hibrit_guvenli_rota_uret(
     if isinstance(max_deneme, bool) or not isinstance(max_deneme, (int, np.integer)) or int(max_deneme) < 1:
         raise ValueError(f"max_deneme en az 1 olan bir tam sayı olmalıdır (verilen: {max_deneme!r}).")
     en_iyi = None
-    toplam_sure = 0.0
+    toplam_opt_sure = 0.0
     toplam_grad_sure = 0.0
+    toplam_guvenlik_sure = 0.0
     for deneme in range(int(max_deneme)):
         aktif_tohum = int(tohum) + deneme * 17
         aktif_parcacik = int(baslangic_parcacik) + deneme * 20
@@ -648,9 +663,17 @@ def hibrit_guvenli_rota_uret(
         Q_hyb, P_hyb, V_hyb, A_hyb, J_hyb, hist_hyb, t_grad = gradyan_bspline_optimize_et(
             pso_ctrl, engel_agirlik=aktif_w_obs, yontem="lbfgs"
         )
-        toplam_sure += t_pso + t_grad
-        toplam_grad_sure += t_grad
+        lbfgs_meta = getattr(gradyan_bspline_optimize_et, "son_lbfgs_durum", None)
+
+        t_guv0 = time.perf_counter()
         kabul = guvenlik_kabul_kontrolu(Q_hyb, bspline=True, guvenlik_payi=guvenlik_payi)
+        t_guv = time.perf_counter() - t_guv0
+
+        toplam_opt_sure += t_pso + t_grad
+        toplam_grad_sure += t_grad
+        toplam_guvenlik_sure += t_guv
+        toplam_pipeline_sure = toplam_opt_sure + toplam_guvenlik_sure
+
         aday = {
             "Q": Q_hyb,
             "P": P_hyb,
@@ -663,10 +686,14 @@ def hibrit_guvenli_rota_uret(
             "deneme_sayisi": deneme + 1,
             "kullanilan_w_obs": aktif_w_obs,
             "kullanilan_tohum": aktif_tohum,
-            "sure_s": toplam_sure,
+            "sure_s": toplam_opt_sure,
+            "optimization_time_s": toplam_opt_sure,
+            "safety_check_time_s": toplam_guvenlik_sure,
+            "total_pipeline_time_s": toplam_pipeline_sure,
             "son_deneme_sure_s": t_pso + t_grad,
             "grad_time_s": t_grad,
             "toplam_grad_time_s": toplam_grad_sure,
+            "lbfgs_meta": lbfgs_meta,
         }
         if en_iyi is None or kabul["min_aciklik_m"] > en_iyi["kabul"]["min_aciklik_m"]:
             en_iyi = aday
@@ -677,6 +704,11 @@ def hibrit_guvenli_rota_uret(
             f"Güvenlik kabul kapısı {max_deneme} denemede sağlanamadı "
             f"(en iyi açıklık: {en_iyi['kabul']['min_aciklik_m']:.4f} m < {guvenlik_payi:.2f} m)."
         )
+    en_iyi["sure_s"] = toplam_opt_sure
+    en_iyi["optimization_time_s"] = toplam_opt_sure
+    en_iyi["safety_check_time_s"] = toplam_guvenlik_sure
+    en_iyi["total_pipeline_time_s"] = toplam_opt_sure + toplam_guvenlik_sure
+    en_iyi["toplam_grad_time_s"] = toplam_grad_sure
     return en_iyi
 
 

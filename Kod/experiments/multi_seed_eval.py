@@ -44,6 +44,9 @@ def run_multi_seed(n_seeds: int = 30, results_dir: str = None):
             "hybrid_max_curvature": round(float(m_hyb["maks_egrilik"]), 4),
             "hybrid_max_turn_deg": round(float(m_hyb["maks_donus_deg"]), 2),
             "hybrid_attempts": int(res_hyb["deneme_sayisi"]),
+            "hybrid_optimization_time_s": round(float(res_hyb["optimization_time_s"]), 4),
+            "hybrid_safety_check_time_s": round(float(res_hyb["safety_check_time_s"]), 4),
+            "hybrid_total_pipeline_time_s": round(float(res_hyb["total_pipeline_time_s"]), 4),
             "hybrid_time_s": round(float(res_hyb["sure_s"]), 4),
         })
 
@@ -71,6 +74,9 @@ def run_multi_seed(n_seeds: int = 30, results_dir: str = None):
             "min_clearance_m": _stats([r["hybrid_min_clearance_m"] for r in rows]),
             "max_curvature": _stats([r["hybrid_max_curvature"] for r in rows]),
             "max_turn_deg": _stats([r["hybrid_max_turn_deg"] for r in rows]),
+            "optimization_time_s": _stats([r["hybrid_optimization_time_s"] for r in rows]),
+            "safety_check_time_s": _stats([r["hybrid_safety_check_time_s"] for r in rows]),
+            "total_pipeline_time_s": _stats([r["hybrid_total_pipeline_time_s"] for r in rows]),
             "time_s": _stats([r["hybrid_time_s"] for r in rows]),
         },
     }
