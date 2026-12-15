@@ -630,8 +630,8 @@ def hibrit_guvenli_rota_uret(
     aday döndürülür; çağıran kod sonuc['kabul']['kabul_edildi'] (veya sonuc['guvenli'])
     alanını mutlaka kontrol etmelidir. zorunlu_kabul=True verilirse güvenli rota
     bulunamadığında RuntimeError fırlatılır."""
-    if int(max_deneme) < 1:
-        raise ValueError(f"max_deneme en az 1 olmalıdır (verilen: {max_deneme}).")
+    if isinstance(max_deneme, bool) or not isinstance(max_deneme, (int, np.integer)) or int(max_deneme) < 1:
+        raise ValueError(f"max_deneme en az 1 olan bir tam sayı olmalıdır (verilen: {max_deneme!r}).")
     en_iyi = None
     for deneme in range(int(max_deneme)):
         aktif_tohum = int(tohum) + deneme * 17

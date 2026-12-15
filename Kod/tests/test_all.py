@@ -265,7 +265,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
         )
         self.assertTrue(res["kabul"]["kabul_edildi"])
         self.assertGreaterEqual(res["kabul"]["min_aciklik_m"], sim.GUVENLIK_PAYI)
-        self.assertGreaterEqual(res["deneme_sayisi"], 1)
+        self.assertGreater(res["deneme_sayisi"], 1)
 
 
     def test_mandatory_safety_raises_runtime_error_when_all_attempts_fail(self):
@@ -283,7 +283,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
 
     def test_hibrit_guvenli_rota_uret_rejects_invalid_max_deneme(self):
         """max_deneme < 1 verildiğinde ValueError fırlatmalıdır."""
-        for bad_val in (0, -1):
+        for bad_val in (0, -1, 1.5, True, "2"):
             with self.assertRaises(ValueError):
                 sim.hibrit_guvenli_rota_uret(max_deneme=bad_val)
 

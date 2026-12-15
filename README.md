@@ -47,7 +47,7 @@ python -m unittest discover -s Kod/tests -p "test_*.py" -v
 
 ```
 
-> **Son yerel test çalıştırması:** `Ran 17 tests in 24.456s — OK` (`17/17` başarılı; analitik gradyan sonlu fark doğrulaması, 10.000 noktalı + adaptif segment tabanlı zorunlu `guvenlik_kabul_kontrolu`, güvenlik başarısızlığında otomatik yeniden rota üretimi (`hibrit_guvenli_rota_uret`, varsayılan `zorunlu_kabul=True` ile başarısızlıkta `RuntimeError` ve `max_deneme >= 1` sınır doğrulaması), 8 çözücünün tamamı için güvenlik sınıflandırması, `B-spline` $d_1/d_2$ sonlu fark türev tutarlılığı, tüm JSON/CSV çıktılarının doğrulaması ve CBS 8 senaryo değişmezlik kontrolleri dahil).
+> **Son yerel test çalıştırması:** `Ran 17 tests in 26.033s — OK` (`17/17` başarılı; analitik gradyan sonlu fark doğrulaması, 10.000 noktalı + adaptif segment tabanlı zorunlu `guvenlik_kabul_kontrolu`, güvenlik başarısızlığında otomatik yeniden rota üretimi (`hibrit_guvenli_rota_uret`, varsayılan `zorunlu_kabul=True` ile başarısızlıkta `RuntimeError` ve `max_deneme >= 1` sınır doğrulaması), 8 çözücünün tamamı için güvenlik sınıflandırması, `B-spline` $d_1/d_2$ sonlu fark türev tutarlılığı, tüm JSON/CSV çıktılarının doğrulaması ve CBS 8 senaryo değişmezlik kontrolleri dahil).
 
 ## Deney Sonuçları (`100 × 100 × 50 m`, 8 Engel, `d_güv = 3,0 m`, `w_obs = 28,0`)
 
