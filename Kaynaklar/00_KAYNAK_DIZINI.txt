@@ -2,10 +2,10 @@ KOCAELİ ÜNİVERSİTESİ - FEN BİLİMLERİ ENSTİTÜSÜ
 BİLGİSAYAR MÜHENDİSLİĞİ ANABİLİM DALI
 BLM 599 OPTİMİZASYON TEORİSİ (GÜZ 2026)
 
-Proje: İnsansız Hava Araçları (İHA) İçin Parçacık Sürüsü Optimizasyonu (PSO) ve Analitik Gradyan (L-BFGS-B) Tabanlı Hibrit 3B Rota Planlama
+Proje: İnsansız Hava Araçlarında (İHA) Meta-Sezgisel (PSO / GA) ve Analitik Gradyan (L-BFGS-B) Tabanlı Hibrit 3B Rota Planlama
 Öğrenci: Haluk Can Sarıöz (255112046)
 Öğretim Üyesi: Prof. Dr. Yaşar Becerikli
-Tarih: 9 Aralık 2026
+Tarih: 15 Aralık 2026
 
 ========================================================================
 KAYNAKÇA DİZİNİ VE ARŞİV DURUMU (31 KAYNAK)
@@ -34,7 +34,7 @@ KAYNAKÇA DİZİNİ VE ARŞİV DURUMU (31 KAYNAK)
        HRI (2020). Multi-Objective 3D UAV Path Planning.
 
 [YAYINCI / KİTAP / KISITLI ERİŞİM NEDENİYLE HARİCİ BAĞLANTILARI RAPORDA YER ALAN KAYNAKLAR (21 ADET)]
-Raporun Kaynakça bölümünde (01_Rapor/Rapor - Haluk Can Sarıöz 255112046.docx & .pdf) tüm 31 kaynağın tıklanabilir DOI/URL bağlantıları eksiksiz yer almaktadır:
+Raporun Kaynakça bölümünde (Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx & .pdf) tüm 31 kaynağın tıklanabilir DOI/URL bağlantıları eksiksiz yer almaktadır:
 [01] Nocedal, J., & Wright, S. J. (2006). Numerical Optimization (2nd ed.). Springer.
 [03] Beard, R. W., & McLain, T. W. (2012). Small Unmanned Aircraft: Theory and Practice. Princeton University Press.
 [04] LaValle, S. M. (2006). Planning Algorithms. Cambridge University Press.
