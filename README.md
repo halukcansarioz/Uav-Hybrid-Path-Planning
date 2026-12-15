@@ -1,7 +1,7 @@
 # İnsansız Hava Araçlarında (İHA) Yapay Zeka (PSO / GA) ve Analitik Gradyan (L-BFGS-B) Hibrit 3B Rota Planlama
 
 Kocaeli Üniversitesi, Fen Bilimleri Enstitüsü, Bilgisayar Mühendisliği — **BLM 599 Optimizasyon Teorisi** Dönem Projesi  
-**Hazırlayan:** Haluk Can Sarıöz (`255112046`) · **Danışman:** Prof. Dr. Yaşar Becerikli · **Sürüm / Tarih:** 13 Aralık 2026
+**Hazırlayan:** Haluk Can Sarıöz (`255112046`) · **Sürüm / Tarih:** 13 Aralık 2026
 
 [![Colab'da Aç](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/halukcansarioz/iha-hibrit-rota-planlama/blob/main/Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb)
 
@@ -12,7 +12,7 @@ Kocaeli Üniversitesi, Fen Bilimleri Enstitüsü, Bilgisayar Mühendisliği — 
 - **Python Gereksinimi:** `Python >= 3.10` (Doğrulanan ortam: `Python 3.11`, Linux `x86_64` CPU)
 
 ```bash
-git clone https://github.com/halukcansarioz/iha-hibrit-rota-planlama.git
+git clone https://github.com/halukcansarioz/Uav-Hybrid-Path-Planning.git
 cd iha-hibrit-rota-planlama
 pip install -r Kod/requirements.txt
 ```
