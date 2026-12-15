@@ -1,11 +1,13 @@
-# İnsansız Hava Araçlarında (İHA) Yapay Zeka (PSO / GA) ve Analitik Gradyan (L-BFGS-B) Hibrit 3B Rota Planlama
+# İnsansız Hava Araçlarında (İHA) Meta-Sezgisel (PSO / GA) ve Analitik Gradyan (L-BFGS-B) Tabanlı Hibrit 3B Rota Planlama
 
 Kocaeli Üniversitesi, Fen Bilimleri Enstitüsü, Bilgisayar Mühendisliği — **BLM 599 Optimizasyon Teorisi** Dönem Projesi  
-**Hazırlayan:** Haluk Can Sarıöz (`255112046`) · **Sürüm / Tarih:** 13 Aralık 2026
+**Hazırlayan:** Haluk Can Sarıöz (`255112046`) · **Sürüm / Tarih:** 15 Aralık 2026
 
-> 🚀 **Live Demo:** **[(https://halukcansarioz.github.io/Uav-Hybrid-Path-Planning/CBS/iha_turkiye_harita_rota_planlama.html)**
+> **Terminoloji Notu:** Bu çalışmada küresel arama aşamasında kullanılan PSO (Parçacık Sürüsü Optimizasyonu) ve GA (Genetik Algoritma), makine öğrenmesiyle eğitilen modeller değil **meta-sezgisel optimizasyon yöntemleridir**; ikinci aşamadaki L-BFGS-B ise analitik gradyan tabanlı yerel yörünge iyileştirmesidir.
 
-[![Colab'da Aç](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/halukcansarioz/iha-hibrit-rota-planlama/blob/main/Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb)
+> 🚀 **Live Demo:** **[https://halukcansarioz.github.io/Uav-Hybrid-Path-Planning/CBS/iha\_turkiye\_harita\_rota\_planlama.html](https://www.google.com/search?q=https%3A%2F%2Fhalukcansarioz.github.io%2FUav-Hybrid-Path-Planning%2FCBS%2Fiha_turkiye_harita_rota_planlama.html)**
+
+[Colab'da Aç](https://www.google.com/search?q=https%3A%2F%2Fcolab.research.google.com%2Fgithub%2Fhalukcansarioz%2FUav-Hybrid-Path-Planning%2Fblob%2Fmain%2FColab%2FIHA_Hibrit_Rota_Planlama_Colab.ipynb)
 
 ---
 
@@ -15,7 +17,7 @@ Kocaeli Üniversitesi, Fen Bilimleri Enstitüsü, Bilgisayar Mühendisliği — 
 
 ```bash
 git clone https://github.com/halukcansarioz/Uav-Hybrid-Path-Planning.git
-cd iha-hibrit-rota-planlama
+cd Uav-Hybrid-Path-Planning
 pip install -r Kod/requirements.txt
 ```
 
@@ -27,19 +29,22 @@ python Kod/iha_hibrit_rota_planlama.py
 ### Tüm Deneyleri, JSON/CSV Çıktılarını ve Grafikleri Üretme
 ```bash
 python Kod/experiments/run_all.py
+python Kod/experiments/multi_seed_eval.py
 ```
 
-### Birim Testleri Çalıştırma (`14/14 OK — Yerel Doğrulama`)
+### Birim Testleri Çalıştırma (`15/15 OK — Yerel Doğrulama`)
 ```bash
 python -m unittest discover -s Kod/tests -p "test_*.py" -v
 ```
-> **Son yerel test çalıştırması:** `Ran 14 tests in 32.400s — OK` (`14/14` başarılı; analitik gradyan sonlu fark doğrulaması, 10.000 noktalı + adaptif segment tabanlı zorunlu `guvenlik_kabul_kontrolu`, 8 çözücünün tamamı için güvenlik sınıflandırması, `B-spline` $d_1/d_2$ sonlu fark türev tutarlılığı, tüm JSON/CSV çıktılarının doğrulaması ve CBS 8 senaryo değişmezlik kontrolleri dahil). GitHub Actions CI iş akışı `.github/workflows/tests.yml` içinde tanımlıdır; her `push` ve `pull_request` olayında otomatik çalışır.
+> **Son yerel test çalıştırması:** `Ran 15 tests in 23.658s — OK` (`15/15` başarılı; analitik gradyan sonlu fark doğrulaması, 10.000 noktalı + adaptif segment tabanlı zorunlu `guvenlik_kabul_kontrolu`, güvenlik başarısızlığında otomatik yeniden rota üretimi (`hibrit_guvenli_rota_uret`), 8 çözücünün tamamı için güvenlik sınıflandırması, `B-spline` $d_1/d_2$ sonlu fark türev tutarlılığı, tüm JSON/CSV çıktılarının doğrulaması ve CBS 8 senaryo değişmezlik kontrolleri dahil).
 
 ---
 
 ## Deney Sonuçları (`100 × 100 × 50 m`, 8 Engel, `d_güv = 3,0 m`, `w_obs = 28,0`)
 
-![3B Yörünge Karşılaştırması](Kod/results/figures/fig1_3d_trajectories.png)
+### Tekil Senaryo Karşılaştırması (`seed = 42`)
+
+
 
 | Yöntem | Rota (m) | Min. Açıklık (10k) | 3 m Şartı | Maks. Dönüş (°) | Maks. Eğrilik | Parametrik Jerk² |
 |---|---:|---:|:---:|---:|---:|---:|
@@ -56,15 +61,26 @@ python -m unittest discover -s Kod/tests -p "test_*.py" -v
 * **Zorunlu Güvenlik Kabul Kapısı (`guvenlik_kabul_kontrolu`):** Optimizasyon sonrasında 10.000 nokta ve kritik segmentlerde adaptif alt-örnekleme uygulanır; yalnızca `min_aciklik >= 3,0 m` koşulunu sağlayan rotalar (`PSO + L-BFGS-B` `3,3188 m`, `PSO + Adam` `3,0299 m`) kabul edilir, altındaki hibritler (`Armijo GD`, `Nesterov`, `GA + L-BFGS-B`) başarısız işaretlenir.
 * **Algoritma Notu:** Ana hibrit akış (`yontem="lbfgs"`) standart **SciPy `L-BFGS-B`** çözücüsünü kullanır. Kodda ayrıca eğitim/test karşılaştırması için tanımlı `lbfgs_b_sifirdan()` (kutu projeksiyonlu L-BFGS benzeri özel çözücü) yer alır.
 
+### Çoklu Tohum (Monte Carlo) Deney Sonuçları (`30 Farklı Seed: 0–29`)
+
+Tekil başlangıç değerine bağlı yanlılığı ortadan kaldırmak için `Kod/experiments/multi_seed_eval.py` ile 30 farklı rastgele tohum (`seed = 0..29`) üzerinde tekrarlanan deneylerin ortalama ve standart sapma sonuçları (`Kod/results/multi_seed_summary.json`):
+
+| Yöntem (`n = 30`) | Başarı Oranı (`≥ 3,0 m`) | Rota Uzunluğu (Ort ± SS) | Min. Açıklık (Ort ± SS) | Maks. Dönüş / Eğrilik | Çalışma Süresi (Ort ± SS) |
+|---|---:|---:|---:|---:|---:|
+| Sadece PSO | %33,33 (`10/30`) | `229,50 ± 86,44 m` | `2,4328 ± 0,9170 m` | — | `2,5808 ± 0,0741 s` |
+| **Hibrit (PSO + L-BFGS-B + Güvenlik Kurtarma)** | **%96,67** (`29/30`)* | **`153,40 ± 3,24 m`** | **`3,3941 ± 0,3392 m`** | `1,54 ± 0,63°` / `0,0324 ± 0,0155` | `3,9493 ± 0,7841 s` |
+
+\* *İlk denemede güvenlik kapısı başarı oranı `%16,67` iken, `hibrit_guvenli_rota_uret()` mekanizmasının başarısızlık durumunda engel ceza ağırlığını (`w_obs`), parçacık sayısını ve tohumu otomatik olarak artırmasıyla başarı oranı `%96,67` (`29/30`) seviyesine yükselmiştir.*
+
 ---
 
 ## Proje Dosyaları ve Bağlantılar
 
-- **Rapor:** [`Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf`](Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf) · [`DOCX`](Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx)
-- **Sunum:** [`Sunum/Sunum_Haluk_Can_Sarioz.pptx`](Sunum/Sunum_Haluk_Can_Sarioz.pptx)
-- **Google Colab:** [`Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb`](Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb)
-- **Türkiye CBS Simülatörü:** [`CBS/iha_turkiye_harita_rota_planlama.html`](CBS/iha_turkiye_harita_rota_planlama.html) · [`CBS Doğrulama Sonuçları`](CBS/cbs_corridor_results.json)
-- **Kaynaklar:** [`Kaynaklar/00_KAYNAK_DIZINI.txt`](Kaynaklar/00_KAYNAK_DIZINI.txt)
+- **Rapor:** [Rapor/IHA\_Hibrit\_Rota\_Planlama\_Raporu.pdf](https://www.google.com/search?q=Rapor%2FIHA_Hibrit_Rota_Planlama_Raporu.pdf) · [DOCX](https://www.google.com/search?q=Rapor%2FIHA_Hibrit_Rota_Planlama_Raporu.docx)
+- **Sunum:** [Sunum/Sunum\_Haluk\_Can\_Sarioz.pptx](https://www.google.com/search?q=Sunum%2FSunum_Haluk_Can_Sarioz.pptx)
+- **Google Colab:** [Colab/IHA\_Hibrit\_Rota\_Planlama\_Colab.ipynb](https://www.google.com/search?q=Colab%2FIHA_Hibrit_Rota_Planlama_Colab.ipynb)
+- **Türkiye CBS Simülatörü:** [CBS/iha\_turkiye\_harita\_rota\_planlama.html](https://www.google.com/search?q=CBS%2Fiha_turkiye_harita_rota_planlama.html) · [CBS Doğrulama Sonuçları](https://www.google.com/search?q=CBS%2Fcbs_corridor_results.json)
+- **Kaynaklar:** [Kaynaklar/00\_KAYNAK\_DIZINI.txt](https://www.google.com/search?q=Kaynaklar%2F00_KAYNAK_DIZINI.txt)
 
 ---
 
