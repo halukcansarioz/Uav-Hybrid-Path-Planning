@@ -341,6 +341,57 @@ class TestHybridUAVPlanner(unittest.TestCase):
 
 
 
+    def test_finite_cylinder_signed_distance_geometry(self):
+        cx, cy, radius, height = sim.ENGELLER[0]
+        points = np.array([
+            [cx + radius + 2.0, cy, height / 2.0],  # side, outside
+            [cx, cy, height + 3.0],                 # above top
+            [cx, cy, height / 2.0],                 # inside, nearest side
+            [cx, cy, height + 0.0],                 # top boundary
+        ])
+        distances, gradients = sim.engel_mesafesi_ve_gradyani_3b(points)
+        self.assertAlmostEqual(distances[0], 2.0, places=8)
+        self.assertAlmostEqual(distances[1], 3.0, places=8)
+        self.assertAlmostEqual(distances[2], -radius, places=8)
+        self.assertAlmostEqual(distances[3], 0.0, places=8)
+        self.assertTrue(np.all(np.isfinite(gradients)))
+
+    def test_finite_cylinder_distance_gradient_matches_finite_difference(self):
+        cx, cy, radius, height = sim.ENGELLER[0]
+        points = np.array([
+            [cx + radius + 1.7, cy + 0.4, height / 2.0 + 0.3],
+            [cx + 0.3, cy + 0.2, height + 1.8],
+            [cx + radius - 0.8, cy + 0.1, height / 2.0],
+        ])
+        _, gradients = sim.engel_mesafesi_ve_gradyani_3b(points)
+        eps = 1e-6
+        for i in range(len(points)):
+            numeric = np.zeros(3)
+            for j in range(3):
+                plus = points[i:i+1].copy()
+                minus = points[i:i+1].copy()
+                plus[0, j] += eps
+                minus[0, j] -= eps
+                dp = sim.engel_mesafesi_ve_gradyani_3b(plus)[0][0]
+                dm = sim.engel_mesafesi_ve_gradyani_3b(minus)[0][0]
+                numeric[j] = (dp - dm) / (2.0 * eps)
+            self.assertLess(np.linalg.norm(gradients[i] - numeric), 1e-5)
+
+    def test_safety_gate_rejects_invalid_parameters(self):
+        ctrl = np.linspace(sim.BASLANGIC, sim.HEDEF, 20)
+        for kwargs in (
+            {"guvenlik_payi": 0.0},
+            {"guvenlik_payi": np.nan},
+            {"guvenlik_payi": np.inf},
+            {"n_yogun": 1},
+            {"n_yogun": True},
+            {"adaptif_alt_bolum": -1},
+            {"adaptif_alt_bolum": 1.5},
+        ):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError):
+                    sim.guvenlik_kabul_kontrolu(ctrl, **kwargs)
+
     def test_metrik_hesapla_uses_exact_linspace_step_du(self):
         """V/A/J verilmediğinde sayısal türev adım aralığı du = 1 / (N - 1) olmalıdır."""
         N = 11
