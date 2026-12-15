@@ -340,5 +340,20 @@ class TestHybridUAVPlanner(unittest.TestCase):
         self.assertTrue(kabul["kabul_edildi"])
 
 
+
+    def test_metrik_hesapla_uses_exact_linspace_step_du(self):
+        """V/A/J verilmediğinde sayısal türev adım aralığı du = 1 / (N - 1) olmalıdır."""
+        N = 11
+        u = np.linspace(0.0, 1.0, N)
+        pts = np.column_stack([5.0 * (u ** 2), np.zeros(N), np.zeros(N)])
+        du_exact = 1.0 / (N - 1)
+        V_ref = np.gradient(pts, du_exact, axis=0)
+        A_ref = np.gradient(V_ref, du_exact, axis=0)
+        expected_acc = round(float(np.sqrt(np.mean(np.sum(A_ref ** 2, axis=1)))), 2)
+        m = sim.metrik_hesapla(pts)
+        self.assertAlmostEqual(m["acc_rms"], expected_acc, places=2)
+        self.assertLess(abs(m["acc_rms"] - expected_acc), 1e-6)
+
+
 if __name__ == "__main__":
     unittest.main()

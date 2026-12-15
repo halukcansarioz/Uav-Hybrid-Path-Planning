@@ -1,7 +1,7 @@
 """30 farklı rastgelelik tohumu (seed = 0..29) ile çoklu-seed istatistiksel doğrulama betiği.
 
-Hem eşit tek-deneme bütçesi (Sadece PSO vs Hibrit İlk Deneme) hem de eşit çoklu-deneme
-kurtarma bütçesi (max_deneme=4, parçacık=60..120: Sadece PSO + Kurtarma vs Hibrit + Kurtarma)
+Hem tek-deneme (n_parcacik=60) hem de aynı yeniden deneme ve parçacık ayarıyla
+(max_deneme=4, parçacık=60..120) Sadece PSO + Kurtarma vs Hibrit + Kurtarma
 sonuçlarını ayrı ayrı raporlar.
 """
 
@@ -20,7 +20,7 @@ import iha_hibrit_rota_planlama as sim
 
 
 def _pso_guvenli_rota_uret(tohum: int, baslangic_parcacik: int = 60, n_iter_pso: int = 120, max_deneme: int = 4):
-    """Sadece PSO için Hibrit ile eşit yeniden deneme/parçacık bütçesi (60, 80, 100, 120)."""
+    """Sadece PSO için aynı yeniden deneme ve parçacık ayarı (60, 80, 100, 120; L-BFGS-B adımı olmadan)."""
     en_iyi = None
     toplam_opt_sure = 0.0
     toplam_guv_sure = 0.0

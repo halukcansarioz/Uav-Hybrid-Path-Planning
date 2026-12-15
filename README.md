@@ -39,7 +39,7 @@ python Kod/experiments/multi_seed_eval.py
 
 ```
 
-### Birim Testleri Çalıştırma (`20/20 OK — Yerel Doğrulama`)
+### Birim Testleri Çalıştırma (`21/21 OK — Yerel Doğrulama`)
 
 ```
 python -m unittest discover -s Kod/tests -p "test_*.py" -v
@@ -47,7 +47,7 @@ python -m unittest discover -s Kod/tests -p "test_*.py" -v
 
 ```
 
-> **Son yerel test çalıştırması:** `Ran 20 tests in 28.831s — OK` (`20/20` başarılı). Test paketi iki ayrı doğrulama katmanından oluşur: **(1) Canlı algoritma yürütme testleri** (`PSO`, `GA`, `Sadece L-BFGS-B`, `PSO + L-BFGS-B`, `PSO + Armijo GD`, `PSO + Nesterov`, `PSO + Adam`, `GA + L-BFGS-B` ve `lbfgs_b_sifirdan`; analitik gradyan sonlu fark doğrulaması, `B-spline` $d_1/d_2$ türev tutarlılığı, 10.000 noktalı + adaptif güvenlik kapısı, otomatik kurtarma [`zorunlu_kabul=True` → `RuntimeError`, `zorunlu_kabul=False` başarısız kurtarmada tüm denemelerin birikimli `optimization_time_s` ve `total_pipeline_time_s` toplamı, katı `max_deneme >= 1` doğrulaması], `L-BFGS-B` yakınsama meta verisi [`nit`, `status`, `success`, `zorunlu_yakinsama=True`] ve CBS 8 senaryo değişmezlik kontrolleri) ve **(2) Önceden üretilmiş JSON/CSV çıktı tutarlılık testleri** (`test_all_eight_optimizers_safety_classification_and_csv_consistency` ve `test_results_artifacts_exist_and_consistent`).
+> **Son yerel test çalıştırması:** `Ran 21 tests in 36.677s — OK` (`21/21` başarılı). Test paketi iki ayrı doğrulama katmanından oluşur: **(1) Canlı algoritma yürütme testleri** (`PSO`, `GA`, `Sadece L-BFGS-B`, `PSO + L-BFGS-B`, `PSO + Armijo GD`, `PSO + Nesterov`, `PSO + Adam`, `GA + L-BFGS-B` ve `lbfgs_b_sifirdan`; analitik gradyan sonlu fark doğrulaması, `B-spline` $d_1/d_2$ türev tutarlılığı, 10.000 noktalı + adaptif güvenlik kapısı, otomatik kurtarma [`zorunlu_kabul=True` → `RuntimeError`, `zorunlu_kabul=False` başarısız kurtarmada tüm denemelerin birikimli `optimization_time_s` ve `total_pipeline_time_s` toplamı, katı `max_deneme >= 1` doğrulaması], `L-BFGS-B` yakınsama meta verisi [`nit`, `status`, `success`, `zorunlu_yakinsama=True`] ve CBS 8 senaryo değişmezlik kontrolleri) ve **(2) Önceden üretilmiş JSON/CSV çıktı tutarlılık testleri** (`test_all_eight_optimizers_safety_classification_and_csv_consistency` ve `test_results_artifacts_exist_and_consistent`).
 
 ## Deney Sonuçları (`100 × 100 × 50 m`, 8 Engel, `d_güv = 3,0 m`, `w_obs = 28,0`)
 
@@ -56,7 +56,7 @@ python -m unittest discover -s Kod/tests -p "test_*.py" -v
 | Yöntem | Rota (m) | Min. Açıklık (10k) | 3 m Şartı | Maks. Dönüş (°) | Maks. Eğrilik | Parametrik Jerk² | 
 | ----- | ----- | ----- | ----- | ----- | ----- | ----- | 
 | Sadece Gradyan (SciPy L-BFGS-B) | 151,68 | −0,5757 m | Başarısız | 6,22 | 0,2075 | 9,86 × 10⁷ | 
-| Sadece PSO (Parçalı Doğrusal) | 150,91 | 3,0160 m | Başarılı | 41,25 (WP) | 0,2928 (Proxy) | 9,68 × 10⁹ | 
+| Sadece PSO (Parçalı Doğrusal) | 150,91 | 3,0160 m | Başarılı | 41,25 (WP) | 0,2928 (Proxy) | 9,30 × 10⁹ | 
 | Sadece GA (Parçalı Doğrusal) | 150,14 | 3,0878 m | Başarılı | 22,15 (WP) | 0,1692 (Proxy) | 4,27 × 10⁹ | 
 | Hibrit (PSO + Armijo GD) | 149,05 | 2,2057 m | Başarısız | 1,17 | 0,0241 | 3,11 × 10⁶ | 
 | Hibrit (PSO + Nesterov) | 149,17 | 2,4463 m | Başarısız | 1,27 | 0,0260 | 1,69 × 10⁶ | 
@@ -64,7 +64,7 @@ python -m unittest discover -s Kod/tests -p "test_*.py" -v
 | **Hibrit (PSO + SciPy L-BFGS-B)** | **151,26** | **3,3276 m** | **Başarılı** | **1,04** | **0,0209** | **2,87 × 10⁵** | 
 | Hibrit (GA + SciPy L-BFGS-B) | 151,26 | 3,3282 m | Başarılı | 1,04 | 0,0209 | 2,87 × 10⁵ | 
 
-* **Ana Hibrit İyileşme (`PSO → PSO + L-BFGS-B`, Geometrik Düzgünlük):** Hibrit aşama rotayı kısaltmaz (`150,91 m → 151,26 m`, `+0,35 m`); temel kazanım **benzer uzunlukta geometrik düzgünlük iyileştirmesidir** — maksimum dönüş açısında **%97,48** (`41,25° → 1,04°`), eğrilikte **%92,86** (`0,2928 → 0,0209`), parametrik 2. türev RMS değerinde **%76,04** (`1089,98 → 261,21`) ve parametrik jerk² göstergesinde **%99,997** (`9,68×10⁹ → 287.239,6`) azalma.
+* **Ana Hibrit İyileşme (`PSO → PSO + L-BFGS-B`, Geometrik Düzgünlük):** Hibrit aşama rotayı kısaltmaz (`150,91 m → 151,26 m`, `+0,35 m`); temel kazanım **benzer uzunlukta geometrik düzgünlük iyileştirmesidir** — maksimum dönüş açısında **%97,48** (`41,25° → 1,04°`), eğrilikte **%92,86** (`0,2928 → 0,0209`), parametrik 2. türev RMS değerinde **%75,71** (`1075,49 → 261,21`) ve parametrik jerk² göstergesinde **%99,997** (`9,30×10⁹ → 287.239,6`) azalma.
 
 * **Zorunlu Güvenlik Kabul Kapısı (`guvenlik_kabul_kontrolu`):** Optimizasyon sonrasında 10.000 nokta ve kritik segmentlerde adaptif alt-örnekleme uygulanır; yalnızca `min_aciklik >= 3,0 m` koşulunu sağlayan rotalar (`PSO + L-BFGS-B` `3,3276 m`, `GA + L-BFGS-B` `3,3282 m`, `PSO + Adam` `3,0299 m`) kabul edilir, altındaki hibritler (`Armijo GD`, `Nesterov`) başarısız işaretlenir.
 
@@ -77,10 +77,10 @@ Tekil başlangıç değerine bağlı yanlılığı ortadan kaldırmak için `Kod
 | Yöntem (`n = 30`) | Başarı Oranı (`≥ 3,0 m`) | Rota Uzunluğu (Ort ± SS) | Min. Açıklık (Ort ± SS) | Maks. Dönüş / Eğrilik | Çalışma Süresi (Ort ± SS) | 
 | ----- | ----- | ----- | ----- | ----- | ----- | 
 | Sadece PSO (Tek Deneme, 60 Parçacık) | %33,33 (`10/30`) | `229,50 ± 86,44 m` | `2,4328 ± 0,9170 m` | — | `2,4877 ± 0,0978 s` | 
-| Sadece PSO + Kurtarma (Eşit 4-Deneme Bütçesi) | %80,00 (`24/30`) | `166,89 ± 21,85 m` | `3,0140 ± 0,1186 m` | — | Opt: `7,8857 ± 5,4406 s` · Toplam: `7,9120 ± 5,4525 s` | 
-| **Hibrit (PSO + L-BFGS-B + Kurtarma, Eşit 4-Deneme Bütçesi)** | **%100,00** (`30/30`)\* | **`152,60 ± 3,83 m`** | **`3,3561 ± 0,2946 m`** | `1,66 ± 0,61°` / `0,0373 ± 0,0161` | Opt: **`6,5281 ± 4,3767 s`** · Toplam: **`6,5549 ± 4,3906 s`** | 
+| Sadece PSO + Kurtarma (Aynı 4-Deneme/Parçacık Ayarı) | %80,00 (`24/30`) | `166,89 ± 21,85 m` | `3,0140 ± 0,1186 m` | — | Opt: `7,8857 ± 5,4406 s` · Toplam: `7,9120 ± 5,4525 s` | 
+| **Hibrit (PSO + L-BFGS-B + Kurtarma, Aynı 4-Deneme/Parçacık Ayarı)** | **%100,00** (`30/30`)\* | **`152,60 ± 3,83 m`** | **`3,3561 ± 0,2946 m`** | `1,66 ± 0,61°` / `0,0373 ± 0,0161` | Opt: **`6,5281 ± 4,3767 s`** · Toplam: **`6,5549 ± 4,3906 s`** | 
 
-\* *Eşit Hesaplama Bütçesi ve Yakınsama Notu (`n = 30`):* Eşit tek-deneme bütçesinde (`n_parcacik=60`) ilk deneme başarısı **Hibrit (`17/30`, `%56,67`)** ve **Sadece PSO (`10/30`, `%33,33`)** şeklindedir. Eşit 4-deneme kurtarma bütçesinde (`60–120` parçacık) **Hibrit + Kurtarma `30/30` (`%100,00`)** başarıya ve **`28/30` (`%93,33`)** L-BFGS-B tam yakınsamasına ulaşırken (`6,5281 ± 4,3767 s`), **Sadece PSO + Kurtarma `24/30` (`%80,00`)** oranında kalmış ve daha uzun sürmüştür (`7,8857 ± 5,4406 s`); `n = 30` sınırlı bir simülasyon örneklemidir.
+\* *Hesaplama Bütçesi ve Yakınsama Notu (`n = 30`):* Tek denemede (`n_parcacik=60`) ilk deneme başarısı **Hibrit (`17/30`, `%56,67`)** ve **Sadece PSO (`10/30`, `%33,33`)** şeklindedir. Aynı 4-deneme ve parçacık ayarında (`max_deneme=4`, `60–120` parçacık; Hibrit ek L-BFGS-B optimizasyonu içerdiğinden hesaplama bütçesi Sadece PSO ile birebir eşit değildir) **Hibrit + Kurtarma `30/30` (`%100,00`)** başarıya ve **`28/30` (`%93,33`)** L-BFGS-B tam yakınsamasına ulaşırken (`6,5281 ± 4,3767 s`), **Sadece PSO + Kurtarma `24/30` (`%80,00`)** oranında kalmış ve daha uzun sürmüştür (`7,8857 ± 5,4406 s`); `n = 30` sınırlı bir simülasyon örneklemidir.
 
 > **Simülasyon Sınırı:** Bu çalışmadaki tüm metrikler ve `%100,00 (30/30)` başarı oranı, rüzgar bozuntusu, sensör/GPS gürültüsü, dinamik engeller ve fiziksel donanım uçuş testlerini içermeyen **idealize edilmiş 3B küresel engel bilgisayar simülasyonuna** aittir; gerçek uçuş başarısı olarak yorumlanmamalıdır.
 

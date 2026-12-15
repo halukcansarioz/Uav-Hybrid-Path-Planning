@@ -7,7 +7,7 @@
     "mean_curvature": 0.0502,
     "acc_rms_param": 1075.33,
     "jerk_kare_ort_param": 98610000.8,
-    "time_s": 0.17,
+    "time_s": 0.183,
     "lbfgs_meta": {
       "success": true,
       "status": 0,
@@ -22,9 +22,9 @@
     "max_turn_deg": 41.25,
     "max_curvature": 0.2928,
     "mean_curvature": 0.0148,
-    "acc_rms_param": 1089.98,
-    "jerk_kare_ort_param": 9677958026.4,
-    "time_s": 2.181
+    "acc_rms_param": 1075.49,
+    "jerk_kare_ort_param": 9297234612.5,
+    "time_s": 2.513
   },
   "hybrid_pso_grad": {
     "length_m": 151.26,
@@ -37,8 +37,8 @@
     "min_clearance_10000_m": 3.3276,
     "safety_3m_accepted": true,
     "jerk_kare_ort_param": 287239.6,
-    "time_s": 3.19,
-    "grad_time_s": 1.009,
+    "time_s": 3.615,
+    "grad_time_s": 1.102,
     "lbfgs_meta": {
       "success": true,
       "status": 0,

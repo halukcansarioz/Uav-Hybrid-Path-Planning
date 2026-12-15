@@ -607,7 +607,7 @@ def metrik_hesapla(noktalar, V=None, A=None, J=None, ham_waypointler=None):
     maks_donus = float(np.max(acilar)) if acilar else 0.0
 
     if V is None or A is None or J is None:
-        du = 1.0 / len(noktalar)
+        du = 1.0 / max(1, len(noktalar) - 1)
         V = np.gradient(noktalar, du, axis=0)
         A = np.gradient(V, du, axis=0)
         J = np.gradient(A, du, axis=0)
