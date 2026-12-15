@@ -19,6 +19,8 @@
     .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
     #map { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; background: #040d1a; }
     #airspaceCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; }
+    .mode-btn.mode-active { background-color: #10b981 !important; color: #020617 !important; box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35); }
+    .mode-btn.mode-active:hover { background-color: #34d399 !important; color: #020617 !important; }
     .place-crosshair #map { cursor: crosshair !important; }
     .uav-pin-drag {
       width: 28px; height: 28px; border-radius: 9999px;
@@ -133,7 +135,7 @@
         <span>Haritadan Yeni Rota Çiz (2 Tık)</span>
       </button>
       <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-black/40 border border-white/5">
-        <button type="button" data-mode="pan" class="mode-btn py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500 text-slate-950 shadow transition cursor-pointer">Gezin</button>
+        <button type="button" data-mode="pan" class="mode-btn mode-active py-1.5 rounded-lg text-[11px] font-semibold text-slate-200 hover:bg-white/5 transition cursor-pointer">Gezin</button>
         <button type="button" data-mode="start" class="mode-btn py-1.5 rounded-lg text-[11px] font-semibold text-emerald-300 hover:bg-white/5 transition cursor-pointer">Kalkış</button>
         <button type="button" data-mode="goal" class="mode-btn py-1.5 rounded-lg text-[11px] font-semibold text-sky-300 hover:bg-white/5 transition cursor-pointer">Hedef</button>
         <button type="button" data-mode="obstacle" class="mode-btn py-1.5 rounded-lg text-[11px] font-semibold text-rose-300 hover:bg-white/5 transition cursor-pointer">Engel</button>
@@ -174,6 +176,25 @@
           <option value="izmir_antalya">İzmir → Antalya</option>
           <option value="erzurum_trabzon">Erzurum (Batı) → Trabzon (Akçaabat)</option>
           <option value="custom">Serbest Rota (Haritadan Özel Seçim)</option>
+        </select>
+      </div>
+      <!-- Dünya Genelinde Şehir / Yer Arama -->
+      <div class="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5">
+        <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-300" title="Dünyadaki herhangi bir şehri veya havalimanını arayıp Kalkış ya da Hedef yapın">Dünya Şehir / Yer Ara</label>
+        <input id="citySearchInput" type="text" placeholder="Şehir yaz (ör. Tokyo, Paris, Gebze)..." class="w-full bg-slate-900/90 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btnCityStart" type="button" class="py-1 px-2 rounded-lg text-[11px] font-semibold bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-400/30 transition cursor-pointer">Kalkış Yap</button>
+          <button id="btnCityGoal" type="button" class="py-1 px-2 rounded-lg text-[11px] font-semibold bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 border border-sky-400/30 transition cursor-pointer">Hedef Yap</button>
+        </div>
+        <div id="citySearchStatus" class="text-[10px] text-slate-400 min-h-[14px]"></div>
+      </div>
+      <!-- Ülke Hava Sahası Geçiş Politikası -->
+      <div>
+        <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-300 mb-1" title="İki ülke arası uçuşta 3. ülke hava sahasından kaçınma seçeneği">Hava Sahası Geçiş Politikası</label>
+        <select id="selAirspacePolicy" class="w-full bg-slate-900/90 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-400">
+          <option value="free">Serbest Uluslararası (Tüm Hava Sahaları Açık)</option>
+          <option value="avoid_third">3. Ülke Hava Sahasına Girme (Sadece Kalkış + Varış)</option>
+          <option value="lock_single">Sadece Kalkış Ülkesi İçinde Kal</option>
         </select>
       </div>
       <div>
@@ -633,6 +654,19 @@
     let worldGeoJsonLayer = null;
     let countryFeatures = [];
     let crossedCountryCodes = new Set();
+    let restrictedCountryFeatures = [];
+    function airspacePenaltyKm(ptKm) {
+      if (!restrictedCountryFeatures.length) return 0;
+      const ll = toLatLngAlt(ptKm);
+      const la = ll[0], ln = normLng(ll[1]);
+      for (let i = 0; i < restrictedCountryFeatures.length; i++) {
+        const cf = restrictedCountryFeatures[i];
+        if (ln >= cf.minLng && ln <= cf.maxLng && la >= cf.minLat && la <= cf.maxLat && pointInRing(ln, la, cf.ring)) {
+          return 1800;
+        }
+      }
+      return 0;
+    }
     let crossedCountryLabels = [];
     let cachedCountryLabels = [];
 
@@ -817,6 +851,7 @@
             obsPen += pen * wEnd;
           }
         }
+        obsPen += airspacePenaltyKm(pt);
       }
       const angW = Math.max(95, len * 0.45);
       return len + angW * angPen + obsPen;
@@ -1085,6 +1120,7 @@
           smoothC += (ax * ax + ay * ay) * 15;
           const c = obstacleClearanceKm(pts[k], relevantObstaclesKm);
           if (c < marginKm) obsC += (marginKm - c) * (marginKm - c) * 30;
+          obsC += airspacePenaltyKm(pts[k]);
         }
         return len + smoothW * smoothC + obsC;
       };
@@ -1803,6 +1839,24 @@
         };
         const startIso = findCountryIso(startPt.lat, startPt.lng);
         const goalIso  = findCountryIso(goalPt.lat, goalPt.lng);
+        const policyEl = document.getElementById("selAirspacePolicy");
+        const airspacePolicy = policyEl ? policyEl.value : "free";
+        restrictedCountryFeatures = [];
+        if (airspacePolicy === "avoid_third" || airspacePolicy === "lock_single") {
+          const padLat = 12, padLng = 18;
+          const bMinLat = Math.min(startPt.lat, goalPt.lat) - padLat;
+          const bMaxLat = Math.max(startPt.lat, goalPt.lat) + padLat;
+          const bMinLng = Math.min(startPt.lng, goalPt.lng) - padLng;
+          const bMaxLng = Math.max(startPt.lng, goalPt.lng) + padLng;
+          for (let c = 0; c < countryFeatures.length; c++) {
+            const cf = countryFeatures[c];
+            if (airspacePolicy === "lock_single" && startIso && cf.iso === startIso) continue;
+            if (airspacePolicy === "avoid_third" && (cf.iso === startIso || cf.iso === goalIso)) continue;
+            if (cf.maxLat >= bMinLat && cf.minLat <= bMaxLat && cf.maxLng >= bMinLng && cf.minLng <= bMaxLng) {
+              restrictedCountryFeatures.push(cf);
+            }
+          }
+        }
         if (startIso && startIso === goalIso) {
           addCountryAt(startPt.lat, startPt.lng);
           singleCountryLock = true;
@@ -1955,9 +2009,7 @@
       document.body.classList.toggle("place-crosshair", clickMode !== "pan");
       document.querySelectorAll(".mode-btn").forEach(b => {
         const active = b.dataset.mode === clickMode;
-        b.classList.toggle("bg-emerald-500", active);
-        b.classList.toggle("text-slate-950", active);
-        b.classList.toggle("shadow", active);
+        b.classList.toggle("mode-active", active);
       });
       const hint = document.getElementById("modeHint");
       const messages = {
@@ -2559,6 +2611,117 @@
         setMapFullscreen(false);
       }
     });
+
+    // === Dünya Şehir Arama & Hava Sahası Politikası Olayları ===
+    const WORLD_CITIES_CACHE = {
+      "istanbul": [41.0082, 28.9784, "İstanbul, Türkiye"],
+      "ankara": [39.9334, 32.8597, "Ankara, Türkiye"],
+      "izmir": [38.4237, 27.1428, "İzmir, Türkiye"],
+      "gebze": [40.8028, 29.4307, "Gebze, Kocaeli, Türkiye"],
+      "kocaeli": [40.7654, 29.9408, "Kocaeli, Türkiye"],
+      "bursa": [40.1885, 29.0610, "Bursa, Türkiye"],
+      "antalya": [36.8969, 30.7133, "Antalya, Türkiye"],
+      "trabzon": [41.0027, 39.7168, "Trabzon, Türkiye"],
+      "konya": [37.8746, 32.4932, "Konya, Türkiye"],
+      "adana": [37.0000, 35.3213, "Adana, Türkiye"],
+      "gaziantep": [37.0662, 37.3833, "Gaziantep, Türkiye"],
+      "eskisehir": [39.7767, 30.5206, "Eskişehir, Türkiye"],
+      "eskişehir": [39.7767, 30.5206, "Eskişehir, Türkiye"],
+      "samsun": [41.2867, 36.3300, "Samsun, Türkiye"],
+      "erzurum": [39.9043, 41.2679, "Erzurum, Türkiye"],
+      "diyarbakir": [37.9144, 40.2306, "Diyarbakır, Türkiye"],
+      "diyarbakır": [37.9144, 40.2306, "Diyarbakır, Türkiye"],
+      "kayseri": [38.7312, 35.4787, "Kayseri, Türkiye"],
+      "londra": [51.5074, -0.1278, "Londra, Birleşik Krallık"],
+      "london": [51.5074, -0.1278, "London, UK"],
+      "paris": [48.8566, 2.3522, "Paris, Fransa"],
+      "berlin": [52.5200, 13.4050, "Berlin, Almanya"],
+      "munih": [48.1351, 11.5820, "Münih, Almanya"],
+      "münih": [48.1351, 11.5820, "Münih, Almanya"],
+      "roma": [41.9028, 12.4964, "Roma, İtalya"],
+      "madrid": [40.4168, -3.7038, "Madrid, İspanya"],
+      "barselona": [41.3874, 2.1686, "Barselona, İspanya"],
+      "amsterdam": [52.3676, 4.9041, "Amsterdam, Hollanda"],
+      "viyana": [48.2082, 16.3738, "Viyana, Avusturya"],
+      "zurih": [47.3769, 8.5417, "Zürih, İsviçre"],
+      "atina": [37.9838, 23.7275, "Atina, Yunanistan"],
+      "sofya": [42.6977, 23.3219, "Sofya, Bulgaristan"],
+      "bukres": [44.4268, 26.1025, "Bükreş, Romanya"],
+      "moskova": [55.7558, 37.6173, "Moskova, Rusya"],
+      "baku": [40.4093, 49.8671, "Bakü, Azerbaycan"],
+      "bakü": [40.4093, 49.8671, "Bakü, Azerbaycan"],
+      "tiflis": [41.7151, 44.8271, "Tiflis, Gürcistan"],
+      "tahran": [35.6892, 51.3890, "Tahran, İran"],
+      "kahire": [30.0444, 31.2357, "Kahire, Mısır"],
+      "dubai": [25.2048, 55.2708, "Dubai, BAE"],
+      "riyad": [24.7136, 46.6753, "Riyad, Suudi Arabistan"],
+      "new york": [40.7128, -74.0060, "New York, ABD"],
+      "washington": [38.9072, -77.0369, "Washington, ABD"],
+      "los angeles": [34.0522, -118.2437, "Los Angeles, ABD"],
+      "toronto": [43.6532, -79.3832, "Toronto, Kanada"],
+      "tokyo": [35.6762, 139.6503, "Tokyo, Japonya"],
+      "seul": [37.5665, 126.9780, "Seul, Güney Kore"],
+      "pekin": [39.9042, 116.4074, "Pekin, Çin"],
+      "sanghay": [31.2304, 121.4737, "Şanghay, Çin"],
+      "singapur": [1.3521, 103.8198, "Singapur"],
+      "sidney": [-33.8688, 151.2093, "Sidney, Avustralya"]
+    };
+
+    async function searchAndSetCity(role) {
+      const inp = document.getElementById("citySearchInput");
+      const statusEl = document.getElementById("citySearchStatus");
+      const raw = (inp.value || "").trim();
+      if (!raw) {
+        statusEl.textContent = "Lütfen bir şehir veya yer adı yazın.";
+        return;
+      }
+      statusEl.textContent = "Aranıyor...";
+      let lat = null, lng = null, label = raw;
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 4500);
+        const resp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=tr&q=${encodeURIComponent(raw)}`, { signal: ctrl.signal });
+        clearTimeout(tid);
+        if (resp.ok) {
+          const arr = await resp.json();
+          if (arr && arr.length > 0) {
+            lat = parseFloat(arr[0].lat);
+            lng = normLng(parseFloat(arr[0].lon));
+            label = (arr[0].display_name || raw).split(",").slice(0, 2).join(", ").trim();
+          }
+        }
+      } catch (e) { /* çevrimdışı veya zaman aşımı: yerel önbelleğe düş */ }
+
+      if (lat === null || !Number.isFinite(lat)) {
+        const key = raw.toLocaleLowerCase("tr-TR");
+        const hit = WORLD_CITIES_CACHE[key] || WORLD_CITIES_CACHE[raw.toLowerCase()];
+        if (hit) {
+          lat = hit[0]; lng = hit[1]; label = hit[2];
+        }
+      }
+      if (lat === null || !Number.isFinite(lat)) {
+        statusEl.textContent = `"${raw}" bulunamadı. İngilizce/tam ad deneyin.`;
+        return;
+      }
+      if (role === "start") {
+        startPt = { lat, lng, alt: 500, name: label };
+      } else {
+        goalPt = { lat, lng, alt: 900, name: label };
+      }
+      document.getElementById("selRoute").value = "custom";
+      statusEl.textContent = `${role === "start" ? "Kalkış" : "Hedef"}: ${label} (${lat.toFixed(2)}°, ${lng.toFixed(2)}°)`;
+      runMission(true);
+    }
+
+    document.getElementById("btnCityStart").addEventListener("click", () => searchAndSetCity("start"));
+    document.getElementById("btnCityGoal").addEventListener("click", () => searchAndSetCity("goal"));
+    document.getElementById("citySearchInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        searchAndSetCity(clickMode === "start" ? "start" : "goal");
+      }
+    });
+    document.getElementById("selAirspacePolicy").addEventListener("change", () => runMission(false));
   </script>
 </body>
 </html>
