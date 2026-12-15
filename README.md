@@ -79,26 +79,13 @@ Tekil başlangıç değerine bağlı yanlılığı ortadan kaldırmak için `Kod
 | Sadece PSO | %33,33 (`10/30`) | `229,50 ± 86,44 m` | `2,4328 ± 0,9170 m` | — | `2,5808 ± 0,0741 s` | 
 | **Hibrit (PSO + L-BFGS-B + Güvenlik Kurtarma)** | **%96,67** (`29/30`)\* | **`153,40 ± 3,24 m`** | **`3,3941 ± 0,3392 m`** | `1,54 ± 0,63°` / `0,0324 ± 0,0155` | `3,9493 ± 0,7841 s` | 
 
-\* *İlk denemede güvenlik kapısı başarı oranı `%16,67` iken, `hibrit_guvenli_rota_uret()` mekanizmasının başarısızlık durumunda engel ceza ağırlığını (`w_obs`), parçacık sayısını ve tohumu otomatik olarak artırmasıyla başarı oranı `%96,67` (`29/30`) seviyesine yükselmiştir.*
+\\* *Sınırlı Örneklem ve %95 Güven Aralığı (`n = 30`):** İlk denemede L-BFGS-B hibritinin tek başına başarı oranı **`5/30` (`%16,67`, %95 Wilson GA: `%7,34–%33,56`)** iken, `hibrit_guvenli_rota_uret()` otomatik yeniden deneme/kurtarma mekanizması devreye alındığında toplam başarı **`29/30` (`%96,67`, %95 Wilson GA: `%83,33–%99,41`)** seviyesine çıkmıştır; **Sadece PSO** ise **`10/30` (`%33,33`, %95 Wilson GA: `%19,23–%51,22`)** oranında kalmıştır. Hibrit + kurtarma için %95 $t$-güven aralıkları rota uzunluğunda `[152,20; 154,61] m`, minimum açıklıkta `[3,2675; 3,5207] m` (Sadece PSO: `[197,23; 261,78] m` ve `[2,0904; 2,7752] m`) olarak hesaplanmıştır; `n = 30` sınırlı bir örneklem olup simülasyon tabanlıdır.*
 
 ## Proje Dosyaları ve Bağlantılar
 
-* **Rapor:** [Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf](https://www.google.com/search?q=Rapor%2FIHA_Hibrit_Rota_Planlama_Raporu.pdf) · [DOCX](https://www.google.com/search?q=Rapor%2FIHA_Hibrit_Rota_Planlama_Raporu.docx)
+- **Rapor:** [`Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf`](Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf) · [`DOCX`](Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx)
+- **Sunum:** [`Sunum/Sunum_Haluk_Can_Sarioz.pptx`](Sunum/Sunum_Haluk_Can_Sarioz.pptx)
+- **Google Colab:** [`Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb`](Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb)
+- **Türkiye CBS Simülatörü:** [`CBS/iha_turkiye_harita_rota_planlama.html`](CBS/iha_turkiye_harita_rota_planlama.html) · [`CBS Doğrulama Sonuçları`](CBS/cbs_corridor_results.json)
+- **Kaynaklar:** [`Kaynaklar/00_KAYNAK_DIZINI.txt`](Kaynaklar/00_KAYNAK_DIZINI.txt)
 
-* **Sunum:** [Sunum/Sunum_Haluk_Can_Sarioz.pptx](https://www.google.com/search?q=Sunum%2FSunum_Haluk_Can_Sarioz.pptx)
-
-* **Google Colab:** [Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb](https://www.google.com/search?q=Colab%2FIHA_Hibrit_Rota_Planlama_Colab.ipynb)
-
-* **Türkiye CBS Simülatörü:** [CBS/iha_turkiye_harita_rota_planlama.html](https://www.google.com/search?q=CBS%2Fiha_turkiye_harita_rota_planlama.html) · [CBS Doğrulama Sonuçları](https://www.google.com/search?q=CBS%2Fcbs_corridor_results.json)
-
-* **Kaynaklar:** [Kaynaklar/00_KAYNAK_DIZINI.txt](https://www.google.com/search?q=Kaynaklar%2F00_KAYNAK_DIZINI.txt)
-
-## Sınırlılıklar
-
-* B-spline türevleri (`acc_rms_param`, `jerk_kare_ort_param`) fiziksel zaman $t$ yerine normalize eğri parametresi $u \in [0,1]$ üzerinden hesaplanan **parametrik düzgünlük göstergeleridir** (fiziksel $\text{m/s}^2$ veya $\text{m/s}^3$ değildir).
-
-* Mevcut benzetimde sert kinodinamik hız/ivme/itki kısıtları, fiziksel zaman parametrizasyonu $s(t)$ ve batarya/enerji tüketim modeli bulunmamaktadır.
-
-* Gerçek donanım/uçuş testi henüz yapılmamıştır; Jetson Orin Nano + ROS 2 + Pixhawk/PX4 entegrasyonu yalnızca **önerilen sistem mimarisi** olarak sunulmaktadır.
-
-* Türkiye CBS koridor doğrulamaları (5 Türkiye koridoru + `short_25km`, `long_2500km`, `dateline_180`; `d_güv = 6 km`, Open-Meteo Copernicus DEM 8×8 ızgara ve LTAA/LTBB FIR hava sahası katmanları) `100 × 100 × 50 m` benzetiminden ayrı bir CBS doğrulama grubudur; gerçek uçuş testi değildir. Uç noktalar NFZ/TMA tamponu dışına konumlandırıldıktan sonra engel içeren 7 senaryonun tamamı 6 km şartını sağlamaktadır (`Kocaeli–Ankara` `6,10 km`, `İstanbul–Bursa` `7,38 km`, `Ankara–Konya` `6,32 km`, `İzmir–Antalya` `7,74 km`, `Erzurum–Trabzon` `6,36 km`, `short_25km` `15,88 km`, `long_2500km` `7,65 km`; engelsiz `dateline_180` ise `null`).
