@@ -268,5 +268,18 @@ class TestHybridUAVPlanner(unittest.TestCase):
         self.assertGreaterEqual(res["deneme_sayisi"], 1)
 
 
+    def test_mandatory_safety_raises_runtime_error_when_all_attempts_fail(self):
+        """zorunlu_kabul=True (varsayılan) iken tüm denemeler başarısız olursa RuntimeError fırlatmalıdır."""
+        with self.assertRaises(RuntimeError):
+            sim.hibrit_guvenli_rota_uret(
+                tohum=42,
+                baslangic_engel_agirlik=1.0,
+                baslangic_parcacik=15,
+                n_iter_pso=20,
+                max_deneme=1,
+                guvenlik_payi=999.0,
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

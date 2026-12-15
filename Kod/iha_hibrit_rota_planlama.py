@@ -620,12 +620,13 @@ def hibrit_guvenli_rota_uret(
     n_ctrl: int = 20,
     max_deneme: int = 4,
     guvenlik_payi: float = GUVENLIK_PAYI,
-    zorunlu_kabul: bool = False,
+    zorunlu_kabul: bool = True,
 ):
     """Hibrit PSO + L-BFGS-B rotasını üretir; güvenlik kapısı başarısız olursa
     engel cezasını ve parçacık sayısını artırarak otomatik yeniden optimizasyon yapar.
 
-    UYARI: zorunlu_kabul=False iken tüm denemeler başarısız olursa en yüksek açıklıklı
+    Varsayılan olarak zorunlu_kabul=True'dur: tüm denemeler başarısız olursa RuntimeError fırlatılır.
+    Deneysel analiz için zorunlu_kabul=False verildiğinde en yüksek açıklıklı
     aday döndürülür; çağıran kod sonuc['kabul']['kabul_edildi'] (veya sonuc['guvenli'])
     alanını mutlaka kontrol etmelidir. zorunlu_kabul=True verilirse güvenli rota
     bulunamadığında RuntimeError fırlatılır."""

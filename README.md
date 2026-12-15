@@ -39,7 +39,7 @@ python Kod/experiments/multi_seed_eval.py
 
 ```
 
-### Birim Testleri Çalıştırma (`15/15 OK — Yerel Doğrulama`)
+### Birim Testleri Çalıştırma (`16/16 OK — Yerel Doğrulama`)
 
 ```
 python -m unittest discover -s Kod/tests -p "test_*.py" -v
@@ -47,7 +47,7 @@ python -m unittest discover -s Kod/tests -p "test_*.py" -v
 
 ```
 
-> **Son yerel test çalıştırması:** `Ran 15 tests in 23.658s — OK` (`15/15` başarılı; analitik gradyan sonlu fark doğrulaması, 10.000 noktalı + adaptif segment tabanlı zorunlu `guvenlik_kabul_kontrolu`, güvenlik başarısızlığında otomatik yeniden rota üretimi (`hibrit_guvenli_rota_uret`), 8 çözücünün tamamı için güvenlik sınıflandırması, `B-spline` $d_1/d_2$ sonlu fark türev tutarlılığı, tüm JSON/CSV çıktılarının doğrulaması ve CBS 8 senaryo değişmezlik kontrolleri dahil).
+> **Son yerel test çalıştırması:** `Ran 16 tests in 25.548s — OK` (`16/16` başarılı; analitik gradyan sonlu fark doğrulaması, 10.000 noktalı + adaptif segment tabanlı zorunlu `guvenlik_kabul_kontrolu`, güvenlik başarısızlığında otomatik yeniden rota üretimi (`hibrit_guvenli_rota_uret`, varsayılan `zorunlu_kabul=True` ile başarısızlıkta `RuntimeError` doğrulaması), 8 çözücünün tamamı için güvenlik sınıflandırması, `B-spline` $d_1/d_2$ sonlu fark türev tutarlılığı, tüm JSON/CSV çıktılarının doğrulaması ve CBS 8 senaryo değişmezlik kontrolleri dahil).
 
 ## Deney Sonuçları (`100 × 100 × 50 m`, 8 Engel, `d_güv = 3,0 m`, `w_obs = 28,0`)
 
