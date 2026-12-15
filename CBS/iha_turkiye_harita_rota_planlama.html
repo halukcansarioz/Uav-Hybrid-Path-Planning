@@ -2587,20 +2587,48 @@
     requestAnimationFrame(animateFrame);
 
     // Tam Ekran Harita / Panel Gizleme
+    function isBrowserFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+    function updateFullscreenButton() {
+      const btn = document.getElementById("btnFullscreenMap");
+      if (!btn) return;
+      const isFs = isBrowserFullscreen();
+      btn.textContent = isFs ? "Tam Ekrandan Çık" : "Tam Ekran";
+      btn.title = isFs ? "Tam ekrandan çık" : "Haritayı tam ekran yap";
+      btn.classList.toggle("bg-rose-500/20", isFs);
+      btn.classList.toggle("text-rose-200", isFs);
+      btn.classList.toggle("border-rose-400/35", isFs);
+      btn.classList.toggle("hover:bg-rose-500/30", isFs);
+      btn.classList.toggle("bg-white/5", !isFs);
+      btn.classList.toggle("text-slate-200", !isFs);
+      btn.classList.toggle("border-white/10", !isFs);
+      btn.classList.toggle("hover:bg-white/15", !isFs);
+    }
     function setMapFullscreen(on) {
       document.getElementById("mainHeader").classList.toggle("hidden", on);
       document.getElementById("mainSidebar").classList.toggle("hidden", on);
       document.getElementById("mapLegend").classList.toggle("hidden", on);
       document.getElementById("restoreControls").classList.toggle("hidden", !on);
+      updateFullscreenButton();
       setTimeout(() => {
         map.invalidateSize();
-        resizeCanvas();
+        projDirty = true;
       }, 60);
     }
     document.getElementById("btnFullscreenMap").addEventListener("click", () => {
-      setMapFullscreen(true);
-      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
+      if (isBrowserFullscreen()) {
+        setMapFullscreen(false);
+        const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exitFs) {
+          Promise.resolve(exitFs.call(document)).catch(() => {});
+        }
+      } else {
+        setMapFullscreen(true);
+        const reqFs = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+        if (reqFs) {
+          Promise.resolve(reqFs.call(document.documentElement)).catch(() => {});
+        }
       }
     });
     document.getElementById("btnShowPanel").addEventListener("click", () => {
@@ -2608,15 +2636,20 @@
     });
     document.getElementById("btnExitFullscreen").addEventListener("click", () => {
       setMapFullscreen(false);
-      if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
+      const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+      if (isBrowserFullscreen() && exitFs) {
+        Promise.resolve(exitFs.call(document)).catch(() => {});
       }
     });
-    document.addEventListener("fullscreenchange", () => {
-      if (!document.fullscreenElement && !document.getElementById("restoreControls").classList.contains("hidden")) {
-        setMapFullscreen(false);
-      }
+    ["fullscreenchange", "webkitfullscreenchange"].forEach((evtName) => {
+      document.addEventListener(evtName, () => {
+        updateFullscreenButton();
+        if (!isBrowserFullscreen() && !document.getElementById("restoreControls").classList.contains("hidden")) {
+          setMapFullscreen(false);
+        }
+      });
     });
+    updateFullscreenButton();
 
     // === Dünya Şehir Arama & Hava Sahası Politikası Olayları ===
     const WORLD_CITIES_CACHE = {
