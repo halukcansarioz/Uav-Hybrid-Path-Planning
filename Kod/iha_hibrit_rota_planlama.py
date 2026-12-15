@@ -286,7 +286,7 @@ def amac_ve_analitik_gradyan(
     d1B: np.ndarray,
     d2B: np.ndarray,
     d3B: np.ndarray,
-    engel_agirlik: float = 4200.0,
+    engel_agirlik: float = 28.0,
 ):
     """4 bileşenli amaç fonksiyonu J(Q) ve kapalı form analitik gradyanı ∇_Q J(Q) hesaplar."""
     n_ctrl = B.shape[1]
@@ -314,9 +314,9 @@ def amac_ve_analitik_gradyan(
     ks = 3.5
     ihlal = (GUVENLIK_PAYI + 0.72) - aciklik  # +0.72 m: Kübik B-spline köşe kesme/salınım payı (10k eğride >= 3.0 m için)
     soft_ihlal = np.logaddexp(0.0, ks * ihlal) / ks
-    engel_maliyeti = np.mean(soft_ihlal ** 2) * engel_agirlik
+    engel_maliyeti = np.mean(soft_ihlal ** 2) * engel_agirlik * 150.0
     sigmoid = 1.0 / (1.0 + np.exp(-np.clip(ks * ihlal, -60.0, 60.0)))
-    G_P_obs = (-2.0 * engel_agirlik / n_ornek * soft_ihlal * sigmoid)[:, None] * grad_d
+    G_P_obs = (-2.0 * engel_agirlik * 150.0 / n_ornek * soft_ihlal * sigmoid)[:, None] * grad_d
 
     w_k = 55.0 / n_ornek
     v_norm_sq = np.sum(V ** 2, axis=1)
@@ -547,7 +547,7 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
     (d < guvenlik_payi + 1.0 m) tüm kritik eğri/çokgen segmentlerini vektörel alt-örnekleyerek
     (adaptif rafinasyon) ara noktalardaki olası ihlalleri de denetler.
     """
-    if not np.isfinite(guvenlik_payi) or guvenlik_payi <= 0:
+    if isinstance(guvenlik_payi, (bool, np.bool_)) or not isinstance(guvenlik_payi, (int, float, np.integer, np.floating)) or not np.isfinite(guvenlik_payi) or guvenlik_payi <= 0:
         raise ValueError("guvenlik_payi pozitif ve sonlu olmalıdır.")
     if isinstance(n_yogun, bool) or not isinstance(n_yogun, (int, np.integer)) or n_yogun < 2:
         raise ValueError("n_yogun en az 2 olan bir tam sayı olmalıdır.")
@@ -656,7 +656,7 @@ def metrik_hesapla(noktalar, V=None, A=None, J=None, ham_waypointler=None):
 
 def hibrit_guvenli_rota_uret(
     tohum: int = _DEFAULT_SEED,
-    baslangic_engel_agirlik: float = 4200.0,
+    baslangic_engel_agirlik: float = 28.0,
     baslangic_parcacik: int = 60,
     n_iter_pso: int = 120,
     n_ctrl: int = 20,
@@ -681,7 +681,7 @@ def hibrit_guvenli_rota_uret(
     for deneme in range(int(max_deneme)):
         aktif_tohum = int(tohum) + deneme * 17
         aktif_parcacik = int(baslangic_parcacik) + deneme * 20
-        aktif_w_obs = float(baslangic_engel_agirlik) if deneme == 0 else max(float(baslangic_engel_agirlik) * (2.0 ** deneme), 4200.0 * (1.5 ** (deneme - 1)))
+        aktif_w_obs = float(baslangic_engel_agirlik) if deneme == 0 else max(float(baslangic_engel_agirlik) * (2.0 ** deneme), 28.0 * (1.5 ** (deneme - 1)))
 
         np.random.seed(aktif_tohum)
         wps_pso, hist_pso, t_pso = pso_calistir(
@@ -741,14 +741,14 @@ def hibrit_guvenli_rota_uret(
 
 
 def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, grad_sonuc=None, hibrit_sonuc=None):
-    """Tekil yöntemler ile PSO/GA + (L-BFGS-B, Armijo GD, Nesterov, Adam) hibritlerini adil ağırlıklarla (w=4200.0) kıyaslar."""
+    """Tekil yöntemler ile PSO/GA + (L-BFGS-B, Armijo GD, Nesterov, Adam) hibritlerini adil ağırlıklarla (w=28.0) kıyaslar."""
     np.random.seed(_DEFAULT_SEED)
     n_ctrl = 20
     sonuclar = {}
 
     if grad_sonuc is None:
         duz_ctrl = np.linspace(BASLANGIC, HEDEF, n_ctrl)
-        Q_pg, P_pg, V_pg, A_pg, J_pg, _, t_pg = gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=4200.0, yontem="lbfgs")
+        Q_pg, P_pg, V_pg, A_pg, J_pg, _, t_pg = gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs")
     else:
         Q_pg, P_pg, V_pg, A_pg, J_pg, t_pg = grad_sonuc
     kabul_pg = guvenlik_kabul_kontrolu(Q_pg, bspline=True)
