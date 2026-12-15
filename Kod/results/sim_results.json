@@ -1,13 +1,13 @@
 {
   "pure_gradient": {
-    "length_m": 151.07,
-    "min_clearance_m": -0.7,
-    "max_turn_deg": 6.08,
-    "max_curvature": 0.2028,
-    "mean_curvature": 0.0486,
-    "acc_rms_param": 1063.27,
-    "jerk_kare_ort_param": 96717902.9,
-    "time_s": 0.126
+    "length_m": 151.68,
+    "min_clearance_m": -0.57,
+    "max_turn_deg": 6.22,
+    "max_curvature": 0.2075,
+    "mean_curvature": 0.0502,
+    "acc_rms_param": 1075.33,
+    "jerk_kare_ort_param": 98610000.8,
+    "time_s": 0.201
   },
   "pure_pso": {
     "length_m": 150.91,
@@ -17,20 +17,20 @@
     "mean_curvature": 0.0148,
     "acc_rms_param": 1089.98,
     "jerk_kare_ort_param": 9677958026.4,
-    "time_s": 2.618
+    "time_s": 2.434
   },
   "hybrid_pso_grad": {
-    "length_m": 150.93,
+    "length_m": 151.26,
     "min_clearance_m": 3.33,
-    "max_turn_deg": 1.18,
-    "max_curvature": 0.0234,
-    "mean_curvature": 0.011,
-    "acc_rms_param": 271.05,
-    "min_clearance_raw_150_m": 3.328,
-    "min_clearance_10000_m": 3.3188,
+    "max_turn_deg": 1.04,
+    "max_curvature": 0.0209,
+    "mean_curvature": 0.0112,
+    "acc_rms_param": 261.21,
+    "min_clearance_raw_150_m": 3.3291,
+    "min_clearance_10000_m": 3.3276,
     "safety_3m_accepted": true,
-    "jerk_kare_ort_param": 524231.6,
-    "time_s": 2.752,
-    "grad_time_s": 0.135
+    "jerk_kare_ort_param": 287239.6,
+    "time_s": 3.515,
+    "grad_time_s": 1.081
   }
 }

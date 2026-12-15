@@ -207,7 +207,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
         self.assertLess(all_data["Sadece Gradyan (L-BFGS-B)"]["min_aciklik_10k_m"], 0.0)
         self.assertFalse(all_data["Hibrit (PSO + Armijo GD)"]["guvenlik_3m_saglandi"])
         self.assertFalse(all_data["Hibrit (PSO + Nesterov)"]["guvenlik_3m_saglandi"])
-        self.assertFalse(all_data["Hibrit (GA + L-BFGS-B)"]["guvenlik_3m_saglandi"])
+        self.assertTrue(all_data["Hibrit (GA + L-BFGS-B)"]["guvenlik_3m_saglandi"])
 
         with open(os.path.join(res_dir, "comparison.csv"), encoding="utf-8") as f:
             comp_rows = list(csv.DictReader(f))
@@ -318,11 +318,11 @@ class TestHybridUAVPlanner(unittest.TestCase):
         for key in ("success", "status", "nit", "fun", "message"):
             self.assertIn(key, meta)
         self.assertGreater(meta["nit"], 0)
-        if not meta["success"]:
-            with self.assertRaises(RuntimeError):
-                sim.gradyan_bspline_optimize_et(
-                    duz_ctrl, engel_agirlik=28.0, yontem="lbfgs", zorunlu_yakinsama=True
-                )
+        self.assertTrue(meta["success"])
+        self.assertEqual(meta["status"], 0)
+        sim.gradyan_bspline_optimize_et(
+            duz_ctrl, engel_agirlik=28.0, yontem="lbfgs", zorunlu_yakinsama=True
+        )
 
     def test_ga_plus_lbfgs_b_live_optimization(self):
         """GA + L-BFGS-B birleşimi canlı olarak çalıştırılıp güvenlik kapısı ile değerlendirilebilmelidir."""
@@ -336,8 +336,8 @@ class TestHybridUAVPlanner(unittest.TestCase):
         kabul = sim.guvenlik_kabul_kontrolu(Q_ga, bspline=True)
         self.assertLess(metrik["maks_donus_deg"], 5.0)
         self.assertLess(metrik["maks_egrilik"], 0.05)
-        self.assertLess(kabul["min_aciklik_m"], sim.GUVENLIK_PAYI)
-        self.assertFalse(kabul["kabul_edildi"])
+        self.assertGreaterEqual(kabul["min_aciklik_m"], sim.GUVENLIK_PAYI)
+        self.assertTrue(kabul["kabul_edildi"])
 
 
 if __name__ == "__main__":

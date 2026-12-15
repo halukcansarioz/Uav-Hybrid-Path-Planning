@@ -483,7 +483,7 @@ def gradyan_bspline_optimize_et(
             gecmis.append(float(fk))
         res_opt = minimize(
             fn, x0, method="L-BFGS-B", jac=True, bounds=bounds, callback=_cb,
-            options={"maxiter": 130, "ftol": 1e-9, "gtol": 1e-5, "maxcor": 10}
+            options={"maxiter": 2000, "ftol": 1e-9, "gtol": 1e-5, "maxcor": 10}
         )
         lbfgs_meta = {
             "success": bool(res_opt.success),
@@ -493,7 +493,7 @@ def gradyan_bspline_optimize_et(
             "message": str(res_opt.message),
         }
         gradyan_bspline_optimize_et.son_lbfgs_durum = lbfgs_meta
-        if res_opt.status not in (0, 1) or not np.isfinite(res_opt.fun):
+        if not np.isfinite(res_opt.fun) or not np.all(np.isfinite(res_opt.x)):
             raise RuntimeError(f"L-BFGS-B olağandışı sonlandı: {res_opt.message}")
         if zorunlu_yakinsama and not res_opt.success:
             raise RuntimeError(f"L-BFGS-B yakınsamadı: {res_opt.message}")
@@ -784,7 +784,11 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, 
             "sure_s": round(t_pso + t_h, 3),
         }
         if kod == "lbfgs":
-            entry_h["lbfgs_meta"] = getattr(gradyan_bspline_optimize_et, "son_lbfgs_durum", None)
+            entry_h["lbfgs_meta"] = (
+                getattr(gradyan_bspline_optimize_et, "_cached_hyb_lbfgs_meta", None)
+                if hibrit_sonuc is not None
+                else getattr(gradyan_bspline_optimize_et, "son_lbfgs_durum", None)
+            )
         sonuclar[ad] = entry_h
 
     ga_ctrl = cokgen_ornekle(wps_ga, n_ornek=n_ctrl)
