@@ -3,6 +3,8 @@
 Kocaeli Üniversitesi, Fen Bilimleri Enstitüsü, Bilgisayar Mühendisliği — **BLM 599 Optimizasyon Teorisi** Dönem Projesi  
 **Hazırlayan:** Haluk Can Sarıöz (`255112046`) · **Sürüm / Tarih:** 13 Aralık 2026
 
+> 🚀 **Live Demo:** **[[https://adimplan.vercel.app/](https://adimplan.vercel.app/](https://halukcansarioz.github.io/Uav-Hybrid-Path-Planning/CBS/iha_turkiye_harita_rota_planlama.html))**
+
 [![Colab'da Aç](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/halukcansarioz/iha-hibrit-rota-planlama/blob/main/Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb)
 
 ---
