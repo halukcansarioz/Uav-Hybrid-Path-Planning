@@ -73,7 +73,10 @@
   <canvas id="airspaceCanvas"></canvas>
 
   <!-- 3. Üst Yüzen Modern Başlık Çubuğu -->
-  <button id="btnRestoreUI" type="button" class="hidden fixed top-3.5 left-3.5 z-30 glass rounded-xl px-3 py-1.5 text-xs font-bold text-emerald-300 border border-emerald-400/35 shadow-xl hover:bg-emerald-500/20 transition cursor-pointer">Paneli Göster / Tam Ekrandan Çık</button>
+  <div id="restoreControls" class="hidden fixed top-3.5 left-3.5 z-30 flex items-center gap-2">
+    <button id="btnShowPanel" type="button" class="glass rounded-xl px-3 py-1.5 text-xs font-bold text-emerald-300 border border-emerald-400/35 shadow-xl hover:bg-emerald-500/20 transition cursor-pointer">Paneli Göster</button>
+    <button id="btnExitFullscreen" type="button" class="glass rounded-xl px-3 py-1.5 text-xs font-bold text-emerald-300 border border-emerald-400/35 shadow-xl hover:bg-emerald-500/20 transition cursor-pointer">Tam Ekrandan Çık</button>
+  </div>
   <header id="mainHeader" class="fixed top-3.5 left-3.5 right-3.5 z-20 glass rounded-2xl px-4 py-2 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-2.5">
       <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500/30 to-sky-500/25 border border-emerald-400/35 flex items-center justify-center text-emerald-300 shadow-inner">
@@ -86,7 +89,7 @@
           İHA 3B Hibrit Rota Planlama
         </h1>
         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
-          PSO + Yarı-Newton B-Spline (JS)
+          PSO + Gradyan B-Spline
         </span>
       </div>
     </div>
@@ -147,7 +150,7 @@
         Özel Engelleri Sıfırla
       </button>
       <div class="mt-2.5 pt-2.5 border-t border-white/10">
-        <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Engel Katmanları (Gerçek DEM + Temsilî NFZ/TMA)</div>
+        <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Engel Katmanları (Aç / Kapat)</div>
         <div class="grid grid-cols-2 gap-1.5">
           <button type="button" data-layer-cat="terrain" class="obs-cat-btn py-1 px-2 rounded-lg text-[10.5px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/35 transition cursor-pointer flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Dağ / Arazi</span>
@@ -291,7 +294,7 @@
         <div>
           <label class="block text-[9.5px] font-semibold uppercase tracking-wider text-slate-300 mb-1">2. Aşama: Eğri Yumuşatma</label>
           <select id="selStage2" class="w-full bg-slate-900/90 border border-white/10 rounded-lg px-2 py-1 text-[11px] text-slate-100 focus:outline-none focus:border-emerald-400">
-            <option value="lbfgs">Yarı-Newton B-Spline (Tarayıcı Uyarlaması)</option>
+            <option value="lbfgs">L-BFGS-B (İkinci Derece)</option>
             <option value="nesterov">Nesterov İvmeli (NAG)</option>
             <option value="adam">Adam Uyarlamalı</option>
             <option value="armijo">Armijo Gradyan İnişi</option>
@@ -354,7 +357,7 @@
         <div class="flex items-center gap-2.5">
           <input id="chkHyb" type="checkbox" checked class="accent-emerald-400 rounded" />
           <div>
-            <div id="lblHybTitle" class="text-xs font-bold text-emerald-300">Hibrit (PSO + Yarı-Newton JS)</div>
+            <div id="lblHybTitle" class="text-xs font-bold text-emerald-300">Hibrit (PSO + L-BFGS-B)</div>
             <div id="mHybSub" class="mono text-[10px] text-slate-200">-</div>
           </div>
         </div>
@@ -1911,7 +1914,7 @@
       const gradIters = clampNumericField("inpGradIters");
 
       const s1Label = stage1 === "ga" ? "GA" : "PSO";
-      const s2Names = { lbfgs: "Yarı-Newton (JS)", nesterov: "Nesterov", adam: "Adam", armijo: "Armijo GD" };
+      const s2Names = { lbfgs: "L-BFGS-B", nesterov: "Nesterov", adam: "Adam", armijo: "Armijo GD" };
       document.getElementById("lblStage1Title").textContent = `Sadece ${s1Label}`;
       document.getElementById("lblHybTitle").textContent = `Hibrit (${s1Label} + ${s2Names[stage2] || "L-BFGS-B"})`;
 
@@ -2588,7 +2591,7 @@
       document.getElementById("mainHeader").classList.toggle("hidden", on);
       document.getElementById("mainSidebar").classList.toggle("hidden", on);
       document.getElementById("mapLegend").classList.toggle("hidden", on);
-      document.getElementById("btnRestoreUI").classList.toggle("hidden", !on);
+      document.getElementById("restoreControls").classList.toggle("hidden", !on);
       setTimeout(() => {
         map.invalidateSize();
         resizeCanvas();
@@ -2600,14 +2603,17 @@
         document.documentElement.requestFullscreen().catch(() => {});
       }
     });
-    document.getElementById("btnRestoreUI").addEventListener("click", () => {
+    document.getElementById("btnShowPanel").addEventListener("click", () => {
+      setMapFullscreen(false);
+    });
+    document.getElementById("btnExitFullscreen").addEventListener("click", () => {
       setMapFullscreen(false);
       if (document.fullscreenElement && document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
       }
     });
     document.addEventListener("fullscreenchange", () => {
-      if (!document.fullscreenElement && !document.getElementById("btnRestoreUI").classList.contains("hidden")) {
+      if (!document.fullscreenElement && !document.getElementById("restoreControls").classList.contains("hidden")) {
         setMapFullscreen(false);
       }
     });
