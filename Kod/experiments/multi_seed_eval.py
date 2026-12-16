@@ -48,6 +48,8 @@ def _pso_guvenli_rota_uret(tohum: int, baslangic_parcacik: int = 60, n_iter_pso:
             en_iyi = aday
         if kabul_pso["kabul_edildi"]:
             return aday
+    en_iyi["best_attempt_no"] = int(en_iyi["attempts"])
+    en_iyi["attempts"] = int(max_deneme)
     en_iyi["opt_time_s"] = toplam_opt_sure
     en_iyi["safety_time_s"] = toplam_guv_sure
     en_iyi["total_time_s"] = toplam_opt_sure + toplam_guv_sure

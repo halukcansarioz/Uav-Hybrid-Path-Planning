@@ -704,6 +704,8 @@ def hibrit_guvenli_rota_uret(
             f"Güvenlik kabul kapısı {max_deneme} denemede sağlanamadı "
             f"(en iyi açıklık: {en_iyi['kabul']['min_aciklik_m']:.4f} m < {guvenlik_payi:.2f} m)."
         )
+    en_iyi["en_iyi_deneme_no"] = int(en_iyi["deneme_sayisi"])
+    en_iyi["deneme_sayisi"] = int(max_deneme)
     en_iyi["sure_s"] = toplam_opt_sure
     en_iyi["optimization_time_s"] = toplam_opt_sure
     en_iyi["safety_check_time_s"] = toplam_guvenlik_sure

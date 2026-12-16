@@ -302,6 +302,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
             zorunlu_kabul=False,
         )
         self.assertFalse(res["guvenli"])
+        self.assertEqual(res["deneme_sayisi"], 2)
         self.assertAlmostEqual(res["sure_s"], res["optimization_time_s"], places=9)
         self.assertGreater(res["safety_check_time_s"], 0.0)
         self.assertGreater(res["total_pipeline_time_s"], res["optimization_time_s"])
