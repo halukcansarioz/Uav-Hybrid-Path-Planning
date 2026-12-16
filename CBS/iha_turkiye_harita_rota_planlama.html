@@ -150,19 +150,20 @@
         Özel Engelleri Sıfırla
       </button>
       <div class="mt-2.5 pt-2.5 border-t border-white/10">
+        <div class="text-[9.5px] leading-snug text-amber-200/90 bg-amber-500/10 border border-amber-400/25 rounded-lg px-2 py-1.5 mb-2"><strong>Veri Notu:</strong> Arazi yüksekliği Open-Meteo Copernicus DEM verisidir; NFZ/Radar, Kule ve TMA bölgeleri resmi NOTAM/AIP verisi değil, simülasyon amaçlı <em>sentetik/temsili</em> kısıtlardır.</div>
         <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Engel Katmanları (Aç / Kapat)</div>
         <div class="grid grid-cols-2 gap-1.5">
           <button type="button" data-layer-cat="terrain" class="obs-cat-btn py-1 px-2 rounded-lg text-[10.5px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/35 transition cursor-pointer flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Dağ / Arazi</span>
           </button>
           <button type="button" data-layer-cat="nfz" class="obs-cat-btn py-1 px-2 rounded-lg text-[10.5px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/35 transition cursor-pointer flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Radar / NFZ</span>
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Radar / NFZ (Sentetik)</span>
           </button>
           <button type="button" data-layer-cat="tma" class="obs-cat-btn py-1 px-2 rounded-lg text-[10.5px] font-semibold bg-purple-500/15 text-purple-300 border border-purple-400/35 transition cursor-pointer flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-purple-400"></span><span>Havalimanı</span>
+            <span class="w-2 h-2 rounded-full bg-purple-400"></span><span>Havalimanı (Temsili)</span>
           </button>
           <button type="button" data-layer-cat="tower" class="obs-cat-btn py-1 px-2 rounded-lg text-[10.5px] font-semibold bg-orange-500/15 text-orange-300 border border-orange-400/35 transition cursor-pointer flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-orange-400"></span><span>Kule / Mania</span>
+            <span class="w-2 h-2 rounded-full bg-orange-400"></span><span>Kule / Mania (Sentetik)</span>
           </button>
         </div>
       </div>
@@ -294,12 +295,12 @@
         <div>
           <label class="block text-[9.5px] font-semibold uppercase tracking-wider text-slate-300 mb-1">2. Aşama: Eğri Yumuşatma</label>
           <select id="selStage2" class="w-full bg-slate-900/90 border border-white/10 rounded-lg px-2 py-1 text-[11px] text-slate-100 focus:outline-none focus:border-emerald-400">
-            <option value="lbfgs">L-BFGS-B (İkinci Derece)</option>
+            <option value="lbfgs">BB-Momentum (Eğrilik Ölçekli · Web)</option>
             <option value="nesterov">Nesterov İvmeli (NAG)</option>
             <option value="adam">Adam Uyarlamalı</option>
             <option value="armijo">Armijo Gradyan İnişi</option>
           </select>
-          <p class="text-[9.5px] text-slate-400 mt-1 leading-snug">Taslak rotayı pürüzsüz uçuş eğrisine dönüştüren gradyan çözücüsü.</p>
+          <p class="text-[9.5px] text-slate-400 mt-1 leading-snug">Web simülasyonunda hafif Barzilai–Borwein momentum çalışır; tam L-BFGS-B Python/Colab sürümündedir.</p>
         </div>
       </div>
 
@@ -357,7 +358,7 @@
         <div class="flex items-center gap-2.5">
           <input id="chkHyb" type="checkbox" checked class="accent-emerald-400 rounded" />
           <div>
-            <div id="lblHybTitle" class="text-xs font-bold text-emerald-300">Hibrit (PSO + L-BFGS-B)</div>
+            <div id="lblHybTitle" class="text-xs font-bold text-emerald-300">Hibrit (PSO + BB-Momentum)</div>
             <div id="mHybSub" class="mono text-[10px] text-slate-200">-</div>
           </div>
         </div>
@@ -374,8 +375,8 @@
   <!-- Sağ Alt Minimal Engel Lejantı -->
   <div id="mapLegend" class="fixed bottom-4 right-4 z-10 glass rounded-full px-3.5 py-1.5 flex items-center gap-3 text-[10px] font-medium text-slate-200">
     <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Dağ / Arazi</span>
-    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Radar / NFZ</span>
-    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-purple-400"></span>Havalimanı TMA</span>
+    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Radar / NFZ (Sentetik)</span>
+    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-purple-400"></span>TMA (Temsili)</span>
     <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-orange-400"></span>Kule / Mania</span>
   </div>
 
@@ -1544,7 +1545,7 @@
           ctx.beginPath(); ctx.moveTo(o.x, o.y);
           ctx.arc(o.x, o.y, o.rPx, sweepAngle + o.idx, sweepAngle + o.idx + 0.48);
           ctx.closePath(); ctx.fill();
-          if (zoom >= 5) pendingObsLabels.push({ txt: o.label, x: o.x - o.rPx * 0.55, y: o.y + o.rPx + 11, color: "#ffe4e6", font: "600 9px 'JetBrains Mono', monospace" });
+          if (zoom >= 5) pendingObsLabels.push({ txt: `${o.label} [Sentetik]`, x: o.x - o.rPx * 0.55, y: o.y + o.rPx + 11, color: "#ffe4e6", font: "600 9px 'JetBrains Mono', monospace" });
         } else if (o.type === "tower") {
           ctx.fillStyle = "rgba(249, 115, 22, 0.25)";
           ctx.strokeStyle = "#fb923c";
@@ -1562,7 +1563,7 @@
           ctx.setLineDash([5, 4]); ctx.lineWidth = 1.4;
           ctx.beginPath(); ctx.arc(o.x, o.y, o.rPx, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.restore();
-          if (zoom >= 5) pendingObsLabels.push({ txt: o.label, x: o.x - o.rPx * 0.55, y: o.y - o.rPx - 4, color: "#e9d5ff", font: "600 9px 'JetBrains Mono', monospace" });
+          if (zoom >= 5) pendingObsLabels.push({ txt: `${o.label} [Temsili]`, x: o.x - o.rPx * 0.55, y: o.y - o.rPx - 4, color: "#e9d5ff", font: "600 9px 'JetBrains Mono', monospace" });
         }
       }
 
@@ -1914,9 +1915,9 @@
       const gradIters = clampNumericField("inpGradIters");
 
       const s1Label = stage1 === "ga" ? "GA" : "PSO";
-      const s2Names = { lbfgs: "L-BFGS-B", nesterov: "Nesterov", adam: "Adam", armijo: "Armijo GD" };
+      const s2Names = { lbfgs: "BB-Momentum (Web)", nesterov: "Nesterov", adam: "Adam", armijo: "Armijo GD" };
       document.getElementById("lblStage1Title").textContent = `Sadece ${s1Label}`;
-      document.getElementById("lblHybTitle").textContent = `Hibrit (${s1Label} + ${s2Names[stage2] || "L-BFGS-B"})`;
+      document.getElementById("lblHybTitle").textContent = `Hibrit (${s1Label} + ${s2Names[stage2] || "BB-Momentum (Web)"})`;
 
       const t0G = performance.now();
       const resGrad = runGradientBSpline(samplePolyline([startKm, goalKm], ctrlCount), smoothW, marginKm, 0.65, Math.max(20, Math.round(gradIters * 0.85)), stage2);
