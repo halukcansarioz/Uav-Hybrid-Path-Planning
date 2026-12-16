@@ -150,7 +150,7 @@
         Özel Engelleri Sıfırla
       </button>
       <div class="mt-2.5 pt-2.5 border-t border-white/10">
-        <div class="text-[9.5px] leading-snug text-amber-200/90 bg-amber-500/10 border border-amber-400/25 rounded-lg px-2 py-1.5 mb-2"><strong>Veri Notu:</strong> Arazi yüksekliği Open-Meteo Copernicus DEM verisidir; NFZ/Radar, Kule ve TMA bölgeleri resmi NOTAM/AIP verisi değil, simülasyon amaçlı <em>sentetik/temsili</em> kısıtlardır.</div>
+        <div class="text-[9.5px] leading-snug text-amber-200/90 bg-amber-500/10 border border-amber-400/25 rounded-lg px-2 py-1.5 mb-2"><strong>Veri Notu:</strong> Koridor 8×8 yüksekliği Open-Meteo Copernicus DEM verisidir; ülke poligonu içi terrain/NFZ/kule/TMA engelleri ve FIR etiketleri resmî AIP/NOTAM/FIR geometrisi değil, simülasyon amaçlı <em>sentetik/temsili</em> kısıtlardır.</div>
         <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Engel Katmanları (Aç / Kapat)</div>
         <div class="grid grid-cols-2 gap-1.5">
           <button type="button" data-layer-cat="terrain" class="obs-cat-btn py-1 px-2 rounded-lg text-[10.5px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/35 transition cursor-pointer flex items-center gap-1.5">
@@ -1303,7 +1303,7 @@
           if (!geo || !Array.isArray(geo.features)) return;
           const generated = [];
           const types = ["terrain", "nfz", "tma", "tower"];
-          const labels = ["Bölgesel Yüksek Arazi", "Hava Sahası Yasak Bölge", "Ulusal Terminal TMA", "Yüksek İletişim Kulesi"];
+          const labels = ["Sentetik Bölgesel Arazi", "Sentetik Yasak Bölge (NFZ)", "Temsili Terminal TMA", "Sentetik İletişim Kulesi"];
 
           countryFeatures = [];
           geo.features.forEach(f => {

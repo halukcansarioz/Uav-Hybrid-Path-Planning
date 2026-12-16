@@ -12,7 +12,7 @@ Kocaeli Üniversitesi, Fen Bilimleri Enstitüsü, Bilgisayar Mühendisliği — 
 
 ## Kurulum ve Çalıştırma
 
-* **Python Gereksinimi:** `Python >= 3.10` (Doğrulanan ortamlar: `Python 3.11` ve `3.13`, Linux `x86_64` CPU)
+* **Python Gereksinimi:** `Python >= 3.10` (Doğrulanan ortamlar: `Python 3.11` ve `Python 3.13`, Linux `x86_64` CPU)
 
 ```
 git clone https://github.com/halukcansarioz/Uav-Hybrid-Path-Planning.git
@@ -39,7 +39,7 @@ python Kod/experiments/multi_seed_eval.py
 
 ```
 
-### Birim Testleri Çalıştırma (`22/22 OK`)
+### Birim Testleri Çalıştırma (`23/23 OK — Yerel Doğrulama`)
 
 ```
 python -m unittest discover -s Kod/tests -p "test_*.py" -v
@@ -47,43 +47,42 @@ python -m unittest discover -s Kod/tests -p "test_*.py" -v
 
 ```
 
-> **Son yerel test çalıştırması:** `22/22` test başarılı. Test paketi iki ayrı doğrulama katmanından oluşur: **(1) Canlı algoritma yürütme testleri** (`PSO`, `GA`, `Sadece L-BFGS-B`, `PSO + L-BFGS-B`, `PSO + Armijo GD`, `PSO + Nesterov`, `PSO + Adam`, `GA + L-BFGS-B` ve `lbfgs_b_sifirdan`; analitik gradyan sonlu fark doğrulaması, `B-spline` $d_1/d_2$ türev tutarlılığı, 10.000 noktalı + adaptif güvenlik kapısı, otomatik kurtarma [`zorunlu_kabul=True` → `RuntimeError`, `zorunlu_kabul=False` başarısız kurtarmada tüm denemelerin birikimli `optimization_time_s` ve `total_pipeline_time_s` toplamı, katı `max_deneme >= 1` doğrulaması], `L-BFGS-B` yakınsama meta verisi [`nit`, `status`, `success`, `zorunlu_yakinsama=True`] ve CBS 8 senaryo değişmezlik kontrolleri) ve **(2) Önceden üretilmiş JSON/CSV çıktı tutarlılık testleri** (`test_all_eight_optimizers_safety_classification_and_csv_consistency` ve `test_results_artifacts_exist_and_consistent`).
+> **Son yerel test çalıştırması:** `Ran 23 tests in 36.518s — OK` (`23/23` başarılı). Test paketi iki ayrı doğrulama katmanından oluşur: **(1) Canlı algoritma yürütme testleri** (`PSO`, `GA`, `Sadece L-BFGS-B`, `PSO + L-BFGS-B`, `PSO + Armijo GD`, `PSO + Nesterov`, `PSO + Adam`, `GA + L-BFGS-B` ve `lbfgs_b_sifirdan`; analitik gradyan sonlu fark doğrulaması, `B-spline` $d_1/d_2$ türev tutarlılığı, 10.000 noktalı + adaptif güvenlik kapısı, otomatik kurtarma [`zorunlu_kabul=True` → `RuntimeError`, `zorunlu_kabul=False` başarısız kurtarmada tüm denemelerin birikimli `optimization_time_s` ve `total_pipeline_time_s` toplamı, katı `max_deneme >= 1` doğrulaması], `L-BFGS-B` yakınsama meta verisi [`nit`, `status`, `success`, `zorunlu_yakinsama=True`] CBS HTML çözücü/etiket kontrolleri ve CBS 8 senaryo değişmezlik kontrolleri) ve **(2) Önceden üretilmiş JSON/CSV çıktı tutarlılık testleri** (`test_all_eight_optimizers_safety_classification_and_csv_consistency` ve `test_results_artifacts_exist_and_consistent`; `CBS/cbs_corridor_results.*` önceden hesaplanmış koridor doğrulama çıktılarıdır).
 
 ## Deney Sonuçları (`100 × 100 × 50 m`, 8 Engel, `d_güv = 3,0 m`, `w_obs = 28,0`)
 
 ### Tekil Senaryo Karşılaştırması (`seed = 42`)
 
-| Yöntem | Rota (m) | Min. Açıklık (10k) | 3 m Şartı | Maks. Dönüş (°) | Maks. Eğrilik (m⁻¹) | Parametrik Jerk² |
-| ----- | ----- | ----- | ----- | ----- | ----- | ----- |
-| Sadece Gradyan (SciPy L-BFGS-B) | 151,77 | −0,5864 m | Başarısız | — | 0,2098 | 9,85 × 10⁷ |
-| Sadece PSO (Parçalı Doğrusal) | 150,91 | 3,0160 m | Başarılı | 41,25 | — | — |
-| Sadece GA (Parçalı Doğrusal) | 150,14 | 3,0878 m | Başarılı | 22,15 | — | — |
-| Hibrit (PSO + Armijo GD) | 149,05 | 2,2057 m | Başarısız | — | 0,0241 | 3,11 × 10⁶ |
-| Hibrit (PSO + Nesterov) | 149,17 | 2,4463 m | Başarısız | — | 0,0260 | 1,69 × 10⁶ |
-| Hibrit (PSO + Adam) | 150,36 | 3,0299 m | Başarılı | — | 0,0320 | 3,75 × 10⁶ |
-| **Hibrit (PSO + SciPy L-BFGS-B)** | **151,26** | **3,3270 m** | **Başarılı** | — | **0,0209** | **2,87 × 10⁵** |
-| Hibrit (GA + SciPy L-BFGS-B) | 151,26 | 3,3268 m | Başarılı | — | 0,0209 | 2,87 × 10⁵ |
+| Yöntem | Rota (m) | Min. Açıklık (10k) | 3 m Şartı | Maks. Dönüş (°) | Maks. Eğrilik | Parametrik Jerk² | 
+| ----- | ----- | ----- | ----- | ----- | ----- | ----- | 
+| Sadece Gradyan (SciPy L-BFGS-B) | 151,68 | −0,5757 m | Başarısız | 6,22 | 0,2075 | 9,86 × 10⁷ | 
+| Sadece PSO (Parçalı Doğrusal) | 150,91 | 3,0160 m | Başarılı | 41,25 (WP) | 0,2928 (Proxy) | 9,30 × 10⁹ | 
+| Sadece GA (Parçalı Doğrusal) | 150,14 | 3,0878 m | Başarılı | 22,15 (WP) | 0,1692 (Proxy) | 4,27 × 10⁹ | 
+| Hibrit (PSO + Armijo GD) | 149,05 | 2,2057 m | Başarısız | 1,17 | 0,0241 | 3,11 × 10⁶ | 
+| Hibrit (PSO + Nesterov) | 149,17 | 2,4463 m | Başarısız | 1,27 | 0,0260 | 1,69 × 10⁶ | 
+| Hibrit (PSO + Adam) | 150,36 | 3,0299 m | Başarılı | 1,50 | 0,0320 | 3,75 × 10⁶ | 
+| **Hibrit (PSO + SciPy L-BFGS-B)** | **151,26** | **3,3276 m** | **Başarılı** | **1,04** | **0,0209** | **2,87 × 10⁵** | 
+| Hibrit (GA + SciPy L-BFGS-B) | 151,26 | 3,3282 m | Başarılı | 1,04 | 0,0209 | 2,87 × 10⁵ | 
 
-> **Metrik notu:** Dönüş açısı yalnızca parçalı doğrusal rotalar (waypoint köşeleri), eğrilik ve jerk yalnızca B-spline rotaları için raporlanır. Parçalı doğrusal bir rotanın köşesinde eğrilik/jerk tanımsızdır; düzgün bir eğride ise ardışık örnekler arası dönüş açısı örnek sayısı arttıkça sıfıra gider. Bu nedenle iki rota tipi arasında bu metriklerden yüzde iyileşme hesaplanmaz.
+* **Ana Hibrit İyileşme (`PSO → PSO + L-BFGS-B`, Geometrik Düzgünlük):** Tekil senaryoda (`seed=42`) hibrit aşama rotayı kısaltmaz (`150,91 m → 151,26 m`, `+0,35 m`); temel kazanım **benzer uzunlukta $C^2$ geometrik düzgünlüktür** — parçalı doğrusal PSO rotasında **41,25° keskin kırıklar** (köşelerde eğrilik ve jerk teorik olarak tanımsız) bulunurken, hibrit B-spline rota **$C^2$ sürekli** olup maksimum eğriliği **`0,0209 m⁻¹`** ($R_{\min} \approx 47,8\text{ m}$) düzeyindedir (aynı $C^2$ B-spline temelinde bile `Q₀ → Q*` maksimum eğrilik `0,1009 m⁻¹ → 0,0209 m⁻¹` düzeyine düşer; ayrıntılar için rapora bakınız).
 
-* **Güvenlik kabul kapısı (`guvenlik_kabul_kontrolu`):** Optimizasyon sonrasında 10.000 nokta ve kritik segmentlerde adaptif alt-örnekleme uygulanır; yalnızca `min_aciklik >= 3,0 m` koşulunu sağlayan rotalar kabul edilir.
-* **Çözücü:** Ana hibrit akış `maxiter=2000, ftol=1e-9, gtol=1e-5` ayarlı SciPy `L-BFGS-B` kullanır. Yakınsama bilgisi `lbfgs_meta` alanına kaydedilir. İterasyon sayısı ve son basamaklar BLAS/SciPy sürümüne göre hafif değişebilir.
+* **Zorunlu Güvenlik Kabul Kapısı (`guvenlik_kabul_kontrolu`):** Optimizasyon sonrasında 10.000 nokta ve kritik segmentlerde adaptif alt-örnekleme uygulanır; yalnızca `min_aciklik >= 3,0 m` koşulunu sağlayan rotalar (`PSO + L-BFGS-B` `3,3276 m`, `GA + L-BFGS-B` `3,3282 m`, `PSO + Adam` `3,0299 m`) kabul edilir, altındaki hibritler (`Armijo GD`, `Nesterov`) başarısız işaretlenir.
 
-### Çoklu Tohum Deneyi (`30 seed: 0–29`)
+* **Algoritma ve Yakınsama Politikası:** Ana hibrit akış (`yontem="lbfgs"`) `maxiter=2000, ftol=1e-9, gtol=1e-5` ayarlı **SciPy `L-BFGS-B`** çözücüsünü kullanır (`seed=42` üzerinde `nit=1168` ile `success=True, status=0` tam yakınsama sağlanır). Sonlu olmayan sayısal hata durumlarında (`not np.isfinite`) her zaman `RuntimeError` fırlatılır; yakınsama durumu ise güvenlik kabulünden ayrı olarak `lbfgs_meta` (`nit`, `status`, `success`, `message`) alanıyla JSON çıktısına kaydedilir ve `zorunlu_yakinsama=True` ile zorunlu tutulabilir. Kodda ayrıca eğitim/test karşılaştırması için tanımlı `lbfgs_b_sifirdan()` yer alır.
 
-Tüm yöntemler aynı `3,0 m` kabul kapısıyla değerlendirilir. Kurtarma: en fazla 4 deneme, 60–120 parçacık.
+### Çoklu Tohum (Monte Carlo) Deney Sonuçları (`30 Farklı Seed: 0–29`)
 
-| Yöntem (`n = 30`) | Optimizasyon payı | İlk deneme | 4 denemeyle | Rota Uzunluğu (Ort ± SS) | Süre (Ort ± SS) |
-| ----- | ----- | ----- | ----- | ----- | ----- |
-| Sadece PSO | 3,00 m | 10/30 (%33) | 24/30 (%80) | 166,89 ± 21,85 m | 7,64 ± 5,16 s |
-| Sadece PSO (aynı pay) | 3,72 m | 15/30 (%50) | **30/30 (%100)** | 173,66 ± 21,58 m | 5,53 ± 3,97 s |
-| **Hibrit (PSO + L-BFGS-B)** | 3,72 m (L-BFGS-B aşaması) | 17/30 (%57) | **30/30 (%100)** | **152,54 ± 3,84 m** | 6,44 ± 4,31 s |
+Tekil başlangıç değerine bağlı yanlılığı ortadan kaldırmak için `Kod/experiments/multi_seed_eval.py` ile 30 farklı rastgele tohum (`seed = 0..29`) üzerinde tekrarlanan deneylerin ortalama ve standart sapma sonuçları (`Kod/results/multi_seed_summary.json`):
 
-* Hibritin L-BFGS-B aşaması `3,0 + 0,72 = 3,72 m` payla optimize eder. PSO'ya da aynı pay verildiğinde o da kurtarma ile `30/30` başarıya ulaşır; yani **başarı oranındaki %100–%80 farkı yöntemden değil, paydan kaynaklanır.**
-* Aynı başarı oranında hibritin üstünlüğü **ortalama ~21 m (%12) daha kısa, çok daha az değişken ve C² sürekli rota** üretmesidir (ortalama maksimum eğrilik `0,0361 m⁻¹`). Süre avantajı yoktur.
-* Süreler tek çekirdekte ölçülmüştür ve donanıma bağlıdır; `n = 30` sınırlı bir örneklemdir.
+| Yöntem (`n = 30`) | Başarı Oranı (`≥ 3,0 m`) | Rota Uzunluğu (Ort ± SS) | Min. Açıklık (Ort ± SS) | Maks. Dönüş / Eğrilik | Çalışma Süresi (Ort ± SS) | 
+| ----- | ----- | ----- | ----- | ----- | ----- | 
+| Sadece PSO (Tek Deneme, 60 Parçacık, `3,72 m` pay) | %50,00 (`15/30`) | `274,56 ± 111,86 m` | `2,6530 ± 1,3230 m` | — | `2,3944 ± 0,0639 s` | 
+| Sadece PSO + Kurtarma (4-Deneme/Parçacık, `3,72 m` pay) | %100,00 (`30/30`) | `173,66 ± 21,58 m` | `3,8214 ± 0,3302 m` | — | Opt: `5,5259 ± 4,0078 s` · Toplam: `5,5388 ± 4,0143 s` | 
+| **Hibrit (PSO + L-BFGS-B + Kurtarma, `3,72 m` pay)** | **%100,00** (`30/30`)\* | **`152,60 ± 3,83 m`** | **`3,3561 ± 0,2946 m`** | `1,66 ± 0,61°` / `0,0373 ± 0,0161` | Opt: **`6,2461 ± 4,1878 s`** · Toplam: **`6,2722 ± 4,2013 s`** | 
 
-> **Simülasyon Sınırı:** Tüm sonuçlar rüzgar, sensör/GPS gürültüsü, dinamik engeller ve donanım uçuş testleri içermeyen **idealize edilmiş 3B silindirik engel simülasyonuna** aittir; gerçek uçuş başarısı olarak yorumlanmamalıdır.
+\* *Adil Güvenlik Payı ve Asıl Üstünlük Notu (`n = 30`):* Her iki yönteme de aynı `3,72 m` (`3,0 + 0,72 m`) optimizasyon güvenlik payı verildiğinde tek denemede başarı **Hibrit `17/30` (`%56,67`)** vs. **PSO `15/30` (`%50,00`)**, 4 denemelik kurtarma ile ise her ikisi de **`30/30` (`%100,00`)** başarıya ulaşır (`28/30 = %93,33` L-BFGS-B yakınsaması). Bu nedenle hibrit yaklaşımın temel üstünlüğü başarı oranı değil, **ortalama `21,06 m` (~%12,1) daha kısa**, **`5,6×` daha tutarlı** (`SS: 3,83 m` vs. `21,58 m`) ve **$C^2$ sürekli pürüzsüz yörünge** üretmesidir; `n = 30` sınırlı bir simülasyon örneklemidir.
+
+> **Simülasyon Sınırı:** Bu çalışmadaki tüm metrikler ve `%100,00 (30/30)` başarı oranı, rüzgar bozuntusu, sensör/GPS gürültüsü, dinamik engeller ve fiziksel donanım uçuş testlerini içermeyen **idealize edilmiş 3B silindirik engel bilgisayar simülasyonuna** aittir; gerçek uçuş başarısı olarak yorumlanmamalıdır.
 
 ## Proje Dosyaları ve Bağlantılar
 

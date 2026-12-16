@@ -1,55 +1,27 @@
 {
   "n_seeds": 30,
   "pso": {
-    "pass_rate_pct": 33.33,
+    "pass_rate_pct": 50.0,
     "length_m": {
-      "mean": 229.5033,
-      "std": 86.4381,
-      "min": 151.81,
-      "max": 393.7
+      "mean": 274.556,
+      "std": 111.8585,
+      "min": 155.28,
+      "max": 506.0
     },
     "min_clearance_m": {
-      "mean": 2.4328,
-      "std": 0.917,
-      "min": -1.0846,
-      "max": 3.0657
+      "mean": 2.653,
+      "std": 1.323,
+      "min": -1.1512,
+      "max": 3.8813
     },
     "time_s": {
-      "mean": 2.4571,
-      "std": 0.1618,
-      "min": 2.2899,
-      "max": 3.008
+      "mean": 2.3944,
+      "std": 0.0639,
+      "min": 2.2705,
+      "max": 2.5136
     }
   },
   "pso_with_fallback": {
-    "pass_rate_pct": 80.0,
-    "first_attempt_pass_rate_pct": 33.33,
-    "length_m": {
-      "mean": 166.8937,
-      "std": 21.8515,
-      "min": 152.44,
-      "max": 236.17
-    },
-    "min_clearance_m": {
-      "mean": 3.014,
-      "std": 0.1186,
-      "min": 2.5518,
-      "max": 3.4184
-    },
-    "optimization_time_s": {
-      "mean": 7.6179,
-      "std": 5.1535,
-      "min": 2.2524,
-      "max": 15.0001
-    },
-    "total_pipeline_time_s": {
-      "mean": 7.6413,
-      "std": 5.1642,
-      "min": 2.2645,
-      "max": 15.0433
-    }
-  },
-  "pso_same_margin_with_fallback": {
     "pass_rate_pct": 100.0,
     "first_attempt_pass_rate_pct": 50.0,
     "length_m": {
@@ -65,16 +37,16 @@
       "max": 5.516
     },
     "optimization_time_s": {
-      "mean": 5.5186,
-      "std": 3.9639,
-      "min": 2.2102,
-      "max": 14.273
+      "mean": 5.5259,
+      "std": 4.0078,
+      "min": 2.322,
+      "max": 14.9654
     },
     "total_pipeline_time_s": {
-      "mean": 5.5308,
-      "std": 3.9701,
-      "min": 2.2159,
-      "max": 14.2937
+      "mean": 5.5388,
+      "std": 4.0143,
+      "min": 2.3297,
+      "max": 14.9929
     }
   },
   "hybrid_with_fallback": {
@@ -82,46 +54,52 @@
     "first_attempt_pass_rate_pct": 56.67,
     "lbfgs_convergence_rate_pct": 93.33,
     "length_m": {
-      "mean": 152.535,
-      "std": 3.8441,
-      "min": 150.58,
+      "mean": 152.5953,
+      "std": 3.834,
+      "min": 150.57,
       "max": 172.14
     },
     "min_clearance_m": {
-      "mean": 3.3635,
-      "std": 0.2999,
-      "min": 3.0226,
-      "max": 3.9996
+      "mean": 3.3561,
+      "std": 0.2946,
+      "min": 3.0238,
+      "max": 3.9989
     },
     "max_curvature": {
-      "mean": 0.0361,
+      "mean": 0.0373,
       "std": 0.0161,
       "min": 0.0188,
-      "max": 0.0646
+      "max": 0.0645
+    },
+    "max_turn_deg": {
+      "mean": 1.66,
+      "std": 0.6108,
+      "min": 0.96,
+      "max": 3.04
     },
     "optimization_time_s": {
-      "mean": 6.4176,
-      "std": 4.3002,
-      "min": 3.018,
-      "max": 17.9027
+      "mean": 6.2461,
+      "std": 4.1878,
+      "min": 2.8852,
+      "max": 17.6235
     },
     "safety_check_time_s": {
-      "mean": 0.0214,
-      "std": 0.0122,
-      "min": 0.0074,
-      "max": 0.0484
+      "mean": 0.0261,
+      "std": 0.016,
+      "min": 0.0083,
+      "max": 0.0582
     },
     "total_pipeline_time_s": {
-      "mean": 6.4389,
-      "std": 4.3102,
-      "min": 3.0321,
-      "max": 17.9511
+      "mean": 6.2722,
+      "std": 4.2013,
+      "min": 2.8941,
+      "max": 17.6818
     },
     "time_s": {
-      "mean": 6.4176,
-      "std": 4.3002,
-      "min": 3.018,
-      "max": 17.9027
+      "mean": 6.2461,
+      "std": 4.1878,
+      "min": 2.8852,
+      "max": 17.6235
     }
   }
 }
