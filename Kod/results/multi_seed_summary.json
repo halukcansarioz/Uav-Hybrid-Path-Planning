@@ -15,10 +15,10 @@
       "max": 3.0657
     },
     "time_s": {
-      "mean": 2.3674,
-      "std": 0.1786,
-      "min": 2.1547,
-      "max": 2.6612
+      "mean": 2.4571,
+      "std": 0.1618,
+      "min": 2.2899,
+      "max": 3.008
     }
   },
   "pso_with_fallback": {
@@ -37,16 +37,44 @@
       "max": 3.4184
     },
     "optimization_time_s": {
-      "mean": 7.643,
-      "std": 5.3426,
-      "min": 2.1531,
-      "max": 15.895
+      "mean": 7.6179,
+      "std": 5.1535,
+      "min": 2.2524,
+      "max": 15.0001
     },
     "total_pipeline_time_s": {
-      "mean": 7.6684,
-      "std": 5.3544,
-      "min": 2.1659,
-      "max": 15.9332
+      "mean": 7.6413,
+      "std": 5.1642,
+      "min": 2.2645,
+      "max": 15.0433
+    }
+  },
+  "pso_same_margin_with_fallback": {
+    "pass_rate_pct": 100.0,
+    "first_attempt_pass_rate_pct": 50.0,
+    "length_m": {
+      "mean": 173.655,
+      "std": 21.5775,
+      "min": 153.96,
+      "max": 247.59
+    },
+    "min_clearance_m": {
+      "mean": 3.8214,
+      "std": 0.3302,
+      "min": 3.7118,
+      "max": 5.516
+    },
+    "optimization_time_s": {
+      "mean": 5.5186,
+      "std": 3.9639,
+      "min": 2.2102,
+      "max": 14.273
+    },
+    "total_pipeline_time_s": {
+      "mean": 5.5308,
+      "std": 3.9701,
+      "min": 2.2159,
+      "max": 14.2937
     }
   },
   "hybrid_with_fallback": {
@@ -54,52 +82,46 @@
     "first_attempt_pass_rate_pct": 56.67,
     "lbfgs_convergence_rate_pct": 93.33,
     "length_m": {
-      "mean": 152.5953,
-      "std": 3.834,
-      "min": 150.57,
+      "mean": 152.535,
+      "std": 3.8441,
+      "min": 150.58,
       "max": 172.14
     },
     "min_clearance_m": {
-      "mean": 3.3561,
-      "std": 0.2946,
-      "min": 3.0238,
-      "max": 3.9989
+      "mean": 3.3635,
+      "std": 0.2999,
+      "min": 3.0226,
+      "max": 3.9996
     },
     "max_curvature": {
-      "mean": 0.0373,
+      "mean": 0.0361,
       "std": 0.0161,
       "min": 0.0188,
-      "max": 0.0645
-    },
-    "max_turn_deg": {
-      "mean": 1.66,
-      "std": 0.6108,
-      "min": 0.96,
-      "max": 3.04
+      "max": 0.0646
     },
     "optimization_time_s": {
-      "mean": 6.2735,
-      "std": 4.3089,
-      "min": 3.011,
-      "max": 17.5886
+      "mean": 6.4176,
+      "std": 4.3002,
+      "min": 3.018,
+      "max": 17.9027
     },
     "safety_check_time_s": {
-      "mean": 0.0255,
-      "std": 0.0156,
-      "min": 0.0073,
-      "max": 0.0582
+      "mean": 0.0214,
+      "std": 0.0122,
+      "min": 0.0074,
+      "max": 0.0484
     },
     "total_pipeline_time_s": {
-      "mean": 6.299,
-      "std": 4.3223,
-      "min": 3.028,
-      "max": 17.6425
+      "mean": 6.4389,
+      "std": 4.3102,
+      "min": 3.0321,
+      "max": 17.9511
     },
     "time_s": {
-      "mean": 6.2735,
-      "std": 4.3089,
-      "min": 3.011,
-      "max": 17.5886
+      "mean": 6.4176,
+      "std": 4.3002,
+      "min": 3.018,
+      "max": 17.9027
     }
   }
 }

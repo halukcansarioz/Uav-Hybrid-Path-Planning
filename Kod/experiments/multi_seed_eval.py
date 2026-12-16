@@ -19,7 +19,7 @@ if ROOT not in sys.path:
 import iha_hibrit_rota_planlama as sim
 
 
-def _pso_guvenli_rota_uret(tohum: int, baslangic_parcacik: int = 60, n_iter_pso: int = 120, max_deneme: int = 4):
+def _pso_guvenli_rota_uret(tohum: int, baslangic_parcacik: int = 60, n_iter_pso: int = 120, max_deneme: int = 4, optimizasyon_payi: float = sim.GUVENLIK_PAYI):
     """Sadece PSO için aynı yeniden deneme ve parçacık ayarı (60, 80, 100, 120; L-BFGS-B adımı olmadan)."""
     en_iyi = None
     toplam_opt_sure = 0.0
@@ -28,7 +28,7 @@ def _pso_guvenli_rota_uret(tohum: int, baslangic_parcacik: int = 60, n_iter_pso:
         aktif_tohum = int(tohum) + deneme * 17
         aktif_parcacik = int(baslangic_parcacik) + deneme * 20
         np.random.seed(aktif_tohum)
-        wps_pso, _, t_pso = sim.pso_calistir(n_wp=6, n_parcacik=aktif_parcacik, n_iter=n_iter_pso)
+        wps_pso, _, t_pso = sim.pso_calistir(n_wp=6, n_parcacik=aktif_parcacik, n_iter=n_iter_pso, guvenlik_payi=optimizasyon_payi)
         P_pso = sim.cokgen_ornekle(wps_pso, n_ornek=150)
         t_g0 = time.perf_counter()
         kabul_pso = sim.guvenlik_kabul_kontrolu(wps_pso, bspline=False)
@@ -70,6 +70,8 @@ def run_multi_seed(n_seeds: int = 30, results_dir: str = None):
         kabul_pso = sim.guvenlik_kabul_kontrolu(wps_pso, bspline=False)
 
         res_pso_fb = _pso_guvenli_rota_uret(tohum=seed, max_deneme=4)
+        # Adil kıyas: PSO, hibritin L-BFGS-B aşamasıyla aynı 3.72 m payla optimize edilir; kabul eşiği yine 3.0 m.
+        res_pso_eq = _pso_guvenli_rota_uret(tohum=seed, max_deneme=4, optimizasyon_payi=sim.GUVENLIK_PAYI + sim.OPTIMIZASYON_EK_PAYI)
         res_hyb = sim.hibrit_guvenli_rota_uret(tohum=seed, max_deneme=4, zorunlu_kabul=False)
         m_hyb = sim.metrik_hesapla(res_hyb["P"], res_hyb["V"], res_hyb["A"], res_hyb["J"])
         kabul_hyb = res_hyb["kabul"]
@@ -88,11 +90,16 @@ def run_multi_seed(n_seeds: int = 30, results_dir: str = None):
             "pso_fb_attempts": int(res_pso_fb["attempts"]),
             "pso_fb_optimization_time_s": round(float(res_pso_fb["opt_time_s"]), 4),
             "pso_fb_total_pipeline_time_s": round(float(res_pso_fb["total_time_s"]), 4),
+            "pso_eq_length_m": round(float(res_pso_eq["m"]["uzunluk_m"]), 3),
+            "pso_eq_min_clearance_m": round(float(res_pso_eq["kabul"]["min_aciklik_m"]), 4),
+            "pso_eq_passed": bool(res_pso_eq["kabul"]["kabul_edildi"]),
+            "pso_eq_attempts": int(res_pso_eq["attempts"]),
+            "pso_eq_optimization_time_s": round(float(res_pso_eq["opt_time_s"]), 4),
+            "pso_eq_total_pipeline_time_s": round(float(res_pso_eq["total_time_s"]), 4),
             "hybrid_length_m": round(float(m_hyb["uzunluk_m"]), 3),
             "hybrid_min_clearance_m": round(float(kabul_hyb["min_aciklik_m"]), 4),
             "hybrid_passed": bool(kabul_hyb["kabul_edildi"]),
             "hybrid_max_curvature": round(float(m_hyb["maks_egrilik"]), 4),
-            "hybrid_max_turn_deg": round(float(m_hyb["maks_donus_deg"]), 2),
             "hybrid_attempts": int(res_hyb["deneme_sayisi"]),
             "hybrid_lbfgs_converged": bool((res_hyb.get("lbfgs_meta") or {}).get("success", False)),
             "hybrid_optimization_time_s": round(float(res_hyb["optimization_time_s"]), 4),
@@ -126,6 +133,14 @@ def run_multi_seed(n_seeds: int = 30, results_dir: str = None):
             "optimization_time_s": _stats([r["pso_fb_optimization_time_s"] for r in rows]),
             "total_pipeline_time_s": _stats([r["pso_fb_total_pipeline_time_s"] for r in rows]),
         },
+        "pso_same_margin_with_fallback": {
+            "pass_rate_pct": round(100.0 * sum(r["pso_eq_passed"] for r in rows) / n_seeds, 2),
+            "first_attempt_pass_rate_pct": round(100.0 * sum(1 for r in rows if r["pso_eq_passed"] and r["pso_eq_attempts"] == 1) / n_seeds, 2),
+            "length_m": _stats([r["pso_eq_length_m"] for r in rows]),
+            "min_clearance_m": _stats([r["pso_eq_min_clearance_m"] for r in rows]),
+            "optimization_time_s": _stats([r["pso_eq_optimization_time_s"] for r in rows]),
+            "total_pipeline_time_s": _stats([r["pso_eq_total_pipeline_time_s"] for r in rows]),
+        },
         "hybrid_with_fallback": {
             "pass_rate_pct": round(100.0 * sum(r["hybrid_passed"] for r in rows) / n_seeds, 2),
             "first_attempt_pass_rate_pct": round(100.0 * sum(1 for r in rows if r["hybrid_passed"] and r["hybrid_attempts"] == 1) / n_seeds, 2),
@@ -133,7 +148,6 @@ def run_multi_seed(n_seeds: int = 30, results_dir: str = None):
             "length_m": _stats([r["hybrid_length_m"] for r in rows]),
             "min_clearance_m": _stats([r["hybrid_min_clearance_m"] for r in rows]),
             "max_curvature": _stats([r["hybrid_max_curvature"] for r in rows]),
-            "max_turn_deg": _stats([r["hybrid_max_turn_deg"] for r in rows]),
             "optimization_time_s": _stats([r["hybrid_optimization_time_s"] for r in rows]),
             "safety_check_time_s": _stats([r["hybrid_safety_check_time_s"] for r in rows]),
             "total_pipeline_time_s": _stats([r["hybrid_total_pipeline_time_s"] for r in rows]),

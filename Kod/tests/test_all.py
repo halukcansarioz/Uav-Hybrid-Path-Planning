@@ -73,7 +73,8 @@ class TestHybridUAVPlanner(unittest.TestCase):
             m = sim.metrik_hesapla(P_h, V_h, A_h, J_h)
             gate = sim.guvenlik_kabul_kontrolu(Q_h, bspline=True)
             self.assertGreater(m["min_aciklik_m"], 0.0, f"{opt} collided")
-            self.assertLess(m["maks_donus_deg"], m_raw["maks_donus_deg"], f"{opt} did not smooth turns")
+            self.assertIsNone(m["maks_donus_deg"])
+            self.assertTrue(np.isfinite(m["maks_egrilik"]), f"{opt} curvature not finite")
             if opt in ("lbfgs", "adam"):
                 self.assertTrue(gate["kabul_edildi"], f"{opt} should pass 3 m gate")
             else:
@@ -216,7 +217,12 @@ class TestHybridUAVPlanner(unittest.TestCase):
         for row in comp_rows:
             self.assertTrue(np.isfinite(float(row["uzunluk_m"])))
             self.assertTrue(np.isfinite(float(row["min_aciklik_10k_m"])))
-            self.assertTrue(np.isfinite(float(row["jerk_kare_ort_param"])))
+            if row["egri_tipi"] == "bspline_c2":
+                self.assertTrue(np.isfinite(float(row["jerk_kare_ort_param"])))
+                self.assertEqual(row["maks_donus_deg"], "")
+            else:
+                self.assertEqual(row["jerk_kare_ort_param"], "")
+                self.assertTrue(np.isfinite(float(row["maks_donus_deg"])))
             self.assertIn(row["guvenlik_3m_saglandi"], ("True", "False"))
         for m_name in ("Sadece Gradyan (L-BFGS-B)", "Sadece PSO", "Hibrit (PSO + L-BFGS-B)"):
             self.assertEqual(float(comp_by_m[m_name]["sure_s"]), all_data[m_name]["sure_s"])
@@ -313,8 +319,8 @@ class TestHybridUAVPlanner(unittest.TestCase):
         """L-BFGS-B yakınsama meta verileri (nit, fun, status, message) kaydedilmeli ve zorunlu_yakinsama=True denetlenmelidir."""
         np.random.seed(42)
         duz_ctrl = np.linspace(sim.BASLANGIC, sim.HEDEF, 20)
-        sim.gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs")
-        meta = sim.gradyan_bspline_optimize_et.son_lbfgs_durum
+        meta = {}
+        sim.gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs", meta=meta)
         self.assertIsNotNone(meta)
         for key in ("success", "status", "nit", "fun", "message"):
             self.assertIn(key, meta)
@@ -335,12 +341,28 @@ class TestHybridUAVPlanner(unittest.TestCase):
         )
         metrik = sim.metrik_hesapla(P_ga, V_ga, A_ga, J_ga)
         kabul = sim.guvenlik_kabul_kontrolu(Q_ga, bspline=True)
-        self.assertLess(metrik["maks_donus_deg"], 5.0)
         self.assertLess(metrik["maks_egrilik"], 0.05)
         self.assertGreaterEqual(kabul["min_aciklik_m"], sim.GUVENLIK_PAYI)
         self.assertTrue(kabul["kabul_edildi"])
 
 
+
+    def test_metrics_only_reported_where_well_defined(self):
+        """Parçalı doğrusal rotada eğrilik/jerk, B-spline'da örnekler arası dönüş açısı raporlanmamalıdır."""
+        wps = np.array([[0.0, 0.0, 10.0], [10.0, 0.0, 10.0], [10.0, 10.0, 10.0]])
+        m_poly = sim.metrik_hesapla(sim.cokgen_ornekle(wps, 150), ham_waypointler=wps)
+        self.assertAlmostEqual(m_poly["maks_donus_deg"], 90.0, places=2)
+        for key in ("maks_egrilik", "ort_egrilik", "acc_rms", "jerk_kare_ort"):
+            self.assertIsNone(m_poly[key])
+        Q = np.linspace(sim.BASLANGIC, sim.HEDEF, 20)
+        Q[5:15, 0] += 10.0
+        kappa = []
+        for n in (600, 3000):
+            B, d1, d2, d3 = sim.bspline_matrisleri_olustur(20, 3, n)
+            m = sim.metrik_hesapla(B @ Q, d1 @ Q, d2 @ Q, d3 @ Q)
+            self.assertIsNone(m["maks_donus_deg"])
+            kappa.append(m["maks_egrilik"])
+        self.assertAlmostEqual(kappa[0], kappa[1], delta=0.02 * kappa[1])
 
     def test_metrik_hesapla_uses_exact_linspace_step_du(self):
         """V/A/J verilmediğinde sayısal türev adım aralığı du = 1 / (N - 1) olmalıdır."""
