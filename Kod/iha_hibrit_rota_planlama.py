@@ -107,7 +107,7 @@ def cokgen_ornekle(yol_noktalari: np.ndarray, n_ornek: int = 150) -> np.ndarray:
 # =====================================================================
 # AŞAMA 1: KÜRESEL TASLAK ARAMA (PSO VE ALTERNATİF GENETİK ALGORİTMA)
 # =====================================================================
-def taslak_maliyet(duz_vektor: np.ndarray, n_wp: int = 6) -> float:
+def taslak_maliyet(duz_vektor: np.ndarray, n_wp: int = 6, guvenlik_hedefi: float = GUVENLIK_PAYI) -> float:
     """Aday taslak rotanın (PSO/GA) uzunluk + engel çarpışma + dönüş cezası maliyetini vektörel hesaplar."""
     ara_noktalar = duz_vektor.reshape(n_wp, 3)
     yol = np.vstack([BASLANGIC, ara_noktalar, HEDEF])
@@ -117,8 +117,8 @@ def taslak_maliyet(duz_vektor: np.ndarray, n_wp: int = 6) -> float:
 
     ornekliler = cokgen_ornekle(yol, n_ornek=160)
     aciklik = engel_mesafesi_3b(ornekliler)
-    ihlal = np.maximum(0.0, GUVENLIK_PAYI - aciklik)
-    engel_cezasi = np.sum(ihlal ** 2) * 280.0 + np.sum(aciklik < GUVENLIK_PAYI) * 22.0
+    ihlal = np.maximum(0.0, guvenlik_hedefi - aciklik)
+    engel_cezasi = np.sum(ihlal ** 2) * 280.0 + np.sum(aciklik < guvenlik_hedefi) * 22.0
 
     payda = normlar[:-1] * normlar[1:]
     gecerli = payda > 1e-12
@@ -133,7 +133,7 @@ def taslak_maliyet(duz_vektor: np.ndarray, n_wp: int = 6) -> float:
 pso_maliyet = taslak_maliyet
 
 
-def pso_calistir(n_wp: int = 6, n_parcacik: int = 60, n_iter: int = 120):
+def pso_calistir(n_wp: int = 6, n_parcacik: int = 60, n_iter: int = 120, guvenlik_hedefi: float = GUVENLIK_PAYI):
     """Engellerden kaçınan küresel taslak rota için Parçacık Sürü Optimizasyonu."""
     t0 = time.perf_counter()
     dim = n_wp * 3
@@ -148,7 +148,7 @@ def pso_calistir(n_wp: int = 6, n_parcacik: int = 60, n_iter: int = 120):
 
     V = np.random.uniform(-4.0, 4.0, size=(n_parcacik, dim))
     P_en_iyi = X.copy()
-    P_maliyet = np.array([pso_maliyet(x, n_wp) for x in X])
+    P_maliyet = np.array([pso_maliyet(x, n_wp, guvenlik_hedefi=guvenlik_hedefi) for x in X])
 
     g_indeks = int(np.argmin(P_maliyet))
     G_en_iyi = P_en_iyi[g_indeks].copy()
@@ -164,7 +164,7 @@ def pso_calistir(n_wp: int = 6, n_parcacik: int = 60, n_iter: int = 120):
         V = np.clip(V, -8.0, 8.0)
         X = np.clip(X + V, alt_sinir, ust_sinir)
 
-        maliyetler = np.array([pso_maliyet(x, n_wp) for x in X])
+        maliyetler = np.array([pso_maliyet(x, n_wp, guvenlik_hedefi=guvenlik_hedefi) for x in X])
         iyilesen = maliyetler < P_maliyet
         P_en_iyi[iyilesen] = X[iyilesen]
         P_maliyet[iyilesen] = maliyetler[iyilesen]
@@ -460,6 +460,7 @@ def gradyan_bspline_optimize_et(
     engel_agirlik: float = 28.0,
     yontem: str = "lbfgs",
     zorunlu_yakinsama: bool = False,
+    return_meta: bool = False,
 ):
     """B-spline kontrol noktalarını seçilen analitik gradyan çözücüsüyle pürüzsüzleştirir.
     yontem: 'lbfgs' | 'armijo_gd' | 'nesterov' | 'adam'
@@ -472,7 +473,7 @@ def gradyan_bspline_optimize_et(
     lb = np.tile([2.0, 2.0, Z_MIN], n_ctrl - 2)
     ub = np.tile([98.0, 98.0, Z_MAX], n_ctrl - 2)
     fn = lambda x: amac_ve_analitik_gradyan(x, B, d1B, d2B, d3B, engel_agirlik)
-    gradyan_bspline_optimize_et.son_lbfgs_durum = None
+    lbfgs_meta = None
 
     if yontem == "lbfgs":
         f0, _ = fn(x0)
@@ -492,7 +493,6 @@ def gradyan_bspline_optimize_et(
             "fun": round(float(res_opt.fun), 6),
             "message": str(res_opt.message),
         }
-        gradyan_bspline_optimize_et.son_lbfgs_durum = lbfgs_meta
         if not np.isfinite(res_opt.fun) or not np.all(np.isfinite(res_opt.x)):
             raise RuntimeError(f"L-BFGS-B olağandışı sonlandı: {res_opt.message}")
         if zorunlu_yakinsama and not res_opt.success:
@@ -509,6 +509,8 @@ def gradyan_bspline_optimize_et(
 
     sure = time.perf_counter() - t0
     Q_opt = np.vstack([BASLANGIC, x_opt.reshape(n_ctrl - 2, 3), HEDEF])
+    if return_meta:
+        return Q_opt, B @ Q_opt, d1B @ Q_opt, d2B @ Q_opt, d3B @ Q_opt, gecmis, sure, lbfgs_meta
     return Q_opt, B @ Q_opt, d1B @ Q_opt, d2B @ Q_opt, d3B @ Q_opt, gecmis, sure
 
 
@@ -660,10 +662,9 @@ def hibrit_guvenli_rota_uret(
             n_wp=6, n_parcacik=aktif_parcacik, n_iter=n_iter_pso
         )
         pso_ctrl = cokgen_ornekle(wps_pso, n_ornek=n_ctrl)
-        Q_hyb, P_hyb, V_hyb, A_hyb, J_hyb, hist_hyb, t_grad = gradyan_bspline_optimize_et(
-            pso_ctrl, engel_agirlik=aktif_w_obs, yontem="lbfgs"
+        Q_hyb, P_hyb, V_hyb, A_hyb, J_hyb, hist_hyb, t_grad, lbfgs_meta = gradyan_bspline_optimize_et(
+            pso_ctrl, engel_agirlik=aktif_w_obs, yontem="lbfgs", return_meta=True
         )
-        lbfgs_meta = getattr(gradyan_bspline_optimize_et, "son_lbfgs_durum", None)
 
         t_guv0 = time.perf_counter()
         kabul = guvenlik_kabul_kontrolu(Q_hyb, bspline=True, guvenlik_payi=guvenlik_payi)
@@ -704,9 +705,9 @@ def hibrit_guvenli_rota_uret(
             f"Güvenlik kabul kapısı {max_deneme} denemede sağlanamadı "
             f"(en iyi açıklık: {en_iyi['kabul']['min_aciklik_m']:.4f} m < {guvenlik_payi:.2f} m)."
         )
+    en_iyi["sure_s"] = toplam_opt_sure
     en_iyi["en_iyi_deneme_no"] = int(en_iyi["deneme_sayisi"])
     en_iyi["deneme_sayisi"] = int(max_deneme)
-    en_iyi["sure_s"] = toplam_opt_sure
     en_iyi["optimization_time_s"] = toplam_opt_sure
     en_iyi["safety_check_time_s"] = toplam_guvenlik_sure
     en_iyi["total_pipeline_time_s"] = toplam_opt_sure + toplam_guvenlik_sure
@@ -733,11 +734,7 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, 
         "guvenlik_3m_saglandi": bool(m10k_pg >= GUVENLIK_PAYI),
         "egri_tipi": "bspline_c2",
         "sure_s": round(t_pg, 3),
-        "lbfgs_meta": (
-            getattr(gradyan_bspline_optimize_et, "_cached_pg_lbfgs_meta", None)
-            if grad_sonuc is not None
-            else getattr(gradyan_bspline_optimize_et, "son_lbfgs_durum", None)
-        ),
+        "lbfgs_meta": _pg_lbfgs_meta,
     }
 
     if pso_sonuc is None:
@@ -779,7 +776,7 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, 
         if kod == "lbfgs" and hibrit_sonuc is not None:
             Q_h, P_h, V_h, A_h, J_h, t_h = hibrit_sonuc
         else:
-            Q_h, P_h, V_h, A_h, J_h, _, t_h = gradyan_bspline_optimize_et(pso_ctrl, engel_agirlik=28.0, yontem=kod)
+            Q_h, P_h, V_h, A_h, J_h, _, t_h, lbfgs_meta_h = gradyan_bspline_optimize_et(pso_ctrl, engel_agirlik=28.0, yontem=kod, return_meta=True)
         kabul_h = guvenlik_kabul_kontrolu(Q_h, bspline=True)
         m10k_h = kabul_h["min_aciklik_m"]
         entry_h = {
@@ -790,15 +787,11 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, 
             "sure_s": round(t_pso + t_h, 3),
         }
         if kod == "lbfgs":
-            entry_h["lbfgs_meta"] = (
-                getattr(gradyan_bspline_optimize_et, "_cached_hyb_lbfgs_meta", None)
-                if hibrit_sonuc is not None
-                else getattr(gradyan_bspline_optimize_et, "son_lbfgs_durum", None)
-            )
+            entry_h["lbfgs_meta"] = lbfgs_meta_h
         sonuclar[ad] = entry_h
 
     ga_ctrl = cokgen_ornekle(wps_ga, n_ornek=n_ctrl)
-    Q_gah, P_gah, V_gah, A_gah, J_gah, _, t_gah = gradyan_bspline_optimize_et(ga_ctrl, engel_agirlik=28.0, yontem="lbfgs")
+    Q_gah, P_gah, V_gah, A_gah, J_gah, _, t_gah, lbfgs_meta_gah = gradyan_bspline_optimize_et(ga_ctrl, engel_agirlik=28.0, yontem="lbfgs", return_meta=True)
     kabul_gah = guvenlik_kabul_kontrolu(Q_gah, bspline=True)
     m10k_gah = kabul_gah["min_aciklik_m"]
     sonuclar["Hibrit (GA + L-BFGS-B)"] = {
@@ -807,7 +800,7 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, 
         "guvenlik_3m_saglandi": bool(m10k_gah >= GUVENLIK_PAYI),
         "egri_tipi": "bspline_c2",
         "sure_s": round(t_ga + t_gah, 3),
-        "lbfgs_meta": getattr(gradyan_bspline_optimize_et, "son_lbfgs_durum", None),
+        "lbfgs_meta": lbfgs_meta_gah,
     }
 
     if cikti_dizini:
@@ -834,9 +827,7 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
     np.random.seed(_DEFAULT_SEED)
     n_ctrl = 20
     duz_ctrl = np.linspace(BASLANGIC, HEDEF, n_ctrl)
-    Q_pg, P_pg, V_pg, A_pg, J_pg, hist_pg, t_pg = gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs")
-    _pg_lbfgs_meta = getattr(gradyan_bspline_optimize_et, "son_lbfgs_durum", None)
-    gradyan_bspline_optimize_et._cached_pg_lbfgs_meta = _pg_lbfgs_meta
+    Q_pg, P_pg, V_pg, A_pg, J_pg, hist_pg, t_pg, _pg_lbfgs_meta = gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs", return_meta=True)
     m_pg = metrik_hesapla(P_pg, V_pg, A_pg, J_pg)
 
     np.random.seed(_DEFAULT_SEED)
@@ -845,9 +836,7 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
     m_pso = metrik_hesapla(P_pso, ham_waypointler=wps_pso)
 
     pso_ctrl = cokgen_ornekle(wps_pso, n_ornek=n_ctrl)
-    Q_hyb, P_hyb, V_hyb, A_hyb, J_hyb, hist_hyb, t_hyb_grad = gradyan_bspline_optimize_et(pso_ctrl, engel_agirlik=28.0, yontem="lbfgs")
-    _hyb_lbfgs_meta = getattr(gradyan_bspline_optimize_et, "son_lbfgs_durum", None)
-    gradyan_bspline_optimize_et._cached_hyb_lbfgs_meta = _hyb_lbfgs_meta
+    Q_hyb, P_hyb, V_hyb, A_hyb, J_hyb, hist_hyb, t_hyb_grad, _hyb_lbfgs_meta = gradyan_bspline_optimize_et(pso_ctrl, engel_agirlik=28.0, yontem="lbfgs", return_meta=True)
     m_hyb = metrik_hesapla(P_hyb, V_hyb, A_hyb, J_hyb)
     kabul_hyb = guvenlik_kabul_kontrolu(Q_hyb, bspline=True)
     min_hyb_10k = kabul_hyb["min_aciklik_m"]

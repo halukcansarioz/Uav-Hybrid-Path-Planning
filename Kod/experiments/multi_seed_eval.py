@@ -28,7 +28,7 @@ def _pso_guvenli_rota_uret(tohum: int, baslangic_parcacik: int = 60, n_iter_pso:
         aktif_tohum = int(tohum) + deneme * 17
         aktif_parcacik = int(baslangic_parcacik) + deneme * 20
         np.random.seed(aktif_tohum)
-        wps_pso, _, t_pso = sim.pso_calistir(n_wp=6, n_parcacik=aktif_parcacik, n_iter=n_iter_pso)
+        wps_pso, _, t_pso = sim.pso_calistir(n_wp=6, n_parcacik=aktif_parcacik, n_iter=n_iter_pso, guvenlik_hedefi=sim.GUVENLIK_PAYI + 0.72)
         P_pso = sim.cokgen_ornekle(wps_pso, n_ornek=150)
         t_g0 = time.perf_counter()
         kabul_pso = sim.guvenlik_kabul_kontrolu(wps_pso, bspline=False)
@@ -64,7 +64,7 @@ def run_multi_seed(n_seeds: int = 30, results_dir: str = None):
     rows = []
     for seed in range(n_seeds):
         np.random.seed(seed)
-        wps_pso, _, t_pso = sim.pso_calistir(n_wp=6, n_parcacik=60, n_iter=120)
+        wps_pso, _, t_pso = sim.pso_calistir(n_wp=6, n_parcacik=60, n_iter=120, guvenlik_hedefi=sim.GUVENLIK_PAYI + 0.72)
         P_pso = sim.cokgen_ornekle(wps_pso, n_ornek=150)
         m_pso = sim.metrik_hesapla(P_pso, ham_waypointler=wps_pso)
         kabul_pso = sim.guvenlik_kabul_kontrolu(wps_pso, bspline=False)

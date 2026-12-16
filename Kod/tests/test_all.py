@@ -313,8 +313,9 @@ class TestHybridUAVPlanner(unittest.TestCase):
         """L-BFGS-B yakınsama meta verileri (nit, fun, status, message) kaydedilmeli ve zorunlu_yakinsama=True denetlenmelidir."""
         np.random.seed(42)
         duz_ctrl = np.linspace(sim.BASLANGIC, sim.HEDEF, 20)
-        sim.gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs")
-        meta = sim.gradyan_bspline_optimize_et.son_lbfgs_durum
+        *_, meta = sim.gradyan_bspline_optimize_et(
+            duz_ctrl, engel_agirlik=28.0, yontem="lbfgs", return_meta=True
+        )
         self.assertIsNotNone(meta)
         for key in ("success", "status", "nit", "fun", "message"):
             self.assertIn(key, meta)
@@ -354,6 +355,27 @@ class TestHybridUAVPlanner(unittest.TestCase):
         m = sim.metrik_hesapla(pts)
         self.assertAlmostEqual(m["acc_rms"], expected_acc, places=2)
         self.assertLess(abs(m["acc_rms"] - expected_acc), 1e-6)
+
+
+
+    def test_gradyan_return_meta_without_mutable_attrs(self):
+        self.assertFalse(hasattr(sim.gradyan_bspline_optimize_et, "son_lbfgs_durum"))
+        self.assertFalse(hasattr(sim.gradyan_bspline_optimize_et, "_cached_pg_lbfgs_meta"))
+        self.assertFalse(hasattr(sim.gradyan_bspline_optimize_et, "_cached_hyb_lbfgs_meta"))
+        duz = sim.cokgen_ornekle(np.vstack([sim.BASLANGIC, sim.HEDEF]), n_ornek=20)
+        res = sim.gradyan_bspline_optimize_et(duz, engel_agirlik=28.0, yontem="lbfgs", return_meta=True)
+        self.assertEqual(len(res), 8)
+        self.assertIsInstance(res[7], dict)
+        self.assertIn("success", res[7])
+
+    def test_cbs_html_solver_and_synthetic_labels_present(self):
+        cbs_html = os.path.join(os.path.dirname(ROOT), "CBS", "iha_turkiye_harita_rota_planlama.html")
+        self.assertTrue(os.path.isfile(cbs_html))
+        with open(cbs_html, encoding="utf-8") as f:
+            html = f.read()
+        self.assertEqual(html.count("<script"), html.count("</script>"))
+        self.assertIn("Sentetik Bölgesel Arazi", html)
+        self.assertIn("BB-Momentum", html)
 
 
 if __name__ == "__main__":
