@@ -723,9 +723,9 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, 
 
     if grad_sonuc is None:
         duz_ctrl = np.linspace(BASLANGIC, HEDEF, n_ctrl)
-        Q_pg, P_pg, V_pg, A_pg, J_pg, _, t_pg = gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs")
+        Q_pg, P_pg, V_pg, A_pg, J_pg, _, t_pg, _pg_lbfgs_meta = gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs", return_meta=True)
     else:
-        Q_pg, P_pg, V_pg, A_pg, J_pg, t_pg = grad_sonuc
+        Q_pg, P_pg, V_pg, A_pg, J_pg, t_pg, _pg_lbfgs_meta = grad_sonuc
     kabul_pg = guvenlik_kabul_kontrolu(Q_pg, bspline=True)
     m10k_pg = kabul_pg["min_aciklik_m"]
     sonuclar["Sadece Gradyan (L-BFGS-B)"] = {
@@ -774,7 +774,7 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, 
         ("Hibrit (PSO + L-BFGS-B)", "lbfgs"),
     ]:
         if kod == "lbfgs" and hibrit_sonuc is not None:
-            Q_h, P_h, V_h, A_h, J_h, t_h = hibrit_sonuc
+            Q_h, P_h, V_h, A_h, J_h, t_h, lbfgs_meta_h = hibrit_sonuc
         else:
             Q_h, P_h, V_h, A_h, J_h, _, t_h, lbfgs_meta_h = gradyan_bspline_optimize_et(pso_ctrl, engel_agirlik=28.0, yontem=kod, return_meta=True)
         kabul_h = guvenlik_kabul_kontrolu(Q_h, bspline=True)
@@ -886,8 +886,8 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
     tum_yontemleri_karsilastir(
         results_dir,
         pso_sonuc=(wps_pso, t_pso),
-        grad_sonuc=(Q_pg, P_pg, V_pg, A_pg, J_pg, t_pg),
-        hibrit_sonuc=(Q_hyb, P_hyb, V_hyb, A_hyb, J_hyb, t_hyb_grad),
+        grad_sonuc=(Q_pg, P_pg, V_pg, A_pg, J_pg, t_pg, _pg_lbfgs_meta),
+        hibrit_sonuc=(Q_hyb, P_hyb, V_hyb, A_hyb, J_hyb, t_hyb_grad, _hyb_lbfgs_meta),
     )
 
     # Şekil 1: 3B Rotalar
