@@ -77,6 +77,15 @@ def replace_docx_paragraph(document, old: str, new: str) -> None:
     raise RuntimeError(f"Required report paragraph was not found: {old[:150]}")
 
 
+def remove_docx_paragraphs_by_prefix(document, prefixes: tuple[str, ...]) -> int:
+    removed = 0
+    for paragraph in list(iter_docx_paragraphs(document)):
+        if paragraph.text.strip().startswith(prefixes):
+            paragraph._element.getparent().remove(paragraph._element)
+            removed += 1
+    return removed
+
+
 def edit_report(path: Path) -> None:
     document = Document(path)
     old_title = (
@@ -267,6 +276,79 @@ def edit_report(path: Path) -> None:
         "geometrik düzgünlüğü destekler; bu terimler fiziksel zaman-parametreli uçuş dinamiği "
         "veya batarya enerjisi modeli değildir"
     )
+
+    # Align in-text citations with the corrected bibliography inventory.
+    replace_docx_text(
+        document,
+        "otonom uçuşun en temel adımlarından biridir [4].",
+        "otonom uçuşun en temel adımlarından biridir [4, 27].",
+        required=False,
+    )
+    replace_docx_text(
+        document,
+        "meta-sezgisel arama yöntemleri [12, 13, 14, 15, 16]",
+        "meta-sezgisel arama yöntemleri [12, 13, 14, 15, 16, 29]",
+        required=False,
+    )
+    replace_docx_text(
+        document,
+        "Gerçek batarya tüketimi donanım ve uçuş testleriyle doğrulanmalıdır [29].",
+        "Gerçek batarya tüketimi donanım ve uçuş testleriyle doğrulanmalıdır.",
+        required=False,
+    )
+
+    old_future = (
+        "Dinamik Engeller ve Rüzgar Bozuntuları: Mevcut benzetimde engeller statik kabul edilmiştir. "
+        "Hareketli engellerin (diğer İHA'lar, kuşlar) bulunduğu ortamlarda zaman-bağımlı "
+        "(4B uzay-zaman) B-spline kısıtları ve rüzgar kestirimi tabanlı gürbüz (robust) kontrol "
+        "katmanları eklenmelidir [28]. Ayrıca mevcut formülasyonda maksimum hız, ivme, jerk veya "
+        "rotor itkisi için sert dinamik kısıtlar, zaman parametrizasyonu (hız profili s(t)) ve "
+        "fiziksel batarya/enerji tüketim modeli bulunmamaktadır; dolayısıyla sonuçlar doğrudan "
+        "aerodinamik veya enerji optimumu olarak değil, geometrik düzgünlük, eğrilik ve parametrik "
+        "jerk göstergesi açısından iyileştirilmiş yörünge olarak değerlendirilmelidir."
+    )
+    new_future = (
+        "Dinamik Engeller ve Rüzgar Bozuntuları: Mevcut benzetimde engeller statik kabul edilmiştir. "
+        "Hareketli engellerin (diğer İHA'lar, kuşlar) bulunduğu ortamlarda zaman-bağımlı "
+        "(4B uzay-zaman) B-spline kısıtları ve rüzgar kestirimi tabanlı gürbüz (robust) kontrol "
+        "katmanları eklenmelidir. İletişim destekli İHA görevlerinde yörünge planlaması ile "
+        "kaynak/zaman çizelgelemesinin birlikte ele alınması da ayrı bir genişletme alanıdır [28]. "
+        "Mevcut formülasyonda maksimum hız, ivme, jerk veya rotor itkisi için sert dinamik "
+        "kısıtlar, zaman parametrizasyonu (hız profili s(t)) ve fiziksel batarya/enerji tüketim "
+        "modeli bulunmamaktadır; dolayısıyla sonuçlar doğrudan aerodinamik veya enerji optimumu "
+        "olarak değil, geometrik düzgünlük, eğrilik ve parametrik jerk göstergesi açısından "
+        "iyileştirilmiş yörünge olarak değerlendirilmelidir."
+    )
+    replace_docx_paragraph(document, old_future, new_future)
+
+    old_pullu = (
+        "[27] Pullu, M. (2023). İnsansız Hava Aracı Rotalama Problemleri İçin Matematiksel Model "
+        "Önerileri ve Marmara Bölgesinde Bir Uygulama. Yüksek Lisans Tezi, Balıkesir Üniversitesi "
+        "Fen Bilimleri Enstitüsü, Balıkesir. Erişim Bağlantısı"
+    )
+    new_pullu = (
+        "[27] Pullu, M. (2023). İnsansız Hava Aracı Rotalama Problemleri İçin Matematiksel Model "
+        "Önerileri ve Marmara Bölgesinde Bir Uygulama. Yüksek Lisans Tezi, Balıkesir Üniversitesi "
+        "Fen Bilimleri Enstitüsü, Balıkesir. Danışman akademik profilinde 2023 yılında tamamlanmış "
+        "yüksek lisans tezi olarak listelenmiştir: https://akbis.balikesir.edu.tr/profil.php?id=kucukkoc-ibrahim"
+    )
+    replace_docx_paragraph(document, old_pullu, new_pullu)
+
+    old_hohmann = (
+        "[29] Honda Research Institute Europe (HRI-EU). Multi-objective 3D Path Planning for UAVs "
+        "in Large-Scale Urban Scenarios (Doğrudan Teknik Doküman PDF). Erişim Bağlantısı"
+    )
+    new_hohmann = (
+        "[29] Hohmann, N., Bujny, M., Adamy, J., & Olhofer, M. (2022). Multi-objective 3D Path "
+        "Planning for UAVs in Large-Scale Urban Scenarios. In 2022 IEEE Congress on Evolutionary "
+        "Computation (CEC) (pp. 1–8). IEEE. https://doi.org/10.1109/CEC55065.2022.9870265 "
+        "(Depodaki HRI-EU PDF'si, kabul edilmiş bildirinin 2022 tarihli ön baskısıdır.)"
+    )
+    replace_docx_paragraph(document, old_hohmann, new_hohmann)
+
+    # [30] duplicated the canonical [4] LaValle book; [31] Fast-Planner was
+    # not cited in the report body, so neither belongs in this report's bibliography.
+    remove_docx_paragraphs_by_prefix(document, ("[30] LaValle,", "[31] HKUST Aerial Robotics Group."))
 
     document.core_properties.title = TITLE
     document.core_properties.subject = (
