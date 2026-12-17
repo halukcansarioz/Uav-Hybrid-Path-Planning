@@ -21,7 +21,7 @@ Amaç fonksiyonunda rota uzunluğu, ivme/jerk kaynaklı pürüzsüzlük, engel c
 
 > 🚀 **Live Demo:** **[https://halukcansarioz.github.io/Uav-Hybrid-Path-Planning/CBS/iha_turkiye_harita_rota_planlama.html](https://halukcansarioz.github.io/Uav-Hybrid-Path-Planning/CBS/iha_turkiye_harita_rota_planlama.html)**
 >
-> **Demo/araştırma kodu ayrımı:** Tarayıcıdaki CBS demosu, ikinci aşamada hafif Barzilai–Borwein (BB) momentum yaklaşımını kullanır. Ana Python/Colab deney uygulamasındaki yöntem ise SciPy `L-BFGS-B` çözücüsüdür. Web demosundaki BB sonuçları, Python/Colab L-BFGS-B sonuçlarıyla aynı algoritmanın çıktısı olarak yorumlanmamalıdır.
+> **Demo/araştırma kodu ayrımı:** Tarayıcıdaki CBS demosu, ikinci aşamada hafif Barzilai–Borwein (BB) momentum yaklaşımını kullanır. Ana Python/Colab L-BFGS-B deney uygulamasında ise SciPy `L-BFGS-B` çözücüsü kullanılır. Web demosundaki BB sonuçları, Python/Colab L-BFGS-B sonuçlarıyla aynı algoritmanın çıktısı olarak yorumlanmamalıdır.
 
 [![Colab'da Aç](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/halukcansarioz/Uav-Hybrid-Path-Planning/blob/main/Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb)
 
