@@ -101,7 +101,7 @@ Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları destekledi
 - [x] [27] Pullu tezinin başlık/yazar/tür/yıl/durum bilgileri resmî Balıkesir Üniversitesi akademik danışman profilinden doğrulandı; tam metin PDF'nin repoda olmadığı kaydedildi.
 - [x] [28] Xu PDF kapağı metin ve görsel olarak incelendi; başlık, yazar, Master of Engineering (Telecommunications), danışman ve 25 Ekim 2026 teslim tarihi doğrulandı. Dosya `28_Xu_2026_UAV_Trajectory_Thesis.pdf` olarak düzeltildi.
 - [ ] Tüm metin içi atıflar kaynakça maddeleriyle satır satır ve ilgili birincil kaynaklara göre akademik olarak eşleştirildi.
-- [x] DOCX rapor PDF'ye aktarıldı; 30 sayfanın tamamı render edilip temas sayfası üzerinden görsel kontrol edildi. Boş veya belirgin biçimde kesilmiş sayfa görülmedi.
+- [x] DOCX rapor PDF'ye aktarıldı; güncel çıktının 29 sayfasının tamamı render edilip temas sayfası üzerinden görsel kontrol edildi. Boş veya belirgin biçimde kesilmiş sayfa görülmedi.
 - [ ] Tablo/şekil numaraları ile rapor içi atıflar, kaynakça maddeleri ve birincil kaynak içerikleri satır satır karşılaştırıldı.
 - [x] PPTX'in 16 slaydının tamamı PDF'ye dönüştürülüp render edildi ve temas sayfası üzerinden görsel olarak kontrol edildi.
 - [x] CBS arazi ve Türkiye koridor senaryolarının simülasyon olduğu README, rapor ve sunumda görünür biçimde belirtildi; 14–15. slayt başlık/etiketleri kontrol edildi.
