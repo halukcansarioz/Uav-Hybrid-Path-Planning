@@ -127,6 +127,7 @@ Yeniden üretmek için: `python Kod/experiments/enerji_deneyi.py` (yaklaşık 6 
 ## Proje Dosyaları ve Bağlantılar
 
 - **Rapor:** [`Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf`](Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf) · [`DOCX`](Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx)
+- **Proje konusu ve özeti:** [`Rapor/PROJE_KONUSU_VE_OZET.md`](Rapor/PROJE_KONUSU_VE_OZET.md)
 - **Sunum:** [`Sunum/Sunum_Haluk_Can_Sarioz.pptx`](Sunum/Sunum_Haluk_Can_Sarioz.pptx)
 - **Google Colab:** [`Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb`](Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb)
 - **Türkiye CBS Simülatörü:** [`CBS/iha_turkiye_harita_rota_planlama.html`](CBS/iha_turkiye_harita_rota_planlama.html) · [`CBS Doğrulama Sonuçları`](CBS/cbs_corridor_results.json)
