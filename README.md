@@ -5,7 +5,7 @@
 
 Kocaeli Üniversitesi, Fen Bilimleri Enstitüsü, Bilgisayar Mühendisliği — **BLM 599 Optimizasyon Teorisi** Dönem Projesi
 
-**Hazırlayan:** Haluk Can Sarıöz (`255112046`) · **Sürüm / Tarih:** 15 Aralık 2026
+**Hazırlayan:** Haluk Can Sarıöz (`255112046`) · **Sürüm / Tarih:** 17 Aralık 2026
 
 ## Proje Konusu ve Özeti
 
@@ -20,6 +20,8 @@ Amaç fonksiyonunda rota uzunluğu, ivme/jerk kaynaklı pürüzsüzlük, engel c
 > **Terminoloji Notu:** Bu çalışmada küresel arama aşamasında kullanılan PSO (Parçacık Sürüsü Optimizasyonu) ve GA (Genetik Algoritma), makine öğrenmesiyle eğitilen modeller değil **meta-sezgisel optimizasyon yöntemleridir**; ikinci aşamadaki L-BFGS-B ise analitik gradyan tabanlı yerel yörünge iyileştirmesidir.
 
 > 🚀 **Live Demo:** **[https://halukcansarioz.github.io/Uav-Hybrid-Path-Planning/CBS/iha_turkiye_harita_rota_planlama.html](https://halukcansarioz.github.io/Uav-Hybrid-Path-Planning/CBS/iha_turkiye_harita_rota_planlama.html)**
+>
+> **Demo/araştırma kodu ayrımı:** Tarayıcıdaki CBS demosu, ikinci aşamada hafif Barzilai–Borwein (BB) momentum yaklaşımını kullanır. Ana Python/Colab deney uygulamasındaki yöntem ise SciPy `L-BFGS-B` çözücüsüdür. Web demosundaki BB sonuçları, Python/Colab L-BFGS-B sonuçlarıyla aynı algoritmanın çıktısı olarak yorumlanmamalıdır.
 
 [![Colab'da Aç](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/halukcansarioz/Uav-Hybrid-Path-Planning/blob/main/Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb)
 
@@ -108,16 +110,16 @@ Tekil başlangıç değerine bağlı yanlılığı ortadan kaldırmak için `Kod
 
 > **Simülasyon Sınırı:** Bu çalışmadaki tüm metrikler ve `%100,00 (30/30)` başarı oranı, rüzgar bozuntusu, sensör/GPS gürültüsü, dinamik engeller ve fiziksel donanım uçuş testlerini içermeyen **idealize edilmiş 3B silindirik engel bilgisayar simülasyonuna** aittir; gerçek uçuş başarısı olarak yorumlanmamalıdır.
 
-### Enerji Tüketimi Karşılaştırması (`n = 30`)
+### Basitleştirilmiş Model ile Tahmini Enerji Tüketimi Karşılaştırması (`n = 30`)
 
-Rotalar, 1,5 kg çok rotorlu bir İHA için basit bir enerji modeliyle (seyir + tırmanış + virajdan sonra yeniden hızlanma) değerlendirilmiştir.
+Rotalar, 1,5 kg çok rotorlu bir İHA için karşılaştırma amacıyla oluşturulmuş basitleştirilmiş bir modelle (seyir süresi + tırmanış + virajdan sonra yeniden hızlanma) değerlendirilmiştir. Bu değerler gerçek uçuşta ölçülmüş enerji değildir; model tahminidir ve ana rota optimizasyon amaç fonksiyonuna doğrudan enerji terimi eklenmemiştir.
 
 | Yöntem | Rota (m) | Süre (s) | Enerji (kJ, Ort ± SS) |
 | ----- | ----- | ----- | ----- |
 | Sadece PSO + Kurtarma | 174,1 | 22,3 | 5,28 ± 1,01 |
 | **Hibrit + Kurtarma** | **152,5** | **17,8** | **4,04 ± 0,08** (−%23,5) |
 
-Hız (6–14 m/s), ivme sınırı (2–6 m/s²) ve köşe payı (0,25–1,0 m) değiştirildiğinde tasarruf %15,6–29,2 arasındadır. Aynı PSO taslağının yumuşatıldığı tekil senaryoda (`seed = 42`) fark yalnızca %2,3'tür. Model aerodinamik sürükleme, rüzgar ve batarya davranışını içermez.
+Hız (6–14 m/s), ivme sınırı (2–6 m/s²) ve köşe payı (0,25–1,0 m) değiştirildiğinde modelin tahmin ettiği enerji farkı hibrit rota lehine %15,6–29,2 aralığındadır. Aynı PSO taslağının yumuşatıldığı tekil senaryoda (`seed = 42`) tahmini fark yalnızca %2,3'tür. Model aerodinamik sürükleme, rüzgâr, motor-pervane performans haritası veya gerçek batarya davranışını içermez; bu yüzdeler gerçek uçuşta sağlanacak enerji tasarrufu olarak sunulmamalıdır.
 
 Yeniden üretmek için: `python Kod/experiments/enerji_deneyi.py` (yaklaşık 6 dakika; çıktılar `Kod/results/enerji_*`).
 
