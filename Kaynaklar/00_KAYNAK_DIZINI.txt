@@ -203,7 +203,7 @@ KAYNAKCA
      https://doi.org/10.1109/CEC55065.2022.9870265
      Not: Depodaki PDF, HRI teknik rapor/preprint adiyla bulunuyor; bu
      künye 2022 IEEE CEC yayiniyla eslestirilmistir. Mevcut PDF adi
-     "29_HRI_2020_MultiObjective_3D_UAV_Path.pdf" yanlis yil/kurum
+     "29_Hohmann_2022_MultiObjective_3D_UAV_Path.pdf" yanlis yil/kurum
      izlenimi veriyor.
 
 [30] LaValle, S. M. Planning Algorithms (2006).
