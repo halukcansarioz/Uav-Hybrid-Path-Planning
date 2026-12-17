@@ -295,7 +295,7 @@
         <div>
           <label class="block text-[9.5px] font-semibold uppercase tracking-wider text-slate-300 mb-1">2. Aşama: Eğri Yumuşatma</label>
           <select id="selStage2" class="w-full bg-slate-900/90 border border-white/10 rounded-lg px-2 py-1 text-[11px] text-slate-100 focus:outline-none focus:border-emerald-400">
-            <option value="lbfgs">BB-Momentum (Eğrilik Ölçekli · Web)</option>
+            <option value="bb">BB-Momentum (Eğrilik Ölçekli · Web)</option>
             <option value="nesterov">Nesterov İvmeli (NAG)</option>
             <option value="adam">Adam Uyarlamalı</option>
             <option value="armijo">Armijo Gradyan İnişi</option>
@@ -1105,7 +1105,7 @@
 
     // GÖREV: Yerel iyileştirme. Her iterasyonda gradyanı hesaplar, iniş yönünü bulur,
     // uygun adım boyuyla kontrol noktalarını günceller; rota kısalır ve yumuşar.
-    function runGradientBSpline(initCtrl, smoothW, marginKm, obsW, nIters, solverType = "lbfgs") {
+    function runGradientBSpline(initCtrl, smoothW, marginKm, obsW, nIters, solverType = "bb") {
       const M = initCtrl.length, Q = initCtrl.map(p => [...p]), vel = Array.from({ length: M }, () => [0, 0, 0]), hist = [];
       const mVec = Array.from({ length: M }, () => [0, 0, 0]);
       const vVec = Array.from({ length: M }, () => [0, 0, 0]);
@@ -1205,7 +1205,7 @@
             step *= 0.5;
           }
         } else {
-          // L-BFGS-B tarzı eğrilik ölçekli yarı-Newton adım güncellemesi
+          // Barzilai–Borwein (BB) adım boyu ve momentum kullanan hafif yerel iyileştirme adımı
           let sy = 0, yy = 0;
           const grads = Array.from({ length: M }, () => [0, 0, 0]);
           for (let i = 1; i < M - 1; i++) {
@@ -1957,7 +1957,7 @@
       const gradIters = clampNumericField("inpGradIters");
 
       const s1Label = stage1 === "ga" ? "GA" : "PSO";
-      const s2Names = { lbfgs: "BB-Momentum (Web)", nesterov: "Nesterov", adam: "Adam", armijo: "Armijo GD" };
+      const s2Names = { bb: "BB-Momentum (Web)", nesterov: "Nesterov", adam: "Adam", armijo: "Armijo GD" };
       document.getElementById("lblStage1Title").textContent = `Sadece ${s1Label}`;
       document.getElementById("lblHybTitle").textContent = `Hibrit (${s1Label} + ${s2Names[stage2] || "BB-Momentum (Web)"})`;
 
