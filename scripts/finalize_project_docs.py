@@ -482,6 +482,50 @@ def replace_notes(slide, replacements):
     return replace_in_text_frame(slide.notes_slide.notes_text_frame, replacements)
 
 
+def append_note(slide, note):
+    frame = slide.notes_slide.notes_text_frame
+    if note not in frame.text:
+        frame.add_paragraph().text = note
+
+
+def set_slide_title(slide, title, search_text):
+    title_shape = slide.shapes.title
+    if title_shape is not None:
+        if title_shape.text != title:
+            title_shape.text = title
+        return
+    for shape in slide.shapes:
+        if getattr(shape, "has_text_frame", False) and title.casefold() in shape.text.casefold():
+            return
+    for shape in slide.shapes:
+        if getattr(shape, "has_text_frame", False) and search_text.casefold() in shape.text.casefold():
+            shape.text = title
+            return
+    raise RuntimeError(f"Could not find slide title target: {search_text}")
+
+
+def replace_slide_label(slide, old_text, new_text):
+    """Replace a short slide label without resetting the surrounding style."""
+    changed = 0
+    def walk(shapes):
+        nonlocal changed
+        for shape in shapes:
+            if getattr(shape, "has_text_frame", False):
+                changed += replace_in_text_frame(shape.text_frame, [(old_text, new_text)])
+            if getattr(shape, "shape_type", None) == 6:
+                walk(shape.shapes)
+            if getattr(shape, "has_table", False):
+                for row in shape.table.rows:
+                    for cell in row.cells:
+                        changed += replace_in_text_frame(cell.text_frame, [(old_text, new_text)])
+    walk(slide.shapes)
+    if changed == 0 and not any(
+        new_text in shape.text
+        for shape in slide.shapes if getattr(shape, "has_text_frame", False)
+    ):
+        raise RuntimeError(f"Could not update slide label: {old_text}")
+
+
 def update_pptx(stats, summary):
     prs = Presentation(DECK)
     if len(prs.slides) != 16:
@@ -507,6 +551,7 @@ def update_pptx(stats, summary):
         ("5,54 s", f"{fmt(pso['total_pipeline_time_s']['mean'], 2)} s"),
         ("6,27 s", f"{fmt(hybrid['total_pipeline_time_s']['mean'], 2)} s"),
         ("173,66 → 152,60 m (%12,1 kısa)", f"{fmt(pso['length_m']['mean'])} → {fmt(hybrid['length_m']['mean'])} m (%{fmt(v['reduction_pct'], 1)} kısa)"),
+        ("%12,1 kısa", f"%{fmt(v['reduction_pct'], 1)} kısa"),
         ("31/31 birim testi", "33/33 birim testi"),
         ("31 test içerir", "33 test içerir"),
         ("27/27 birim testi", "33/33 birim testi"),
