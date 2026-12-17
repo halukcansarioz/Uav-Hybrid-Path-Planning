@@ -10,7 +10,7 @@
 
 Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları desteklediğini ve [1]–[39] kaynak numaralarının BibTeX anahtarlarını gösterir. Tek geçerli numaralandırma `00_KAYNAK_DIZINI.txt` içindeki güncel 39 kaynaklı listedir.
 
-[27] Pullu ve [28] Xu kayıtları kısmen doğrulanmıştır; tez kapağı/açık arşiv kontrolü tamamlanmadan kesin doğrulanmış tez olarak sunulmamalıdır. [30] Fast-Planner bir yazılım deposudur; hakemli makale olarak sınıflandırılmamalıdır.
+[27] Pullu'nun bibliyografik alanları Balıkesir Üniversitesi resmi akademik sistemindeki danışman profiliyle teyit edilmiştir; tam metin PDF repoda yoktur. [28] Xu için UNSW resmi öğrenci/tez sayfası 2026 Master kaydını listeler; repodaki dosya adı 2025 olduğundan ilk sayfa/kapak eşleştirmesi açık kalır. [30] Fast-Planner bir yazılım deposudur; hakemli makale olarak sınıflandırılmamalıdır.
 
 ## 2. Tematik kaynak eşleştirmesi
 
