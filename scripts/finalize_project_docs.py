@@ -190,15 +190,38 @@ def append_note(slide, note):
     p.text = note
 
 
-def replace_slide_text(slide, pattern, replacement):
+def replace_slide_test_count(slide):
+    """Change only the unit-test count token and preserve all run formatting."""
     changed = False
-    for shape in slide.shapes:
-        if getattr(shape, "has_text_frame", False):
-            before = shape.text
-            after = re.sub(pattern, replacement, before, flags=re.IGNORECASE)
-            if before != after:
-                shape.text = after
-                changed = True
+
+    def walk(shapes):
+        nonlocal changed
+        for shape in shapes:
+            if getattr(shape, "has_text_frame", False):
+                for paragraph in shape.text_frame.paragraphs:
+                    paragraph_text = paragraph.text
+                    if "birim" not in paragraph_text.casefold() or "test" not in paragraph_text.casefold():
+                        continue
+                    if "30/30" not in paragraph_text:
+                        continue
+                    run_changed = False
+                    for run in paragraph.runs:
+                        if "30/30" in run.text:
+                            run.text = run.text.replace("30/30", "31/31")
+                            run_changed = True
+                            changed = True
+                    if not run_changed:
+                        raise RuntimeError(
+                            "The 30/30 unit-test token spans multiple runs; refusing to reset paragraph styling."
+                        )
+            if getattr(shape, "shape_type", None) == 6:
+                walk(shape.shapes)
+            if getattr(shape, "has_table", False):
+                for row in shape.table.rows:
+                    for cell in row.cells:
+                        walk(cell.shapes)
+
+    walk(slide.shapes)
     return changed
 
 
@@ -226,7 +249,7 @@ def update_pptx():
     set_slide_title(slide14, "USGS DEM Üzerinde Arazi Simülasyonu", "Gerçek Dağlarda Test")
     set_slide_title(slide15, "Türkiye Koridorlarında CBS Simülasyon Senaryoları", "Türkiye")
 
-    if not replace_slide_text(slide16, r"30/30(?=\s*birim\s*test)", "31/31"):
+    if not replace_slide_test_count(slide16):
         if not any(
             "31/31" in shape.text and "birim" in shape.text.casefold()
             for shape in slide16.shapes if getattr(shape, "has_text_frame", False)
