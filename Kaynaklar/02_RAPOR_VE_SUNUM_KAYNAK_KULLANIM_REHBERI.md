@@ -10,7 +10,7 @@
 
 Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları desteklediğini ve [1]–[39] kaynak numaralarının BibTeX anahtarlarını gösterir. Tek geçerli numaralandırma `00_KAYNAK_DIZINI.txt` içindeki güncel 39 kaynaklı listedir.
 
-[27] Pullu'nun bibliyografik alanları Balıkesir Üniversitesi resmi akademik sistemindeki danışman profiliyle teyit edilmiştir; tam metin PDF repoda yoktur. [28] Xu için UNSW resmi öğrenci/tez sayfası 2026 Master kaydını listeler; yerel PDF `28_Xu_UAV_Trajectory_Thesis.pdf` adıyla yıl içermeyecek şekilde tutulur; kapak bilgisi ayrıca doğrulanmamıştır. [30] Fast-Planner bir yazılım deposudur; hakemli makale olarak sınıflandırılmamalıdır.
+[27] Pullu'nun bibliyografik alanları Balıkesir Üniversitesi resmi akademik sistemindeki danışman profiliyle teyit edilmiştir; tam metin PDF repoda yoktur. [28] Xu için UNSW resmi öğrenci/tez sayfası ve PDF kapağı 2026 bilgisini doğrular; yerel dosya `28_Xu_2026_UAV_Trajectory_Thesis.pdf` adını taşır. Kapakta 25 Ekim 2026 teslim tarihi ve Master of Engineering (Telecommunications) derecesi görülür. [30] Fast-Planner bir yazılım deposudur; hakemli makale olarak sınıflandırılmamalıdır.
 
 ## 2. Tematik kaynak eşleştirmesi
 
@@ -26,7 +26,7 @@ Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları destekledi
 | Quadrotor yörünge üretimi ve B-spline | [8], [9], [10], [18], [22], [30] | Hızlı yörünge üretimi, B-spline planlama ve yazılım örneği |
 | Çok amaçlı kentsel 3B planlama | [19], [29] | Karmaşık/kentsel 3B rota planlama |
 | Türkiye İHA literatürü | [11], [12], [13], [14], [15], [16], [27] | Yerel araştırma bağlamı; [27] için teyit notu korunmalı |
-| İHA haberleşmesi ve kaynak çizelgeleme | [28] | UNSW 2026 Master kaydı; yerel PDF adı yıl içermiyor, kapak kontrolü açık |
+| İHA haberleşmesi ve kaynak çizelgeleme | [28] | UNSW 2026 Master of Engineering tezi; kapak teslim tarihini 25 Ekim 2026 olarak doğrular |
 | Yazılım ve bilimsel hesaplama | [30], [37] | Fast-Planner ve SciPy altyapısı |
 | Enerji modeli | [3], [39] | Rotary-wing enerji literatürü; projenin çıktısı yine model tahminidir |
 | Adam karşılaştırması | [35] | Adam optimize edicisinin özgün çalışması |
@@ -99,8 +99,7 @@ Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları destekledi
 ## 7. Son teslim kontrolü
 
 - [x] [27] Pullu tezinin başlık/yazar/tür/yıl/durum bilgileri resmî Balıkesir Üniversitesi akademik danışman profilinden doğrulandı; tam metin PDF'nin repoda olmadığı kaydedildi.
-- [x] [28] Xu PDF dosya adı, doğrulanmamış 2025 yılını ileri sürmemesi için `28_Xu_UAV_Trajectory_Thesis.pdf` olarak yıl içermeyen biçime getirildi.
-- [ ] [28] Xu PDF'sinin ilk sayfası/kapak bilgisi erişilebilir olduğunda incelenerek içerikteki yayın yılı ve tez bilgileri ayrıca teyit edildi.
+- [x] [28] Xu PDF kapağı metin ve görsel olarak incelendi; başlık, yazar, Master of Engineering (Telecommunications), danışman ve 25 Ekim 2026 teslim tarihi doğrulandı. Dosya `28_Xu_2026_UAV_Trajectory_Thesis.pdf` olarak düzeltildi.
 - [ ] Tüm metin içi atıflar kaynakça maddeleriyle satır satır eşleştirildi.
 - [ ] DOCX/PDF sayfa taşması, tablo/şekil numaraları ve kaynakça kontrol edildi.
 - [ ] PPTX 16 slaydın tamamı render edilerek görsel kontrol edildi.
