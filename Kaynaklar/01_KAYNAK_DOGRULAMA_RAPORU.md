@@ -2,7 +2,7 @@
 
 **Depo:** [Uav-Hybrid-Path-Planning](https://github.com/halukcansarioz/Uav-Hybrid-Path-Planning)  
 **Kontrol tarihi:** 17 Aralık 2026  
-**İncelenen ana kayıt:** `Kaynaklar/00_KAYNAK_DIZINI.txt)  
+**İncelenen ana kayıt:** `Kaynaklar/00_KAYNAK_DIZINI.txt`  
 **Kapsam:** 31 mevcut kaynak kaydı, yerel PDF envanteri, 2 ek akademik yayın ve 1 makine-okunabilir BibTeX dosyası.
 
 ## 1. Yönetici özeti
@@ -20,7 +20,7 @@ Başlıca sonuçlar:
 - **[25] Ergezer ve Leblebicioğlu:** 2014 dergi makalesi ile 2013 ICUAS bildirisi birbirinden ayrılmalı.
 - **[27] Pullu tezi:** Resmi kayıt bu denetimde bağımsız olarak doğrulanamadı; nihai raporda kullanılmadan önce tez kapağı/katalog kaydı kontrol edilmeli.
 - **[28] Xu tezi:** Üniversite akademik profilindeki 2026 Master tezi bilgisi, depodaki PDF dosya adındaki 2025 bilgisiyle uyuşmuyor. PDF başlık sayfası kontrol edilmeli.
-- **[29] Hohmann ve çalışma arkadaşları:** Kayıt 2022 IEEE CEC yayınıyla eşleştirilmeli; dosya adındaki “HRI_2020” yanıltıcı.
+- **[29] Hohmann ve çalışma arkadaşları:** Kayıt 2022 IEEE CEC yayınıyla eşleştirilmeli; PDF'nin eski adı “HRI_2020” yanıltıcıydı; dosya adı 2022 IEEE CEC kaydıyla uyumlu olacak şekilde düzeltildi.
 - **[30] LaValle:** [4] ile aynı kitap; mükerrer kayıt.
 - **[32] ve [33]:** İki ek, konuyla ilişkili yayın kaynakçaya eklendi.
 
@@ -91,7 +91,7 @@ GitHub ana dalındaki ağaçta aşağıdaki **10 PDF dosyası** mevcut:
 | `15_Ercan_Gencer_2013_IHS_Dinamik_Rota.pdf` | 15 | Dosya mevcut; içerik/kapak sayfası ayrıca denetlenmeli. |
 | `23_Ratliff_2009_CHOMP_ICRA.pdf` | 23 | Dosya mevcut; içerik/kapak sayfası ayrıca denetlenmeli. |
 | `28_Xu_2025_UAV_Trajectory_Thesis.pdf` | 28 | Dosya mevcut; yıl/tez türü uyumsuzluğu nedeniyle başlık sayfası kontrolü gerekli. |
-| `29_Hohmann_2022_MultiObjective_3D_UAV_Path.pdf` | 29 | Dosya mevcut; adındaki 2020/HRI bilgisi 2022 IEEE CEC künyesiyle uyuşmuyor. |
+| `29_Hohmann_2022_MultiObjective_3D_UAV_Path.pdf` | 29 | Dosya mevcut; yanıltıcı eski adı 2022 IEEE CEC künyesiyle uyumlu olacak şekilde düzeltildi. |
 
 Diğer kaynakların PDF'lerinin depoda bulunmaması otomatik olarak eksik veya hatalı kaynak anlamına gelmez. Kitapların ve makalelerin bir kısmı yayınevi erişiminde veya lisans kısıtlı olabilir. Bu nedenle denetim sırasında telif durumu belirsiz tam metinler depoya kopyalanmadı; DOI ve resmi kayıt bağlantıları eklendi.
 
