@@ -306,13 +306,18 @@ def replace_slide_test_count(slide):
 def set_slide_title(slide, title, search_text):
     title_shape = slide.shapes.title
     if title_shape is not None:
-        title_shape.text = title
+        if title_shape.text != title:
+            title_shape.text = title
         return
+    # The title may already have been corrected by a previous successful pass.
+    for shape in slide.shapes:
+        if getattr(shape, "has_text_frame", False) and title.casefold() in shape.text.casefold():
+            return
     for shape in slide.shapes:
         if getattr(shape, "has_text_frame", False) and search_text.casefold() in shape.text.casefold():
             shape.text = title
             return
-    raise RuntimeError(f"Could not find slide title target containing: {search_text}")
+    raise RuntimeError(f"Could not find slide title target containing either current title or source label: {search_text}")
 
 
 def replace_slide_label(slide, old_text, new_text):
