@@ -35,6 +35,23 @@ def paired_text(stats: dict) -> str:
     diff = stats["paired_differences"]
     length = diff["length_m"]
     runtime = diff["total_pipeline_time_s"]
+    runtime_t = runtime["paired_t_ci95"]
+    runtime_bootstrap = runtime["paired_bootstrap_percentile_ci95"]
+    if runtime_t[0] > 0 and runtime_bootstrap[0] > 0:
+        runtime_interpretation = (
+            "Her iki %95 güven aralığı da sıfırın üzerindedir; "
+            "bu 30 eşleştirilmiş denemede hibrit işlem hattı daha uzun sürmüştür."
+        )
+    elif runtime_t[1] < 0 and runtime_bootstrap[1] < 0:
+        runtime_interpretation = (
+            "Her iki %95 güven aralığı da sıfırın altındadır; "
+            "bu 30 eşleştirilmiş denemede hibrit işlem hattı daha kısa sürmüştür."
+        )
+    else:
+        runtime_interpretation = (
+            "Güven aralıklarından en az biri sıfırı içermektedir; "
+            "bu örneklem işlem süresi farkının yönü için kesin kanıt sunmamaktadır."
+        )
     clearance = diff["minimum_clearance_m"]
     success = stats["safety_success"]
     return (
@@ -47,10 +64,11 @@ def paired_text(stats: dict) -> str:
         f"{number(length['paired_t_ci95'][1])}] m**, 30.000 tekrarlı eşleştirilmiş bootstrap "
         f"%95 aralığı **[{number(length['paired_bootstrap_percentile_ci95'][0])}; "
         f"{number(length['paired_bootstrap_percentile_ci95'][1])}] m** olarak hesaplanmıştır. "
-        f"Toplam işlem süresi farkı **{number(runtime['mean_difference'])} s** olup bootstrap "
-        f"aralığı **[{number(runtime['paired_bootstrap_percentile_ci95'][0])}; "
-        f"{number(runtime['paired_bootstrap_percentile_ci95'][1])}] s** sıfırı içerir; bu veri "
-        "daha kısa işlem süresi iddiasını desteklemez. Hibrit minimum açıklık farkı "
+        f"Toplam işlem süresi farkı **{number(runtime['mean_difference'])} s**; eşleştirilmiş t "
+        f"güven aralığı **[{number(runtime_t[0])}; {number(runtime_t[1])}] s**, 30.000 tekrarlı "
+        f"bootstrap %95 aralığı **[{number(runtime_bootstrap[0])}; "
+        f"{number(runtime_bootstrap[1])}] s** olarak hesaplanmıştır. {runtime_interpretation} "
+        "Hibrit minimum açıklık farkı "
         f"**{number(clearance['mean_difference'])} m** olup bootstrap %95 aralığı "
         f"**[{number(clearance['paired_bootstrap_percentile_ci95'][0])}; "
         f"{number(clearance['paired_bootstrap_percentile_ci95'][1])}] m**'dir. "
