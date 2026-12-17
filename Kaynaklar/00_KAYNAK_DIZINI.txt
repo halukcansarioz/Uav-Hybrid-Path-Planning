@@ -15,11 +15,11 @@ ONEMLI KULLANIM NOTLARI
    turunu, 2023 yilini ve tamamlanma durumunu dogrulamaktadir. Tezin tam
    metin PDF'si repoda bulunmamaktadir.
 3. [28] Xu icin UNSW akademik danismaninin resmi ogrenci/tez sayfasi;
-   Qianyu Xu adini, tam basligi, Master tez turunu ve 2026 tarihini
-   listelemektedir. PDF dosyasinin ilk sayfasi dogrudan incelenemedigi icin
-   dogrulanmamis 2025 varsayimini kaldirmak uzere dosya adi
-   28_Xu_UAV_Trajectory_Thesis.pdf olarak yil icermeyen sekilde duzenlenmistir.
-   Bu ad duzenlemesi PDF kapak yilini dogrulamaz; kapak kontrolu aciktir.
+   Qianyu Xu adini, tam basligi ve 2026 Master tez kaydini listeler.
+   PDF ilk sayfasi metin ve gorsel olarak incelendi: Master of Engineering
+   (Telecommunications), Submitted: October 25, 2026, Course ELEC9453
+   (Thesis Part C) ve Supervisor Prof. Derrick Wing Kwan Ng bilgileri
+   dogrulandi. Dosya adi 28_Xu_2026_UAV_Trajectory_Thesis.pdf yapildi.
 4. [30] Fast-Planner hakemli yayin degil, resmi yazilim deposudur.
 5. [25] Ergezer/Leblebicioglu (2014) dergi makalesidir; [29] Hohmann et al.
    (2022) IEEE CEC bildirisidir; farkli eserlerdir.
@@ -41,9 +41,10 @@ GUNCEL NUMARALANDIRMA OZETI
      tamamlanma durumunu dogrular. Tezin tam metin PDF'si repoda yoktur.
      https://akbis.balikesir.edu.tr/profil.php?id=kucukkoc-ibrahim
 [28] Xu (2026): UNSW akademik danismaninin resmi ogrenci sayfasi tam
-     baslik, yazar, Master turu ve 2026 tarihini listeler. PDF dosya adi
-     dogrulanmamis bir yil tasimamasi icin 28_Xu_UAV_Trajectory_Thesis.pdf
-     olarak yil icermeyecek sekilde duzenlenmistir; kapak kontrolu aciktir.
+     baslik, yazar, Master of Engineering (Telecommunications) derecesi
+     ve 2026 yilini listeler. PDF kapagi 25 Ekim 2026 teslim tarihini,
+     ELEC9453 (Thesis Part C) dersini ve Prof. Derrick Wing Kwan Ng
+     danismanligini dogrular. Dosya adi 28_Xu_2026_UAV_Trajectory_Thesis.pdf.
      https://www2.ee.unsw.edu.au/~derrick/student.html
 [29] Hohmann ve arkadaslari (2022), 2022 IEEE CEC bildirisidir:
      https://doi.org/10.1109/CEC55065.2022.9870265
@@ -70,15 +71,15 @@ Aşağıdaki 10 PDF dosyası depoda mevcuttur:
 - 13_Cavus_Tuncer_2017_YAB_IHA_Rota.pdf                            [13]
 - 15_Ercan_Gencer_2013_IHS_Dinamik_Rota.pdf                        [15]
 - 23_Ratliff_2009_CHOMP_ICRA.pdf                                   [23]
-- 28_Xu_UAV_Trajectory_Thesis.pdf                                  [28]
+- 28_Xu_2026_UAV_Trajectory_Thesis.pdf                             [28]
 - 29_Hohmann_2022_MultiObjective_3D_UAV_Path.pdf                    [29]
 
 PDF ARSIVI ICIN ONERILEN ISLEMLER
 --------------------------------
-- [28] UNSW resmi ogrenci/tez sayfasi kaydi 2026 Master tezini listeler;
-  PDF dosyasi dogrulanmamis bir yil varsayimi yaratmamasi icin
-  28_Xu_UAV_Trajectory_Thesis.pdf olarak yil icermeyen adla tutulur.
-  PDF kapak/ilk sayfa kontrolu halen beklemektedir.
+- [28] UNSW resmi ogrenci/tez sayfasi 2026 Master kaydini listeler;
+  PDF kapagi Qianyu Xu, tam baslik, Master of Engineering
+  (Telecommunications) ve 25 Ekim 2026 teslim tarihini dogrular.
+  Dosya adi 28_Xu_2026_UAV_Trajectory_Thesis.pdf olarak guncellenmistir.
 - [29] PDF dosya adi 2022 IEEE CEC kaydiyla uyumlu olacak sekilde duzeltildi;
   PDF icerigi/kapak sayfasi yine de kontrol edilmelidir.
 - [27] bibliyografik metadata Balikesir Universitesi resmi akademik
@@ -188,7 +189,7 @@ Numaralar rapor ile birebir aynıdır. Çelişki olursa bu liste geçerlidir.
     tam başlık, yüksek lisans türü, yıl ve tamamlanma durumunu listeler.
     Tezin tam metin PDF'si bu repoda bulunmamaktadır.
 
-[28] Xu, Q. (2026). Trajectory and Resource Scheduling Optimization for UAV-Enabled Communication Systems. Master Thesis, School of Electrical Engineering and Telecommunications, University of New South Wales (UNSW), Sydney.
+[28] Xu, Q. (2026). Trajectory and Resource Scheduling Optimization for UAV-Enabled Communication Systems. Master of Engineering (Telecommunications) Thesis, School of Electrical Engineering and Telecommunications, University of New South Wales (UNSW), Sydney. Submitted October 25, 2026.
     http://www2.ee.unsw.edu.au/~derrick/Qianyu_Xu_Thesis.pdf
 
 [29] Hohmann, N., Bujny, M., Adamy, J., & Olhofer, M. (2022). Multi-objective 3D path planning for UAVs in large-scale urban scenarios. 2022 IEEE Congress on Evolutionary Computation (CEC), 1–8.
