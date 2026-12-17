@@ -52,6 +52,79 @@ def replace_text(paragraph, replacements):
         paragraph.add_run(new)
     return True
 
+def replace_phrase_across_runs(paragraph, old, new):
+    """Replace text across one or more runs while retaining surrounding run formatting."""
+    runs = paragraph.runs
+    combined = "".join(run.text for run in runs)
+    start = combined.find(old)
+    if start < 0:
+        return False
+
+    end = start + len(old)
+    cursor = 0
+    first_index = last_index = None
+    first_offset = last_offset = None
+    for index, run in enumerate(runs):
+        run_start = cursor
+        run_end = cursor + len(run.text)
+        if first_index is None and run_start <= start < run_end:
+            first_index = index
+            first_offset = start - run_start
+        if run_start < end <= run_end:
+            last_index = index
+            last_offset = end - run_start
+            break
+        cursor = run_end
+
+    if first_index is None or last_index is None:
+        raise RuntimeError(f"Could not map target text to Word runs: {old}")
+
+    prefix = runs[first_index].text[:first_offset]
+    suffix = runs[last_index].text[last_offset:]
+    if first_index == last_index:
+        runs[first_index].text = prefix + new + suffix
+    else:
+        runs[first_index].text = prefix + new
+        for run in runs[first_index + 1:last_index]:
+            run.text = ""
+        runs[last_index].text = suffix
+    return True
+
+
+def update_xu_bibliography(document):
+    marker = "Trajectory and Resource Scheduling Optimization for UAV-Enabled Communication Systems"
+    matches = [p for p in iter_doc_paragraphs(document) if marker in p.text]
+    if len(matches) != 1:
+        raise RuntimeError(
+            f"Expected one Xu bibliography paragraph in the DOCX; found {len(matches)}."
+        )
+
+    paragraph = matches[0]
+    current = paragraph.text
+    if "Master of Engineering (Telecommunications)" not in current:
+        if not replace_phrase_across_runs(
+            paragraph,
+            "Master Thesis",
+            "Master of Engineering (Telecommunications) Thesis",
+        ):
+            raise RuntimeError("Could not update the Xu thesis degree in the DOCX bibliography.")
+
+    if "October 25, 2026" not in paragraph.text:
+        if not replace_phrase_across_runs(
+            paragraph,
+            "Sydney.",
+            "Sydney. Submitted October 25, 2026.",
+        ):
+            raise RuntimeError("Could not add the verified Xu thesis submission date to the DOCX bibliography.")
+
+    if (
+        "Master of Engineering (Telecommunications)" not in paragraph.text
+        or "October 25, 2026" not in paragraph.text
+    ):
+        raise RuntimeError("Xu DOCX bibliography entry did not reach the verified cover metadata.")
+    print("DOCX: Xu bibliography updated to Master of Engineering (Telecommunications), submitted October 25, 2026.")
+
+
 
 def insert_before(anchor, text, style):
     element = OxmlElement("w:p")
@@ -171,6 +244,7 @@ def update_docx(stats):
     if not test_mentions:
         raise RuntimeError("DOCX unit test count was not updated to 31/31.")
     add_report_sections(doc, stats)
+    update_xu_bibliography(doc)
     doc.save(REPORT)
     print(f"DOCX: updated {changed} test-count paragraph(s), added paired statistics and limitations.")
 
