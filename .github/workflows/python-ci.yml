@@ -71,6 +71,8 @@ jobs:
               "all_optimizers_summary.json",
               "multi_seed_summary.json",
               "enerji_summary.json",
+              "gercek_arazi_summary.json",
+              "paired_stats_summary.json",
           )
           for name in required_json:
               path = root / name
@@ -83,6 +85,7 @@ jobs:
               "all_optimizers_comparison.csv",
               "multi_seed_trials.csv",
               "enerji_trials.csv",
+              "gercek_arazi_trials.csv",
           )
           for name in required_csv:
               path = root / name
