@@ -16,6 +16,10 @@ Optimizasyon sonunda elde edilen rota, optimizasyonun kendi sonucuna tek başın
 
 Ayrıca, farklı rotaların tahmini enerji gereksinimlerini karşılaştırmak amacıyla uçuş süresi, irtifa kazanımı ve hızlanma maliyetlerini içeren basitleştirilmiş bir enerji modeli kullanılır. Bu model, enerji tüketimini ana optimizasyon fonksiyonunda doğrudan minimize etmez; rüzgâr, aerodinamik sürükleme ve gerçek batarya davranışını da modellemez. Dolayısıyla çalışma, aerodinamik açıdan global optimum veya gerçek uçuşta doğrulanmış enerji tasarrufu iddiasında bulunmaz.
 
+## Web demosu ile ana deney uygulamasının farkı
+
+Depodaki tarayıcı tabanlı CBS demo uygulaması, etkileşimli harita ve hızlı görselleştirme amacıyla geliştirilmiş ayrı bir uygulamadır. Bu uygulamanın ikinci aşamasında Barzilai–Borwein (BB) adım boyu ve momentum kullanan hafif bir yerel iyileştirme yaklaşımı çalışır. Ana araştırma deneylerinde ve Colab defterinde ise SciPy `L-BFGS-B` kullanılır. Bu nedenle web demosundaki BB sonuçları, ana Python/Colab uygulamasındaki L-BFGS-B deneyleriyle aynı algoritmanın sonuçları olarak raporlanmamalıdır.
+
 ## Çalışmanın amacı
 
 Çalışmanın temel amacı, meta-sezgisel küresel arama ile analitik gradyan tabanlı yerel iyileştirmeyi bir araya getirerek güvenlik koşullarını sağlayan, geometrik açıdan daha düzgün üç boyutlu İHA rotaları üretmek ve bu yaklaşımın performansını alternatif optimizasyon yöntemleriyle karşılaştırmalı olarak incelemektir.
