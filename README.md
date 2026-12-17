@@ -103,5 +103,7 @@ Yeniden üretmek için: `python Kod/experiments/enerji_deneyi.py` (yaklaşık 6 
 - **Sunum:** [`Sunum/Sunum_Haluk_Can_Sarioz.pptx`](Sunum/Sunum_Haluk_Can_Sarioz.pptx)
 - **Google Colab:** [`Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb`](Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb)
 - **Türkiye CBS Simülatörü:** [`CBS/iha_turkiye_harita_rota_planlama.html`](CBS/iha_turkiye_harita_rota_planlama.html) · [`CBS Doğrulama Sonuçları`](CBS/cbs_corridor_results.json)
-- **Kaynaklar:** [`Kaynaklar/00_KAYNAK_DIZINI.txt`](Kaynaklar/00_KAYNAK_DIZINI.txt)
+- **Kaynaklar:** [Düzeltilmiş kaynak dizini](Kaynaklar/00_KAYNAK_DIZINI.txt) · [Kaynak doğrulama raporu](Kaynaklar/01_KAYNAK_DOGRULAMA_RAPORU.md) · [BibTeX](Kaynaklar/references.bib)
+
+> Kaynak dizini DOI/resmi yayıncı kayıtları üzerinden 17 Aralık 2026 tarihinde denetlenmiştir. [27] ve [28] numaralı tez kayıtlarında doğrulama notları, [30] numaralı kayıtta mükerrerlik uyarısı bulunmaktadır. Rapor DOCX/PDF kaynakçası ve yerel PDF kapak sayfalarının son eşleştirmesi ayrıca tamamlanmalıdır.
 
