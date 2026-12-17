@@ -164,7 +164,7 @@ def edit_report(path: Path) -> None:
     replace_docx_text(document, "yapay zeka / meta-sezgisel arama yöntemleri", "meta-sezgisel arama yöntemleri")
     replace_docx_text(document, "yapay zeka tabanlı meta-sezgisel", "meta-sezgisel", required=False)
     replace_docx_text(document, "Sadece Yapay Zeka (PSO)", "Sadece Meta-Sezgisel (PSO)")
-    replace_docx_text(document, "Sadece Yapay Zeka", "Sadece Meta-Sezgisel")
+    replace_docx_text(document, "Sadece Yapay Zeka", "Sadece Meta-Sezgisel", required=False)
 
     # Remove the duplicated LaValle citation [30] from the introductory citation pair.
     replace_docx_text(document, "[4, 30]", "[4]", required=False)
