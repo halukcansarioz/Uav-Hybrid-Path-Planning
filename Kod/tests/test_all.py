@@ -402,7 +402,19 @@ class TestHybridUAVPlanner(unittest.TestCase):
         self.assertIn("Sentetik Bölgesel Arazi", html)
         self.assertIn("BB-Momentum", html)
 
-
+    # TEST: guvenlik_kabul_kontrolu geçersiz parametrelerde ValueError fırlatıyor mu?
+    def test_safety_gate_rejects_invalid_parameters(self):
+        ctrl = np.linspace(sim.BASLANGIC, sim.HEDEF, 20)
+        for bad_margin in (True, False, 0, 0.0, -1.0, float("nan")):
+            with self.subTest(guvenlik_payi=bad_margin), self.assertRaises(ValueError):
+                sim.guvenlik_kabul_kontrolu(ctrl, bspline=True, guvenlik_payi=bad_margin)
+        for bad_n in (True, False, 1, 0, 10.5):
+            with self.subTest(n_yogun=bad_n), self.assertRaises(ValueError):
+                sim.guvenlik_kabul_kontrolu(ctrl, bspline=True, n_yogun=bad_n)
+        for bad_sub in (True, False, -1, 2.5):
+            with self.subTest(adaptif_alt_bolum=bad_sub), self.assertRaises(ValueError):
+                sim.guvenlik_kabul_kontrolu(ctrl, bspline=True, adaptif_alt_bolum=bad_sub)
+                
 # TEST: Enerji modelinin, cevabı elle bilinen basit rotalarda doğru sonuç verdiğini kontrol eder.
 class TestEnerjiModeli(unittest.TestCase):
     def setUp(self):
