@@ -109,8 +109,8 @@ PDF'lerin repoda bulunmaması kaynağın hatalı olduğu anlamına gelmez. Telif
 
 ## 6. Sonraki akademik kontrol listesi
 
-1. [27] Pullu tezinin Balıkesir Üniversitesi açık arşiv kaydını ve tez kapağını doğrudan doğrula.
-2. [28] Xu tezinin PDF kapağını UNSW akademik profil kaydıyla karşılaştır; 2025/2026 yıl farkını kapat.
+1. [27] Pullu: bibliyografik alanlar resmî Balıkesir Üniversitesi akademik profilinden doğrulandı; tam metin PDF depoda yok.
+2. [28] Xu: resmî UNSW öğrenci/tez sayfası 2026 Master kaydını doğruluyor; repodaki PDF'nin ilk sayfası incelenerek dosya adındaki 2025/kurumsal 2026 farkı kapatılmalı.
 3. [29] Hohmann kaynağında IEEE CEC bildirisi ve DOI atfını koru.
 4. Rapor metin içi atıflarını tam yazar/başlık/DOI ile akademik son okumadan geçir.
 5. Gerçek uçuş iddiasında bulunmadan, daha gerçekçi dinamik ve belirsizlik deneyleri ekle.
