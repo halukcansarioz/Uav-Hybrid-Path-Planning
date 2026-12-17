@@ -1,0 +1,448 @@
+#!/usr/bin/env python3
+"""Apply carefully scoped terminology and scope corrections to the report and slides."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from docx import Document
+from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.enum.text import PP_ALIGN
+from pptx.util import Pt
+
+ROOT = Path(__file__).resolve().parents[1]
+TITLE = (
+    "İnsansız Hava Araçları için Meta-Sezgisel ve Gradyan Tabanlı "
+    "Hibrit Optimizasyon ile 3 Boyutlu Rota Planlama"
+)
+
+
+def set_paragraph_text(paragraph, new_text: str) -> None:
+    """Replace paragraph text while retaining the first run's formatting."""
+    if paragraph.runs:
+        paragraph.runs[0].text = new_text
+        for run in paragraph.runs[1:]:
+            run.text = ""
+    else:
+        paragraph.add_run(new_text)
+
+
+def iter_docx_paragraphs(document):
+    for paragraph in document.paragraphs:
+        yield paragraph
+    for table in document.tables:
+        for row in table.rows:
+            for cell in row.cells:
+                for paragraph in cell.paragraphs:
+                    yield paragraph
+                for nested in cell.tables:
+                    for nested_row in nested.rows:
+                        for nested_cell in nested_row.cells:
+                            for paragraph in nested_cell.paragraphs:
+                                yield paragraph
+    for section in document.sections:
+        for paragraph in section.header.paragraphs:
+            yield paragraph
+        for paragraph in section.footer.paragraphs:
+            yield paragraph
+
+
+def replace_docx_text(document, old: str, new: str, *, required: bool = True) -> int:
+    count = 0
+    for paragraph in iter_docx_paragraphs(document):
+        text = paragraph.text
+        if old in text:
+            set_paragraph_text(paragraph, text.replace(old, new))
+            count += 1
+    if required and count == 0:
+        raise RuntimeError(f"Required report text was not found: {old[:120]}")
+    return count
+
+
+def replace_docx_paragraph(document, old: str, new: str) -> None:
+    for paragraph in iter_docx_paragraphs(document):
+        if paragraph.text.strip() == old:
+            set_paragraph_text(paragraph, new)
+            return
+    raise RuntimeError(f"Required report paragraph was not found: {old[:150]}")
+
+
+def edit_report(path: Path) -> None:
+    document = Document(path)
+    old_title = (
+        "İnsansız Hava Araçlarında (İHA) Yapay Zeka ve Gradyan Tabanlı "
+        "Hibrit Optimizasyon Yöntemi ile 3 Boyutlu Rota Planlama"
+    )
+    replace_docx_paragraph(document, old_title, TITLE)
+    replace_docx_text(document, "16 Aralık 2026", "17 Aralık 2026")
+
+    replace_docx_paragraph(
+        document,
+        "Özet",
+        "Özet",
+    )
+
+    old_summary = (
+        "İnsansız Hava Araçlarının (İHA) engellerle dolu üç boyutlu (3B) ortamlarda güvenli "
+        "uçabilmesi için hem çarpışmasız hem de uçuş dinamiğine uygun rotalar üretmek temel "
+        "bir mühendislik problemidir. Geleneksel gradyan tabanlı optimizasyon yöntemleri "
+        "(örneğin En Dik İniş, L-BFGS-B veya Sıralı Kuadratik Programlama) pürüzsüz ve hızlı "
+        "yakınsayan çözümler sunmalarına karşın, konveks olmayan engel alanlarında yerel "
+        "minimumlara takılma riski taşımaktadır. Buna karşılık, Parçacık Sürü Optimizasyonu "
+        "(PSO) gibi yapay zeka tabanlı meta-sezgisel yaklaşımlar global arama uzayını "
+        "başarıyla tarayarak engellerden kaçınan rotalar bulabilmekte; ancak ürettikleri "
+        "parçalı doğrusal yollar yüksek eğrilik sıçramalarına, keskin köşelere ve uçuş "
+        "dinamiğine uygun olmayan ani manevralara yol açmaktadır."
+    )
+    new_summary = (
+        "İnsansız Hava Araçlarının (İHA) engellerle dolu üç boyutlu (3B) ortamlarda güvenli "
+        "rotalar oluşturması, çarpışmadan kaçınma ve geometrik düzgünlüğün birlikte ele "
+        "alınmasını gerektirir. Gradyan tabanlı yöntemler, başlangıç çözümüne bağlı olarak "
+        "yerel minimumlarda kalabilir. Parçacık Sürü Optimizasyonu (PSO) gibi meta-sezgisel "
+        "yöntemler türev kullanmadan aday rotalar arayabilir; ancak global optimum garantisi "
+        "vermez ve üretilen kırıklı rotalar keskin dönüşler içerebilir. Bu çalışmada PSO ile "
+        "engelleri dikkate alan bir taslak rota oluşturulmakta, rota kübik B-spline ile "
+        "temsil edilmekte ve analitik gradyan kullanan SciPy L-BFGS-B çözücüsüyle yerel "
+        "olarak iyileştirilmektedir. Genetik Algoritma (GA), alternatif bir meta-sezgisel "
+        "yöntem olarak karşılaştırmalara dâhildir. PSO ve GA, makine öğrenmesiyle eğitilen "
+        "modeller değil, meta-sezgisel optimizasyon yöntemleridir."
+    )
+    replace_docx_paragraph(document, old_summary, new_summary)
+
+    # The numerical abstract is kept, with an explicit boundary around simulated evidence.
+    for paragraph in iter_docx_paragraphs(document):
+        if paragraph.text.startswith("100 m × 100 m × 50 m boyutlarındaki"):
+            text = paragraph.text
+            text = text.replace(
+                "Not: Bu bulgular rüzgar, sensör gürültüsü veya fiziksel donanım içermeyen "
+                "benzetim ortamına aittir; gerçek uçuş başarısı olarak yorumlanmamalıdır.",
+                "Not: Bu bulgular idealize bilgisayar benzetimine aittir; gerçek uçuş başarısı "
+                "olarak yorumlanmamalıdır. Enerji tüketimi ayrıca basitleştirilmiş bir modelle "
+                "tahmin edilmiştir; enerji terimi ana optimizasyon amaç fonksiyonunda yer almaz "
+                "ve model aerodinamik sürükleme, rüzgâr veya gerçek batarya davranışını içermez."
+            )
+            set_paragraph_text(paragraph, text)
+            break
+    else:
+        raise RuntimeError("The report's numerical abstract paragraph was not found.")
+
+    replace_docx_text(
+        document,
+        "Dinamik ve Aerodinamik Uygulanabilirlik:",
+        "Geometrik ve Kinematik Uygulanabilirlik:",
+    )
+    replace_docx_paragraph(
+        document,
+        "Geometrik ve Kinematik Uygulanabilirlik: İHA'nın fiziksel hız, ivme, tırmanma açısı "
+        "ve dönüş yarıçapı (eğrilik) sınırları aşılmamalıdır. Keskin köşeler veya süreksiz hız "
+        "vektörleri, aracın durup yeniden yönlenmesini gerektirir; bu durum sabit kanatlı "
+        "İHA'larda fiziksel olarak imkânsızdır, döner kanatlı (kuadrotor) İHA'larda ise aşırı "
+        "enerji kaybına ve kontrol kararsızlığına yol açar [22].",
+        "Geometrik ve Kinematik Uygulanabilirlik: Rota boyunca irtifa, dönüş ve eğrilik gibi "
+        "geometrik ölçütlerin tanımlanan sınırlar içinde kalması hedeflenir. Bu çalışmadaki "
+        "ivme ve jerk terimleri eğri parametresine bağlı düzgünlük göstergeleridir; fiziksel "
+        "zamanla parametrelenmiş uçuş dinamiği, aerodinamik performans ve otopilot izlenebilirliği "
+        "bu benzetimde doğrulanmamıştır. Keskin köşeler gerçek araçta ayrıca zaman-parametreli "
+        "dinamik kısıtlarla ele alınmalıdır [22]."
+    )
+    replace_docx_paragraph(
+        document,
+        "Enerji ve Zaman Verimliliği: Rota uzunluğu ile birlikte kontrol eforunun (ivme ve "
+        "sarsıntı/jerk integrali) minimize edilmesi, enerji verimliliğini destekler; ancak gerçek "
+        "batarya tüketimi donanım ve uçuş testleriyle doğrulanmalıdır [29].",
+        "Enerji ve Zaman Verimliliği: Ana amaç fonksiyonunda rota uzunluğu, geometrik "
+        "pürüzsüzlük, engel cezası ve eğrilik değerlendirilir; doğrudan enerji minimizasyonu "
+        "yapılmaz. Enerji sonuçları ayrı ve basitleştirilmiş bir modelin tahminidir. Gerçek "
+        "batarya tüketimi donanım ve uçuş testleriyle doğrulanmalıdır [29]."
+    )
+
+    replace_docx_text(document, "yapay zeka / meta-sezgisel arama yöntemleri", "meta-sezgisel arama yöntemleri")
+    replace_docx_text(document, "yapay zeka tabanlı meta-sezgisel", "meta-sezgisel")
+    replace_docx_text(document, "Sadece Yapay Zeka (PSO)", "Sadece Meta-Sezgisel (PSO)")
+    replace_docx_text(document, "Sadece Yapay Zeka", "Sadece Meta-Sezgisel")
+    replace_docx_text(document, "sadece yapay zeka yöntemlerinin", "sadece meta-sezgisel yöntemlerin")
+    replace_docx_text(document, "yapay zekanın küresel keşif gücü", "meta-sezgisel aramanın keşif gücü")
+
+    # Remove the duplicated LaValle citation [30] from the introductory citation pair.
+    replace_docx_text(document, "[4, 30]", "[4]", required=False)
+    replace_docx_text(document, "[3, 11, 26, 27]", "[3, 11, 26]", required=False)
+
+    replace_docx_text(
+        document,
+        "Pürüzsüzlük ve Enerji Maliyeti (Jpürüzsüzlük)",
+        "Geometrik Pürüzsüzlük Maliyeti (Jpürüzsüzlük)",
+        required=False,
+    )
+    replace_docx_text(
+        document,
+        "Sadece Yapay Zeka (PSO):",
+        "Sadece Meta-Sezgisel (PSO):",
+        required=False,
+    )
+    replace_docx_text(
+        document,
+        "global bir taslak rota oluşturulması",
+        "engelleri dikkate alan bir taslak rota oluşturulması",
+        required=False,
+    )
+
+    replace_docx_paragraph(
+        document,
+        "Enerji Tüketimi Karşılaştırması",
+        "Basitleştirilmiş Model ile Tahmini Enerji Tüketimi Karşılaştırması",
+    )
+    replace_docx_paragraph(
+        document,
+        "Düzgün rotanın enerji verimliliğine etkisini sayısal olarak görmek için, üretilen "
+        "rotalar 1,5 kg’lık çok rotorlu bir İHA için basit bir enerji modeliyle "
+        "değerlendirilmiştir (Kod/enerji_modeli.py). Toplam enerji üç terimden oluşur:",
+        "Rotaların enerji açısından nasıl farklılaşabileceğini karşılaştırmak için, üretilen "
+        "rotalar 1,5 kg’lık çok rotorlu bir İHA varsayımı altında basitleştirilmiş bir modelle "
+        "değerlendirilmiştir (Kod/enerji_modeli.py). Bu model ana rota optimizasyon "
+        "amaç fonksiyonundan ayrıdır; enerji doğrudan optimize edilmez. Hesaplanan değerler "
+        "ölçülmüş uçuş tüketimi değil, model tahminidir. Toplam tahmin üç terimden oluşur:"
+    )
+    replace_docx_text(
+        document,
+        "Hibrit rota, 30 tohumun 30’unda PSO rotasından daha az enerji harcamış ve ortalama "
+        "tüketim %23,5 azalmıştır.",
+        "Basitleştirilmiş model, 30 tohumun 30’unda hibrit rotanın tahmini enerji değerini "
+        "PSO rotasından düşük hesaplamış; ortalama model farkı %23,5 olmuştur."
+    )
+    replace_docx_text(
+        document,
+        "Tasarruf %15,6 ile %29,2 arasında kalmış ve denenen tüm ayarlarda hibrit rota "
+        "30/30 tohumda daha az enerji harcamıştır.",
+        "Modelin tahmin ettiği enerji farkı %15,6 ile %29,2 arasında kalmış ve denenen tüm "
+        "ayarlarda hibrit rota için 30/30 tohumda daha düşük değer hesaplanmıştır."
+    )
+
+    replace_docx_paragraph(
+        document,
+        "Bu raporda incelenen PSO + L-BFGS-B hibrit rota planlama yaklaşımı, sadece gradyan "
+        "yöntemlerinin yerel minimuma takılma sorununu ortadan kaldırırken, sadece yapay zeka "
+        "yöntemlerinin ürettiği 41,25°'ye varan keskin yön değişimlerini ve uzun rota "
+        "sapmalarını gidermektedir. Eşit 3,72 m optimizasyon güvenlik payı ile yürütülen 30 "
+        "tohumlu deneylerde her iki yöntem de dört denemelik kurtarma ile %100,00 (30/30) "
+        "güvenlik başarısına ulaşırken, hibrit yaklaşım ortalama 21,06 m (~%12,1) daha kısa, "
+        "5,6 kat daha tutarlı ve C² sürekli (maks. eğrilik 0,0209 m⁻¹, R_min ≈ 47,8 m) "
+        "uçulabilir yörüngeler sunmaktadır.",
+        "Bu raporda incelenen PSO + L-BFGS-B hibrit rota planlama yaklaşımı, incelenen "
+        "başlangıç-hedef ve engel düzeninde PSO ile bir aday koridor oluşturup bu rotayı "
+        "gradyan tabanlı yerel iyileştirmeye aktarmıştır. Eşit 3,72 m optimizasyon güvenlik "
+        "payı ile yürütülen 30 tohumlu benzetimlerde her iki yöntem de dört denemelik kurtarma "
+        "ile %100,00 (30/30) güvenlik başarısına ulaşmıştır. Bu örneklemde hibrit yaklaşım "
+        "ortalama 21,06 m (~%12,1) daha kısa, 5,6 kat daha tutarlı ve C² sürekli geometrik "
+        "yörüngeler üretmiştir (maks. eğrilik 0,0209 m⁻¹, R_min ≈ 47,8 m). Bu sonuçlar "
+        "idealize edilmiş simülasyon kapsamındadır; genel global optimum, gerçek uçuş veya "
+        "aerodinamik uygulanabilirlik garantisi değildir."
+    )
+    replace_docx_paragraph(
+        document,
+        "Sonuç olarak, yapay zekanın küresel keşif gücü ile gradyan tabanlı optimizasyonun "
+        "yerel matematiksel kesinliğini birleştiren hibrit mimari, otonom İHA'ların güvenli ve "
+        "geometrik açıdan düzgün 3B rotalar üretmesi için en etkili mühendislik çözümlerinden "
+        "birini sunmaktadır.",
+        "Sonuç olarak, meta-sezgisel arama ile gradyan tabanlı yerel iyileştirmeyi birleştiren "
+        "hibrit mimari, bu çalışmada incelenen 3B engel benzetiminde güvenli ve geometrik "
+        "açıdan düzgün aday rotalar üretmek için uygulanabilir bir yaklaşım sunmuştur. "
+        "Yöntemin gerçek uçuşta kullanılabilirliği; zaman-parametreli dinamik kısıtlar, "
+        "aerodinamik modelleme, rüzgâr ve donanım testleriyle ayrıca değerlendirilmelidir."
+    )
+
+    # Correct the explanation attached to the smoothness objective.
+    replace_docx_text(
+        document,
+        "İvme ve sarsıntı (jerk) karelerinin ortalamasını cezalandırır ve ani ivmelenmeler "
+        "ile keskin yön değişimlerini azaltarak uçuş dinamiğine uygunluğu destekler",
+        "Eğri parametresine göre hesaplanan ivme ve jerk göstergelerini cezalandırarak "
+        "geometrik düzgünlüğü destekler; bu terimler fiziksel zaman-parametreli uçuş dinamiği "
+        "veya batarya enerjisi modeli değildir"
+    )
+
+    document.core_properties.title = TITLE
+    document.core_properties.subject = (
+        "PSO/GA meta-sezgisel araması ve analitik gradyan tabanlı B-spline yerel iyileştirmesi"
+    )
+    document.core_properties.keywords = (
+        "İHA, 3B rota planlama, PSO, GA, B-spline, L-BFGS-B, meta-sezgisel optimizasyon"
+    )
+    document.save(path)
+
+
+def set_pptx_paragraph(paragraph, new_text: str, *, font_size_pt: float | None = None) -> None:
+    if paragraph.runs:
+        first = paragraph.runs[0]
+        first.text = new_text
+        for run in paragraph.runs[1:]:
+            run.text = ""
+        if font_size_pt:
+            first.font.size = Pt(font_size_pt)
+    else:
+        run = paragraph.add_run()
+        run.text = new_text
+        if font_size_pt:
+            run.font.size = Pt(font_size_pt)
+
+
+def replace_pptx_text(presentation, old: str, new: str, *, required: bool = True,
+                      font_size_pt: float | None = None) -> int:
+    count = 0
+    for slide in presentation.slides:
+        for shape in slide.shapes:
+            if getattr(shape, "has_text_frame", False):
+                for paragraph in shape.text_frame.paragraphs:
+                    if old in paragraph.text:
+                        set_pptx_paragraph(
+                            paragraph, paragraph.text.replace(old, new),
+                            font_size_pt=font_size_pt
+                        )
+                        count += 1
+        if slide.has_notes_slide:
+            notes = slide.notes_slide.notes_text_frame
+            for paragraph in notes.paragraphs:
+                if old in paragraph.text:
+                    set_pptx_paragraph(paragraph, paragraph.text.replace(old, new))
+                    count += 1
+    if required and count == 0:
+        raise RuntimeError(f"Required presentation text was not found: {old[:120]}")
+    return count
+
+
+def replace_pptx_exact(presentation, old: str, new: str, *, font_size_pt=None) -> None:
+    replace_pptx_text(presentation, old, new, required=True, font_size_pt=font_size_pt)
+
+
+def edit_presentation(path: Path) -> None:
+    presentation = Presentation(path)
+    replace_pptx_exact(
+        presentation,
+        "İHA İçin Hibrit 3B Rota Planlama",
+        "İnsansız Hava Araçları için Meta-Sezgisel ve Gradyan Tabanlı\nHibrit Optimizasyon ile 3 Boyutlu Rota Planlama",
+        font_size_pt=24,
+    )
+    replace_pptx_text(
+        presentation,
+        "Parçacık Sürü Optimizasyonu (PSO) ve Analitik Gradyan Tabanlı Yaklaşım",
+        "PSO/GA meta-sezgisel araması ve analitik gradyan tabanlı B-spline iyileştirmesi",
+        required=False,
+        font_size_pt=17,
+    )
+    replace_pptx_text(
+        presentation,
+        "İHA İçin Hibrit 3 Boyutlu Rota Planlama: Parçacık Sürü Optimizasyonu ve Analitik Gradyan Tabanlı Yaklaşım",
+        f"{TITLE}: PSO ve analitik gradyan tabanlı hibrit rota planlama",
+        required=False,
+    )
+
+    replace_pptx_text(presentation, "Küresel Arama (PSO)", "Meta-Sezgisel Arama (PSO)", required=False)
+    replace_pptx_text(
+        presentation,
+        "1. Optimizasyon: PSO (Küresel)",
+        "1. Optimizasyon: PSO (Meta-Sezgisel Arama)",
+        required=False,
+    )
+    replace_pptx_text(
+        presentation,
+        "PSO (Küresel)",
+        "PSO (meta-sezgisel arama; global optimum garantisi yok)",
+        required=False,
+    )
+    replace_pptx_text(
+        presentation,
+        "60 parçacık (60 aday rota) ve 120 adımda (7.200 değerlendirme) taslak koridor 2,513 s'de bulunur.",
+        "PSO, 60 aday rota ve 120 adım ile bu senaryoda bir taslak koridor üretir (7.200 değerlendirme; global optimum garantisi yok).",
+        required=False,
+    )
+
+    replace_pptx_exact(
+        presentation,
+        "Hibrit Rota %23,5 Daha Az Enerji Harcıyor",
+        "Basitleştirilmiş Modelde Tahmini Enerji Farkı: %23,5",
+        font_size_pt=25,
+    )
+    replace_pptx_text(
+        presentation,
+        "30 tohum ortalaması · 1,5 kg çok rotorlu İHA · 10 m/s seyir hızı",
+        "30 tohum ortalaması · 1,5 kg varsayımı · basitleştirilmiş model tahmini",
+        required=False,
+    )
+    replace_pptx_text(
+        presentation,
+        "Hız, ivme ve köşe varsayımları değişse de tasarruf %15,6–29,2; hibrit her ayarda 30/30 tohumda daha az harcıyor.",
+        "Modelin tahmin ettiği fark, değiştirilen hız/ivme/köşe varsayımlarında %15,6–29,2 aralığındadır; bu oranlar gerçek uçuş tasarrufu değildir.",
+        required=False,
+    )
+    replace_pptx_text(
+        presentation,
+        "Basitleştirilmiş model: sürükleme, rüzgar ve batarya yok. Aynı taslakta (seed 42) fark yalnızca %2,3.",
+        "Basitleştirilmiş model: aerodinamik sürükleme, rüzgâr ve batarya davranışı yoktur. Aynı taslakta (seed 42) tahmini fark %2,3'tür; enerji ana amaç fonksiyonunda yer almaz.",
+        required=False,
+    )
+    replace_pptx_text(
+        presentation,
+        "Bu parçacık",
+        "Bu parçacık",
+        required=False,
+    )
+
+    replace_pptx_text(
+        presentation,
+        "PSO + L-BFGS-B birleşimi 3,3276 m açıklıkla yerel minimum sorununu aşmıştır.",
+        "Bu senaryoda PSO taslağının L-BFGS-B ile iyileştirilmesi 3,3276 m minimum açıklık sağlamıştır.",
+        required=False,
+    )
+    replace_pptx_text(
+        presentation,
+        "Yöntem ayrıca beş Türkiye koridorunda doğrulanmış ve 23/23 birim testiyle güvence altına alınmıştır.",
+        "Yöntem beş Türkiye koridoru dâhil sekiz senaryoda ayrıca değerlendirilmiş ve 27/27 birim testi geçmiştir.",
+        required=False,
+    )
+    replace_pptx_text(
+        presentation,
+        "Sonuç olarak; önerilen PSO + L-BFGS-B hibrit yaklaşımı yerel minimum sorununu 3,3276 m güvenlik açıklığıyla aşmış, PSO rotalarındaki 41,25° kırıklar yerine 0,0209 m⁻¹ maksimum eğrilikli (R ≈ 47,8 m) C² sürekli yörünge üretmiştir. Eşit 3,72 m payla 30 tohumda her iki yöntem de %100 başarıya ulaşırken, hibrit rota ortalama 21,1 m (%12,1) daha kısa ve 5,6 kat daha tutarlıdır. Yöntem ayrıca beş Türkiye koridorunda doğrulanmış ve 23/23 birim testiyle güvence altına alınmıştır.",
+        "Sonuç olarak, bu çalışmada PSO ile oluşturulan taslak rota L-BFGS-B ile iyileştirilmiş ve incelenen simülasyon senaryosunda 3,3276 m minimum açıklık ile C² sürekli geometrik yörünge elde edilmiştir. Eşit 3,72 m payla 30 tohumda her iki yaklaşım da dört denemelik kurtarma ile %100 simülasyon başarısına ulaşırken hibrit rotalar ortalama 21,06 m (%12,1) daha kısa ve 5,6 kat daha tutarlıdır. Bu bulgular gerçek uçuş veya global optimum garantisi değildir; 27/27 birim testi yazılım doğrulamasını, fiziksel uçuş doğrulamasını değil, ifade eder."
+    )
+
+    replace_pptx_text(
+        presentation,
+        "Hibrit rota daha kısa, daha az tırmanıyor ve keskin köşesi yok; bu yüzden ortalama yüzde 23,5 daha az harcıyor.",
+        "Basitleştirilmiş modelde hibrit rotanın tahmini enerji değeri ortalama yüzde 23,5 daha düşüktür. Bu gerçek uçuşta ölçülmüş tüketim değildir; model aerodinamik sürükleme, rüzgâr ve batarya davranışını içermez."
+    )
+    replace_pptx_text(
+        presentation,
+        "Sonuç olarak; önerilen PSO + L-BFGS-B hibrit yaklaşımı",
+        "Sonuç olarak; incelenen senaryoda PSO + L-BFGS-B hibrit yaklaşımı",
+        required=False,
+    )
+    replace_pptx_text(
+        presentation,
+        "yapay zekanın küresel keşif gücü",
+        "meta-sezgisel aramanın keşif kapasitesi",
+        required=False,
+    )
+
+    presentation.core_properties.title = TITLE
+    presentation.core_properties.subject = (
+        "PSO/GA meta-sezgisel araması ve analitik gradyan tabanlı B-spline iyileştirmesi"
+    )
+    presentation.core_properties.keywords = (
+        "İHA, 3B rota planlama, PSO, GA, B-spline, L-BFGS-B, meta-sezgisel"
+    )
+    presentation.save(path)
+
+
+def main() -> None:
+    report = ROOT / "Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx"
+    slides = ROOT / "Sunum/Sunum_Haluk_Can_Sarioz.pptx"
+    edit_report(report)
+    edit_presentation(slides)
+    print(f"UPDATED_DOCX={report.relative_to(ROOT)}")
+    print(f"UPDATED_PPTX={slides.relative_to(ROOT)}")
+    print(f"APPROVED_TITLE={TITLE}")
+
+
+if __name__ == "__main__":
+    main()
