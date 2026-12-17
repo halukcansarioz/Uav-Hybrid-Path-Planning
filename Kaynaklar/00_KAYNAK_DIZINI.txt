@@ -2,7 +2,7 @@ KOCAELI UNIVERSITESI - FEN BILIMLERI ENSTITUSU
 BILGISAYAR MUHENDISLIGI ANABILIM DALI
 BLM 599 OPTIMIZASYON TEORISI (GUZ 2026)
 
-Proje: Insansiz Hava Araclarinda Meta-Sezgisel (PSO / GA) ve Analitik Gradyan (L-BFGS-B) Tabanli Hibrit 3B Rota Planlama
+Proje: Insansiz Hava Araclari icin Meta-Sezgisel ve Gradyan Tabanli Hibrit Optimizasyon ile 3 Boyutlu Rota Planlama
 Kaynak dizini son bibliyografik kontrol tarihi: 17 Aralik 2026
 
 ONEMLI KULLANIM NOTLARI
