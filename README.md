@@ -33,6 +33,7 @@ Her `main` dalı gönderiminde ve pull request'te Python 3.11 ve 3.13 üzerinde 
 - `Kod/tests` altındaki 27 birim testinin çalıştırılması.
 - Depoya eklenmiş JSON ve CSV deney çıktılarının okunabilirlik/yapı kontrolü.
 - Kaynakça BibTeX kayıtlarının benzersiz anahtar, dengeli parantez ve zorunlu alan kontrolü.
+- Proje başlığı, kapsam metni, Colab sürüm seçimi ve CBS arayüzü terminoloji tutarlılığı.
 
 İş akışının ayrıntıları: [`.github/workflows/python-ci.yml`](.github/workflows/python-ci.yml).
 
