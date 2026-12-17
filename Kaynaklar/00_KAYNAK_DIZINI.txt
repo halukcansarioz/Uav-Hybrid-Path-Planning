@@ -73,12 +73,14 @@ Aşağıdaki 10 PDF dosyası depoda mevcuttur:
 
 PDF ARSIVI ICIN ONERILEN ISLEMLER
 --------------------------------
-- [28] PDF dosya adi ve universite profili yil/tez turu acisindan uyusmuyor;
-  kapak sayfasi kontrol edilip adlandirma duzeltilmelidir.
+- [28] UNSW resmi ogrenci/tez sayfasi kaydi 2026 Master tezini listeler;
+  repodaki PDF adi 2025 oldugundan ilk sayfa/kapak kontrol edilmeden
+  PDF dosyasi yeniden adlandirilmamalidir.
 - [29] PDF dosya adi 2022 IEEE CEC kaydiyla uyumlu olacak sekilde duzeltildi;
   PDF icerigi/kapak sayfasi yine de kontrol edilmelidir.
-- [27] tezinin tam metni veya dogrulanabilir katalog sayfasi bulunmadan
-  PDF eklenmemeli ve kaynak kesin kabul edilmemelidir.
+- [27] bibliyografik metadata Balikesir Universitesi resmi akademik
+  danisman profilinden teyit edildi; tam metin PDF depoda bulunmamaktadir.
+  Kurumsal tam metin/acik arsiv baglantisi bulunursa sonradan eklenebilir.
 - [1], [3]-[6], [9]-[10], [14], [16]-[22], [24]-[27], [31]-[36], [38]-[39] icin
   repoda yerel PDF yoktur. Bu durum tek basina eksiklik/yanlis kaynak
   anlamina gelmez; DOI, resmi yayinci, konferans veya kurumsal arsiv
