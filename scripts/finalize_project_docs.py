@@ -194,32 +194,35 @@ def replace_slide_test_count(slide):
     """Change only the unit-test count token and preserve all run formatting."""
     changed = False
 
-    def walk(shapes):
+    def process_frame(frame):
         nonlocal changed
+        for paragraph in frame.paragraphs:
+            paragraph_text = paragraph.text
+            if "birim" not in paragraph_text.casefold() or "test" not in paragraph_text.casefold():
+                continue
+            if "30/30" not in paragraph_text:
+                continue
+            run_changed = False
+            for run in paragraph.runs:
+                if "30/30" in run.text:
+                    run.text = run.text.replace("30/30", "31/31")
+                    run_changed = True
+                    changed = True
+            if not run_changed:
+                raise RuntimeError(
+                    "The 30/30 unit-test token spans multiple runs; refusing to reset paragraph styling."
+                )
+
+    def walk(shapes):
         for shape in shapes:
             if getattr(shape, "has_text_frame", False):
-                for paragraph in shape.text_frame.paragraphs:
-                    paragraph_text = paragraph.text
-                    if "birim" not in paragraph_text.casefold() or "test" not in paragraph_text.casefold():
-                        continue
-                    if "30/30" not in paragraph_text:
-                        continue
-                    run_changed = False
-                    for run in paragraph.runs:
-                        if "30/30" in run.text:
-                            run.text = run.text.replace("30/30", "31/31")
-                            run_changed = True
-                            changed = True
-                    if not run_changed:
-                        raise RuntimeError(
-                            "The 30/30 unit-test token spans multiple runs; refusing to reset paragraph styling."
-                        )
+                process_frame(shape.text_frame)
             if getattr(shape, "shape_type", None) == 6:
                 walk(shape.shapes)
             if getattr(shape, "has_table", False):
                 for row in shape.table.rows:
                     for cell in row.cells:
-                        walk(cell.shapes)
+                        process_frame(cell.text_frame)
 
     walk(slide.shapes)
     return changed
@@ -241,33 +244,35 @@ def replace_slide_label(slide, old_text, new_text):
     """Replace a short slide label without changing its existing font/style runs."""
     changed = False
 
-    def walk(shapes):
+    def process_frame(frame):
         nonlocal changed
+        for paragraph in frame.paragraphs:
+            combined = paragraph.text
+            if old_text not in combined:
+                continue
+            if any(old_text in run.text for run in paragraph.runs):
+                for run in paragraph.runs:
+                    if old_text in run.text:
+                        run.text = run.text.replace(old_text, new_text)
+                        changed = True
+            else:
+                if not paragraph.runs:
+                    raise RuntimeError(f"Label has no editable runs: {old_text}")
+                paragraph.runs[0].text = combined.replace(old_text, new_text)
+                for run in paragraph.runs[1:]:
+                    run.text = ""
+                changed = True
+
+    def walk(shapes):
         for shape in shapes:
             if getattr(shape, "has_text_frame", False):
-                for paragraph in shape.text_frame.paragraphs:
-                    combined = paragraph.text
-                    if old_text not in combined:
-                        continue
-                    if any(old_text in run.text for run in paragraph.runs):
-                        for run in paragraph.runs:
-                            if old_text in run.text:
-                                run.text = run.text.replace(old_text, new_text)
-                                changed = True
-                    else:
-                        # Text is split across runs: keep the first run's formatting.
-                        if not paragraph.runs:
-                            raise RuntimeError(f"Label has no editable runs: {old_text}")
-                        paragraph.runs[0].text = combined.replace(old_text, new_text)
-                        for run in paragraph.runs[1:]:
-                            run.text = ""
-                        changed = True
+                process_frame(shape.text_frame)
             if getattr(shape, "shape_type", None) == 6:
                 walk(shape.shapes)
             if getattr(shape, "has_table", False):
                 for row in shape.table.rows:
                     for cell in row.cells:
-                        walk(cell.shapes)
+                        process_frame(cell.text_frame)
 
     walk(slide.shapes)
     if not changed and not any(
