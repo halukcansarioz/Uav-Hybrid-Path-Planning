@@ -43,6 +43,12 @@ jobs:
       - name: Verify bibliography mapping
         run: python Kaynaklar/check_bibliography_mapping.py
 
+      - name: Restore original slide deck before style-preserving edit
+        run: |
+          git show 7249a4e6720fc5b6dae0078e5c4176fda0ceb498:Sunum/Sunum_Haluk_Can_Sarioz.pptx > /tmp/original-presentation.pptx
+          test -s /tmp/original-presentation.pptx
+          cp /tmp/original-presentation.pptx Sunum/Sunum_Haluk_Can_Sarioz.pptx
+
       - name: Apply targeted DOCX and PPTX corrections
         run: python scripts/finalize_project_docs.py
 
