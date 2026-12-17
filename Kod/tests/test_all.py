@@ -1,4 +1,5 @@
 """İHA Hibrit 3B Rota Planlama, Analitik Gradyan, Güvenlik Sınırı ve Çoklu Çözücü Testleri."""
+# GÖREV: Projenin birim testleri. Her test, kodun bir parçasının doğru çalıştığını kontrol eder.
 import csv
 import json
 import os
@@ -16,6 +17,7 @@ import iha_hibrit_rota_planlama as sim
 
 class TestHybridUAVPlanner(unittest.TestCase):
     @classmethod
+    # TEST: Testlerden önce: sonuç dosyaları yoksa bir kez üret
     def setUpClass(cls):
         res_dir = os.path.join(ROOT, "results")
         required = [
@@ -29,6 +31,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
         if not all(os.path.isfile(p) for p in required):
             sim.tum_sonuclari_ve_grafikleri_uret(res_dir)
 
+    # TEST: Eğri tam kalkışta başlayıp tam hedefte bitiyor mu?
     def test_bspline_endpoints_preserved(self):
         ctrl = np.linspace(sim.BASLANGIC, sim.HEDEF, 20)
         B0, _, _, _ = sim.bspline_matrisleri_olustur(20, 3, 150)
@@ -37,6 +40,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
         self.assertTrue(np.allclose(P[0], sim.BASLANGIC, atol=1e-6))
         self.assertTrue(np.allclose(P[-1], sim.HEDEF, atol=1e-6))
 
+    # TEST: Elle türetilen gradyan formülü doğru mu? (sayısal türevle karşılaştırılır)
     def test_analytical_gradient_matches_finite_difference(self):
         np.random.seed(42)
         B, d1B, d2B, d3B = sim.bspline_matrisleri_olustur(20, 3, 150)
@@ -62,6 +66,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
             rel_err = np.linalg.norm(g_ana - g_num) / (np.linalg.norm(g_num) + 1e-12)
             self.assertLess(rel_err, 1e-6)
 
+    # TEST: Dört çözücünün her biri PSO taslağını beklendiği gibi yumuşatıyor mu?
     def test_all_gradient_optimizers_improve_pso_draft(self):
         np.random.seed(42)
         wps, _, _ = sim.pso_calistir(n_wp=6, n_parcacik=60, n_iter=120)
@@ -79,12 +84,14 @@ class TestHybridUAVPlanner(unittest.TestCase):
             else:
                 self.assertFalse(gate["kabul_edildi"], f"{opt} expected below 3 m gate")
 
+    # TEST: GA engellerin içinden geçmeyen bir taslak üretiyor mu?
     def test_ga_global_planner_produces_safe_draft(self):
         np.random.seed(42)
         wps_ga, _, _ = sim.ga_calistir(n_wp=6, n_birey=30, n_nesil=40)
         m_ga = sim.metrik_hesapla(sim.cokgen_ornekle(wps_ga, n_ornek=150), ham_waypointler=wps_ga)
         self.assertGreater(m_ga["min_aciklik_m"], 0.0)
 
+    # TEST: Hibrit rota 3 m güvenlik şartını sağlıyor mu?
     def test_hybrid_meets_minimum_safety_clearance_3m(self):
         np.random.seed(42)
         wps, _, _ = sim.pso_calistir(n_wp=6, n_parcacik=60, n_iter=120)
@@ -96,6 +103,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
         self.assertGreaterEqual(raw_150, sim.GUVENLIK_PAYI, f"150 nokta ham açıklık < 3.0 m: {raw_150:.4f}")
         self.assertGreaterEqual(raw_10k, sim.GUVENLIK_PAYI, f"10.000 nokta ham açıklık < 3.0 m: {raw_10k:.4f}")
 
+    # TEST: Dönüş açısı gerçek köşelerden mi ölçülüyor?
     def test_pso_true_waypoint_turn_angle_computed_from_raw_waypoints(self):
         np.random.seed(42)
         wps, _, _ = sim.pso_calistir(n_wp=6, n_parcacik=60, n_iter=120)
@@ -105,6 +113,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
         self.assertGreater(m_wp["maks_donus_deg"], m_diluted["maks_donus_deg"])
         self.assertGreater(m_wp["maks_donus_deg"], 35.0)
 
+    # TEST: Elle yazılan L-BFGS maliyeti düşürüyor ve sınırları aşmıyor mu?
     def test_lbfgs_b_sifirdan_reduces_cost_and_respects_bounds(self):
         np.random.seed(42)
         wps, _, _ = sim.pso_calistir(n_wp=6, n_parcacik=30, n_iter=40)
@@ -119,6 +128,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
         self.assertTrue(np.all(x_opt >= lb - 1e-9))
         self.assertTrue(np.all(x_opt <= ub + 1e-9))
 
+    # TEST: Aynı seed aynı sonucu veriyor mu?
     def test_deterministic_reproducibility_with_seed(self):
         np.random.seed(42)
         w1, _, _ = sim.pso_calistir(n_wp=6, n_parcacik=25, n_iter=30)
@@ -126,6 +136,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
         w2, _, _ = sim.pso_calistir(n_wp=6, n_parcacik=25, n_iter=30)
         self.assertTrue(np.allclose(w1, w2, atol=1e-12))
 
+    # TEST: İrtifa 3-48 m arasında kalıyor mu?
     def test_altitude_stays_within_box_bounds(self):
         np.random.seed(42)
         wps, _, _ = sim.pso_calistir(n_wp=6, n_parcacik=30, n_iter=40)
@@ -136,6 +147,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
         self.assertTrue(np.all(P_h[:, 2] >= sim.Z_MIN - 1e-3))
         self.assertTrue(np.all(P_h[:, 2] <= sim.Z_MAX + 1e-3))
 
+    # TEST: Eğri C2 sürekli mi, türev matrisleri doğru mu?
     def test_bspline_c2_continuity_smoothness(self):
         np.random.seed(42)
         ctrl = np.linspace(sim.BASLANGIC, sim.HEDEF, 20)
@@ -158,6 +170,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
         self.assertLess(np.linalg.norm(V_d[1:-1] - V_num) / np.linalg.norm(V_d[1:-1]), 1e-3)
         self.assertLess(np.linalg.norm(A_d[1:-1] - A_num) / np.linalg.norm(A_d[1:-1]), 2e-2)
 
+    # TEST: Sonuç dosyaları ve grafikler var mı, birbiriyle tutarlı mı?
     def test_results_artifacts_exist_and_consistent(self):
         res_dir = os.path.join(ROOT, "results")
         sim_path = os.path.join(res_dir, "sim_results.json")
@@ -179,6 +192,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
         ):
             self.assertTrue(os.path.isfile(os.path.join(res_dir, "figures", fig_name)))
 
+    # TEST: Güvenlik kapısı kötü rotayı reddedip iyi rotayı kabul ediyor mu?
     def test_mandatory_safety_acceptance_gate_rejects_unsafe_and_accepts_hybrid(self):
         np.random.seed(42)
         duz_ctrl = np.linspace(sim.BASLANGIC, sim.HEDEF, 20)
@@ -196,6 +210,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
         self.assertGreaterEqual(gate_hyb["min_aciklik_m"], sim.GUVENLIK_PAYI)
         self.assertGreater(gate_hyb["degerlendirilen_nokta"], 10000)
 
+    # TEST: 8 yöntemin güvenli/güvensiz sınıflaması ve CSV dosyaları doğru mu?
     def test_all_eight_optimizers_safety_classification_and_csv_consistency(self):
         res_dir = os.path.join(ROOT, "results")
         with open(os.path.join(res_dir, "all_optimizers_summary.json"), encoding="utf-8") as f:
@@ -231,6 +246,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
             self.assertAlmostEqual(float(row["min_aciklik_10k_m"]), all_data[m_name]["min_aciklik_10k_m"], places=4)
             self.assertEqual(row["guvenlik_3m_saglandi"] == "True", all_data[m_name]["guvenlik_3m_saglandi"])
 
+    # TEST: Harita (CBS) senaryolarının kayıtlı sonuçları şartları sağlıyor mu?
     def test_cbs_corridor_results_invariants(self):
         cbs_dir = os.path.join(os.path.dirname(ROOT), "CBS")
         cbs_path = os.path.join(cbs_dir, "cbs_corridor_results.json")
@@ -258,6 +274,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
 
 
 
+    # TEST: İlk deneme başarısız olunca kurtarma mekanizması devreye giriyor mu?
     def test_fallback_reoptimization_recovers_from_low_w_obs(self):
         """Güvenlik kapısı ilk denemede başarısız olursa otomatik ceza artırımıyla güvenli rota üretmelidir."""
         res = sim.hibrit_guvenli_rota_uret(
@@ -270,6 +287,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
         self.assertGreater(res["toplam_grad_time_s"], res["grad_time_s"])
 
 
+    # TEST: Hiçbir deneme güvenli değilse kod hata veriyor mu?
     def test_mandatory_safety_raises_runtime_error_when_all_attempts_fail(self):
         """zorunlu_kabul=True (varsayılan) iken tüm denemeler başarısız olursa RuntimeError fırlatmalıdır."""
         with self.assertRaises(RuntimeError):
@@ -283,6 +301,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
             )
 
 
+    # TEST: Geçersiz deneme sayısı reddediliyor mu?
     def test_hibrit_guvenli_rota_uret_rejects_invalid_max_deneme(self):
         """max_deneme < 1 verildiğinde ValueError fırlatmalıdır."""
         for bad_val in (0, -1, 1.5, True, "2"):
@@ -291,6 +310,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
 
 
 
+    # TEST: Başarısız denemelerin süreleri de toplam süreye ekleniyor mu?
     def test_failed_recovery_accumulates_total_time_in_best_candidate(self):
         """zorunlu_kabul=False iken tüm denemeler başarısız olsa bile en_iyi tüm denemelerin toplam süresini taşımalıdır."""
         res = sim.hibrit_guvenli_rota_uret(
@@ -309,6 +329,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
         self.assertGreater(res["optimization_time_s"], res["son_deneme_sure_s"])
         self.assertGreater(res["toplam_grad_time_s"], res["grad_time_s"])
 
+    # TEST: Yakınsama bilgisi (iterasyon sayısı, durum) doğru dönüyor mu?
     def test_lbfgs_convergence_metadata_and_strict_flag(self):
         """L-BFGS-B yakınsama meta verileri (nit, fun, status, message) kaydedilmeli ve zorunlu_yakinsama=True denetlenmelidir."""
         np.random.seed(42)
@@ -326,6 +347,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
             duz_ctrl, engel_agirlik=28.0, yontem="lbfgs", zorunlu_yakinsama=True
         )
 
+    # TEST: GA + L-BFGS-B birlikte güvenli rota üretiyor mu?
     def test_ga_plus_lbfgs_b_live_optimization(self):
         """GA + L-BFGS-B birleşimi canlı olarak çalıştırılıp güvenlik kapısı ile değerlendirilebilmelidir."""
         np.random.seed(42)
@@ -343,6 +365,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
 
 
 
+    # TEST: Sayısal türevde adım aralığı doğru mu?
     def test_metrik_hesapla_uses_exact_linspace_step_du(self):
         """V/A/J verilmediğinde sayısal türev adım aralığı du = 1 / (N - 1) olmalıdır."""
         N = 11
@@ -358,6 +381,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
 
 
 
+    # TEST: Yakınsama bilgisi dönüş değeriyle mi geliyor (gizli global durum yok mu)?
     def test_gradyan_return_meta_without_mutable_attrs(self):
         self.assertFalse(hasattr(sim.gradyan_bspline_optimize_et, "son_lbfgs_durum"))
         self.assertFalse(hasattr(sim.gradyan_bspline_optimize_et, "_cached_pg_lbfgs_meta"))
@@ -368,6 +392,7 @@ class TestHybridUAVPlanner(unittest.TestCase):
         self.assertIsInstance(res[7], dict)
         self.assertIn("success", res[7])
 
+    # TEST: Harita sayfasında çözücü ve "sentetik veri" etiketleri yerinde mi?
     def test_cbs_html_solver_and_synthetic_labels_present(self):
         cbs_html = os.path.join(os.path.dirname(ROOT), "CBS", "iha_turkiye_harita_rota_planlama.html")
         self.assertTrue(os.path.isfile(cbs_html))

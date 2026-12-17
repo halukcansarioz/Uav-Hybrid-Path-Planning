@@ -659,6 +659,7 @@
     let countryFeatures = [];
     let crossedCountryCodes = new Set();
     let restrictedCountryFeatures = [];
+    // GÖREV: Nokta kısıtlı hava sahasına girerse rotaya eklenecek cezayı hesaplar.
     function airspacePenaltyKm(ptKm) {
       if (!restrictedCountryFeatures.length) return 0;
       const ll = toLatLngAlt(ptKm);
@@ -695,10 +696,12 @@
     let cachedStartScreen = { x: 0, y: 0 }, cachedGoalScreen = { x: 0, y: 0 };
     let lastStatusText = "";
 
+    // GÖREV: Boylamı -180..180 derece aralığına getirir.
     function normLng(lng) {
       return ((((lng + 180) % 360) + 360) % 360) - 180;
     }
 
+    // GÖREV: İki enlem/boylam noktası arasındaki büyük daire mesafesini (km) hesaplar.
     function haversineKm(lat1, lng1, lat2, lng2) {
       const R = 6371.0;
       const toRad = Math.PI / 180;
@@ -707,6 +710,7 @@
       const a = Math.sin(dLat * 0.5) ** 2 + Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * (Math.sin(dLng * 0.5) ** 2);
       return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
     }
+    // GÖREV: Enlem, boylam, irtifayı optimizasyonda kullanılan yerel km koordinatına çevirir.
     function toLocalKm(lat, lng, altM) {
       const midLatRad = ((lat + currentRef.lat0) * 0.5) * Math.PI / 180;
       const kx = 111.32 * Math.max(0.2, Math.cos(midLatRad));
@@ -715,15 +719,18 @@
       if (dLng < -180) dLng += 360;
       return [dLng * kx, (lat - currentRef.lat0) * 111.32, altM / 1000.0];
     }
+    // GÖREV: Yerel km koordinatını haritada çizmek için enlem, boylam, irtifaya geri çevirir.
     function toLatLngAlt(ptKm) {
       const lat = Math.max(-85, Math.min(85, currentRef.lat0 + ptKm[1] / 111.32));
       const midLatRad = ((lat + currentRef.lat0) * 0.5) * Math.PI / 180;
       const kx = 111.32 * Math.max(0.2, Math.cos(midLatRad));
       return [lat, normLng(currentRef.lng0 + ptKm[0] / kx), ptKm[2] * 1000.0];
     }
+    // GÖREV: İki 3B nokta arasındaki Öklid mesafesi.
     function dist3(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
 
     // Hızlı nokta-poligon içi kontrolü (GeoJSON [lng, lat] halkaları için)
+    // GÖREV: Nokta, verilen çokgenin (ülke sınırı vb.) içinde mi? Işın atma yöntemi.
     function pointInRing(lng, lat, ring) {
       let inside = false;
       for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -736,6 +743,7 @@
       return inside;
     }
 
+    // GÖREV: GeoJSON geometrisinden dış sınır halkasını çıkarır.
     function getOuterRing(geom) {
       if (!geom) return null;
       if (geom.type === "Polygon") return geom.coordinates[0];
@@ -749,12 +757,14 @@
       return null;
     }
 
+    // GÖREV: Noktanın tek bir engele olan açıklığını (km) hesaplar.
     function singleObstacleClearanceKm(pt, o) {
       const dx = pt[0] - o.x, dy = pt[1] - o.y;
       const dxy = Math.hypot(dx, dy) - o.r;
       return pt[2] > o.h ? Math.hypot(Math.max(dxy, 0), pt[2] - o.h) : dxy;
     }
 
+    // GÖREV: Noktanın listedeki en yakın engele olan açıklığını döndürür.
     function obstacleClearanceKm(pt, obsList) {
       let minC = 1e6;
       for (let i = 0; i < obsList.length; i++) {
@@ -764,6 +774,7 @@
       return minC;
     }
 
+    // GÖREV: Başlangıç/hedef bir engelle çakıştığında o engelin etkisini ayarlayan ağırlık.
     function endpointOverlapWeight(pt, o, marginKm) {
       if (!o.nearStart && !o.nearGoal) return 1.0;
       const safeSpan = Math.max(10.0, o.r + marginKm);
@@ -779,6 +790,7 @@
       return w;
     }
 
+    // GÖREV: Engellerden uzaklaştıran itme gradyanını hesaplar (yerel iyileştirmede kullanılır).
     function obstacleRepulsionGradKm(pt, marginKm, obsList) {
       let gx0 = 0, gx1 = 0, gx2 = 0;
       const k = 1.5;
@@ -809,6 +821,7 @@
       return [gx0, gx1, gx2];
     }
 
+    // GÖREV: Ara noktalardan geçen kırık çizgiyi nSamples noktaya örnekler.
     function samplePolyline(wps, nSamples) {
       const cum = [0];
       for (let i = 0; i < wps.length - 1; i++) cum.push(cum[i] + dist3(wps[i], wps[i + 1]));
@@ -823,6 +836,7 @@
       return pts;
     }
 
+    // GÖREV: Aday rotanın maliyeti: yol uzunluğu + engel/güvenlik cezaları. PSO ve GA bunu küçültür.
     function psoCost(flat, nWp, marginKm, nCheckSamples) {
       const wps = [startKm];
       for (let i = 0; i < nWp; i++) wps.push([flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]]);
@@ -861,6 +875,7 @@
       return len + angW * angPen + obsPen;
     }
 
+    // GÖREV: Ara noktaları başlangıç-hedef koridorunun dışına taşmayacak şekilde sınırlar.
     function clampWaypointsToCorridor(flat, nWp, ux, uy, nx, ny, dxy, spread) {
       for (let w = 0; w < nWp; w++) {
         const rx = flat[w * 3] - startKm[0];
@@ -878,6 +893,7 @@
       }
     }
 
+    // GÖREV: Tohumlu rastgele sayı üreteci; aynı tohum aynı sonucu verir.
     function mulberry32(seed) {
       let a = (seed >>> 0) || 1;
       return function() {
@@ -888,6 +904,8 @@
       };
     }
 
+    // GÖREV: Parçacık sürü optimizasyonu. Her iterasyonda hız = atalet + kişisel en iyiye çekim + sürü en iyisine çekim,
+    // konum = konum + hız. Sonunda bulunan en iyi kaba rotayı döndürür.
     function runPSO(nWp, nParticles, nIters, marginKm, opts = {}) {
       const randMode = opts.randMode || "seed";
       const seedVal = Number.isFinite(opts.seed) ? opts.seed : 42;
@@ -983,6 +1001,7 @@
       return { wps, hist };
     }
 
+    // GÖREV: Kontrol noktalarından kübik B-spline ile yumuşak eğri üretir.
     function evalCubicBSpline(Q, nEval) {
       const Qext = [Q[0], Q[0], ...Q, Q[Q.length - 1], Q[Q.length - 1]], nSeg = Qext.length - 3, pts = [];
       for (let k = 0; k < nEval; k++) {
@@ -994,6 +1013,7 @@
       return pts;
     }
 
+    // GÖREV: Genetik algoritma. Her iterasyonda (nesil) seçim, çaprazlama ve mutasyonla yeni rotalar üretir.
     function runGA(nWp, popSize, nIters, marginKm, opts = {}) {
       const randMode = opts.randMode || "seed";
       const seedVal = Number.isFinite(opts.seed) ? opts.seed : 42;
@@ -1037,6 +1057,7 @@
       let gbest = [...pop[bestIdx]], gbestVal = fits[bestIdx];
       const hist = [gbestVal];
 
+      // GÖREV: Turnuva seçimi: rastgele adaylardan maliyeti düşük olanı ebeveyn yapar.
       const tourney = () => {
         let b = Math.floor(rng() * popSize);
         for (let k = 0; k < 2; k++) {
@@ -1082,6 +1103,8 @@
       return { wps, hist };
     }
 
+    // GÖREV: Yerel iyileştirme. Her iterasyonda gradyanı hesaplar, iniş yönünü bulur,
+    // uygun adım boyuyla kontrol noktalarını günceller; rota kısalır ve yumuşar.
     function runGradientBSpline(initCtrl, smoothW, marginKm, obsW, nIters, solverType = "lbfgs") {
       const M = initCtrl.length, Q = initCtrl.map(p => [...p]), vel = Array.from({ length: M }, () => [0, 0, 0]), hist = [];
       const mVec = Array.from({ length: M }, () => [0, 0, 0]);
@@ -1095,6 +1118,7 @@
       const nEvalPts = Math.max(110, Math.min(200, Math.ceil(routeDist / 20)));
       const sw = smoothW * 0.25;
 
+      // GÖREV: i. kontrol noktası için maliyetin gradyanı.
       const computeNodeGrad = (ptsArr, i) => {
         const gLen0 = 2 * ptsArr[i][0] - ptsArr[i - 1][0] - ptsArr[i + 1][0];
         const gLen1 = 2 * ptsArr[i][1] - ptsArr[i - 1][1] - ptsArr[i + 1][1];
@@ -1115,6 +1139,7 @@
         return [0.65 * gLen0 + sw * gs0 + ox, 0.65 * gLen1 + sw * gs1 + oy, 0.65 * gLen2 + sw * gs2 + oz];
       };
 
+      // GÖREV: Bütün kontrol noktaları için toplam maliyet (adım kabul kararında kullanılır).
       const evalTotalCost = (ptsArr) => {
         const pts = evalCubicBSpline(ptsArr, 70);
         let len = 0, obsC = 0, smoothC = 0;
@@ -1213,6 +1238,7 @@
       return { pts: evalCubicBSpline(Q, nEvalPts), hist };
     }
 
+    // GÖREV: Rotanın raporlanan metriklerini hesaplar (uzunluk, açıklık, dönüş vb.).
     function computeMetricsKm(pts) {
       let len = 0, minC = 1e6, maxCurv = 0, maxSlopeDeg = 0;
       const llPts = pts.map(p => toLatLngAlt(p));
@@ -1296,6 +1322,7 @@
       AU: "YMMM · MELBOURNE FIR"
     };
 
+    // GÖREV: Dünya ülke sınırları verisini yükler.
     function loadWorldCountriesObstacles() {
       fetch("https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson")
         .then(r => r.json())
@@ -1394,6 +1421,7 @@
         .catch(() => {});
     }
 
+    // GÖREV: Rotanın geçtiği ülkeleri haritada vurgular.
     function updateCrossedCountriesHighlight() {
       if (!worldGeoJsonLayer) return;
       worldGeoJsonLayer.setStyle(worldGeoJsonLayer.options.style);
@@ -1424,11 +1452,13 @@
 
     map.on("move zoom viewreset resize", () => { projDirty = true; });
 
+    // GÖREV: Enlem/boylamı ekran pikseline çevirir.
     function latLonToScreen(lat, lng) {
       const pt = map.latLngToContainerPoint([lat, lng]);
       return { x: pt.x, y: pt.y };
     }
 
+    // GÖREV: Harita kayınca/yakınlaşınca rotaların ekran koordinatlarını yeniden hesaplar.
     function rebuildScreenCache(w, h) {
       const allObs = visibleObstacles.length ? visibleObstacles : [...BASE_OBSTACLES, ...customObstacles];
       cachedObsScreen = [];
@@ -1449,6 +1479,7 @@
       projDirty = false;
     }
 
+    // GÖREV: Önbellekteki bir rotayı canvas üzerine çizer.
     function drawCachedPath(ctx, ptsSc, color, width, dashed) {
       if (!ptsSc || ptsSc.length < 2) return;
       ctx.save();
@@ -1462,6 +1493,7 @@
       ctx.restore();
     }
 
+    // GÖREV: Her karede engelleri, rotaları, etiketleri ve İHA simgesini çizer.
     function renderAirspaceCanvas(nowMs) {
       const canvas = document.getElementById("airspaceCanvas");
       if (!canvas) return;
@@ -1494,6 +1526,7 @@
       const labelBoxes = [];
       const pendingObsLabels = [];
 
+      // GÖREV: Etiket kutusu bir daireyle çakışıyor mu?
       const rectIntersectsCircle = (rx1, ry1, rx2, ry2, cx, cy, r) => {
         const closestX = Math.max(rx1, Math.min(cx, rx2));
         const closestY = Math.max(ry1, Math.min(cy, ry2));
@@ -1501,6 +1534,7 @@
         return (dx * dx + dy * dy) < (r * r);
       };
 
+      // GÖREV: Etiket kutusu daha önce yerleştirilen bir kutuyla çakışıyor mu?
       const rectIntersectsAnyBox = (rx1, ry1, rx2, ry2) => {
         for (let b = 0; b < labelBoxes.length; b++) {
           const box = labelBoxes[b];
@@ -1509,6 +1543,7 @@
         return false;
       };
 
+      // GÖREV: Etiketi yalnızca çakışma yoksa çizmeyi dener.
       const tryLabel = (txt, lx, ly, color, font) => {
         ctx.font = font;
         const lw = ctx.measureText(txt).width + 8;
@@ -1698,6 +1733,7 @@
       }
     }
 
+    // GÖREV: Yakınsama (iterasyon-maliyet) ve rota grafiklerini günceller.
     function updateCharts(gradPts, psoPts, hybPts, psoHist, gradHist) {
       if (chartAlt) chartAlt.destroy();
       chartAlt = new Chart(document.getElementById("chartAltitude").getContext("2d"), {
@@ -1735,6 +1771,7 @@
       });
     }
 
+    // GÖREV: Uçuş koridorundaki arazi yükseklik tepelerini getirir/üretir.
     function fetchCorridorDemPeaks(minLat, maxLat, minLng, maxLng) {
       const key = `${minLat.toFixed(1)},${maxLat.toFixed(1)},${minLng.toFixed(1)},${maxLng.toFixed(1)}`;
       if (fetchedDemKeys.has(key)) return;
@@ -1792,6 +1829,7 @@
         .catch(() => {});
     }
 
+    // GÖREV: Ana akış: engelleri kurar, PSO/GA ve gradyan aşamalarını çalıştırır, sonuçları ekrana basar.
     function runMission(fitBounds = true) {
       startMarker.setLatLng([startPt.lat, startPt.lng]);
       goalMarker.setLatLng([goalPt.lat, goalPt.lng]);
@@ -1804,6 +1842,7 @@
       startKm = toLocalKm(startPt.lat, startPt.lng, startPt.alt);
       goalKm  = toLocalKm(goalPt.lat, goalPt.lng, goalPt.alt);
 
+      // GÖREV: Bu engel türü arayüzde açık mı?
       const isCatEnabled = t => obsLayerEnabled[t === "custom" ? "nfz" : t] !== false;
       const allPool = [...BASE_OBSTACLES, ...countryObstacles, ...demObstacles].filter(o => isCatEnabled(o.type));
       const routeDist = Math.max(20, dist3(startKm, goalKm));
@@ -1819,6 +1858,7 @@
       crossedCountryCodes.clear();
       const crossedFeatures = [];
       crossedCountryLabels = [];
+      // GÖREV: Verilen konumdaki ülkeyi listeye ekler.
       const addCountryAt = (sLat, sLng) => {
         for (let c = 0; c < countryFeatures.length; c++) {
           const cf = countryFeatures[c];
@@ -1834,6 +1874,7 @@
 
       let singleCountryLock = false;
       if (countryFeatures.length) {
+        // GÖREV: Koordinatın hangi ülkede olduğunu bulur.
         const findCountryIso = (la, ln) => {
           for (let c = 0; c < countryFeatures.length; c++) {
             const cf = countryFeatures[c];
@@ -1876,6 +1917,7 @@
         }
       }
 
+      // GÖREV: Seçili katmanlara göre bu görevde dikkate alınacak engel listesini kurar.
       const buildActiveObstacles = () => {
         if (crossedFeatures.length > 0) {
           visibleObstacles = allPool.filter(o => {
@@ -2007,6 +2049,7 @@
       updateCharts(resGrad.pts, psoDense, resHyb.pts, resPso.hist, resHyb.hist);
     }
 
+    // GÖREV: Haritaya tıklamanın ne yapacağını seçer (başlangıç, hedef, engel ekleme vb.).
     function setMode(mode) {
       clickMode = mode;
       twoClickStep = 0;
@@ -2081,6 +2124,7 @@
         if (hitCf) {
           const spanLat = Math.max(0.4, hitCf.maxLat - hitCf.minLat);
           const spanLng = Math.max(0.4, hitCf.maxLng - hitCf.minLng);
+          // GÖREV: Aday konum engellerden uzak mı?
           const isClear = (candLat, candLng) => {
             for (let b = 0; b < BASE_OBSTACLES.length; b++) {
               const ob = BASE_OBSTACLES[b];
@@ -2088,6 +2132,7 @@
             }
             return true;
           };
+          // GÖREV: İki nokta arasındaki doğru parçası çokgenin içinden geçiyor mu?
           const segmentInsideRing = (lat1, lng1, lat2, lng2, ring) => {
             for (let k = 0; k <= 20; k++) {
               const u = k / 20;
@@ -2175,6 +2220,7 @@
     // Harita sağ tık menüsü
     let ctxTarget = null;
     const mapContextMenu = document.getElementById("mapContextMenu");
+    // GÖREV: Sağ tık menüsünü gizler.
     function hideContextMenu() { mapContextMenu.classList.add("hidden"); }
 
     map.on("contextmenu", e => {
@@ -2227,6 +2273,7 @@
       inpPsoIters:  { min: 20,  max: 150,       fallback: 50,   isInt: true },
       inpGradIters: { min: 20,  max: 150,       fallback: 75,   isInt: true }
     };
+    // GÖREV: Sayısal giriş alanını izin verilen min-maks aralığında tutar.
     function clampNumericField(id) {
       const cfg = NUMERIC_LIMITS[id];
       const el = document.getElementById(id);
@@ -2288,6 +2335,7 @@
     document.getElementById("btnToggleCharts").addEventListener("click", () => document.getElementById("chartsDrawer").classList.toggle("hidden"));
     document.getElementById("btnCloseCharts").addEventListener("click", () => document.getElementById("chartsDrawer").classList.add("hidden"));
 
+    // GÖREV: Uçuş animasyonunu başlatır veya duraklatır.
     function toggleFlightPlay() {
       isFlying = !isFlying;
       const lbl = isFlying ? "Duraklat" : "Uçuşu Başlat";
@@ -2303,6 +2351,7 @@
     let cam3DYaw = 0.55, cam3DPitch = 0.42, cam3DZoom = 1.0;
     let drag3D = false, last3DX = 0, last3DY = 0;
 
+    // GÖREV: Rotaları ve engelleri 3B görünümde çizer.
     function render3DView() {
       const c = document.getElementById("canvas3D");
       if (!c || !hybridKmPts.length) return;
@@ -2350,6 +2399,7 @@
       const ellRatio = Math.max(0.18, Math.abs(sinP) * 0.82);
 
       // Sağlak 3B kamera projeksiyonu: +y2 ileri (uzaklaştıkça küçülür), +z2 yukarı
+      // GÖREV: 3B noktayı 2B ekrana izdüşürür.
       function proj(pt) {
         const rx = (pt[0] - lookCenter[0]) * scaleXY;
         const ry = (pt[1] - lookCenter[1]) * scaleXY;
@@ -2417,6 +2467,7 @@
       }
 
       // 3B Rotalar + Zemin İzdüşümü
+      // GÖREV: 3B görünümde tek bir rotayı (isteğe bağlı gölgesiyle) çizer.
       function draw3DPath(pts, col, lw, dashed, dropShadow) {
         if (!pts.length) return;
         ctx.save();
@@ -2510,6 +2561,7 @@
       cam3DYaw = 0.65; cam3DPitch = 0.45; cam3DZoom = 1.05;
     });
 
+    // GÖREV: Üretilen içeriği dosya olarak indirtir.
     function triggerDownload(filename, content, mime) {
       const blob = new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
@@ -2571,6 +2623,7 @@
       document.getElementById("btnSpeed").textContent = simSpeed + "x";
     });
 
+    // GÖREV: Animasyon döngüsünün tek karesi.
     function animateFrame(nowMs) {
       if (isFlying) {
         uavProgress = (uavProgress + 0.0018 * simSpeed) % 1.0;
@@ -2588,6 +2641,7 @@
     requestAnimationFrame(animateFrame);
 
     // Tam Ekran Harita / Panel Gizleme
+    // GÖREV: Tarayıcı tam ekranda mı?
     function isBrowserFullscreen() {
       return !!(
         document.fullscreenElement ||
@@ -2597,6 +2651,7 @@
         (window.innerHeight >= window.screen.height - 2 && window.innerWidth >= window.screen.width - 2)
       );
     }
+    // GÖREV: Tam ekran düğmesinin yazısını/simgesini duruma göre günceller.
     function updateFullscreenButton() {
       const btn = document.getElementById("btnFullscreenMap");
       if (!btn) return;
@@ -2612,6 +2667,7 @@
       btn.classList.toggle("border-white/10", !isFs);
       btn.classList.toggle("hover:bg-white/15", !isFs);
     }
+    // GÖREV: Haritayı tam ekrana alır veya çıkarır.
     function setMapFullscreen(on) {
       document.getElementById("mainHeader").classList.toggle("hidden", on);
       document.getElementById("mainSidebar").classList.toggle("hidden", on);
@@ -2714,6 +2770,7 @@
       "sidney": [-33.8688, 151.2093, "Sidney, Avustralya"]
     };
 
+    // GÖREV: Yazılan şehri arar ve başlangıç ya da hedef olarak atar.
     async function searchAndSetCity(role) {
       const inp = document.getElementById("citySearchInput");
       const statusEl = document.getElementById("citySearchStatus");
