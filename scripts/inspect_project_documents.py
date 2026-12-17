@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Emit editable report and presentation text to GitHub Actions logs for safe review."""
+"""Emit editable report and presentation text to GitHub Actions logs for safe review.
+
+This read-only audit never modifies the DOCX or PPTX files.
+"""
 
 from __future__ import annotations
 
