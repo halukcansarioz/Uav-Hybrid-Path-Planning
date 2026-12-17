@@ -60,7 +60,9 @@ def replace_docx_text(document, old: str, new: str, *, required: bool = True) ->
             set_paragraph_text(paragraph, text.replace(old, new))
             count += 1
     if required and count == 0:
-        raise RuntimeError(f"Required report text was not found: {old[:120]}")
+        already_applied = any(new in paragraph.text for paragraph in iter_docx_paragraphs(document))
+        if not already_applied:
+            raise RuntimeError(f"Required report text was not found: {old[:120]}")
     return count
 
 
@@ -69,6 +71,9 @@ def replace_docx_paragraph(document, old: str, new: str) -> None:
         if paragraph.text.strip() == old:
             set_paragraph_text(paragraph, new)
             return
+    # A second run is permitted when the replacement is already present.
+    if any(paragraph.text.strip() == new for paragraph in iter_docx_paragraphs(document)):
+        return
     raise RuntimeError(f"Required report paragraph was not found: {old[:150]}")
 
 
@@ -308,7 +313,19 @@ def replace_pptx_text(presentation, old: str, new: str, *, required: bool = True
                     set_pptx_paragraph(paragraph, paragraph.text.replace(old, new))
                     count += 1
     if required and count == 0:
-        raise RuntimeError(f"Required presentation text was not found: {old[:120]}")
+        already_applied = False
+        for slide in presentation.slides:
+            for shape in slide.shapes:
+                if getattr(shape, "has_text_frame", False):
+                    already_applied = already_applied or any(
+                        new in paragraph.text for paragraph in shape.text_frame.paragraphs
+                    )
+            if slide.has_notes_slide:
+                already_applied = already_applied or any(
+                    new in paragraph.text for paragraph in slide.notes_slide.notes_text_frame.paragraphs
+                )
+        if not already_applied:
+            raise RuntimeError(f"Required presentation text was not found: {old[:120]}")
     return count
 
 
@@ -318,6 +335,12 @@ def replace_pptx_exact(presentation, old: str, new: str, *, font_size_pt=None) -
 
 def edit_presentation(path: Path) -> None:
     presentation = Presentation(path)
+    replace_pptx_text(
+        presentation,
+        "16 Aralık 2026",
+        "17 Aralık 2026",
+        required=False,
+    )
     replace_pptx_exact(
         presentation,
         "İHA İçin Hibrit 3B Rota Planlama",
