@@ -79,7 +79,12 @@ def run_multi_seed(n_seeds: int = 30, results_dir: str = None):
 
         # Aynı seed ile: kurtarmalı PSO ve kurtarmalı hibrit
         res_pso_fb = _pso_guvenli_rota_uret(tohum=seed, max_deneme=4)
-        res_hyb = sim.hibrit_guvenli_rota_uret(tohum=seed, max_deneme=4, zorunlu_kabul=False)
+        res_hyb = sim.hibrit_guvenli_rota_uret(
+            tohum=seed,
+            max_deneme=4,
+            zorunlu_kabul=False,
+            pso_guvenlik_hedefi=sim.GUVENLIK_PAYI + 0.72,
+        )
         m_hyb = sim.metrik_hesapla(res_hyb["P"], res_hyb["V"], res_hyb["A"], res_hyb["J"])
         kabul_hyb = res_hyb["kabul"]
         if not kabul_hyb["kabul_edildi"]:

@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import unittest
+from unittest.mock import patch
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -403,6 +404,44 @@ class TestHybridUAVPlanner(unittest.TestCase):
         self.assertIn("BB-Momentum", html)
 
     # TEST: guvenlik_kabul_kontrolu geçersiz parametrelerde ValueError fırlatıyor mu?
+    def test_hybrid_propagates_pso_safety_target(self):
+        captured = {}
+        waypoints = np.linspace(sim.BASLANGIC, sim.HEDEF, 8)
+
+        def fake_pso_calistir(**kwargs):
+            captured["guvenlik_hedefi"] = kwargs["guvenlik_hedefi"]
+            return waypoints, [], 0.0
+
+        def fake_smoother(control_points, **kwargs):
+            points = np.asarray(control_points, dtype=float)
+            zeros = np.zeros_like(points)
+            return points, points, zeros, zeros, zeros, [0.0], 0.0, {"success": True}
+
+        def fake_safety_gate(*args, **kwargs):
+            return {"kabul_edildi": True, "min_aciklik_m": 3.5}
+
+        with patch.object(sim, "pso_calistir", side_effect=fake_pso_calistir), \
+             patch.object(sim, "gradyan_bspline_optimize_et", side_effect=fake_smoother), \
+             patch.object(sim, "guvenlik_kabul_kontrolu", side_effect=fake_safety_gate):
+            result = sim.hibrit_guvenli_rota_uret(
+                tohum=7,
+                max_deneme=1,
+                pso_guvenlik_hedefi=sim.GUVENLIK_PAYI + 0.72,
+            )
+
+        self.assertAlmostEqual(captured["guvenlik_hedefi"], 3.72)
+        self.assertTrue(result["guvenli"])
+
+    def test_safety_gate_accepts_zero_adaptive_subdivisions(self):
+        ctrl = np.linspace(sim.BASLANGIC, sim.HEDEF, 20)
+        result = sim.guvenlik_kabul_kontrolu(
+            ctrl,
+            bspline=True,
+            n_yogun=500,
+            adaptif_alt_bolum=0,
+        )
+        self.assertEqual(result["degerlendirilen_nokta"], 500)
+
     def test_safety_gate_rejects_invalid_parameters(self):
         ctrl = np.linspace(sim.BASLANGIC, sim.HEDEF, 20)
         for bad_margin in (True, False, 0, 0.0, -1.0, float("nan")):

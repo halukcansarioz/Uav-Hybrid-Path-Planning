@@ -1,0 +1,75 @@
+name: Reproduce Fair 30-Seed Comparison
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Kod/iha_hibrit_rota_planlama.py"
+      - "Kod/experiments/multi_seed_eval.py"
+      - "Kod/tests/test_all.py"
+      - "scripts/sync_multiseed_docs.py"
+      - ".github/workflows/reproduce-multiseed.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reproduce-multiseed-main
+  cancel-in-progress: false
+
+jobs:
+  reproduce:
+    name: Reproduce paired 30-seed results
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: Kod/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r Kod/requirements.txt
+
+      - name: Compile and run regression/unit tests
+        run: |
+          python -m compileall -q Kod scripts
+          python -m unittest discover -s Kod/tests -p "test_*.py" -v
+
+      - name: Re-run paired 30-seed experiments with matched 3.72 m PSO target
+        env:
+          MPLBACKEND: Agg
+        run: python Kod/experiments/multi_seed_eval.py
+
+      - name: Recompute paired confidence intervals
+        run: python scripts/analyze_multiseed_stats.py --write
+
+      - name: Synchronize README and report values
+        run: python scripts/sync_multiseed_docs.py
+
+      - name: Validate documentation and bibliography
+        run: |
+          python scripts/check_project_docs.py
+          python Kaynaklar/check_references.py
+          python Kaynaklar/check_bibliography_mapping.py
+          python scripts/analyze_multiseed_stats.py --check
+
+      - name: Commit regenerated results and synchronized documents
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Kod/results/multi_seed_trials.csv Kod/results/multi_seed_summary.json Kod/results/paired_stats_summary.json README.md Rapor/PROJE_KONUSU_VE_OZET.md Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md
+          if ! git diff --cached --quiet; then
+            git commit -m "results: reproduce fair paired 30-seed comparison"
+            git push origin HEAD:main
+          else
+            echo "No regenerated result or documentation changes to commit."
+          fi

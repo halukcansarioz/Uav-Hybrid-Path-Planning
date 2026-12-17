@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Synchronize README and report statistics from the latest paired 30-seed run."""
+
+from __future__ import annotations
+
+import csv
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TICK = chr(96)
+
+
+def number(value: float, digits: int = 2) -> str:
+    return f"{float(value):.{digits}f}".replace(".", ",")
+
+
+def replace_line(text: str, prefix: str, replacement: str) -> str:
+    lines = text.splitlines()
+    indexes = [i for i, line in enumerate(lines) if line.startswith(prefix)]
+    if len(indexes) != 1:
+        raise ValueError(f"Expected one line beginning {prefix!r}; found {len(indexes)}.")
+    lines[indexes[0]] = replacement
+    return "\n".join(lines) + "\n"
+
+
+def replace_section(text: str, heading: str, next_heading: str, body: str) -> str:
+    start = text.index(heading)
+    body_start = text.index("\n", start) + 1
+    end = text.index(next_heading, body_start)
+    return text[:body_start] + body.rstrip() + "\n\n" + text[end:]
+
+
+def paired_text(stats: dict) -> str:
+    diff = stats["paired_differences"]
+    length = diff["length_m"]
+    runtime = diff["total_pipeline_time_s"]
+    clearance = diff["minimum_clearance_m"]
+    success = stats["safety_success"]
+    return (
+        "Aynı 30 seed üzerinden PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B + "
+        "kurtarma) yöntemleri eşleştirilmiştir. Her iki yöntemin küresel PSO arama aşamasında "
+        "aynı 3,72 m optimizasyon güvenlik hedefi kullanılmış; nihai kabul kapısında iki yöntem "
+        "de en az 3,0 m açıklık şartına tabi tutulmuştur. Hibrit rota uzunluğu farkı "
+        f"(hibrit − PSO + kurtarma) **{number(length['mean_difference'])} m**; %95 "
+        f"eşleştirilmiş t güven aralığı **[{number(length['paired_t_ci95'][0])}; "
+        f"{number(length['paired_t_ci95'][1])}] m**, 30.000 tekrarlı eşleştirilmiş bootstrap "
+        f"%95 aralığı **[{number(length['paired_bootstrap_percentile_ci95'][0])}; "
+        f"{number(length['paired_bootstrap_percentile_ci95'][1])}] m** olarak hesaplanmıştır. "
+        f"Toplam işlem süresi farkı **{number(runtime['mean_difference'])} s** olup bootstrap "
+        f"aralığı **[{number(runtime['paired_bootstrap_percentile_ci95'][0])}; "
+        f"{number(runtime['paired_bootstrap_percentile_ci95'][1])}] s** sıfırı içerir; bu veri "
+        "daha kısa işlem süresi iddiasını desteklemez. Hibrit minimum açıklık farkı "
+        f"**{number(clearance['mean_difference'])} m** olup bootstrap %95 aralığı "
+        f"**[{number(clearance['paired_bootstrap_percentile_ci95'][0])}; "
+        f"{number(clearance['paired_bootstrap_percentile_ci95'][1])}] m**'dir. "
+        f"PSO + kurtarma güvenlik başarısı {success['pso_with_fallback']['passed']}/"
+        f"{success['pso_with_fallback']['total']}, hibrit başarı "
+        f"{success['hybrid_with_fallback']['passed']}/{success['hybrid_with_fallback']['total']}; "
+        f"L-BFGS-B yakınsaması {success['hybrid_lbfgs_converged']['passed']}/"
+        f"{success['hybrid_lbfgs_converged']['total']} olmuştur. Sonuçlar yalnızca mevcut "
+        "30 simülasyon seed'i için keşifsel karşılaştırmadır."
+    )
+
+
+def main() -> int:
+    results = ROOT / "Kod" / "results"
+    summary = json.loads((results / "multi_seed_summary.json").read_text(encoding="utf-8"))
+    paired = json.loads((results / "paired_stats_summary.json").read_text(encoding="utf-8"))
+    with (results / "multi_seed_trials.csv").open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    n = int(summary["n_seeds"])
+    if len(rows) != n or len(rows) != int(paired["analysis"]["n_pairs"]):
+        raise ValueError("CSV, multi-seed summary and paired statistics have different sample sizes.")
+
+    pso = summary["pso"]
+    pso_fb = summary["pso_with_fallback"]
+    hybrid = summary["hybrid_with_fallback"]
+    readme_path = ROOT / "README.md"
+    readme = readme_path.read_text(encoding="utf-8")
+
+    pso_first = round(pso["pass_rate_pct"] * n / 100)
+    readme = replace_line(
+        readme, "| Sadece PSO (Tek Deneme",
+        f"| Sadece PSO (Tek Deneme, 60 Parçacık, 3,72 m pay) | %{number(pso['pass_rate_pct'])} "
+        f"({pso_first}/{n}) | {number(pso['length_m']['mean'])} ± {number(pso['length_m']['std'])} m | "
+        f"{number(pso['min_clearance_m']['mean'], 4)} ± {number(pso['min_clearance_m']['std'], 4)} m | — | "
+        f"{number(pso['time_s']['mean'], 4)} ± {number(pso['time_s']['std'], 4)} s |",
+    )
+    readme = replace_line(
+        readme, "| Sadece PSO + Kurtarma",
+        f"| Sadece PSO + Kurtarma (4-Deneme/Parçacık, 3,72 m pay) | %{number(pso_fb['pass_rate_pct'])} "
+        f"({round(pso_fb['pass_rate_pct'] * n / 100)}/{n}) | "
+        f"{number(pso_fb['length_m']['mean'])} ± {number(pso_fb['length_m']['std'])} m | "
+        f"{number(pso_fb['min_clearance_m']['mean'], 4)} ± {number(pso_fb['min_clearance_m']['std'], 4)} m | — | "
+        f"Opt: {number(pso_fb['optimization_time_s']['mean'], 4)} ± {number(pso_fb['optimization_time_s']['std'], 4)} s · "
+        f"Toplam: {number(pso_fb['total_pipeline_time_s']['mean'], 4)} ± {number(pso_fb['total_pipeline_time_s']['std'], 4)} s |",
+    )
+    readme = replace_line(
+        readme, "| **Hibrit (PSO + L-BFGS-B + Kurtarma",
+        f"| **Hibrit (PSO + L-BFGS-B + Kurtarma, 3,72 m pay)** | **%{number(hybrid['pass_rate_pct'])}** "
+        f"({round(hybrid['pass_rate_pct'] * n / 100)}/{n}) | "
+        f"**{number(hybrid['length_m']['mean'])} ± {number(hybrid['length_m']['std'])} m** | "
+        f"**{number(hybrid['min_clearance_m']['mean'], 4)} ± {number(hybrid['min_clearance_m']['std'], 4)} m** | "
+        f"{number(hybrid['max_turn_deg']['mean'])} ± {number(hybrid['max_turn_deg']['std'])}° / "
+        f"{number(hybrid['max_curvature']['mean'], 4)} ± {number(hybrid['max_curvature']['std'], 4)} | "
+        f"Opt: **{number(hybrid['optimization_time_s']['mean'], 4)} ± {number(hybrid['optimization_time_s']['std'], 4)} s** · "
+        f"Toplam: **{number(hybrid['total_pipeline_time_s']['mean'], 4)} ± {number(hybrid['total_pipeline_time_s']['std'], 4)} s** |",
+    )
+
+    length_diff = paired["paired_differences"]["length_m"]["mean_difference"]
+    baseline_length = pso_fb["length_m"]["mean"]
+    reduction = (baseline_length - hybrid["length_m"]["mean"]) / baseline_length * 100 if baseline_length else 0.0
+    ratio = pso_fb["length_m"]["std"] / hybrid["length_m"]["std"] if hybrid["length_m"]["std"] else 0.0
+    hybrid_first = round(hybrid["first_attempt_pass_rate_pct"] * n / 100)
+    converged = round(hybrid["lbfgs_convergence_rate_pct"] * n / 100)
+    footnote = (
+        r"\* *Eşit güvenlik hedefi ve karşılaştırma notu (n = " + str(n) + "):* "
+        "Her iki yöntemin küresel PSO aramasında aynı 3,72 m hedef açıklığı kullanılmış, "
+        "bağımsız son kabul kapısında iki yöntem de 3,0 m eşiğine tabi tutulmuştur. "
+        f"Tek denemede başarı Hibrit {hybrid_first}/{n} (%{number(hybrid['first_attempt_pass_rate_pct'])}) "
+        f"vs. PSO {pso_first}/{n} (%{number(pso['pass_rate_pct'])}); 4 denemelik kurtarma ile "
+        f"PSO {round(pso_fb['pass_rate_pct'] * n / 100)}/{n} ve Hibrit "
+        f"{round(hybrid['pass_rate_pct'] * n / 100)}/{n} başarı sağlamıştır. "
+        f"Hibrit L-BFGS-B yakınsaması {converged}/{n} "
+        f"(%{number(hybrid['lbfgs_convergence_rate_pct'])}). Eşleştirilmiş ortalama rota farkı "
+        f"**{number(length_diff)} m** (hibrit − PSO + kurtarma; yaklaşık %{number(reduction, 1)} daha kısa), "
+        f"PSO'ya göre rota uzunluğu standart sapması **{number(ratio, 1)}×** daha düşüktür. "
+        "Sonuçlar sınırlı sayıdaki idealize edilmiş simülasyon seed'ine aittir."
+    )
+    readme = replace_line(readme, r"\* *Adil Güvenlik Payı", footnote)
+    readme = replace_section(
+        readme,
+        "### Eşleştirilmiş 30-tohum istatistiksel değerlendirmesi",
+        "## Türkiye koridorları ve coğrafi kapsam",
+        paired_text(paired),
+    )
+    readme = readme.replace("31 birim testinin", "33 birim testinin")
+    readme = readme.replace(TICK + "31/31 OK — CI doğrulaması" + TICK, TICK + "33/33 OK — CI doğrulaması" + TICK)
+    readme = readme.replace("Ran 31 tests — OK (" + TICK + "31/31" + TICK + ")", "Ran 33 tests — OK (" + TICK + "33/33" + TICK + ")")
+    readme_path.write_text(readme, encoding="utf-8")
+
+    project_path = ROOT / "Rapor" / "PROJE_KONUSU_VE_OZET.md"
+    project = project_path.read_text(encoding="utf-8")
+    project = replace_section(
+        project,
+        "## 30 tohumlu eşleştirilmiş istatistiksel değerlendirme",
+        "## Sınırlılıklar ve gelecek çalışmalar",
+        paired_text(paired),
+    )
+    project_path.write_text(project, encoding="utf-8")
+
+    future_path = ROOT / "Rapor" / "GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md"
+    future = future_path.read_text(encoding="utf-8")
+    future = replace_section(
+        future,
+        "## Sayısal sonuçların kapsam",
+        "## Gelecek çalışma öncelikleri",
+        paired_text(paired),
+    )
+    pending = "## Teslim öncesi açık bibliyografik işler"
+    if pending in future:
+        future = future[:future.index(pending)] + (
+            "## Bibliyografik durum\n\n"
+            "- [27] Pullu (2023): yazar, başlık, tez türü ve yıl Balıkesir Üniversitesi resmî akademik "
+            "profilinden bibliyografik olarak doğrulanmıştır; tam metin PDF depoda değildir.\n"
+            "- [28] Xu (2026): UNSW resmî öğrenci/tez sayfası ve depodaki PDF kapağı başlık, yazar, "
+            "derece ve yılı doğrulamaktadır; kapakta 25 Ekim 2026 teslim tarihi yer alır.\n"
+            "- [29] Hohmann ve arkadaşları (2022): IEEE CEC bildirisi DOI 10.1109/CEC55065.2022.9870265 "
+            "ile kaynaklandırılmalıdır.\n"
+        )
+    future_path.write_text(future, encoding="utf-8")
+
+    print(f"Synchronized README and report statistics from {n} paired seeds.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

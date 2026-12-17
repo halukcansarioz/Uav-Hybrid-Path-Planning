@@ -622,6 +622,7 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
     10.000 yoğun nokta üzerinde minimum engel açıklığını hesaplar; güvenlik sınırına yakın
     (d < guvenlik_payi + 1.0 m) tüm kritik eğri/çokgen segmentlerini vektörel alt-örnekleyerek
     (adaptif rafinasyon) ara noktalardaki olası ihlalleri de denetler.
+    adaptif_alt_bolum=0 yalnızca temel yoğun örnekleme kontrolünü yapar.
     """
     if isinstance(guvenlik_payi, (bool, np.bool_)) or not isinstance(guvenlik_payi, (int, float, np.integer, np.floating)) or not np.isfinite(guvenlik_payi) or guvenlik_payi <= 0:
         raise ValueError("guvenlik_payi pozitif ve sonlu olmalıdır.")
@@ -652,7 +653,7 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
     # Sınıra yakın parçaları daha sık örnekle: iki nokta arasında kaçan bir ihlal olmasın
     kritik_mask = np.minimum(d_yogun[:-1], d_yogun[1:]) < (guvenlik_payi + 1.0)
     kritik_idx = np.where(kritik_mask)[0]
-    if len(kritik_idx) > 0:
+    if len(kritik_idx) > 0 and adaptif_alt_bolum > 0:
         alphas = np.linspace(0.0, 1.0, adaptif_alt_bolum + 2)[1:-1]
         if bspline:
             n_ctrl = len(noktalar_veya_Q)
@@ -741,6 +742,7 @@ def hibrit_guvenli_rota_uret(
     n_ctrl: int = 20,
     max_deneme: int = 4,
     guvenlik_payi: float = GUVENLIK_PAYI,
+    pso_guvenlik_hedefi: float = GUVENLIK_PAYI,
     zorunlu_kabul: bool = True,
 ):
     """Hibrit PSO + L-BFGS-B rotasını üretir; güvenlik kapısı başarısız olursa
@@ -750,7 +752,9 @@ def hibrit_guvenli_rota_uret(
     Deneysel analiz için zorunlu_kabul=False verildiğinde en yüksek açıklıklı
     aday döndürülür; çağıran kod sonuc['kabul']['kabul_edildi'] (veya sonuc['guvenli'])
     alanını mutlaka kontrol etmelidir. zorunlu_kabul=True verilirse güvenli rota
-    bulunamadığında RuntimeError fırlatılır."""
+    bulunamadığında RuntimeError fırlatılır.
+    pso_guvenlik_hedefi, küresel PSO taslağındaki engel cezasının hedef açıklığını belirler.
+    Adil yöntem karşılaştırmalarında bu değer, karşılaştırılan PSO taban çizgisiyle aynı verilmelidir."""
     if isinstance(max_deneme, bool) or not isinstance(max_deneme, (int, np.integer)) or int(max_deneme) < 1:
         raise ValueError(f"max_deneme en az 1 olan bir tam sayı olmalıdır (verilen: {max_deneme!r}).")
     en_iyi = None
@@ -766,7 +770,8 @@ def hibrit_guvenli_rota_uret(
         # Aşama 1: PSO ile taslak rota
         np.random.seed(aktif_tohum)
         wps_pso, hist_pso, t_pso = pso_calistir(
-            n_wp=6, n_parcacik=aktif_parcacik, n_iter=n_iter_pso
+            n_wp=6, n_parcacik=aktif_parcacik, n_iter=n_iter_pso,
+            guvenlik_hedefi=pso_guvenlik_hedefi,
         )
         # Aşama 2: taslağı 20 kontrol noktasına çevir ve L-BFGS-B ile yumuşat
         pso_ctrl = cokgen_ornekle(wps_pso, n_ornek=n_ctrl)
