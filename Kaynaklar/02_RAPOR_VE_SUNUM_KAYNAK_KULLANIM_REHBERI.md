@@ -73,7 +73,14 @@ Aşağıdaki anahtarlar `references.bib` dosyasında tanımlıdır. LaTeX/BibTeX
 - **[29] Hohmann ve arkadaşları:** Bibliyografik kayıt 2022 IEEE CEC yayınına göre düzeltilmiştir; depodaki PDF'nin kapak ve tam metin kontrolü henüz yapılmış sayılmaz.
 - Kaynak dizininde yer alması, bir yayının tam metninin depoda bulunduğu anlamına gelmez. PDF eklemeden önce telif/lisans koşulları kontrol edilmelidir.
 
-## 5. Belge güncellemesi için kapanış kontrol listesi
+## 5. Yöntem ve demo ayrımı
+
+- **Ana araştırma uygulaması:** `Kod/iha_hibrit_rota_planlama.py` ve Colab defteri, PSO taslağını kübik B-spline ile temsil ettikten sonra SciPy `L-BFGS-B` ile iyileştirir.
+- **Tarayıcı CBS demosu:** `CBS/iha_turkiye_harita_rota_planlama.html`, etkileşimli görselleştirme için Barzilai–Borwein (BB) adım boyu ve momentum kullanan hafif bir yerel iyileştirme uygular. Bu, tam L-BFGS-B algoritması değildir. Web demosunun BB sonuçları, Python/Colab L-BFGS-B sonuçlarıyla aynı algoritmanın sonuçları gibi raporlanmamalıdır.
+- **Enerji karşılaştırması:** `Kod/enerji_modeli.py` ile ayrı olarak hesaplanan basitleştirilmiş tahmindir. Ana optimizasyon amaç fonksiyonuna doğrudan enerji terimi eklenmemiştir; sonuçlar gerçek uçuşta ölçülmüş tüketim veya garantili tasarruf değildir.
+- **Terminoloji:** PSO ve GA, bu çalışmada meta-sezgisel optimizasyon yöntemleri olarak adlandırılmalıdır. “Yapay zekâ” genel bir üst kavram olarak geçse bile yöntemlerin teknik sınıfını bununla ikame etmemek gerekir.
+
+## 6. Belge güncellemesi için kapanış kontrol listesi
 
 DOCX, PDF ve PPTX dosyaları düzenlenebilir hâle geldiğinde aşağıdaki adımlar ayrı ayrı tamamlanmalıdır:
 
@@ -85,4 +92,4 @@ DOCX, PDF ve PPTX dosyaları düzenlenebilir hâle geldiğinde aşağıdaki adı
 6. PPTX'i açarak slayt yerleşimini, kaynakça okunabilirliğini ve bağlantıları gözden geçir.
 7. Son düzenleme tarihini ve kullanılan kaynakça sürümünü rapor/sunumun sürüm notlarına kaydet.
 
-**Durum:** Kaynak temaları ve BibTeX eşleştirmesi hazırlandı. DOCX, PDF ve PPTX dosyalarının iç atıf ve sayfa/slayt bazında senkronizasyonu henüz yapılmadı.
+**Durum:** Kaynak temaları, BibTeX eşleştirmesi, proje başlığı ve kapsam metni güncellendi. DOCX, PDF ve PPTX dosyalarının iç atıf ve sayfa/slayt bazında senkronizasyonu henüz yapılmadı.
