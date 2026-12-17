@@ -98,9 +98,10 @@ Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları destekledi
 
 ## 7. Son teslim kontrolü
 
-- [ ] [27] ve [28] tez kapakları/katalog bilgileri doğrulandı.
+- [x] [27] Pullu tezinin başlık/yazar/tür/yıl/durum bilgileri resmî Balıkesir Üniversitesi akademik danışman profilinden doğrulandı; tam metin PDF'nin repoda olmadığı kaydedildi.
+- [ ] [28] Xu PDF'sinin ilk sayfası/kapak bilgisi incelenerek dosya adı 2025 ile UNSW profilindeki 2026 kaydı karşılaştırıldı.
 - [ ] Tüm metin içi atıflar kaynakça maddeleriyle satır satır eşleştirildi.
 - [ ] DOCX/PDF sayfa taşması, tablo/şekil numaraları ve kaynakça kontrol edildi.
 - [ ] PPTX 16 slaydın tamamı render edilerek görsel kontrol edildi.
 - [ ] CBS arazi/koridor sonuçlarının simülasyon olduğu görünür biçimde yazıldı.
-- [ ] GitHub About açıklaması depoda güncellendi.
+- [ ] GitHub About Description alanı `GITHUB_ABOUT_DESCRIPTION.md` içindeki metinle elle kaydedildi (bağlı GitHub aracı repo metadata yazamıyor).
