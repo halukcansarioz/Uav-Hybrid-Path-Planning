@@ -434,5 +434,33 @@ class TestEnerjiModeli(unittest.TestCase):
         self.assertAlmostEqual(a["enerji_J"] / b["enerji_J"], 1.0, places=2)
 
 
+# TEST: Gerçek arazi (USGS DEM) modülünün verisini, gradyanını ve hibrit çözümünü kontrol eder.
+class TestGercekArazi(unittest.TestCase):
+    def setUp(self):
+        import gercek_arazi
+        self.g = gercek_arazi
+
+    def test_gercek_veri_yukleniyor(self):
+        self.assertEqual(self.g.YUKSEKLIK.shape, (344, 403))
+        self.assertAlmostEqual(self.g.YUKSEKLIK.min(), 0.236)
+        self.assertAlmostEqual(self.g.YUKSEKLIK.max(), 1.076)
+
+    def test_analitik_gradyan_sonlu_farkla_uyusuyor(self):
+        g, n = self.g, 12
+        B = g.bspline_matrisi(n, 120)
+        D2 = np.diff(np.eye(n), 2, axis=0)
+        z = np.linspace(g.BASLANGIC, g.HEDEF, n)[1:-1].ravel()
+        _, ana = g.amac_ve_gradyan(z, n, B, D2)
+        eps = 1e-6
+        say = np.array([(g.amac_ve_gradyan(z + eps * e, n, B, D2)[0] - g.amac_ve_gradyan(z - eps * e, n, B, D2)[0]) / (2 * eps)
+                        for e in np.eye(len(z))])
+        self.assertLess(np.linalg.norm(ana - say) / np.linalg.norm(say), 1e-4)
+
+    def test_hibrit_rota_guvenli(self):
+        r = self.g.coz("hibrit", seed=0)
+        self.assertTrue(r["guvenli"])
+        self.assertGreaterEqual(self.g.min_aciklik(r["P"]), self.g.PAY)
+
+
 if __name__ == "__main__":
     unittest.main()
