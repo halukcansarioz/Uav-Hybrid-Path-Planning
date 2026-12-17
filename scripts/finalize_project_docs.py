@@ -91,6 +91,7 @@ def replace_phrase_across_runs(paragraph, old, new):
     return True
 
 
+# Keep the prose bibliography synchronized with the verified local thesis cover.
 def update_xu_bibliography(document):
     marker = "Trajectory and Resource Scheduling Optimization for UAV-Enabled Communication Systems"
     matches = [p for p in iter_doc_paragraphs(document) if marker in p.text]
