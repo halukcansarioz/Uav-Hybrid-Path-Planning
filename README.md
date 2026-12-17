@@ -155,9 +155,10 @@ CBS demosundaki Kocaeli–Ankara, İstanbul–Bursa, Ankara–Konya, İzmir–An
 - **Sınırlılıklar ve gelecek çalışmalar:** [`Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md`](Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md)
 - **Eşleştirilmiş istatistikler:** [`Kod/results/paired_stats_summary.json`](Kod/results/paired_stats_summary.json)
 - **Sunum:** [`Sunum/Sunum_Haluk_Can_Sarioz.pptx`](Sunum/Sunum_Haluk_Can_Sarioz.pptx)
+- **GitHub About açıklaması ve Topics:** [`GITHUB_ABOUT_DESCRIPTION.md`](GITHUB_ABOUT_DESCRIPTION.md)
 - **Google Colab:** [`Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb`](Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb)
 - **Türkiye CBS Simülatörü:** [`CBS/iha_turkiye_harita_rota_planlama.html`](CBS/iha_turkiye_harita_rota_planlama.html) · [`CBS Doğrulama Sonuçları`](CBS/cbs_corridor_results.json)
 - **Kaynaklar:** [Düzeltilmiş kaynak dizini](Kaynaklar/00_KAYNAK_DIZINI.txt) · [Kaynak doğrulama raporu](Kaynaklar/01_KAYNAK_DOGRULAMA_RAPORU.md) · [BibTeX](Kaynaklar/references.bib) · [Rapor/sunum kaynak kullanım rehberi](Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md)
 
-> Nihai kaynakça 39 kayıttır ve BibTeX anahtarları [1]–[39] numaralarıyla hizalanmaktadır. [27] Pullu ve [28] Xu kayıtları kısmen doğrulanmıştır; PDF kapak/arşiv teyitleri açık kalır. [29] Hohmann 2022 IEEE CEC bildirisi, [30] Fast-Planner yazılım deposudur; [31]–[39] optimizasyon, yazılım ve enerji modelinin kaynaklarıdır.
+> Nihai kaynakça 39 kayıttır ve BibTeX anahtarları [1]–[39] numaralarıyla hizalanmaktadır. [27] Pullu kaydının başlık/yazar/tür/yıl/durum bilgileri Balıkesir Üniversitesi resmi akademik profilinden doğrulanmıştır; tam metin PDF repoda yoktur. [28] Xu kaydı UNSW resmi öğrenci/tez sayfasında 2026 Master tezi olarak listelenmiştir; repodaki PDF dosya adı 2025 olduğundan kapak eşleştirmesi açık tutulmuştur. [29] Hohmann 2022 IEEE CEC bildirisi, [30] Fast-Planner yazılım deposudur; [31]–[39] optimizasyon, yazılım ve enerji modelinin kaynaklarıdır.
 
