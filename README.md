@@ -66,6 +66,15 @@ python Kod/experiments/multi_seed_eval.py
 
 ```
 
+### İterasyonları Adım Adım Gösterme
+
+Rapordaki PSO ve L-BFGS-B iterasyon örneklerini, tablolarını ve şeklini yeniden üretir (`seed = 42`, birkaç saniye):
+
+```
+python Kod/experiments/iterasyon_goster.py           # özet tablolar
+python Kod/experiments/iterasyon_goster.py --hepsi   # her iterasyon tek tek
+```
+
 ### Birim Testleri Çalıştırma (`31/31 OK — CI doğrulaması`)
 
 ```
