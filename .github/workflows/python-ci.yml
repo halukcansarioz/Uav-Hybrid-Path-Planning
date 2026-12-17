@@ -46,6 +46,9 @@ jobs:
       - name: Run unit tests
         run: python -m unittest discover -s Kod/tests -p "test_*.py" -v
 
+      - name: Validate BibTeX references
+        run: python Kaynaklar/check_references.py
+
       - name: Validate committed result files
         run: |
           python - <<'PY'
