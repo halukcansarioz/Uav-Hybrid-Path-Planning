@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,8 +42,8 @@ def main() -> int:
     brief = read("Rapor/PROJE_KONUSU_VE_OZET.md")
     if TITLE not in brief:
         errors.append("The project topic summary does not contain the approved title.")
-    if "aerodinamik optimum" not in brief.lower():
-        errors.append("The project summary must state the aerodynamic-scope limitation.")
+    if "aerodinamik doğrulama kapsam dışındadır" not in brief.lower():
+        errors.append("The project summary must state that aerodynamic validation is out of scope.")
     if "Barzilai–Borwein (BB)" not in brief:
         errors.append("The project summary must identify the browser demo's BB method.")
 
