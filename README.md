@@ -133,5 +133,5 @@ Yeniden üretmek için: `python Kod/experiments/enerji_deneyi.py` (yaklaşık 6 
 - **Türkiye CBS Simülatörü:** [`CBS/iha_turkiye_harita_rota_planlama.html`](CBS/iha_turkiye_harita_rota_planlama.html) · [`CBS Doğrulama Sonuçları`](CBS/cbs_corridor_results.json)
 - **Kaynaklar:** [Düzeltilmiş kaynak dizini](Kaynaklar/00_KAYNAK_DIZINI.txt) · [Kaynak doğrulama raporu](Kaynaklar/01_KAYNAK_DOGRULAMA_RAPORU.md) · [BibTeX](Kaynaklar/references.bib) · [Rapor/sunum kaynak kullanım rehberi](Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md)
 
-> Kaynak dizini DOI/resmi yayıncı kayıtları üzerinden 17 Aralık 2026 tarihinde denetlenmiştir. [27] ve [28] numaralı tez kayıtlarında doğrulama notları, [30] numaralı kayıtta mükerrerlik uyarısı bulunmaktadır. Rapor DOCX/PDF kaynakçası ve yerel PDF kapak sayfalarının son eşleştirmesi ayrıca tamamlanmalıdır.
+> Rapor DOCX/PDF ve PPTX dosyalarının proje başlığı, yöntem terminolojisi ve enerji modeli kapsam açıklamaları 17 Aralık 2026 tarihinde güncellenmiştir. Kaynakça tarafında ise [27] Pullu ve [28] Xu tez kayıtları için doğrulama notları, [30] LaValle için mükerrerlik uyarısı geçerlidir; rapor içi atıfların son kaynak diziniyle tam eşleştirmesi ayrıca tamamlanmalıdır.
 
