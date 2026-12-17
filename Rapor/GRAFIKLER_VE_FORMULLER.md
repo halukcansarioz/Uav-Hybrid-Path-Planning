@@ -1,0 +1,472 @@
+# Proje Açıklama Rehberi: Problem, Formüller ve Grafikler
+
+Bu dosya projeyi baştan sona, sade bir dille anlatır: problem ne, nasıl çözülüyor, her formüldeki her harf ne demek, rapordaki, sunumdaki ve uygulamadaki her grafik ne gösteriyor.
+
+**İçindekiler**
+
+1. [Problem](#1-problem)
+2. [Çözüm fikri](#2-çözüm-fikri)
+3. [Formüller ve değişkenler](#3-formüller-ve-değişkenler)
+4. [Rapordaki grafikler](#4-rapordaki-grafikler)
+5. [Sunumdaki grafikler, slayt slayt](#5-sunumdaki-grafikler-slayt-slayt)
+6. [Uygulamadaki grafikler](#6-uygulamadaki-grafikler)
+7. [Kısa sözlük](#7-kısa-sözlük)
+8. [Hocanın sorabileceği sorular](#8-hocanın-sorabileceği-sorular)
+
+---
+
+## 1. Problem
+
+### 1.1 Tek cümleyle
+
+> Bir İHA'yı A noktasından B noktasına, **hiçbir engele 3 metreden fazla yaklaşmadan**, **kısa** ve **keskin dönüşü olmayan** bir rotayla götürmek istiyoruz. Bu rotayı bilgisayar nasıl bulur?
+
+### 1.2 Verilenler
+
+| Ne | Değer |
+|---|---|
+| Uçuş sahası | 100 m × 100 m × 50 m |
+| Kalkış noktası | (x, y, z) = (5, 5, 8) m |
+| Hedef noktası | (x, y, z) = (95, 95, 32) m |
+| Engeller | 8 silindir (bina gibi), yarıçap 8–11 m, yükseklik 35–48 m |
+| Güvenlik şartı | Rotanın her noktası engellere en az 3 m uzakta |
+| İrtifa sınırı | 3 m ≤ z ≤ 48 m |
+
+### 1.3 İstenen
+
+Aynı anda dört şey:
+
+1. **Güvenli olsun**: engele çarpmasın, 3 m payı korusun.
+2. **Kısa olsun**: gereksiz dolanmasın.
+3. **Pürüzsüz olsun**: ani hızlanma ve sarsıntı gerektirecek kıvrımlar olmasın.
+4. **Dönüşleri yumuşak olsun**: keskin köşe olmasın.
+
+Bu hedefler birbiriyle çelişir. En kısa yol engellerin içinden geçer. En güvenli yol çok dolanır. Bu yüzden problem bir **optimizasyon** problemidir: dört hedefi tek bir "maliyet" sayısında toplarız ve bu sayıyı en küçük yapan rotayı ararız.
+
+### 1.4 Optimizasyon problemi olarak
+
+- **Karar değişkenleri (neyi değiştiriyoruz?)**: Rotanın şeklini belirleyen 20 kontrol noktası. İlk ve son nokta (kalkış, hedef) sabittir. Kalan 18 noktanın x, y, z değerleri, yani **18 × 3 = 54 sayı** aranır.
+- **Amaç fonksiyonu (neyi en küçük yapıyoruz?)**: J = uzunluk + pürüzsüzlük + engel cezası + eğrilik.
+- **Kısıtlar**: Noktalar saha ve irtifa sınırları içinde kalır. Engel şartı amaç fonksiyonuna ceza olarak eklenir ve sonuçta ayrıca 10.000 noktada kontrol edilir.
+
+### 1.5 Neden zor?
+
+Maliyet fonksiyonu **konveks değildir**: birçok çukuru (yerel minimum) vardır. Sisli bir dağda en alçak noktayı aramaya benzer. Sadece "aşağı doğru yürürsen" ilk rastladığın çukurda kalırsın, o çukur en alçak yer olmayabilir.
+
+- **Sadece gradyan** kullanırsak: düz çizgiden başlar, yanlış çukura düşer. Bizim deneyde rota engelin içinden geçti (açıklık −0,58 m).
+- **Sadece PSO** kullanırsak: engellerin etrafından bir yol bulur, ama rota doğru parçalarından oluşur ve 41° köşeleri vardır.
+
+## 2. Çözüm fikri
+
+İki yöntemi art arda kullanıyoruz:
+
+1. **Aşama 1, PSO (kaba arama):** 60 aday rota, 120 tur boyunca birbirinden öğrenerek engellerin etrafından geçen bir taslak bulur. Türev kullanmaz. *"Hangi vadiden gideceğiz?"* sorusunu çözer.
+2. **Ara adım, B-spline:** Köşeli taslağın üzerine 20 kontrol noktası konur ve bunlardan yumuşak bir eğri üretilir.
+3. **Aşama 2, L-BFGS-B (ince ayar):** Gradyana (türeve) bakarak 54 sayıyı adım adım oynatır ve maliyeti düşürür. *"Bu vadiden en güzel nasıl geçeriz?"* sorusunu çözer.
+4. **Kontrol:** Çıkan eğri 10.000 noktada ölçülür. Her yerde en az 3 m açıklık varsa kabul edilir.
+
+PSO ve GA burada **eğitilen bir model değildir**. Veri seti ya da öğrenme aşaması yoktur; bunlar meta-sezgisel arama algoritmalarıdır.
+
+---
+
+## 3. Formüller ve değişkenler
+
+Denklem numaraları rapordakilerle aynıdır.
+
+### 3.1 İHA hareket denklemi (1)
+
+$$m\,\ddot p = -m g e_3 + T R e_3 - f_{drag}, \qquad I\dot\omega + \omega\times(I\omega) = \tau$$
+
+| Sembol | Ne demek | Birim |
+|---|---|---|
+| $m$ | İHA'nın kütlesi | kg |
+| $p$ | İHA'nın konumu (x, y, z) | m |
+| $\ddot p$ | İvme (konumun zamana göre 2. türevi) | m/s² |
+| $g$ | Yerçekimi ivmesi, 9,81 | m/s² |
+| $e_3$ | Yukarıyı gösteren birim vektör (0, 0, 1) | — |
+| $T$ | Pervanelerin toplam itkisi | N |
+| $R$ | İHA'nın duruşunu veren dönme matrisi (3×3) | — |
+| $f_{drag}$ | Hava direnci kuvveti | N |
+| $I$ | Atalet tensörü: dönmeye karşı direnç | kg·m² |
+| $\omega,\ \dot\omega$ | Açısal hız ve açısal ivme | rad/s, rad/s² |
+| $\tau$ | Motorların ürettiği moment (tork) | N·m |
+
+**Anlamı:** İlk denklem "kuvvet = kütle × ivme", ikincisi bunun dönme hali. Simülasyonda çözülmez; rotanın neden pürüzsüz olması gerektiğini açıklamak için vardır.
+
+### 3.2 Hız, ivme, jerk, eğrilik (2), (3), (4)
+
+$$v=\dot p,\quad a=\ddot p,\quad j=\dddot p, \qquad \kappa=\frac{\lVert v\times a\rVert}{\lVert v\rVert^3}$$
+
+$$\lVert v\rVert\le v_{max},\quad \lVert a\rVert\le a_{max},\quad \kappa\le\kappa_{max},\quad z_{min}\le z\le z_{max}$$
+
+| Sembol | Ne demek |
+|---|---|
+| $v$ | Hız vektörü |
+| $a$ | İvme vektörü |
+| $j$ | Jerk (sarsıntı): ivmenin ne kadar hızlı değiştiği |
+| $\kappa$ | Eğrilik: rotanın o noktada ne kadar kıvrıldığı. Dönüş yarıçapı $=1/\kappa$. Düz yolda 0 |
+| $\times$ | Vektörel çarpım |
+| $\lVert\cdot\rVert$ | Vektörün uzunluğu |
+| $v_{max}, a_{max}, \kappa_{max}$ | İzin verilen en büyük hız, ivme, eğrilik |
+| $z_{min}, z_{max}$ | En alçak ve en yüksek uçuş irtifası (3 m, 48 m) |
+
+**Örnek:** $\kappa = 0{,}0209$ m⁻¹ ise dönüş yarıçapı $1/0{,}0209 \approx 47{,}8$ m. Hız, ivme ve $\kappa$ sınırları genel fiziksel koşullardır; kodda sert kısıt olarak uygulanan irtifa sınırıdır.
+
+### 3.3 Engele uzaklık (5), (6)
+
+$$d_{xy,k}(p)=\sqrt{(x-c_{x,k})^2+(y-c_{y,k})^2}-r_k$$
+
+$$d_k(p)=\begin{cases} d_{xy,k}(p) & z\le h_k\\ \sqrt{\max(d_{xy,k}(p),0)^2+(z-h_k)^2} & z>h_k\end{cases}$$
+
+| Sembol | Ne demek |
+|---|---|
+| $k$ | Engelin numarası (1'den 8'e) |
+| $x, y, z$ | Ölçtüğümüz noktanın koordinatları |
+| $c_{x,k}, c_{y,k}$ | k. silindirin merkezi |
+| $r_k$ | k. silindirin yarıçapı |
+| $h_k$ | k. silindirin yüksekliği |
+| $d_{xy,k}$ | Noktanın silindire yatay uzaklığı. Negatifse nokta silindirin hizasının içinde |
+| $d_k$ | Noktanın k. engele 3B uzaklığı |
+| $d(p)=\min_k d_k(p)$ | Noktanın **en yakın** engele uzaklığı (açıklık) |
+
+**Anlamı:** Silindirden alçaktaysan yalnızca yatay uzaklığa bakılır. Silindirden yüksekteysen üst kenara olan çapraz uzaklığa bakılır.
+
+### 3.4 Engel cezası (7)
+
+$$\phi_{obs}(p)=\left[\frac{1}{k_s}\ln\!\left(1+e^{k_s\,(d_{güv,etkin}-d(p))}\right)\right]^2$$
+
+| Sembol | Ne demek | Değer |
+|---|---|---|
+| $\phi_{obs}$ | O noktanın engel cezası | hesaplanır |
+| $d(p)$ | Noktanın en yakın engele uzaklığı | hesaplanır |
+| $d_{güv}$ | İstenen güvenlik payı | 3,0 m |
+| $d_{güv,etkin}$ | Optimizasyonda hedeflenen pay. Eğri köşeleri biraz kestiği için 0,72 m fazlası alınır | 3,72 m |
+| $k_s$ | Cezanın ne kadar keskin başladığı | 3,5 |
+| $\ln, e$ | Doğal logaritma ve üstel fonksiyon. İkisi birlikte "softplus" denen yumuşak rampayı yapar | — |
+
+**Anlamı:** Engelden uzaksan ceza neredeyse 0. 3,72 m'ye yaklaştıkça yumuşakça başlar, içeri girdikçe karesiyle büyür.
+
+### 3.5 Amaç fonksiyonu (8): projenin ana formülü
+
+$$\min_Q\; J(Q)= J_{uzunluk}+J_{pürüzsüzlük}+J_{engel}+J_{eğrilik}$$
+
+$$J_{uzunluk}=\sum_{i=1}^{N-1}\lVert p_{i+1}-p_i\rVert$$
+
+$$J_{pürüzsüzlük}=\frac1N\sum_{i=1}^{N}\left(\alpha_a\lVert a_i\rVert^2+\alpha_j\lVert j_i\rVert^2\right)$$
+
+$$J_{engel}=w_{obs}\sum_{i=1}^{N}\phi_{obs}(p_i),\qquad J_{eğrilik}=\frac{w_\kappa}{N}\sum_{i=1}^{N}\kappa_i^2$$
+
+| Sembol | Ne demek | Koddaki değer |
+|---|---|---|
+| $J$ | Toplam maliyet. Küçük olması iyi | — |
+| $Q$ | Kontrol noktaları (20 nokta × 3 koordinat). Aradığımız şey | — |
+| $\min_Q$ | "J'yi en küçük yapan Q'yu bul" | — |
+| $N$ | Eğri üzerinde ölçüm yapılan nokta sayısı | 150 |
+| $i$ | Ölçüm noktasının sıra numarası | 1…150 |
+| $p_i$ | Eğrinin i. noktasının konumu | — |
+| $a_i, j_i$ | O noktada eğrinin 2. ve 3. türevi (ivme ve jerk göstergesi; parametreye göre, gerçek zamana göre değil) | — |
+| $\kappa_i$ | O noktadaki eğrilik | — |
+| $\alpha_a$ | İvme cezasının ağırlığı | 0,015 |
+| $\alpha_j$ | Jerk cezasının ağırlığı | 0,00022 |
+| $w_{obs}$ | Engel cezasının ağırlığı | 28 |
+| $w_\kappa$ | Eğrilik cezasının ağırlığı | 55 |
+| $\sum$ | Toplama işareti | — |
+
+**Ağırlık ne işe yarar?** Hangi hedefin ne kadar önemli olduğunu söyler. $w_{obs}$ büyürse rota engellerden daha çok kaçar ama uzayabilir.
+
+### 3.6 Gradyan (9), (10), (10a)–(10d)
+
+Gradyan şu soruyu cevaplar: **"Bu kontrol noktasını biraz oynatırsam maliyet ne kadar değişir?"**
+
+$$\nabla_Q J_{pürüzsüzlük}=\frac2N\left(\alpha_a B''^{T}B''+\alpha_j B'''^{T}B'''\right)Q \tag{9}$$
+
+$$\frac{\partial\phi_{obs}}{\partial p_i}=-2\,\text{softplus}_{k_s}(s_i)\,\sigma(k_s s_i)\,\nabla_p d(p_i) \tag{10}$$
+
+$$\nabla_Q J = B^T(G_{len}+G_{obs})+\nabla_Q J_{pürüzsüzlük}+B'^{T}G_{V,\kappa}+B''^{T}G_{A,\kappa} \tag{10d}$$
+
+| Sembol | Ne demek |
+|---|---|
+| $\nabla_Q$ | Q'ya göre gradyan (tüm kısmi türevlerin listesi) |
+| $\partial$ | Kısmi türev |
+| $B$ | Kontrol noktalarından eğri noktalarını üreten matris: $P=BQ$ |
+| $B', B'', B'''$ | Aynı şeyin 1., 2., 3. türevi: hız, ivme, jerk üretir |
+| $^T$ | Matrisin devriği (transpozu) |
+| $s_i = d_{güv,etkin}-d(p_i)$ | i. noktanın ihlal miktarı. Pozitifse fazla yakın |
+| $\text{softplus}_{k_s}(s)$ | $\frac{1}{k_s}\ln(1+e^{k_s s})$, yumuşak rampa |
+| $\sigma$ | Sigmoid, $1/(1+e^{-x})$. Softplus'ın türevi |
+| $\nabla_p d(p_i)$ | Engelden en hızlı uzaklaşma yönü |
+| $G_{len}$ | Uzunluk teriminin her eğri noktasına göre türevi (10a) |
+| $G_{obs}$ | Engel teriminin her eğri noktasına göre türevi |
+| $G_{V,\kappa}, G_{A,\kappa}$ | Eğrilik teriminin hıza ve ivmeye göre türevleri (10b, 10c) |
+
+(10a)–(10c) içindeki ek semboller: $g_{seg,i}$ i. parçanın birim yön vektörü; $V_i, A_i$ i. noktadaki 1. ve 2. türev; $C_i=V_i\times A_i$; $L_\kappa$ eğrilik maliyeti; $\varepsilon,\varepsilon_0$ sıfıra bölmeyi önleyen çok küçük sayılar ($10^{-12}$, $10^{-4}$).
+
+### 3.7 PSO (11), (12), (13)
+
+$$x_i=[x_{i,1},y_{i,1},z_{i,1},\dots,x_{i,6},y_{i,6},z_{i,6}]^T$$
+
+$$v_i^{t+1}=w^t v_i^t+c_1r_1\,(p_{best,i}-x_i^t)+c_2r_2\,(g_{best}-x_i^t)$$
+
+$$x_i^{t+1}=x_i^t+v_i^{t+1},\qquad w^t=0{,}9-0{,}5\frac{t}{T-1}$$
+
+| Sembol | Ne demek | Değer |
+|---|---|---|
+| $i$ | Parçacık (aday rota) numarası | 1…60 |
+| $t$ | Tur (iterasyon) numarası | 0…119 |
+| $T$ | Toplam tur sayısı | 120 |
+| $x_i^t$ | i. parçacığın konumu = o rotanın 6 ara noktası, 18 sayı | — |
+| $v_i^t$ | Parçacığın hızı = bu turda sayıların ne kadar değişeceği. **İHA'nın hızı değildir** | en çok ±8 |
+| $p_{best,i}$ | Bu parçacığın şimdiye kadar bulduğu en iyi rota | — |
+| $g_{best}$ | Bütün sürünün bulduğu en iyi rota | — |
+| $w^t$ | Atalet: eski hızın ne kadarı korunacak | 0,9 → 0,4 |
+| $c_1$ | Kendi rekoruna çekim gücü (bilişsel) | 1,7 |
+| $c_2$ | Sürünün rekoruna çekim gücü (sosyal) | 1,7 |
+| $r_1, r_2$ | Her turda yeniden üretilen rastgele sayılar | 0 ile 1 arası |
+
+PSO'nun kendi maliyeti daha basittir: **uzunluk + 280 × Σ(ihlal²) + 22 × (ihlalli nokta sayısı) + 10 × Σ(1 − cos α)**. Burada *ihlal*, noktanın 3 m sınırından ne kadar içeri girdiği; *α*, ardışık iki doğru parçasının yönleri arasındaki açıdır.
+
+### 3.8 KKT koşulları (14)
+
+$$\nabla_x L(x^*,\mu^*)=0,\qquad \mu_i^*\ge0,\qquad g_i(x^*)\le0,\qquad \mu_i^* g_i(x^*)=0$$
+
+| Sembol | Ne demek |
+|---|---|
+| $x^*$ | En iyi çözüm |
+| $f(x)$ | En küçük yapılacak fonksiyon |
+| $g_i(x)\le0$ | i. eşitsizlik kısıtı (ör. $z-48\le0$) |
+| $\mu_i^*$ | Lagrange çarpanı: o kısıtın çözümü ne kadar "ittiği" |
+| $L = f+\sum_i\mu_i g_i$ | Lagrangian |
+
+**Anlamı:** En iyi noktada ya gradyan sıfırdır ya da bir sınıra dayanmışsındır ve sınır seni geri itiyordur.
+
+### 3.9 L-BFGS-B (15) ve Wolfe koşulları
+
+$$d_k=-H_k\nabla f(x_k),\qquad x_{k+1}=x_k+\alpha_k d_k$$
+
+$$s_k=x_{k+1}-x_k,\qquad y_k=\nabla f(x_{k+1})-\nabla f(x_k),\qquad \rho_k=\frac1{y_k^Ts_k}$$
+
+$$H_{k+1}=(I-\rho_ks_ky_k^T)\,H_k\,(I-\rho_ky_ks_k^T)+\rho_ks_ks_k^T$$
+
+$$f(x_k+\alpha_kd_k)\le f(x_k)+c_1\alpha_k\nabla f(x_k)^Td_k$$
+
+$$|\nabla f(x_k+\alpha_kd_k)^Td_k|\le c_2|\nabla f(x_k)^Td_k|$$
+
+| Sembol | Ne demek |
+|---|---|
+| $k$ | İterasyon (adım) numarası |
+| $x_k$ (ya da $Q_k$) | k. adımdaki kontrol noktaları |
+| $\nabla f(x_k)$ (ya da $\nabla J(Q_k)$) | O andaki gradyan |
+| $d_k$ | Arama yönü: hangi yöne gideceğiz |
+| $\alpha_k$ | Adım boyu: o yönde ne kadar gideceğiz |
+| $H_k$ | Ters Hessian yaklaşımı: eğrilik bilgisiyle yönü düzelten matris |
+| $s_k$ | Son adımda konum ne kadar değişti |
+| $y_k$ | Son adımda gradyan ne kadar değişti |
+| $\rho_k$ | Güncellemede kullanılan ölçek sayısı |
+| $I$ | Birim matris |
+| $m$ | Hafızada tutulan son $(s,y)$ çifti sayısı ("L" = limited memory) |
+| $n$ | Değişken sayısı (54) |
+| $c_1, c_2$ | Wolfe sabitleri, $0<c_1<c_2<1$. **PSO'daki $c_1,c_2$ ile ilgisi yoktur** |
+| "B" | Box: her değişkenin alt ve üst sınırı var |
+
+**Anlamı:** 1. Wolfe koşulu "adım maliyeti yeterince düşürsün", 2. Wolfe koşulu "adım gereğinden kısa kalmasın" der.
+
+### 3.10 B-spline eğrisi (16)
+
+$$p(u)=\sum_{j=0}^{M-1}N_{j,p}(u)\,Q_j,\qquad u\in[0,1]$$
+
+| Sembol | Ne demek | Değer |
+|---|---|---|
+| $p(u)$ | Eğri üzerindeki nokta | — |
+| $u$ | Rotanın neresinde olduğumuz: 0 kalkış, 1 hedef | 0…1 |
+| $M$ | Kontrol noktası sayısı | 20 |
+| $j$ | Kontrol noktasının numarası (burada jerk değil) | 0…19 |
+| $Q_j$ | j. kontrol noktası | — |
+| $N_{j,p}(u)$ | Temel fonksiyon: j. noktanın eğriyi u'da ne kadar çektiği | — |
+| alt indis $p$ | Eğrinin derecesi (kübik) | 3 |
+| $U$ | Düğüm vektörü: eğri parçalarının birleştiği u değerleri | — |
+
+### 3.11 Enerji modeli
+
+$$E=P_0\,t+\frac{m g\,\Delta h^+}{\eta}+\sum\frac{\Delta(\tfrac12mv^2)^+}{\eta}$$
+
+| Sembol | Ne demek | Değer |
+|---|---|---|
+| $E$ | Tahmini toplam enerji | J |
+| $P_0$ | Havada kalma ve seyir gücü | 180 W |
+| $t$ | Uçuş süresi | s |
+| $m$ | Kütle | 1,5 kg |
+| $g$ | Yerçekimi | 9,81 m/s² |
+| $\Delta h^+$ | Toplam tırmanılan yükseklik (inişler sayılmaz) | m |
+| $\eta$ | Motor + pervane verimi | 0,70 |
+| $v$ | Uçuş hızı (seyirde 10 m/s, virajda $\sqrt{a_{max}/\kappa}$ ile sınırlı) | m/s |
+| $a_{max}$ | İvme sınırı | 4 m/s² |
+| $\Delta(\cdot)^+$ | Yalnızca artışlar (yeniden hızlanmalar) sayılır | — |
+
+### 3.12 Gerçek arazi deneyinin amaç fonksiyonu
+
+$$J=\underbrace{\sum_i\lVert p_{i+1}-p_i\rVert}_{uzunluk}+\underbrace{100\,w_{e}\,\frac1N\sum_i\big[\max(0,\;h(x_i,y_i)+c-z_i)\big]^2}_{arazi\ cezası}+\underbrace{w_d\sum_i\lVert Q_{i+2}-2Q_{i+1}+Q_i\rVert^2}_{pürüzsüzlük}$$
+
+| Sembol | Ne demek | Değer |
+|---|---|---|
+| $h(x,y)$ | O noktadaki arazi yüksekliği | USGS verisi, km |
+| $z_i$ | Rotanın o noktadaki irtifası | km |
+| $c$ | Optimizasyonda hedeflenen yerden yükseklik (kabul şartı 50 m) | 75 m |
+| $w_e$ | Arazi cezası ağırlığı (başarısız denemede 3 katına çıkar) | 4000 |
+| $w_d$ | Pürüzsüzlük ağırlığı | 2 |
+| $N$ | Eğri üzerindeki örnek sayısı | 600 |
+| $Q_i$ | Kontrol noktaları | 60 nokta |
+
+---
+
+## 4. Rapordaki grafikler
+
+### Şekil 1: Üç yöntemin 3B rotaları
+
+![3B rotalar](../Kod/results/figures/fig1_3d_trajectories.png)
+
+- **Eksenler:** X ve Y yerdeki konum, Z irtifa (metre).
+- **Kırmızı silindirler:** 8 engel.
+- **Yeşil daire:** kalkış (5, 5, 8). **Mavi üçgen:** hedef (95, 95, 32).
+- **Kırmızı noktalı çizgi:** sadece gradyan. Alçaktan, engellerin arasından gitmeye çalışır ve bir engele girer.
+- **Turuncu kesikli çizgi:** sadece PSO. Yükselip güvenli geçer ama doğru parçalarından oluşur.
+- **Yeşil düz çizgi:** hibrit. PSO ile aynı koridordan, yumuşak bir eğriyle geçer.
+- **Söylenecek cümle:** "PSO doğru koridoru buluyor, gradyan o koridordaki rotayı güzelleştiriyor. Gradyan tek başına koridoru bulamıyor."
+
+### Şekil 2: Üstten görünüş ve irtifa
+
+![Üstten görünüş ve irtifa](../Kod/results/figures/fig2_top_and_altitude.png)
+
+**(a) Üstten görünüş (X–Y):** Sahaya kuşbakışı bakıyoruz. Pembe daireler engeller, çevrelerindeki turuncu kesikli halkalar 3 m güvenlik sınırı. Kırmızı rota engellerin arasında S çizerek ilerler. Yeşil rota sağ alttan tek bir yumuşak yay çizer. Üstten bakınca bir rota dairenin üzerinden geçiyor gibi görünebilir; çarpışma olup olmadığına irtifayla birlikte bakılır.
+
+**(b) İrtifa profili:** Yatay eksen $u$, rotanın yüzde kaçındayız (0 kalkış, 1 hedef). Dikey eksen yükseklik. Gradyan rotası 8 m'den 32 m'ye neredeyse düz tırmanır, yani engellerin boyunun altında kalır. PSO ve hibrit yaklaşık 46–48 m'ye çıkıp sonra iner. Üstteki ve alttaki gri noktalı çizgiler 48 m ve 3 m irtifa sınırları.
+
+### Şekil 3: Eğrilik ve düzgünlük
+
+![Eğrilik ve düzgünlük](../Kod/results/figures/fig3_curvature_and_smoothness.png)
+
+**(a) Eğrilik:** Yatay eksen rotadaki konum, dikey eksen $\kappa$ (ne kadar keskin dönülüyor). Turuncu PSO çizgisi çoğu yerde 0 (düz gidiyor), sonra birden fırlıyor: **her sivri tepe bir köşedir**. Yeşil hibrit çizgisinde tepe yok, en yüksek değeri yaklaşık 0,021: dönüş bütün rotaya yayılmış.
+
+**(b) Parametrik ivme $\lVert p''(u)\rVert$:** Eğrinin ikinci türevinin büyüklüğü. PSO'da köşelerde 6000'e varan sıçramalar var, hibritte çizgi alçak ve sakin. Bu, eğri parametresine göre bir düzgünlük göstergesidir; m/s² cinsinden gerçek uçuş ivmesi değildir.
+
+Not: Köşeli bir çizginin köşesinde eğrilik teorik olarak tanımsızdır. Turuncu tepelerin yüksekliği örneklemeye bağlı yaklaşık (proxy) değerdir.
+
+### Şekil 4: Yakınsama ve iyileşme oranları
+
+![Yakınsama ve iyileşme](../Kod/results/figures/fig4_convergence_and_metrics.png)
+
+**(a) Yakınsama:** Yatay eksen iterasyon, dikey eksen maliyet. Turuncu çizgi ilk aşama (PSO, 120 tur, sol eksen): yaklaşık 10.600'den başlayıp hızla düşer. Yeşil çizgi ikinci aşama (L-BFGS-B, sağ eksen): yaklaşık 441.000'den başlayıp hızla düşer ve düzleşir. **İki aşamanın maliyet fonksiyonları farklıdır**, o yüzden yeşilin yüksekten başlaması rotanın kötüleştiği anlamına gelmez. Eğrinin düzleşmesi "artık iyileşecek bir şey kalmadı", yani yakınsama demektir.
+
+**(b) Sadece PSO'ya göre düşüş:** Her çubuk bir ölçütün yüzde kaç azaldığını gösterir: maksimum dönüş açısı %97,5, maksimum eğrilik %92,9, parametrik ivme yaklaşık %76, parametrik jerk² %99,997. Üstteki kutu rota uzunluğunun neredeyse değişmediğini söyler (150,91 → 151,26 m). Dikkat: bu karşılaştırma köşeli rota ile eğri arasındadır ve PSO tarafındaki değerler proxy'dir. Aynı B-spline üzerinde yapılan daha adil kıyasta eğrilik düşüşü %79'dur (rapor Bölüm 4.2).
+
+### Bölüm 3.5'teki şekil: L-BFGS-B iterasyonları
+
+![L-BFGS-B iterasyonları](aciklama_gorseller/iterasyonlar.png)
+
+**(a)** Aynı rotanın 0, 5, 50 ve 1327. iterasyondaki hali. Turuncu kesikli çizgi PSO taslağından gelen başlangıç, yeşil çizgi son hal. Algoritma rotayı her adımda biraz kaydırarak yumuşatıyor.
+
+**(b)** Maliyet $J$'nin iterasyonla azalışı. Dikey eksen **logaritmik**: her büyük çizgi 10 kat demektir. İlk yaklaşık 100 adımda büyük düşüş olur (441.493 → 1.467), sonrası ince ayardır (1.268'de durur).
+
+### Gerçek arazi şekli
+
+![Gerçek arazi](../Kod/results/figures/fig5_gercek_arazi.png)
+
+**Soldaki harita:** Tennessee'de yaklaşık 30 × 32 km'lik gerçek bir bölge. Renk yüksekliği gösterir: lacivert alçak, yeşil orta, bej ve pembe yüksek. Beyaz daire kalkış, yıldız hedef. Kırmızı kesikli çizgi sadece gradyan (araziye çarpar), turuncu sadece PSO (güvenli ama çok dolanır), mavi hibrit (güvenli ve kısa). Gösterilen koşu seed = 0'dır.
+
+**Sağdaki kesit:** Hibrit rotayı yandan görüyoruz. Kahverengi alan yer, kırmızı noktalı çizgi yer + 50 m güvenlik sınırı, mavi çizgi İHA'nın irtifası, gri kesikli çizgi 900 m tavan. **Başarı şartı:** mavi çizgi kırmızının üstünde ve grinin altında kalmalı.
+
+---
+
+## 5. Sunumdaki grafikler, slayt slayt
+
+| Slayt | Görsel | Ne anlatıyor |
+|---|---|---|
+| 1 | Kapak fotoğrafı | Süsleme, veri içermez |
+| 2 | Üç kart | Gradyan tek başına takılır, PSO tek başına köşeli, hibrit ikisini birleştirir |
+| 3 | İkonlar + 3,0 m kutusu | Modelin dört parçası: konum, engele uzaklık, ceza, B-spline |
+| 4 | İki metin bloğu | Solda amaç fonksiyonunun dört terimi (bkz. 3.5), sağda çözücü (bkz. 3.9) |
+| 5 | 4 adımlı akış şeması | Problemi tanımla → PSO → L-BFGS-B → 10.000 noktada kontrol |
+| 6 | PSO formülleri | Hız, konum ve atalet güncellemesi (bkz. 3.7) |
+| 7 | Hesap tablosu | Tek bir sayının bir turda nasıl değiştiği: 37,55 m → 31,84 m. Atalet −0,40, bilişsel 0, sosyal −5,31 |
+| 8 | L-BFGS-B formülleri + tablo | Tek bir kontrol noktasının ilk adımda nasıl oynadığı. Gradyan negatif olduğu için x, y, z artırılmış; maliyet %33 düşmüş (bkz. 3.9) |
+| 9 | İki grafik + tablo | Rotanın iterasyonlarla değişimi ve maliyetin düşüşü (yukarıdaki "L-BFGS-B iterasyonları" şekli). Tabloda açıklığın 2,50 m'den 3,33 m'ye çıkışı |
+| 10 | Dört sonuç kartı | C² sürekli (köşe yok), 30 deneyde ortalama 21,1 m daha kısa, 3,33 m açıklık, 3,6 s süre |
+| 11 | 3B rota grafiği | Şekil 1 ile aynı sahne: gradyan engele giriyor, PSO köşeli, hibrit yumuşak |
+| 12 | Metrik tablosu + kutu | Üstte tek deney (seed 42) için üç yöntemin sayıları, altta 30 farklı başlangıçla tekrar |
+| 13 | Enerji tablosu | Basitleştirilmiş modelde PSO 5,28 kJ, hibrit 4,04 kJ (−%23,5). Ölçüm değil, tahmindir |
+| 14 | Arazi haritası + kesit | Yukarıdaki "Gerçek arazi şekli" |
+| 15 | Koridor tablosu | Harita uygulamasının Türkiye rotalarındaki sonuçları: uzunluk, en yakın açıklık, eğrilik, eğim |
+| 16 | Özet maddeleri | Dört ana sonuç ve proje çıktıları |
+
+---
+
+## 6. Uygulamadaki grafikler
+
+Uygulama: [Türkiye CBS simülatörü](https://halukcansarioz.github.io/Uav-Hybrid-Path-Planning/CBS/iha_turkiye_harita_rota_planlama.html). Tarayıcıda çalışır. **İkinci aşaması SciPy L-BFGS-B değil, daha hafif bir BB-Momentum yöntemidir**, bu yüzden sayıları rapordaki Python sonuçlarıyla aynı değildir.
+
+### 6.1 Harita
+
+Gerçek harita üzerinde kalkış, hedef, engeller ve üç yöntemin rotası çizilir. Engeller dört türdür: dağ / yüksek arazi, radar ya da yasak saha (NFZ), havalimanı çevresi (TMA), kule / yüksek yapı. Çoğu simülasyon için üretilmiş temsili engellerdir, resmî havacılık verisi değildir.
+
+### 6.2 3B uçuş penceresi
+
+Aynı rotayı üç boyutlu gösterir. İHA rota boyunca uçurulabilir; kamera İHA'yı takip eder ya da serbest döndürülür, hız 1x / 2x / 4x seçilir. Rotanın araziye ve engellere göre ne kadar yükseldiğini görmeye yarar.
+
+### 6.3 "Grafikler" paneli, 1. grafik: İrtifa
+
+- **Yatay eksen:** rotanın yüzde kaçındayız (%0 kalkış, %100 hedef).
+- **Dikey eksen:** İHA'nın irtifası, metre.
+- **Kırmızı kesikli:** sadece gradyan. **Sarı kesikli:** sadece PSO. **Yeşil kalın:** hibrit B-spline.
+- **Nasıl okunur:** Çizgide kırılma varsa İHA o noktada tırmanışını aniden değiştiriyor demektir. Yumuşak çizgi daha iyidir.
+
+### 6.4 "Grafikler" paneli, 2. grafik: Yakınsama
+
+- **Yatay eksen:** iterasyon. `P0, P1, …` PSO turları, `G0, G1, …` gradyan adımları.
+- **Dikey eksen:** maliyet, logaritmik ölçek.
+- **Sarı çizgi:** Aşama 1, PSO. **Yeşil çizgi:** Aşama 2, gradyan yönünde (−∇J) iyileştirme.
+- **Nasıl okunur:** Çizgi aşağı iniyorsa algoritma daha iyi bir rota buluyor. Düzleştiyse yakınsamıştır.
+
+---
+
+## 7. Kısa sözlük
+
+| Terim | Anlamı |
+|---|---|
+| Optimizasyon | Bir fonksiyonu en küçük (ya da en büyük) yapan değerleri bulmak |
+| İterasyon | Algoritmanın bir turu / bir adımı |
+| Yakınsama | Adımlar atıldıkça sonucun artık değişmemesi |
+| Gradyan | Fonksiyonun en hızlı arttığı yön. Tersine gidersen azalır |
+| Hessian | İkinci türevler matrisi, fonksiyonun eğriliğini verir |
+| Yerel minimum | Çevresine göre en alçak ama genelde en alçak olmayabilecek nokta |
+| Konveks | Tek çukuru olan fonksiyon |
+| Meta-sezgisel | Türev kullanmadan, akıllı deneme-yanılmayla arayan yöntem (PSO, GA) |
+| PSO | Parçacık Sürü Optimizasyonu |
+| GA | Genetik Algoritma |
+| L-BFGS-B | Sınırlı hafızalı, kutu kısıtlı yarı-Newton yöntemi |
+| B-spline | Kontrol noktalarıyla tanımlanan yumuşak eğri |
+| C² sürekli | Eğrinin kendisi, 1. ve 2. türevi kopmadan devam ediyor: köşe ve ani eğrilik sıçraması yok |
+| Seed (tohum) | Rastgele sayıları başlatan sayı. Aynı seed aynı deneyi tekrar üretir |
+| Açıklık | Rotanın en yakın engele uzaklığı |
+| DEM | Sayısal yükselti modeli: arazinin yükseklik haritası |
+
+## 8. Hocanın sorabileceği sorular
+
+**Gradyan tabanlı optimizasyon bu projenin neresinde?**
+İkinci aşamada. Amaç fonksiyonunun analitik gradyanı hesaplanıyor ve L-BFGS-B bu gradyanla 54 değişkeni iyileştiriyor.
+
+**Neden sadece gradyan kullanmadın?**
+Fonksiyon konveks değil. Düz çizgiden başlayınca yerel minimuma düşüyor ve rota engelin içinden geçiyor.
+
+**Neden sadece PSO kullanmadın?**
+PSO rotası köşeli (41°) ve farklı başlangıçlarda daha uzun ve tutarsız (30 deneyde 173,66 ± 21,58 m; hibrit 152,60 ± 3,83 m).
+
+**Model eğittin mi?**
+Hayır. Makine öğrenmesi yok. PSO ve GA arama algoritmaları.
+
+**Gerçek veri kullandın mı?**
+Arazi deneyinde USGS'in gerçek yükseklik verisini kullandım. Uçuş ise simülasyon.
+
+**Global optimumu bulduğunu garanti edebilir misin?**
+Hayır. PSO garanti vermez, L-BFGS-B yereldir. Güvenli ve iyi bir rota buluyoruz.
+
+**Hibrit her açıdan daha mı iyi?**
+Hayır. Daha kısa ve daha pürüzsüz, ama 30 deneyde ortalama açıklık payı PSO'dan 0,47 m daha dar ve süre bakımından net bir üstünlüğü yok.
