@@ -23,7 +23,12 @@ TITLE = (
 
 
 def set_paragraph_text(paragraph, new_text: str) -> None:
-    """Replace paragraph text while retaining the first run's formatting."""
+    """Replace paragraph text, remove stale hyperlink nodes, and retain first-run styling."""
+    # python-docx exposes hyperlink labels separately from normal runs. Remove those
+    # XML children so a previous "Erişim Bağlantısı" label cannot survive replacement.
+    for child in list(paragraph._p):
+        if child.tag.endswith("}hyperlink"):
+            paragraph._p.remove(child)
     if paragraph.runs:
         paragraph.runs[0].text = new_text
         for run in paragraph.runs[1:]:
@@ -72,8 +77,11 @@ def replace_docx_paragraph(document, old: str, new: str) -> None:
             set_paragraph_text(paragraph, new)
             return
     # A second run is permitted when the replacement is already present.
-    if any(paragraph.text.strip().startswith(new) for paragraph in iter_docx_paragraphs(document)):
-        return
+    for paragraph in iter_docx_paragraphs(document):
+        if paragraph.text.strip().startswith(new):
+            if paragraph.text.strip() != new:
+                set_paragraph_text(paragraph, new)
+            return
     raise RuntimeError(f"Required report paragraph was not found: {old[:150]}")
 
 
