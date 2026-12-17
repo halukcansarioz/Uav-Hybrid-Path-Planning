@@ -110,3 +110,14 @@ Nihai teslimden önce:
 - [Düzeltilmiş kaynak dizini](00_KAYNAK_DIZINI.txt)
 - [BibTeX kaynakça dosyası](references.bib)
 - [GitHub deposu](https://github.com/halukcansarioz/Uav-Hybrid-Path-Planning)
+
+## 7. Devam denetimi — 17 Aralık 2026
+
+Kaynakça envanterinin rapor ve sunumda tutarlı kullanılabilmesi için aşağıdaki yardımcı dosya eklendi:
+
+- `Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md`: Kaynakları konu gruplarına ayırır, kaynak numaraları ile BibTeX anahtarlarını eşleştirir ve nihai rapor/sunum düzenlemesi için kontrol listesi sunar.
+- `README.md`: Yeni rehbere bağlantı eklendi.
+
+BibTeX dosyasında yapılan ek biçim kontrolünde 30 kayıt ve 30 benzersiz anahtar bulundu. [29] numaralı Hohmann ve arkadaşlarının 2022 IEEE CEC bildirisi, yanlışlıkla `@article` türünde tanımlandığından `@inproceedings` olarak düzeltildi. Bu kontrol, kaynakların bibliyografik metadata doğrulamasının veya BibTeX motoruyla tam derleme testinin yerine geçmez.
+
+**Açık kalan iş:** Raporun DOCX/PDF ve sunumun PPTX dosyaları bu aşamada değiştirilmedi. Belge içi atıflar, kaynakça maddeleri ve slayt kaynakları dosyaların gerçek içeriği açılıp incelenerek eşleştirilmelidir. [27] ve [28] için belirtilen doğrulama uyarıları, [30] için mükerrer kayıt uyarısı aynen geçerlidir.
