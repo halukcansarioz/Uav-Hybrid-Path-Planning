@@ -121,3 +121,18 @@ Kaynakça envanterinin rapor ve sunumda tutarlı kullanılabilmesi için aşağ�
 BibTeX dosyasında yapılan ek biçim kontrolünde 30 kayıt ve 30 benzersiz anahtar bulundu. [29] numaralı Hohmann ve arkadaşlarının 2022 IEEE CEC bildirisi, yanlışlıkla `@article` türünde tanımlandığından `@inproceedings` olarak düzeltildi. Bu kontrol, kaynakların bibliyografik metadata doğrulamasının veya BibTeX motoruyla tam derleme testinin yerine geçmez.
 
 **Açık kalan iş:** Raporun DOCX/PDF ve sunumun PPTX dosyaları bu aşamada değiştirilmedi. Belge içi atıflar, kaynakça maddeleri ve slayt kaynakları dosyaların gerçek içeriği açılıp incelenerek eşleştirilmelidir. [27] ve [28] için belirtilen doğrulama uyarıları, [30] için mükerrer kayıt uyarısı aynen geçerlidir.
+
+## 8. Proje kapsamı ve uygulama terminolojisi — 17 Aralık 2026
+
+Proje başlığı ve kısa açıklaması, yöntemin gerçek kapsamını yansıtacak şekilde “İnsansız Hava Araçları için Meta-Sezgisel ve Gradyan Tabanlı Hibrit Optimizasyon ile 3 Boyutlu Rota Planlama” olarak hizalandı.
+
+- README, `Rapor/PROJE_KONUSU_VE_OZET.md`, kaynak dizini başlığı ve Colab defterinin açılış metni aynı başlığı kullanacak biçimde güncellendi.
+- PSO ve GA, “yapay zekâ modeli” yerine meta-sezgisel optimizasyon yöntemleri olarak tanımlandı. PSO için global optimum garantisi iddiası kullanılmaması gerektiği belirtildi.
+- Enerji çalışmasının ayrı ve basitleştirilmiş bir tahmin modeli olduğu; ana optimizasyon amaç fonksiyonunda doğrudan enerji minimizasyonu bulunmadığı ve modelin aerodinamik sürükleme/rüzgâr/gerçek batarya davranışını içermediği açıklandı.
+- Tarayıcı CBS demosunun yerel iyileştirme adımının Barzilai–Borwein (BB) momentum yaklaşımı olduğu; tam SciPy L-BFGS-B yönteminin Python/Colab ana deney kodunda çalıştığı açıkça ayrıştırıldı.
+- CBS arayüzündeki “yapay zekâ yöntemi” açıklaması “meta-sezgisel arama yöntemi” olarak, “C² Optimum” etiketi ise “C² Sürekli” olarak düzeltildi. Yanıltıcı iç solver anahtarı `lbfgs`, `bb` olarak değiştirildi.
+- Colab defterindeki eski sabit commit SHA kaldırıldı; yeni oturumların varsayılan olarak `main` dalının güncel HEAD sürümünü kullanması sağlandı. Yerel HTML kopyası bulunamadığında, eski sıkıştırılmış gömülü kopya yerine güncel HTML dosyası GitHub raw bağlantısından alınır.
+
+**Açık kalan belge işlemi:** `Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx`, PDF raporları ve `Sunum/Sunum_Haluk_Can_Sarioz.pptx` dosyalarının ikili içeriği bu işlemde düzenlenemedi. Dolayısıyla raporun tamamı ve sunum slaytları başlık/atıf bakımından senkronize edilmiş değildir. Düzenlenebilir dosyalar yüklenmeli veya yerel çalışma kopyası üzerinde düzenlenip tekrar depoya gönderilmelidir.
+
+**Bibliyografik açık maddeler:** [27] ve [28] kayıtları için tez kapak sayfası/kurumsal metadata doğrulaması, [29] PDF dosyasının kapak ve lisans kontrolü gereklidir. [29] dosya adı bibliyografik kayıtla uyumlu olacak şekilde zaten düzeltilmiştir; yeniden adlandırma değil, içerik doğrulaması beklenmektedir.
