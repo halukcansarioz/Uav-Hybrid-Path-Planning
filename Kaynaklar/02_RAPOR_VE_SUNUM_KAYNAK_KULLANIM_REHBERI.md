@@ -1,39 +1,37 @@
 # Rapor ve sunum için kaynak kullanım rehberi
 
 **Depo:** `Uav-Hybrid-Path-Planning`  
-**Hazırlanma tarihi:** 17 Aralık 2026  
-**Bağlı ana kayıt:** [`00_KAYNAK_DIZINI.txt`](00_KAYNAK_DIZINI.txt)  
-**Makine-okunabilir kayıt:** [`references.bib`](references.bib)  
-**Denetim sonucu:** [`01_KAYNAK_DOGRULAMA_RAPORU.md`](01_KAYNAK_DOGRULAMA_RAPORU.md)
+**Sürüm tarihi:** 17 Aralık 2026  
+**Kanonik kaynak dizini:** [`00_KAYNAK_DIZINI.txt`](00_KAYNAK_DIZINI.txt)  
+**BibTeX:** [`references.bib`](references.bib)  
+**Kaynak denetimi:** [`01_KAYNAK_DOGRULAMA_RAPORU.md`](01_KAYNAK_DOGRULAMA_RAPORU.md)
 
-## 1. Bu dosyanın amacı ve sınırı
+## 1. Kapsam
 
-Bu rehber, proje konusu ve depodaki kaynak envanterine göre rapor ve sunum hazırlanırken kullanılabilecek tematik kaynak eşleştirmesini verir. Kaynak numaraları `00_KAYNAK_DIZINI.txt` içindeki numaralarla aynıdır.
+Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları desteklediğini ve [1]–[39] kaynak numaralarının BibTeX anahtarlarını gösterir. Tek geçerli numaralandırma `00_KAYNAK_DIZINI.txt` içindeki güncel 39 kaynaklı listedir.
 
-**Bu belge, DOCX/PDF raporundaki veya PPTX sunumundaki tüm atıfların doğrulandığı anlamına gelmez.** Dosyaların metinleri ve sayfa/slayt içerikleri incelendi; başlık, özet, yöntem sınıflandırması ve enerji modeli sınırlarına ilişkin metinler güncellendi. Bununla birlikte tablo, mevcut atıfların eksiksiz dökümü değil; her konuyu desteklemek için kullanılabilecek tematik kaynak rehberidir. Nihai teslimden önce tüm metin içi atıflar, kaynakça maddeleri ve slayt kaynakları gerçek DOI/yayıncı kayıtlarıyla satır satır eşleştirilmelidir.
+[27] Pullu ve [28] Xu kayıtları kısmen doğrulanmıştır; tez kapağı/açık arşiv kontrolü tamamlanmadan kesin doğrulanmış tez olarak sunulmamalıdır. [30] Fast-Planner bir yazılım deposudur; hakemli makale olarak sınıflandırılmamalıdır.
 
 ## 2. Tematik kaynak eşleştirmesi
 
-| Rapor/sunum konusu | İlgili kaynaklar | Kullanım amacı |
+| Konu | Kaynaklar | Kullanım |
 |---|---|---|
-| Optimizasyonun matematiksel temeli | [1], [2], [5] | Kısıtlı optimizasyon, konveks optimizasyon, amaç fonksiyonu ve optimizasyon problemlerinin genel çerçevesi. |
-| L-BFGS / gradyan tabanlı optimizasyon | [1], [6], [17] | L-BFGS ailesinin teorik altyapısı, sınırlı bellek yaklaşımı ve gradyan tabanlı yöntemlerin parametreleri. |
-| İHA modeli ve hareket/rota planlama arka planı | [3], [4], [15], [26] | İHA sistemleri, planlama algoritmaları ve dinamik rota planlama literatürü. |
-| PSO ve genetik algoritma | [12], [13], [14], [16], [21] | PSO'nun özgün tanımı ve İHA rota/hedef planlamasında meta-sezgisel yöntem örnekleri. |
-| Çoklu İHA ve bilgi toplama odaklı planlama | [25], [32] | 3B rota planlama ve maksimum bilgi toplama yaklaşımı. [25] 2014 dergi makalesi, [32] ise 2013 konferans bildirisidir; birbirine karıştırılmamalıdır. |
-| Gradyan tabanlı hareket planlama ve CHOMP | [7], [23], [24] | CHOMP yaklaşımı, gradyan tabanlı hareket planlama ve sürekli zamanlı yörünge optimizasyonu. |
-| Quadrotor yörünge üretimi, B-spline ve düzgünlük | [8], [9], [10], [18], [22] | Hızlı uçuş için yörünge üretimi, yerel planlama, B-spline tabanlı yeniden planlama, engelden kaçınma ve minimum-snap ilkeleri. |
-| Kentsel 3B İHA rotası ve çok amaçlı planlama | [19], [29], [33] | Karmaşık/kentsel ortamlarda çok amaçlı 3B rota planlama. [29] ve [33] aynı araştırma çizgisindeki farklı yayınlardır. |
-| Türkiye'de İHA rotalama ve matematiksel modelleme | [27] | Balıkesir Üniversitesi akademik profilinde kayıtlı 2023 yüksek lisans tezi; açık arşiv/kapak doğrulaması tamamlanmadığı için kısmen doğrulanmış kaynaktır. |
-| İHA destekli iletişimde yörünge ve kaynak çizelgelemesi | [28] | UNSW akademik profilinde 2026 Master tezi olarak listelenen çalışma; yerel PDF dosya adındaki yıl farkı kapak üzerinden kontrol edilmelidir. |
-| Çok amaçlı 3B şehirsel rota ve enerji/gürültü modellemesi | [29] | Hohmann ve arkadaşlarının 2022 IEEE CEC bildirisi; HRI Europe resmi preprint sayfası aynı kabul edilmiş bildiriyi tanımlar. |
-| Sabit kanatlı İHA'larda engelden kaçınma | [20] | Sabit kanatlı İHA'lar için gerçek zamanlı yörünge planlama bağlamı. |
-| Yazılım uygulaması / karşılaştırma sistemi | [31] | Fast-Planner yazılım deposu. Hakemli makale olarak değil, yazılım kaynağı olarak gösterilmelidir. |
-| Türkiye'deki İHA literatürünün genel görünümü | [11], [12], [13], [14], [15], [16] | Türkiye'deki tez, dergi ve uygulama çalışmalarına ilişkin literatür bağlamı. |
+| Optimizasyon matematiği ve kısıtlar | [1], [2], [5] | Amaç fonksiyonu ve kısıtlı optimizasyon |
+| L-BFGS / sınır kısıtlı yöntem | [1], [6], [31] | L-BFGS ailesi ve L-BFGS-B |
+| Armijo ve Nesterov | [32], [33] | Karşılaştırma çözücülerinde adım arama ve hızlandırılmış gradyan |
+| İHA modeli ve rota planlama | [3], [4], [15], [26] | Küçük İHA sistemleri ve planlama temelleri |
+| PSO ve değişkenleri | [12], [13], [16], [21], [34], [38] | Özgün/değiştirilmiş PSO ve güvenlik odaklı UAV-PSO |
+| Genetik algoritma | [14], [36] | GA uygulaması ve algoritma temeli |
+| Gradyan tabanlı hareket planlama / CHOMP | [7], [23], [24] | CHOMP ve sürekli-zamanlı yörünge optimizasyonu |
+| Quadrotor yörünge üretimi ve B-spline | [8], [9], [10], [18], [22], [30] | Hızlı yörünge üretimi, B-spline planlama ve yazılım örneği |
+| Çok amaçlı kentsel 3B planlama | [19], [29] | Karmaşık/kentsel 3B rota planlama |
+| Türkiye İHA literatürü | [11], [12], [13], [14], [15], [16], [27] | Yerel araştırma bağlamı; [27] için teyit notu korunmalı |
+| İHA haberleşmesi ve kaynak çizelgeleme | [28] | UNSW'de indekslenen 2026 Master tezi; kapak kontrolü açık |
+| Yazılım ve bilimsel hesaplama | [30], [37] | Fast-Planner ve SciPy altyapısı |
+| Enerji modeli | [3], [39] | Rotary-wing enerji literatürü; projenin çıktısı yine model tahminidir |
+| Adam karşılaştırması | [35] | Adam optimize edicisinin özgün çalışması |
 
-## 3. BibTeX anahtarları ve kaynak numaraları
-
-Aşağıdaki anahtarlar `references.bib` dosyasında tanımlıdır. LaTeX/BibTeX kullanıldığında `\\cite{...}` içinde bu anahtarlar kullanılabilir. Sayısal kaynak gösterimi kullanılan raporlarda ise ana kaynak dizinindeki [n] numaraları korunmalıdır.
+## 3. Kaynak numarası → BibTeX anahtarı
 
 | Kaynak | BibTeX anahtarı |
 |---:|---|
@@ -63,36 +61,46 @@ Aşağıdaki anahtarlar `references.bib` dosyasında tanımlıdır. LaTeX/BibTeX
 | [24] | `oleynikova2016continuous` |
 | [25] | `ergezer2014multiple` |
 | [26] | `koyuncu2006uav` |
+| [27] | `pullu2023uavrouting` |
+| [28] | `xu2026trajectory` |
 | [29] | `hohmann2022multiobjective` |
-| [31] | `zhou_fastplanner` |
-| [32] | `ergezer2013uav` |
-| [33] | `hohmann2023urban` |
+| [30] | `zhou_fastplanner` |
+| [31] | `byrd1995lbfgsb` |
+| [32] | `armijo1966` |
+| [33] | `nesterov1983` |
+| [34] | `shi1998modified` |
+| [35] | `kingma2015adam` |
+| [36] | `holland1992` |
+| [37] | `virtanen2020scipy` |
+| [38] | `phung2021spso` |
+| [39] | `zeng2019energy` |
 
-## 4. Nihai kaynakçaya alınmadan önce dikkat edilecekler
+## 4. Yöntem ve sonuçların doğru yorumlanması
 
-- **[27] Pullu tezi:** Balıkesir Üniversitesi akademik sistemindeki danışman profili, yazar/başlık/yıl/tez türünü destekliyor; tez kapağı/açık arşiv kaydı ayrıca görülmediği için kısmen doğrulanmıştır.
-- **[28] Xu tezi:** UNSW akademik profilinde Qianyu Xu'nun aynı başlıklı 2026 Master tezi listeleniyor. PDF dosya adındaki 2025 ibaresi kapak sayfasıyla eşleştirilmelidir.
-- **[30] LaValle:** [4] ile aynı kitaptır. Mükerrer kaynak olarak kaynakçaya ikinci kez yazılmamalıdır.
-- **[29] Hohmann ve arkadaşları:** IEEE DOI kaydı ve HRI Europe resmi preprint sayfası aynı 2022 IEEE CEC bildirisini doğruluyor; rapor atfı tam yazar ve konferans künyesine çevrildi.
-- Kaynak dizininde yer alması, bir yayının tam metninin depoda bulunduğu anlamına gelmez. PDF eklemeden önce telif/lisans koşulları kontrol edilmelidir.
+- **Ana araştırma uygulaması:** Python/Colab tarafında PSO taslağı kübik B-spline ile temsil edilir ve SciPy `L-BFGS-B` ile analitik gradyan kullanılarak iyileştirilir.
+- **Tarayıcı CBS demosu:** İkinci aşama Barzilai–Borwein (BB) adım boyu/momentum yaklaşımıdır; tam SciPy L-BFGS-B değildir. Web demo sonuçları Python/Colab sonuçlarıyla aynı çözücünün çıktısı gibi sunulmamalıdır.
+- **Güvenlik:** Optimizasyon sonrasında ayrı kabul kapısı minimum 3 m açıklığı yoğun/adaptif örneklemeyle kontrol eder. Bu, resmî havacılık emniyet sertifikasyonu veya gerçek uçuş onayı değildir.
+- **Enerji:** Basitleştirilmiş tahmin ana rota optimizasyonu içinde doğrudan minimize edilmez; rüzgâr, aerodinamik sürükleme ve gerçek batarya davranışı içermez. Gerçek enerji ölçümü veya garantili tasarruf gibi ifade edilmemelidir.
+- **PSO/GA:** Bu projede meta-sezgisel optimizasyon yöntemleridir. PSO global optimum garantisi vermez; L-BFGS-B ise başlangıç taslağından yerel iyileştirme yapar.
+- **Coğrafi deney:** Tennessee USGS DEM arazi verisi ve Türkiye koridorlarının sanal engel/tampon geometrileriyle yapılan çalışma bilgisayar simülasyonudur. Koridorlar güncel NOTAM veya resmî yasaklı hava sahası verisi olarak doğrulanmış değildir.
 
-## 5. Yöntem ve demo ayrımı
+## 5. 30 tohumlu eşleştirilmiş istatistik
 
-- **Ana araştırma uygulaması:** `Kod/iha_hibrit_rota_planlama.py` ve Colab defteri, PSO taslağını kübik B-spline ile temsil ettikten sonra SciPy `L-BFGS-B` ile iyileştirir.
-- **Tarayıcı CBS demosu:** `CBS/iha_turkiye_harita_rota_planlama.html`, etkileşimli görselleştirme için Barzilai–Borwein (BB) adım boyu ve momentum kullanan hafif bir yerel iyileştirme uygular. Bu, tam L-BFGS-B algoritması değildir. Web demosunun BB sonuçları, Python/Colab L-BFGS-B sonuçlarıyla aynı algoritmanın sonuçları gibi raporlanmamalıdır.
-- **Enerji karşılaştırması:** `Kod/enerji_modeli.py` ile ayrı olarak hesaplanan basitleştirilmiş tahmindir. Ana optimizasyon amaç fonksiyonuna doğrudan enerji terimi eklenmemiştir; sonuçlar gerçek uçuşta ölçülmüş tüketim veya garantili tasarruf değildir.
-- **Terminoloji:** PSO ve GA, bu çalışmada meta-sezgisel optimizasyon yöntemleri olarak adlandırılmalıdır. “Yapay zekâ” genel bir üst kavram olarak geçse bile yöntemlerin teknik sınıfını bununla ikame etmemek gerekir.
+`Kod/results/multi_seed_trials.csv` içinde aynı seed'ler için PSO + kurtarma ve Hibrit + kurtarma sonuçları eşleştirilmiştir. 30 çift üzerinde hibrit rota uzunluğu farkı −21,06 m'dir; %95 paired-t aralığı [−28,99; −13,13] m ve 30.000 tekrarlı bootstrap aralığı [−29,08; −14,30] m'dir. Toplam işlem süresi farkı +0,73 s; bootstrap aralığı [−0,61; +1,99] s olup sıfırı içerir. Minimum açıklık farkı −0,47 m; bootstrap aralığı [−0,62; −0,33] m'dir. İki yöntem de 30/30 simülasyonda güvenlik eşiğini sağlamış, ancak hibrit L-BFGS-B yakınsaması 28/30 olmuştur. Bu sonuçlar keşifsel ve yalnızca mevcut simülasyon seed'leri içindir.
 
-## 6. Belge güncellemesi için kapanış kontrol listesi
+## 6. Gelecek çalışma ve doğrulama
 
-Belge metinlerinin başlık ve kapsam düzeltmeleri tamamlandı. Aşağıdaki son kaynakça ve atıf kontrolleri ayrıca tamamlanmalıdır:
+1. Zaman parametreleştirme, hız/ivme/jerk ve minimum dönüş yarıçapı kısıtlarını içeren kinodinamik model.
+2. Rüzgâr, GPS/sensör belirsizliği ve dinamik engeller altında daha geniş Monte Carlo deneyleri.
+3. Güncel/resmî hava sahası ve NOTAM verilerini doğrulayarak geofence kısıtlarını ekleme.
+4. Software-in-the-loop / hardware-in-the-loop; ardından yalnızca gerekli izinlerle saha uçuşu.
+5. Daha fazla seed/harita ve eşleştirilmiş parametrik-parametrik olmayan istatistiksel testler.
 
-1. Rapor içindeki her kaynak atfının kaynak dizinindeki doğru kayıtla eşleştiğini kontrol et.
-2. Metin içinde atıf yapılan her kaynağın kaynakçada bulunduğunu, kaynakçada bulunan her kaynağın da metinde gerçekten kullanıldığını doğrula.
-3. [27] ve [28] için kalan kapak/arşiv kontrollerini tamamla; [30] numaralı mükerrer LaValle kaydını nihai rapor kaynakçasına taşıma.
-4. Sunumdaki teknik iddialar, yöntem tanımları ve literatür karşılaştırmalarına uygun atıfları ekle; slayt başına gereksiz kaynak yığılmasından kaçın.
-5. DOCX'ten yeniden PDF üret ve son PDF'nin sayfa taşması, tablo/şekil numarası, bağlantı ve kaynakça düzenini kontrol et.
-6. PPTX'i açarak slayt yerleşimini, kaynakça okunabilirliğini ve bağlantıları gözden geçir.
-7. Son düzenleme tarihini ve kullanılan kaynakça sürümünü rapor/sunumun sürüm notlarına kaydet.
+## 7. Son teslim kontrolü
 
-**Durum:** Kaynak temaları, BibTeX eşleştirmesi ve DOCX/PDF/PPTX temel yöntem/enerji açıklamaları güncellendi. Rapor kaynakçasındaki [29] Hohmann kaydı IEEE/DOI künyesiyle hizalandı; [30] mükerrer ve [31] raporda atıfsız kaynaklar çıkarıldı. Kalan [27]/[28] kapak/açık arşiv kontrolleri ve tüm atıfların son akademik incelemesi açık iş olarak duruyor.
+- [ ] [27] ve [28] tez kapakları/katalog bilgileri doğrulandı.
+- [ ] Tüm metin içi atıflar kaynakça maddeleriyle satır satır eşleştirildi.
+- [ ] DOCX/PDF sayfa taşması, tablo/şekil numaraları ve kaynakça kontrol edildi.
+- [ ] PPTX 16 slaydın tamamı render edilerek görsel kontrol edildi.
+- [ ] CBS arazi/koridor sonuçlarının simülasyon olduğu görünür biçimde yazıldı.
+- [ ] GitHub About açıklaması depoda güncellendi.
