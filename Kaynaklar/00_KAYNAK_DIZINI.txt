@@ -180,9 +180,12 @@ KAYNAKCA
      [Yuksek lisans tezi olarak listelenmistir].
      Onceki dizindeki kurumsal baglanti:
      https://acikerisim.balikesir.edu.tr/items/a42b907b-bf3d-4a78-addd-d32446a1ae79/full
-     DURUM: 17.12.2026 tarihinde resmi kayit bagimsiz olarak acilamadi;
-     baslik, yazar, yil ve tez turu tam metnin kapak sayfasiyla teyit
-     edilmeden nihai akademik kaynakcada kullanilmamalidir.
+     KISMEN DOGRULANDI: Balikesir Universitesi akademik sisteminde
+     Prof. Dr. Ibrahim Kucukkoc'un yonettigi tezler arasinda Melike Pullu
+     adiyla, 2023 yilinda tamamlanmis yuksek lisans tezi olarak listelenir.
+     Profil: https://akbis.balikesir.edu.tr/profil.php?id=kucukkoc-ibrahim
+     Kurumsal acik arsiv kaydi/tez kapak sayfasi bu kontrolde bagimsiz
+     acilamadigindan tam metin bibliyografik teyidi henuz tamamlanmamistir.
 
 [28] Xu, Q. (2026). Trajectory and Resource Scheduling Optimization for
      UAV-Enabled Communication Systems [Master's thesis kaydi].
@@ -201,10 +204,10 @@ KAYNAKCA
      Scenarios. 2022 IEEE Congress on Evolutionary Computation (CEC),
      1-8.
      https://doi.org/10.1109/CEC55065.2022.9870265
-     Not: Depodaki PDF, HRI teknik rapor/preprint adiyla bulunuyor; bu
-     künye 2022 IEEE CEC yayiniyla eslestirilmistir. Yerel PDF dosyasi
-     eski yaniltici adindan 2022 IEEE CEC kaydiyla uyumlu yeni adina
-     tasinmistir.
+     Not: HRI Europe'un resmi PDF kaydi bu belgeyi 2022 IEEE CEC'de
+     kabul edilmis bildirinin preprint'i olarak tanimlar. Nihai atifta
+     IEEE bildiri künyesi ve DOI kullanilmalidir:
+     https://www.honda-ri.de/pubs/pdf/5130.pdf
 
 [30] LaValle, S. M. Planning Algorithms (2006).
      DURUM: [4] numarali eserle ayni kitaptir; ikinci bagimsiz kaynak
