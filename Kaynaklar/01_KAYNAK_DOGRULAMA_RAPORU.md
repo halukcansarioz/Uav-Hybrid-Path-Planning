@@ -58,7 +58,7 @@ Başlıca sonuçlar:
 | 26 | Doğrulandı | İTÜ tez kaydı bağlantısı korundu. |
 | 27 | Doğrulanamadı | Balıkesir Üniversitesi kaydı bu denetimde açılamadı. Tez kapağı veya çalışan kurumsal katalog kaydı olmadan kesin kabul edilmemeli. |
 | 28 | Kısmen doğrulandı | UNSW akademik profilinde 2026 Master tezi olarak listeleniyor; depodaki PDF'nin kapak sayfasıyla uyuşmazlık çözülmeli. |
-| 29 | Düzeltildi | 2022 IEEE CEC bildirisi, yazarları ve DOI'siyle eşleştirildi. Yerel PDF adı yanıltıcı. |
+| 29 | Düzeltildi | 2022 IEEE CEC bildirisi, yazarları ve DOI'siyle eşleştirildi. Yerel PDF dosyası 2022 IEEE CEC künyesine göre yeniden adlandırıldı. |
 | 30 | Mükerrer | [4] ile aynı LaValle kitabı; yeni yayın sayılmamalı ve nihai kaynakçadan çıkarılmalı. |
 | 31 | Doğrulandı | Fast-Planner resmi yazılım deposu olarak gösterildi; hakemli yayın gibi sınıflandırılmadı. |
 
@@ -91,7 +91,7 @@ GitHub ana dalındaki ağaçta aşağıdaki **10 PDF dosyası** mevcut:
 | `15_Ercan_Gencer_2013_IHS_Dinamik_Rota.pdf` | 15 | Dosya mevcut; içerik/kapak sayfası ayrıca denetlenmeli. |
 | `23_Ratliff_2009_CHOMP_ICRA.pdf` | 23 | Dosya mevcut; içerik/kapak sayfası ayrıca denetlenmeli. |
 | `28_Xu_2025_UAV_Trajectory_Thesis.pdf` | 28 | Dosya mevcut; yıl/tez türü uyumsuzluğu nedeniyle başlık sayfası kontrolü gerekli. |
-| `29_HRI_2020_MultiObjective_3D_UAV_Path.pdf` | 29 | Dosya mevcut; adındaki 2020/HRI bilgisi 2022 IEEE CEC künyesiyle uyuşmuyor. |
+| `29_Hohmann_2022_MultiObjective_3D_UAV_Path.pdf` | 29 | Dosya mevcut; adındaki 2020/HRI bilgisi 2022 IEEE CEC künyesiyle uyuşmuyor. |
 
 Diğer kaynakların PDF'lerinin depoda bulunmaması otomatik olarak eksik veya hatalı kaynak anlamına gelmez. Kitapların ve makalelerin bir kısmı yayınevi erişiminde veya lisans kısıtlı olabilir. Bu nedenle denetim sırasında telif durumu belirsiz tam metinler depoya kopyalanmadı; DOI ve resmi kayıt bağlantıları eklendi.
 
