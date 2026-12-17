@@ -1,4 +1,4 @@
-# İnsansız Hava Araçlarında (İHA) Meta-Sezgisel (PSO / GA) ve Analitik Gradyan (L-BFGS-B) Tabanlı Hibrit 3B Rota Planlama
+# İnsansız Hava Araçları için Meta-Sezgisel ve Gradyan Tabanlı Hibrit Optimizasyon ile 3 Boyutlu Rota Planlama
 
 [![Python CI](https://github.com/halukcansarioz/Uav-Hybrid-Path-Planning/actions/workflows/python-ci.yml/badge.svg?branch=main)](https://github.com/halukcansarioz/Uav-Hybrid-Path-Planning/actions/workflows/python-ci.yml)
 
@@ -6,6 +6,16 @@
 Kocaeli Üniversitesi, Fen Bilimleri Enstitüsü, Bilgisayar Mühendisliği — **BLM 599 Optimizasyon Teorisi** Dönem Projesi
 
 **Hazırlayan:** Haluk Can Sarıöz (`255112046`) · **Sürüm / Tarih:** 15 Aralık 2026
+
+## Proje Konusu ve Özeti
+
+Bu çalışmada, insansız hava araçlarının (İHA) engellerle dolu üç boyutlu ortamlarda güvenli ve geometrik açıdan düzgün rotalar oluşturabilmesi için meta-sezgisel ve gradyan tabanlı optimizasyon yöntemleri birleştirilmektedir. İlk aşamada PSO ile engelleri dikkate alan bir taslak rota oluşturulur; ikinci aşamada bu taslak kübik B-spline ile temsil edilir ve analitik gradyan hesabına dayalı L-BFGS-B ile iyileştirilir. GA, alternatif bir meta-sezgisel yöntem olarak karşılaştırmalara dâhildir.
+
+Amaç fonksiyonunda rota uzunluğu, ivme/jerk kaynaklı pürüzsüzlük, engel cezası ve eğrilik birlikte değerlendirilir. Elde edilen rota ayrıca yoğun ve adaptif örnekleme ile en az 3 m engel açıklığı şartına göre denetlenir. Performans, geometrik ölçütler, işlem süresi ve ayrı bir basitleştirilmiş enerji tüketimi tahmini üzerinden karşılaştırılır.
+
+**Kapsam notu:** PSO global optimum garantisi vermez; L-BFGS-B yerel iyileştirme yapar. Enerji modeli ana optimizasyon amaç fonksiyonunun parçası değildir ve aerodinamik sürükleme, rüzgâr veya gerçek batarya davranışını içermez. Bu nedenle çalışma aerodinamik optimum veya gerçek uçuşta doğrulanmış enerji tasarrufu iddiasında bulunmaz.
+
+[Proje konusu ve kapsamının ayrıntılı metni](Rapor/PROJE_KONUSU_VE_OZET.md).
 
 > **Terminoloji Notu:** Bu çalışmada küresel arama aşamasında kullanılan PSO (Parçacık Sürüsü Optimizasyonu) ve GA (Genetik Algoritma), makine öğrenmesiyle eğitilen modeller değil **meta-sezgisel optimizasyon yöntemleridir**; ikinci aşamadaki L-BFGS-B ise analitik gradyan tabanlı yerel yörünge iyileştirmesidir.
 
