@@ -18,9 +18,9 @@ Başlıca sonuçlar:
 - **[20] CJA makalesi:** Yayın yılı 2026; eski dizindeki eksik/yanlış yayın yılı bilgisi düzeltilmeli.
 - **[21] PSO:** ResearchGate yerine IEEE DOI kaydı kullanılmalı.
 - **[25] Ergezer ve Leblebicioğlu:** 2014 dergi makalesi ile 2013 ICUAS bildirisi birbirinden ayrılmalı.
-- **[27] Pullu tezi:** Resmi kayıt bu denetimde bağımsız olarak doğrulanamadı; nihai raporda kullanılmadan önce tez kapağı/katalog kaydı kontrol edilmeli.
-- **[28] Xu tezi:** Üniversite akademik profilindeki 2026 Master tezi bilgisi, depodaki PDF dosya adındaki 2025 bilgisiyle uyuşmuyor. PDF başlık sayfası kontrol edilmeli.
-- **[29] Hohmann ve çalışma arkadaşları:** Kayıt 2022 IEEE CEC yayınıyla eşleştirilmeli; PDF'nin eski adı “HRI_2020” yanıltıcıydı; dosya adı 2022 IEEE CEC kaydıyla uyumlu olacak şekilde düzeltildi.
+- **[27] Pullu tezi:** Balıkesir Üniversitesi akademik sistemindeki danışman profilinde Melike Pullu'nun bu başlıklı, 2023'te tamamlanmış yüksek lisans tezi doğrulandı. Ancak açık arşiv kaydı/tez kapağı doğrudan incelenmediği için tam metin metadata kontrolü açık kalıyor.
+- **[28] Xu tezi:** UNSW akademik profilinde Qianyu Xu'nun aynı başlıklı Master tezi 2026 olarak listeleniyor. Depodaki PDF adı 2025 içerdiği için başlık sayfası görülmeden PDF adı değiştirilmedi; tez kaydının yılı profil üzerinden doğrulandı.
+- **[29] Hohmann ve çalışma arkadaşları:** IEEE DOI kaydı ile HRI Europe'un resmi PDF sayfası eşleştirildi. HRI PDF'si 2022 IEEE CEC bildirisi olarak kabul edilmiş çalışmanın preprint'i olduğunu belirtiyor; nihai bibliyografik atıfta Hohmann ve arkadaşları, 2022 IEEE CEC ve DOI kullanılmalı.
 - **[30] LaValle:** [4] ile aynı kitap; mükerrer kayıt.
 - **[32] ve [33]:** İki ek, konuyla ilişkili yayın kaynakçaya eklendi.
 
@@ -56,9 +56,9 @@ Başlıca sonuçlar:
 | 24 | Doğrulandı | IROS bildirisi, sayfalar ve DOI korundu; ETH kurumsal arşiv notu eklendi. |
 | 25 | Düzeltildi | 2014 Journal of Intelligent & Robotic Systems makalesi olarak düzeltildi. |
 | 26 | Doğrulandı | İTÜ tez kaydı bağlantısı korundu. |
-| 27 | Doğrulanamadı | Balıkesir Üniversitesi kaydı bu denetimde açılamadı. Tez kapağı veya çalışan kurumsal katalog kaydı olmadan kesin kabul edilmemeli. |
-| 28 | Kısmen doğrulandı | UNSW akademik profilinde 2026 Master tezi olarak listeleniyor; depodaki PDF'nin kapak sayfasıyla uyuşmazlık çözülmeli. |
-| 29 | Düzeltildi | 2022 IEEE CEC bildirisi, yazarları ve DOI'siyle eşleştirildi. Yerel PDF dosyası 2022 IEEE CEC künyesine göre yeniden adlandırıldı. |
+| 27 | Kısmen doğrulandı | Balıkesir Üniversitesi akademik sisteminde danışman profilinde Melike Pullu'nun 2023'te tamamlanmış yüksek lisans tezi olarak listeleniyor. Tez kapağı/açık arşiv kaydı ayrıca görülmeli. |
+| 28 | Kısmen doğrulandı | UNSW akademik profilinde Qianyu Xu'nun aynı başlıklı 2026 Master tezi listeleniyor; PDF dosya adındaki 2025 ibaresi kapakla karşılaştırılmalı. |
+| 29 | Doğrulandı | IEEE DOI kaydı ile HRI Europe'un resmi preprint sayfası aynı 2022 IEEE CEC bildirisini gösteriyor; rapor atfı tam yazar ve konferans künyesine çevrildi. |
 | 30 | Mükerrer | [4] ile aynı LaValle kitabı; yeni yayın sayılmamalı ve nihai kaynakçadan çıkarılmalı. |
 | 31 | Doğrulandı | Fast-Planner resmi yazılım deposu olarak gösterildi; hakemli yayın gibi sınıflandırılmadı. |
 
@@ -135,7 +135,7 @@ Proje başlığı ve kısa açıklaması, yöntemin gerçek kapsamını yansıta
 
 **Belge durumu:** `Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx`, iki PDF rapor kopyası ve `Sunum/Sunum_Haluk_Can_Sarioz.pptx` güncellendi. DOCX/PDF için 28 sayfa, PPTX için 15 slayt render edilerek görsel kontrol yapıldı. Başlık, özet, yöntem terminolojisi, enerji modeli kapsamı ve sonuç ifadeleri hizalandı. Kalan iş, belgedeki tüm kaynak atıflarının doğrulanmış kaynak diziniyle son akademik eşleştirmesidir.
 
-**Bibliyografik açık maddeler:** [27] ve [28] kayıtları için tez kapak sayfası/kurumsal metadata doğrulaması, [29] PDF dosyasının kapak ve lisans kontrolü gereklidir. [29] dosya adı bibliyografik kayıtla uyumlu olacak şekilde zaten düzeltilmiştir; yeniden adlandırma değil, içerik doğrulaması beklenmektedir.
+**Bibliyografik açık maddeler:** [27] Pullu tezinin kurumsal açık arşiv kaydı/kapak sayfası doğrudan incelenemedi; danışman akademik profili başlık, yazar, yıl ve tez türünü kısmen doğruluyor. [28] Xu tezinde UNSW akademik profilindeki 2026 bilgisi ile yerel PDF dosya adındaki 2025 ibaresi kapak sayfası üzerinden eşleştirilmelidir. [29] Hohmann kaydı IEEE DOI ve HRI Europe resmi preprint sayfasıyla eşleştirilmiştir.
 
 ## 9. GitHub About açıklaması için önerilen kısa metin
 
