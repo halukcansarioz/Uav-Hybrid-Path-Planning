@@ -69,6 +69,57 @@ def inspect_pptx(path: Path) -> None:
     print("===== PPTX PRESENTATION: END =====", flush=True)
 
 
+
+def validate_fair_30_seed_metrics(report, presentation) -> None:
+    """Fail if editable deliverables still contain the superseded paired results."""
+    doc = Document(report)
+    docx_parts = [p.text for p in doc.paragraphs]
+    for table in doc.tables:
+        for row in table.rows:
+            docx_parts.extend(cell.text for cell in row.cells)
+    for section in doc.sections:
+        docx_parts.extend(p.text for p in section.header.paragraphs)
+        docx_parts.extend(p.text for p in section.footer.paragraphs)
+    docx_text = "\\n".join(docx_parts)
+
+    prs = Presentation(presentation)
+    pptx_parts = []
+    for slide in prs.slides:
+        for shape in slide.shapes:
+            if getattr(shape, "has_text_frame", False):
+                pptx_parts.extend(p.text for p in shape.text_frame.paragraphs)
+            if getattr(shape, "has_table", False):
+                for row in shape.table.rows:
+                    pptx_parts.extend(cell.text for cell in row.cells)
+            if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
+                # Group members are already inspected by walk_shape; collect them recursively below.
+                def collect_group(group):
+                    pieces = []
+                    for child in group.shapes:
+                        if getattr(child, "has_text_frame", False):
+                            pieces.extend(p.text for p in child.text_frame.paragraphs)
+                        if getattr(child, "has_table", False):
+                            for row in child.table.rows:
+                                pieces.extend(cell.text for cell in row.cells)
+                        if child.shape_type == MSO_SHAPE_TYPE.GROUP:
+                            pieces.extend(collect_group(child))
+                    return pieces
+                pptx_parts.extend(collect_group(shape))
+        if slide.has_notes_slide:
+            pptx_parts.append(slide.notes_slide.notes_text_frame.text)
+    pptx_text = "\\n".join(pptx_parts)
+
+    obsolete = ("21,06", "152,60", "5,6 kat", "31/31 birim testi", "27/27 birim testi")
+    for label, text in (("DOCX", docx_text), ("PPTX", pptx_text)):
+        found = [marker for marker in obsolete if marker in text]
+        if found:
+            raise RuntimeError(f"{label} still contains obsolete paired-result/test-count markers: {found}")
+        required = ("20,11 m", "153,55", "33/33")
+        missing = [marker for marker in required if marker not in text]
+        if missing:
+            raise RuntimeError(f"{label} is missing current fair 30-seed markers: {missing}")
+    print("DOCX/PPTX paired 30-seed check: current results present; obsolete metrics absent.", flush=True)
+
 def main() -> None:
     report = ROOT / "Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx"
     presentation = ROOT / "Sunum/Sunum_Haluk_Can_Sarioz.pptx"
@@ -76,6 +127,7 @@ def main() -> None:
         raise FileNotFoundError("The expected DOCX report or PPTX presentation is missing.")
     inspect_docx(report)
     inspect_pptx(presentation)
+    validate_fair_30_seed_metrics(report, presentation)
 
 
 if __name__ == "__main__":
