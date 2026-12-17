@@ -1,0 +1,122 @@
+name: Finalize report, slides and visual QA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/finalize_project_docs.py"
+      - ".github/workflows/finalize-project-docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: finalize-project-docs-main
+  cancel-in-progress: false
+
+jobs:
+  finalize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install document tooling
+        run: |
+          python -m pip install --disable-pip-version-check python-docx python-pptx pillow
+          sudo apt-get update
+          sudo apt-get install -y libreoffice poppler-utils
+
+      - name: Recompute paired 30-seed statistics
+        run: python scripts/analyze_multiseed_stats.py --write
+
+      - name: Verify bibliography mapping
+        run: python Kaynaklar/check_bibliography_mapping.py
+
+      - name: Apply targeted DOCX and PPTX corrections
+        run: python scripts/finalize_project_docs.py
+
+      - name: Export the corrected report PDFs
+        run: |
+          mkdir -p /tmp/report-export
+          libreoffice --headless --convert-to pdf --outdir /tmp/report-export Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx
+          test -s /tmp/report-export/IHA_Hibrit_Rota_Planlama_Raporu.pdf
+          cp /tmp/report-export/IHA_Hibrit_Rota_Planlama_Raporu.pdf Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf
+          cp /tmp/report-export/IHA_Hibrit_Rota_Planlama_Raporu.pdf Rapor/IHAHibritRotaPlanlamaRaporu.pdf
+
+      - name: Render report pages and slide deck for visual QA
+        run: |
+          mkdir -p /tmp/qa/report /tmp/qa/slides /tmp/qa/slide-export
+          pdfinfo Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf | tee /tmp/qa/report-pdfinfo.txt
+          pdftoppm -png -r 130 Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf /tmp/qa/report/page
+          libreoffice --headless --convert-to pdf --outdir /tmp/qa/slide-export Sunum/Sunum_Haluk_Can_Sarioz.pptx
+          test -s /tmp/qa/slide-export/Sunum_Haluk_Can_Sarioz.pdf
+          pdfinfo /tmp/qa/slide-export/Sunum_Haluk_Can_Sarioz.pdf | tee /tmp/qa/slides-pdfinfo.txt
+          pdftoppm -png -r 140 /tmp/qa/slide-export/Sunum_Haluk_Can_Sarioz.pdf /tmp/qa/slides/slide
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw
+          import math
+
+          root = Path("/tmp/qa")
+          expected = {"report": ("page-*.png", 1), "slides": ("slide-*.png", 16)}
+          for label, (pattern, minimum) in expected.items():
+              folder = root / label
+              paths = sorted(folder.glob(pattern))
+              if len(paths) < minimum:
+                  raise SystemExit(f"{label}: expected at least {minimum} rendered pages, got {len(paths)}")
+              thumbs = []
+              for path in paths:
+                  image = Image.open(path).convert("RGB")
+                  image.thumbnail((320, 430) if label == "report" else (440, 270))
+                  size = (340, 460) if label == "report" else (460, 310)
+                  canvas = Image.new("RGB", size, "white")
+                  canvas.paste(image, ((size[0]-image.width)//2, 10))
+                  ImageDraw.Draw(canvas).text((10, size[1]-22), path.stem, fill="black")
+                  thumbs.append(canvas)
+              cols = 4 if label == "report" else 3
+              rows = math.ceil(len(thumbs)/cols)
+              sheet = Image.new("RGB", (cols*thumbs[0].width, rows*thumbs[0].height), "#dddddd")
+              for i, thumb in enumerate(thumbs):
+                  sheet.paste(thumb, ((i%cols)*thumb.width, (i//cols)*thumb.height))
+              sheet.save(root / f"{label}-contact-sheet.png")
+              print(f"{label}: rendered {len(paths)} pages/slides")
+          PY
+
+      - name: Upload full-resolution visual QA and contact sheets
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-report-slides-visual-qa
+          path: |
+            /tmp/qa/report/*.png
+            /tmp/qa/slides/*.png
+            /tmp/qa/report-contact-sheet.png
+            /tmp/qa/slides-contact-sheet.png
+            /tmp/qa/slide-export/Sunum_Haluk_Can_Sarioz.pdf
+            /tmp/qa/report-pdfinfo.txt
+            /tmp/qa/slides-pdfinfo.txt
+          retention-days: 14
+
+      - name: Commit finalized report, PDFs, slides and statistics
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf Rapor/IHAHibritRotaPlanlamaRaporu.pdf Sunum/Sunum_Haluk_Can_Sarioz.pptx Kod/results/paired_stats_summary.json
+          if git diff --cached --quiet; then
+            echo "No document changes produced."
+            exit 1
+          fi
+          git commit -m "Align report and slides with current tests and simulation scope"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
