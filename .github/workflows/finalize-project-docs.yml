@@ -1,11 +1,6 @@
 name: Finalize report, slides and visual QA
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "scripts/finalize_project_docs.py"
-      - ".github/workflows/finalize-project-docs.yml"
   workflow_dispatch:
 
 permissions:
@@ -42,12 +37,6 @@ jobs:
 
       - name: Verify bibliography mapping
         run: python Kaynaklar/check_bibliography_mapping.py
-
-      - name: Restore original slide deck before style-preserving edit
-        run: |
-          curl -fL --retry 3 "https://raw.githubusercontent.com/halukcansarioz/Uav-Hybrid-Path-Planning/10cf51b3de3a2e278a69014a272f55f419851340/Sunum/Sunum_Haluk_Can_Sarioz.pptx" -o /tmp/original-presentation.pptx
-          test -s /tmp/original-presentation.pptx
-          cp /tmp/original-presentation.pptx Sunum/Sunum_Haluk_Can_Sarioz.pptx
 
       - name: Apply targeted DOCX and PPTX corrections
         run: python scripts/finalize_project_docs.py
