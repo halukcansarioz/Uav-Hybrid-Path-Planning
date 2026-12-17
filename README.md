@@ -151,6 +151,7 @@ CBS demosundaki Kocaeli–Ankara, İstanbul–Bursa, Ankara–Konya, İzmir–An
 ## Proje Dosyaları ve Bağlantılar
 
 - **Rapor:** [`Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf`](Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf) · [`DOCX`](Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx)
+- **Açıklama rehberi (problem, formüllerdeki değişkenler, bütün grafikler):** [`Rapor/GRAFIKLER_VE_FORMULLER.md`](Rapor/GRAFIKLER_VE_FORMULLER.md)
 - **Proje konusu ve özeti:** [`Rapor/PROJE_KONUSU_VE_OZET.md`](Rapor/PROJE_KONUSU_VE_OZET.md)
 - **Sınırlılıklar ve gelecek çalışmalar:** [`Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md`](Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md)
 - **Eşleştirilmiş istatistikler:** [`Kod/results/paired_stats_summary.json`](Kod/results/paired_stats_summary.json)
