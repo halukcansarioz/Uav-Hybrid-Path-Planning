@@ -5,6 +5,8 @@ Hem tek-deneme (n_parcacik=60) hem de aynı yeniden deneme ve parçacık ayarıy
 sonuçlarını ayrı ayrı raporlar.
 """
 
+# GÖREV: Sonuçlar tek bir şanslı seed'e bağlı olmasın diye deneyi 30 farklı seed ile tekrarlar
+# ve başarı oranı, ortalama, standart sapma hesaplar.
 import csv
 import json
 import os
@@ -12,6 +14,7 @@ import sys
 import time
 import numpy as np
 
+# Ana modülü içe aktarabilmek için Kod/ klasörünü yola ekle
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
@@ -19,11 +22,13 @@ if ROOT not in sys.path:
 import iha_hibrit_rota_planlama as sim
 
 
+# GÖREV: Yalnızca PSO ile, hibritle aynı kurtarma kuralını uygular (adil kıyas için).
 def _pso_guvenli_rota_uret(tohum: int, baslangic_parcacik: int = 60, n_iter_pso: int = 120, max_deneme: int = 4):
     """Sadece PSO için aynı yeniden deneme ve parçacık ayarı (60, 80, 100, 120; L-BFGS-B adımı olmadan)."""
     en_iyi = None
     toplam_opt_sure = 0.0
     toplam_guv_sure = 0.0
+    # Her denemede seed değişir ve parçacık sayısı 20 artar
     for deneme in range(max_deneme):
         aktif_tohum = int(tohum) + deneme * 17
         aktif_parcacik = int(baslangic_parcacik) + deneme * 20
@@ -44,6 +49,7 @@ def _pso_guvenli_rota_uret(tohum: int, baslangic_parcacik: int = 60, n_iter_pso:
             "safety_time_s": toplam_guv_sure,
             "total_time_s": toplam_opt_sure + toplam_guv_sure,
         }
+        # Hiçbiri güvenli çıkmazsa diye açıklığı en büyük denemeyi sakla
         if en_iyi is None or kabul_pso["min_aciklik_m"] > en_iyi["kabul"]["min_aciklik_m"]:
             en_iyi = aday
         if kabul_pso["kabul_edildi"]:
@@ -56,12 +62,14 @@ def _pso_guvenli_rota_uret(tohum: int, baslangic_parcacik: int = 60, n_iter_pso:
     return en_iyi
 
 
+# GÖREV: Her seed için PSO ve hibriti çalıştırır, sonuçları CSV ve JSON olarak kaydeder.
 def run_multi_seed(n_seeds: int = 30, results_dir: str = None):
     if results_dir is None:
         results_dir = os.path.join(ROOT, "results")
     os.makedirs(results_dir, exist_ok=True)
 
     rows = []
+    # --- SEED DÖNGÜSÜ ---
     for seed in range(n_seeds):
         np.random.seed(seed)
         wps_pso, _, t_pso = sim.pso_calistir(n_wp=6, n_parcacik=60, n_iter=120, guvenlik_hedefi=sim.GUVENLIK_PAYI + 0.72)
@@ -69,6 +77,7 @@ def run_multi_seed(n_seeds: int = 30, results_dir: str = None):
         m_pso = sim.metrik_hesapla(P_pso, ham_waypointler=wps_pso)
         kabul_pso = sim.guvenlik_kabul_kontrolu(wps_pso, bspline=False)
 
+        # Aynı seed ile: kurtarmalı PSO ve kurtarmalı hibrit
         res_pso_fb = _pso_guvenli_rota_uret(tohum=seed, max_deneme=4)
         res_hyb = sim.hibrit_guvenli_rota_uret(tohum=seed, max_deneme=4, zorunlu_kabul=False)
         m_hyb = sim.metrik_hesapla(res_hyb["P"], res_hyb["V"], res_hyb["A"], res_hyb["J"])
@@ -76,6 +85,7 @@ def run_multi_seed(n_seeds: int = 30, results_dir: str = None):
         if not kabul_hyb["kabul_edildi"]:
             print(f"[REDDEDİLDİ] seed={seed}: tüm kurtarma denemelerine rağmen min_aciklik={kabul_hyb['min_aciklik_m']:.4f} m < 3.0 m")
 
+        # Bu seed'in tüm sonuçları CSV'de bir satır olur
         rows.append({
             "seed": seed,
             "pso_length_m": round(float(m_pso["uzunluk_m"]), 3),
@@ -101,6 +111,7 @@ def run_multi_seed(n_seeds: int = 30, results_dir: str = None):
             "hybrid_time_s": round(float(res_hyb["sure_s"]), 4),
         })
 
+    # GÖREV: Bir sayı listesinin ortalama, standart sapma, min ve max değerlerini döndürür.
     def _stats(vals):
         arr = np.asarray(vals, dtype=float)
         return {
@@ -110,6 +121,7 @@ def run_multi_seed(n_seeds: int = 30, results_dir: str = None):
             "max": round(float(np.max(arr)), 4),
         }
 
+    # 30 satırı yöntem bazında özetle
     summary = {
         "n_seeds": n_seeds,
         "pso": {
@@ -141,12 +153,14 @@ def run_multi_seed(n_seeds: int = 30, results_dir: str = None):
         },
     }
 
+    # Ham sonuçlar -> CSV
     csv_path = os.path.join(results_dir, "multi_seed_trials.csv")
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         writer.writeheader()
         writer.writerows(rows)
 
+    # Özet istatistikler -> JSON
     json_path = os.path.join(results_dir, "multi_seed_summary.json")
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)

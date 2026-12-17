@@ -10,6 +10,13 @@ Gereksinimler: numpy, scipy (B-spline ve standart L-BFGS-B çözücüsü için),
 Çalıştırma: python3 iha_hibrit_rota_planlama.py
 """
 
+# GÖREV: Bu dosya projenin ana kodudur. Akış sırası:
+#   1) Uçuş sahası ve engeller tanımlanır
+#   2) Aşama 1: PSO (veya GA) kaba bir rota bulur
+#   3) Aşama 2: L-BFGS-B bu rotayı B-spline eğrisi olarak yumuşatır
+#   4) Güvenlik kapısı rotanın engellere en az 3 m uzak olduğunu denetler
+#   5) Metrikler hesaplanır, tablolar ve grafikler üretilir
+# --- Kütüphaneler ---
 from functools import lru_cache
 import json
 import os
@@ -26,10 +33,13 @@ from mpl_toolkits.mplot3d import Axes3D  # noqa: F401
 _DEFAULT_SEED = 42  # Tekrarlanabilirlik için varsayılan tohum
 
 # 1. UÇUŞ SAHASI VE ENGEL TANIMLARI (100m x 100m x 50m)
+# İHA'nın kalktığı nokta (x, y, z) metre
 BASLANGIC = np.array([5.0, 5.0, 8.0])
+# İHA'nın varacağı nokta (x, y, z) metre
 HEDEF = np.array([95.0, 95.0, 32.0])
 
 # 3B Silindirik Engeller: (merkez_x, merkez_y, yarıçap, yükseklik)
+# Sahadaki 8 engel. Her biri yerden yükselen dik bir silindirdir.
 ENGELLER = [
     (25.0, 25.0, 10.0, 42.0),
     (45.0, 20.0, 8.5, 38.0),
@@ -45,12 +55,15 @@ GUVENLIK_PAYI = 3.0  # Engellere minimum güvenli yaklaşma mesafesi (m)
 Z_MIN, Z_MAX = 3.0, 48.0  # İrtifa sınırları (m)
 
 
+# GÖREV: "Bu noktalar en yakın engele kaç metre uzakta?" sorusunu cevaplar (gradyan istemeyenler için).
 def engel_mesafesi_3b(noktalar: np.ndarray) -> np.ndarray:
     """Her bir 3B noktanın en yakın engele olan işaretli mesafesini hesaplar."""
     d_min, _ = engel_mesafesi_ve_gradyani_3b(noktalar)
     return d_min
 
 
+# GÖREV: Her nokta için (1) en yakın engele uzaklığı, (2) bu uzaklığın hangi yönde en hızlı arttığını
+# (gradyan) hesaplar. Uzaklık negatifse nokta engelin içindedir.
 def engel_mesafesi_ve_gradyani_3b(noktalar: np.ndarray):
     """Her 3B nokta için en yakın engele olan işaretli mesafe d(p) ve gradyanı ∇_p d(p)."""
     n_nokta = len(noktalar)
@@ -59,31 +72,38 @@ def engel_mesafesi_ve_gradyani_3b(noktalar: np.ndarray):
     min_aciklik = np.full(n_nokta, np.inf)
     grad_d = np.zeros((n_nokta, 3))
 
+    # Her engeli sırayla dene, en yakın olanı sakla
     for cx, cy, r, h in ENGELLER:
         dx = noktalar[:, 0] - cx
         dy = noktalar[:, 1] - cy
         r_xy = np.sqrt(dx ** 2 + dy ** 2 + 1e-12)
+        # Yatayda silindir duvarına uzaklık: merkeze uzaklık eksi yarıçap
         d_xy = r_xy - r
+        # Nokta silindirin tepesinden yüksekte mi?
         ustunde = noktalar[:, 2] > h
         d_z = noktalar[:, 2] - h
 
         d_xy_pos = np.maximum(d_xy, 0.0)
         d_top = np.sqrt(d_xy_pos ** 2 + d_z ** 2 + 1e-12)
+        # Tepeden yüksekse üst kenara olan uzaklık, değilse duvara olan uzaklık kullanılır
         d_engel = np.where(ustunde, d_top, d_xy)
 
         g_k = np.zeros((n_nokta, 3))
         ux, uy = dx / r_xy, dy / r_xy
 
+        # Yandaki noktalar için gradyan: merkezden dışarı doğru
         mask_yan = ~ustunde
         g_k[mask_yan, 0] = ux[mask_yan]
         g_k[mask_yan, 1] = uy[mask_yan]
 
+        # Üstteki noktalar için gradyan: hem dışarı hem yukarı
         mask_ust = ustunde
         olcek_xy = np.where(d_xy > 0.0, d_xy_pos / d_top, 0.0)
         g_k[mask_ust, 0] = olcek_xy[mask_ust] * ux[mask_ust]
         g_k[mask_ust, 1] = olcek_xy[mask_ust] * uy[mask_ust]
         g_k[mask_ust, 2] = d_z[mask_ust] / d_top[mask_ust]
 
+        # Bu engel öncekilerden yakınsa sonucu güncelle
         daha_yakin = d_engel < min_aciklik
         min_aciklik = np.where(daha_yakin, d_engel, min_aciklik)
         grad_d[daha_yakin] = g_k[daha_yakin]
@@ -91,14 +111,18 @@ def engel_mesafesi_ve_gradyani_3b(noktalar: np.ndarray):
     return min_aciklik, grad_d
 
 
+# GÖREV: Köşeli rotanın üzerine eşit aralıklarla n_ornek adet nokta dizer.
 def cokgen_ornekle(yol_noktalari: np.ndarray, n_ornek: int = 150) -> np.ndarray:
     """Parçalı doğrusal rotayı yay uzunluğu boyunca eşit aralıklarla örnekler."""
+    # Ardışık köşeler arasındaki parçalar ve uzunlukları
     farklar = np.diff(yol_noktalari, axis=0)
     uzunluklar = np.linalg.norm(farklar, axis=1)
     kumulatif = np.concatenate([[0.0], np.cumsum(uzunluklar)])
     toplam = kumulatif[-1] if kumulatif[-1] > 1e-9 else 1.0
+    # Toplam uzunluğu eşit parçalara böl
     s_eval = np.linspace(0.0, toplam, n_ornek)
     noktalar = np.zeros((n_ornek, 3))
+    # x, y ve z için ayrı ayrı doğrusal ara değer hesapla
     for dim in range(3):
         noktalar[:, dim] = np.interp(s_eval, kumulatif, yol_noktalari[:, dim])
     return noktalar
@@ -107,19 +131,25 @@ def cokgen_ornekle(yol_noktalari: np.ndarray, n_ornek: int = 150) -> np.ndarray:
 # =====================================================================
 # AŞAMA 1: KÜRESEL TASLAK ARAMA (PSO VE ALTERNATİF GENETİK ALGORİTMA)
 # =====================================================================
+# GÖREV: PSO ve GA için "bu aday rota ne kadar kötü?" puanını hesaplar. Küçük olan daha iyidir.
+# Puan = uzunluk + engele yaklaşma cezası + keskin dönüş cezası
 def taslak_maliyet(duz_vektor: np.ndarray, n_wp: int = 6, guvenlik_hedefi: float = GUVENLIK_PAYI) -> float:
     """Aday taslak rotanın (PSO/GA) uzunluk + engel çarpışma + dönüş cezası maliyetini vektörel hesaplar."""
+    # 18 sayılık vektörü 6 adet (x, y, z) noktasına çevir, başa ve sona kalkış/hedefi ekle
     ara_noktalar = duz_vektor.reshape(n_wp, 3)
     yol = np.vstack([BASLANGIC, ara_noktalar, HEDEF])
     farklar = np.diff(yol, axis=0)
     normlar = np.linalg.norm(farklar, axis=1)
     uzunluk = np.sum(normlar)
 
+    # Rota üzerinde 160 noktada engel uzaklığını ölç
     ornekliler = cokgen_ornekle(yol, n_ornek=160)
     aciklik = engel_mesafesi_3b(ornekliler)
+    # Güvenlik hedefinden ne kadar içeri girilmiş? (girilmemişse 0)
     ihlal = np.maximum(0.0, guvenlik_hedefi - aciklik)
     engel_cezasi = np.sum(ihlal ** 2) * 280.0 + np.sum(aciklik < guvenlik_hedefi) * 22.0
 
+    # Ardışık iki parça arasındaki açının kosinüsü: 1 = düz, küçüldükçe keskin dönüş
     payda = normlar[:-1] * normlar[1:]
     gecerli = payda > 1e-12
     ic_carpim = np.einsum("ij,ij->i", farklar[:-1], farklar[1:])
@@ -127,52 +157,71 @@ def taslak_maliyet(duz_vektor: np.ndarray, n_wp: int = 6, guvenlik_hedefi: float
     cos_a[gecerli] = np.clip(ic_carpim[gecerli] / payda[gecerli], -1.0, 1.0)
     donus_cezasi = np.sum((1.0 - cos_a[gecerli]) * 10.0)
 
+    # Üç bileşenin toplamı rotanın maliyetidir
     return float(uzunluk + engel_cezasi + donus_cezasi)
 
 
+# PSO ve GA aynı maliyet fonksiyonunu kullanır
 pso_maliyet = taslak_maliyet
 
 
+# GÖREV: Aşama 1. Parçacık Sürü Optimizasyonu ile engellerden kaçan kaba rotayı bulur.
+# Döndürür: (en iyi rota, iterasyonlara göre en iyi maliyet, geçen süre)
 def pso_calistir(n_wp: int = 6, n_parcacik: int = 60, n_iter: int = 120, guvenlik_hedefi: float = GUVENLIK_PAYI):
     """Engellerden kaçınan küresel taslak rota için Parçacık Sürü Optimizasyonu."""
     t0 = time.perf_counter()
     dim = n_wp * 3
+    # Koordinatların çıkamayacağı alt ve üst sınırlar
     alt_sinir = np.tile([4.0, 4.0, Z_MIN], n_wp)
     ust_sinir = np.tile([96.0, 96.0, Z_MAX], n_wp)
 
+    # Parçacıkları, kalkış-hedef düz çizgisinin çevresine rastgele dağıt
     duz_hat = np.linspace(BASLANGIC, HEDEF, n_wp + 2)[1:-1].flatten()
     X = np.zeros((n_parcacik, dim))
     for i in range(n_parcacik):
         sapma = np.random.normal(0.0, 20.0, size=dim)
         X[i] = np.clip(duz_hat + sapma, alt_sinir, ust_sinir)
 
+    # Başlangıç hızları rastgele. P_en_iyi: her parçacığın kendi rekoru
     V = np.random.uniform(-4.0, 4.0, size=(n_parcacik, dim))
     P_en_iyi = X.copy()
     P_maliyet = np.array([pso_maliyet(x, n_wp, guvenlik_hedefi=guvenlik_hedefi) for x in X])
 
+    # G_en_iyi: tüm sürünün rekoru
     g_indeks = int(np.argmin(P_maliyet))
     G_en_iyi = P_en_iyi[g_indeks].copy()
     G_maliyet = float(P_maliyet[g_indeks])
     gecmis = [G_maliyet]
 
+    # c1: kendi rekoruna çekim gücü, c2: sürünün rekoruna çekim gücü
     c1, c2 = 1.7, 1.7
+    # --- İTERASYON DÖNGÜSÜ: aşağıdaki adımlar n_iter kez tekrarlanır ---
     for it in range(n_iter):
+        # Atalet: başta 0.9 (geniş arama), sonda 0.4 (ince arama)
         w = 0.9 - 0.5 * (it / max(1, n_iter - 1))
+        # Her turda yeni rastgele katsayılar
         r1 = np.random.rand(n_parcacik, dim)
         r2 = np.random.rand(n_parcacik, dim)
+        # 1. adım: yeni hız = atalet + kendi rekoruna çekim + sürünün rekoruna çekim
         V = w * V + c1 * r1 * (P_en_iyi - X) + c2 * r2 * (G_en_iyi - X)
+        # Hız çok büyümesin diye sınırla
         V = np.clip(V, -8.0, 8.0)
+        # 2. adım: yeni konum = eski konum + hız (saha dışına çıkmadan)
         X = np.clip(X + V, alt_sinir, ust_sinir)
 
+        # 3. adım: yeni rotaların maliyetini ölç
         maliyetler = np.array([pso_maliyet(x, n_wp, guvenlik_hedefi=guvenlik_hedefi) for x in X])
+        # 4. adım: kendi rekorunu kıran parçacıkların rekorunu güncelle
         iyilesen = maliyetler < P_maliyet
         P_en_iyi[iyilesen] = X[iyilesen]
         P_maliyet[iyilesen] = maliyetler[iyilesen]
 
+        # 5. adım: sürünün rekoru kırıldıysa onu da güncelle
         en_iyi_aday = int(np.argmin(P_maliyet))
         if P_maliyet[en_iyi_aday] < G_maliyet:
             G_maliyet = float(P_maliyet[en_iyi_aday])
             G_en_iyi = P_en_iyi[en_iyi_aday].copy()
+        # Yakınsama grafiği için bu turun en iyi maliyetini kaydet
         gecmis.append(G_maliyet)
 
     sure = time.perf_counter() - t0
@@ -180,6 +229,7 @@ def pso_calistir(n_wp: int = 6, n_parcacik: int = 60, n_iter: int = 120, guvenli
     return taslak_yol, gecmis, sure
 
 
+# GÖREV: Aşama 1'in alternatifi. Aynı işi Genetik Algoritma ile yapar (PSO ile kıyaslamak için).
 def ga_calistir(n_wp: int = 6, n_birey: int = 60, n_nesil: int = 120):
     """Alternatif Aşama-1 küresel arama: Gerçek kodlu Genetik Algoritma (GA)."""
     t0 = time.perf_counter()
@@ -188,6 +238,7 @@ def ga_calistir(n_wp: int = 6, n_birey: int = 60, n_nesil: int = 120):
     ust_sinir = np.tile([96.0, 96.0, Z_MAX], n_wp)
 
     duz_hat = np.linspace(BASLANGIC, HEDEF, n_wp + 2)[1:-1].flatten()
+    # Başlangıç popülasyonu: düz çizginin çevresinde rastgele rotalar
     pop = np.array([
         np.clip(duz_hat + np.random.normal(0.0, 20.0, size=dim), alt_sinir, ust_sinir)
         for _ in range(n_birey)
@@ -198,26 +249,33 @@ def ga_calistir(n_wp: int = 6, n_birey: int = 60, n_nesil: int = 120):
     en_iyi_mal = float(maliyetler[en_iyi_idx])
     gecmis = [en_iyi_mal]
 
+    # En iyi 4 rota her nesilde hiç değişmeden korunur
     elit = 4
+    # --- NESİL DÖNGÜSÜ: seçim, çaprazlama, mutasyon ---
     for gen in range(n_nesil):
         sirali = np.argsort(maliyetler)
         yeni_pop = [pop[i].copy() for i in sirali[:elit]]
+        # Mutasyonun şiddeti nesiller ilerledikçe azalır
         mut_std = 6.0 * (1.0 - 0.7 * (gen / max(1, n_nesil - 1)))
 
         while len(yeni_pop) < n_birey:
             # Turnuva seçimi (k=3)
+            # Seçim: rastgele 3 rota al, içlerinden en iyisi ebeveyn olsun (iki kez)
             t1 = np.random.choice(n_birey, 3, replace=False)
             t2 = np.random.choice(n_birey, 3, replace=False)
             p1 = pop[t1[int(np.argmin(maliyetler[t1]))]]
             p2 = pop[t2[int(np.argmin(maliyetler[t2]))]]
 
             # Aritmetik çaprazlama + Gauss mutasyonu
+            # Çaprazlama: iki ebeveyni rastgele oranda karıştır
             alfa = np.random.rand(dim)
             cocuk = alfa * p1 + (1.0 - alfa) * p2
+            # Mutasyon: koordinatların %25'ine küçük rastgele değişiklik ekle
             mask = np.random.rand(dim) < 0.25
             cocuk[mask] += np.random.normal(0.0, mut_std, size=np.sum(mask))
             yeni_pop.append(np.clip(cocuk, alt_sinir, ust_sinir))
 
+        # Yeni nesli değerlendir, rekor kırıldıysa sakla
         pop = np.array(yeni_pop)
         maliyetler = np.array([pso_maliyet(x, n_wp) for x in pop])
         idx = int(np.argmin(maliyetler))
@@ -234,8 +292,11 @@ def ga_calistir(n_wp: int = 6, n_birey: int = 60, n_nesil: int = 120):
 # =====================================================================
 # AŞAMA 2: ANALİTİK GRADYAN VE SIFIRDAN GRADYAN OPTİMİZASYON ÇÖZÜCÜLERİ
 # =====================================================================
+# GÖREV: Kontrol noktalarından eğriyi üreten matrisleri kurar.
+# B @ Q = konum, d1B @ Q = 1. türev, d2B @ Q = 2. türev, d3B @ Q = 3. türev
 def bspline_matrisleri_olustur(n_ctrl: int, derece: int = 3, n_ornek: int = 150):
     """Kenetli (clamped) kübik B-spline konum, hız, ivme ve sarsıntı matrislerini kurar."""
+    # Düğüm vektörü: uçlarda tekrarlı olduğu için eğri tam kalkışta başlar, tam hedefte biter
     n_ic = n_ctrl - derece - 1
     dugumler = np.concatenate([
         np.zeros(derece + 1),
@@ -248,6 +309,7 @@ def bspline_matrisleri_olustur(n_ctrl: int, derece: int = 3, n_ornek: int = 150)
     d2B = np.zeros((n_ornek, n_ctrl))
     d3B = np.zeros((n_ornek, n_ctrl))
 
+    # Her kontrol noktasının eğriye katkısını (baz fonksiyonunu) ayrı ayrı hesapla
     for j in range(n_ctrl):
         c = np.zeros(n_ctrl)
         c[j] = 1.0
@@ -259,6 +321,8 @@ def bspline_matrisleri_olustur(n_ctrl: int, derece: int = 3, n_ornek: int = 150)
     return B, d1B, d2B, d3B
 
 
+# GÖREV: Aşama 2'nin kalbi. Verilen kontrol noktaları için maliyet J'yi ve gradyanını döndürür.
+# J = uzunluk + pürüzsüzlük + engel cezası + eğrilik cezası
 def amac_ve_analitik_gradyan(
     x: np.ndarray,
     B: np.ndarray,
@@ -270,13 +334,16 @@ def amac_ve_analitik_gradyan(
     """4 bileşenli amaç fonksiyonu J(Q) ve kapalı form analitik gradyanı ∇_Q J(Q) hesaplar."""
     n_ctrl = B.shape[1]
     n_ornek = B.shape[0]
+    # Kalkış ve hedef sabittir; yalnızca aradaki noktalar (x) optimize edilir
     Q = np.vstack([BASLANGIC, x.reshape(n_ctrl - 2, 3), HEDEF])
 
+    # Eğri üzerindeki konum (P), hız (V), ivme (A) ve jerk (J)
     P = B @ Q
     V = d1B @ Q
     A = d2B @ Q
     J = d3B @ Q
 
+    # (1) UZUNLUK terimi ve gradyanı
     dP = np.diff(P, axis=0)
     seg_len = np.sqrt(np.sum(dP ** 2, axis=1) + 1e-12)
     uzunluk = np.sum(seg_len)
@@ -285,18 +352,22 @@ def amac_ve_analitik_gradyan(
     G_P_len[:-1] -= g_seg
     G_P_len[1:] += g_seg
 
+    # (2) PÜRÜZSÜZLÜK terimi: büyük ivme ve jerk cezalandırılır
     w_a, w_j = 0.015 / n_ornek, 0.00022 / n_ornek
     puruzsuzluk = w_a * np.sum(A ** 2) + w_j * np.sum(J ** 2)
     G_Q_smooth = 2.0 * w_a * (d2B.T @ A) + 2.0 * w_j * (d3B.T @ J)
 
+    # (3) ENGEL terimi: engele yaklaştıkça hızla büyüyen yumuşak (softplus) ceza
     aciklik, grad_d = engel_mesafesi_ve_gradyani_3b(P)
     ks = 3.5
     ihlal = (GUVENLIK_PAYI + 0.72) - aciklik  # +0.72 m: Kübik B-spline köşe kesme/salınım payı (10k eğride >= 3.0 m için)
     soft_ihlal = np.logaddexp(0.0, ks * ihlal) / ks
     engel_maliyeti = np.sum(soft_ihlal ** 2) * engel_agirlik
+    # softplus fonksiyonunun türevi sigmoiddir; engel gradyanında kullanılır
     sigmoid = 1.0 / (1.0 + np.exp(-np.clip(ks * ihlal, -60.0, 60.0)))
     G_P_obs = (-2.0 * engel_agirlik * soft_ihlal * sigmoid)[:, None] * grad_d
 
+    # (4) EĞRİLİK terimi: kappa = |V x A| / |V|^3 ; keskin dönüşler cezalandırılır
     w_k = 55.0 / n_ornek
     v_norm_sq = np.sum(V ** 2, axis=1)
     v_norm = np.sqrt(v_norm_sq) + 1e-4
@@ -304,15 +375,18 @@ def amac_ve_analitik_gradyan(
     kappa_sq = np.sum(C ** 2, axis=1) / (v_norm ** 6)
     egrilik_maliyeti = w_k * np.sum(kappa_sq)
 
+    # Eğrilik teriminin hıza ve ivmeye göre türevleri (zincir kuralı)
     dL_dC = (2.0 * w_k / (v_norm ** 6))[:, None] * C
     G_V_k = np.cross(A, dL_dC) - (6.0 * w_k * kappa_sq / (v_norm * np.sqrt(v_norm_sq + 1e-12)))[:, None] * V
     G_A_k = np.cross(dL_dC, V)
 
+    # Dört terimin gradyanları matris devrikleriyle kontrol noktalarına taşınıp toplanır
     G_Q = (B.T @ (G_P_len + G_P_obs)) + G_Q_smooth + (d1B.T @ G_V_k) + (d2B.T @ G_A_k)
     maliyet = float(uzunluk + puruzsuzluk + engel_maliyeti + egrilik_maliyeti)
     return maliyet, G_Q[1:-1].flatten()
 
 
+# GÖREV: Sınıra dayanmış bir değişkeni daha da dışarı itecek gradyan bileşenlerini sıfırlar.
 def _proj_grad(x: np.ndarray, g: np.ndarray, lb: np.ndarray, ub: np.ndarray) -> np.ndarray:
     pg = g.copy()
     pg[(x <= lb + 1e-12) & (g > 0)] = 0.0
@@ -320,6 +394,7 @@ def _proj_grad(x: np.ndarray, g: np.ndarray, lb: np.ndarray, ub: np.ndarray) -> 
     return pg
 
 
+# GÖREV: L-BFGS mantığının elle yazılmış eğitim sürümü. Ana sonuçlarda SciPy kullanılır; bu yalnızca testlerde çalışır.
 def lbfgs_b_sifirdan(fn_ve_grad, x0: np.ndarray, lb: np.ndarray, ub: np.ndarray, m: int = 10, maxiter: int = 130, gtol: float = 1e-5, ftol: float = 1e-9):
     """Eğitim/test amaçlı kutu kısıtlı L-BFGS benzeri çözücü (ana akışta yontem='lbfgs' SciPy L-BFGS-B kullanır)."""
     x = np.clip(x0.copy(), lb, ub)
@@ -327,11 +402,13 @@ def lbfgs_b_sifirdan(fn_ve_grad, x0: np.ndarray, lb: np.ndarray, ub: np.ndarray,
     gecmis = [f]
     s_hist, y_hist, rho_hist = [], [], []
 
+    # --- İTERASYON DÖNGÜSÜ ---
     for _ in range(maxiter):
         pg = _proj_grad(x, g, lb, ub)
         if np.linalg.norm(pg, ord=np.inf) < gtol:
             break
 
+        # İki döngülü özyineleme: son m adımdan H * gradyan çarpımını, H'yi kurmadan hesaplar
         q = pg.copy()
         alphas = []
         for s, y, rho in reversed(list(zip(s_hist, y_hist, rho_hist))):
@@ -349,10 +426,12 @@ def lbfgs_b_sifirdan(fn_ve_grad, x0: np.ndarray, lb: np.ndarray, ub: np.ndarray,
             b = rho * np.dot(y, r)
             r = r + s * (a - b)
 
+        # Arama yönü: eğrilikle düzeltilmiş gradyanın tersi
         d = -r
         if np.dot(d, pg) >= 0:
             d = -pg
 
+        # Çizgi araması: maliyet yeterince düşene kadar adımı yarıya indir (Armijo koşulu)
         alpha, c1, kabul = 1.0, 1e-4, False
         for _ in range(25):
             x_yeni = np.clip(x + alpha * d, lb, ub)
@@ -364,6 +443,7 @@ def lbfgs_b_sifirdan(fn_ve_grad, x0: np.ndarray, lb: np.ndarray, ub: np.ndarray,
         if not kabul:
             break
 
+        # Hafızayı güncelle: s = konumdaki değişim, y = gradyandaki değişim
         s_k, y_k = x_yeni - x, g_yeni - g
         sy = np.dot(s_k, y_k)
         if sy > 1e-10 * np.linalg.norm(s_k) * np.linalg.norm(y_k):
@@ -371,6 +451,7 @@ def lbfgs_b_sifirdan(fn_ve_grad, x0: np.ndarray, lb: np.ndarray, ub: np.ndarray,
                 s_hist.pop(0); y_hist.pop(0); rho_hist.pop(0)
             s_hist.append(s_k); y_hist.append(y_k); rho_hist.append(1.0 / sy)
 
+        # Maliyet artık neredeyse hiç düşmüyorsa yakınsamıştır, dur
         rel_f = abs(f - f_yeni) / max(abs(f), abs(f_yeni), 1.0)
         x, f, g = x_yeni, f_yeni, g_yeni
         gecmis.append(f)
@@ -380,6 +461,7 @@ def lbfgs_b_sifirdan(fn_ve_grad, x0: np.ndarray, lb: np.ndarray, ub: np.ndarray,
     return x, gecmis
 
 
+# GÖREV: Karşılaştırma yöntemi 1. Düz gradyan inişi: ters gradyan yönünde, Armijo ile seçilen adım.
 def armijo_gd_sifirdan(fn_ve_grad, x0: np.ndarray, lb: np.ndarray, ub: np.ndarray, maxiter: int = 130, gtol: float = 1e-5):
     """Armijo geri izlemeli doğrusal aramalı kutu kısıtlı Gradyan İnişi."""
     x = np.clip(x0.copy(), lb, ub)
@@ -405,6 +487,7 @@ def armijo_gd_sifirdan(fn_ve_grad, x0: np.ndarray, lb: np.ndarray, ub: np.ndarra
     return x, gecmis
 
 
+# GÖREV: Karşılaştırma yöntemi 2. Nesterov: momentumla ilerler, gradyanı gideceği noktada ölçer.
 def nesterov_sifirdan(fn_ve_grad, x0: np.ndarray, lb: np.ndarray, ub: np.ndarray, lr: float = 0.015, mu: float = 0.85, maxiter: int = 130, gtol: float = 1e-5):
     """Kutu kısıtlı Nesterov Hızlandırılmış Gradyan (NAG)."""
     x = np.clip(x0.copy(), lb, ub)
@@ -413,6 +496,7 @@ def nesterov_sifirdan(fn_ve_grad, x0: np.ndarray, lb: np.ndarray, ub: np.ndarray
     gecmis = [f]
 
     for _ in range(maxiter):
+        # Momentumun götüreceği noktaya önceden bak
         x_look = np.clip(x + mu * v, lb, ub)
         _, g_look = fn_ve_grad(x_look)
         pg = _proj_grad(x_look, g_look, lb, ub)
@@ -433,6 +517,7 @@ def nesterov_sifirdan(fn_ve_grad, x0: np.ndarray, lb: np.ndarray, ub: np.ndarray
     return x, gecmis
 
 
+# GÖREV: Karşılaştırma yöntemi 3. Adam: her değişken için adım boyunu geçmiş gradyanlara göre ayarlar.
 def adam_sifirdan(fn_ve_grad, x0: np.ndarray, lb: np.ndarray, ub: np.ndarray, lr: float = 0.22, beta1: float = 0.9, beta2: float = 0.999, eps: float = 1e-8, maxiter: int = 130, gtol: float = 1e-5):
     """Kutu kısıtlı Adam (Adaptive Moment Estimation) çözücüsü."""
     x = np.clip(x0.copy(), lb, ub)
@@ -444,6 +529,7 @@ def adam_sifirdan(fn_ve_grad, x0: np.ndarray, lb: np.ndarray, ub: np.ndarray, lr
     for t in range(1, maxiter + 1):
         if np.linalg.norm(_proj_grad(x, g, lb, ub), ord=np.inf) < gtol:
             break
+        # Gradyanın ve gradyan karesinin hareketli ortalamaları
         m_v = beta1 * m_v + (1.0 - beta1) * g
         v_v = beta2 * v_v + (1.0 - beta2) * (g ** 2)
         m_hat = m_v / (1.0 - beta1 ** t)
@@ -454,6 +540,7 @@ def adam_sifirdan(fn_ve_grad, x0: np.ndarray, lb: np.ndarray, ub: np.ndarray, lr
     return x, gecmis
 
 
+# GÖREV: Aşama 2'yi çalıştırır. Seçilen çözücüyle (lbfgs / armijo_gd / nesterov / adam) rotayı yumuşatır.
 def gradyan_bspline_optimize_et(
     baslangic_ctrl: np.ndarray,
     n_ornek: int = 150,
@@ -469,12 +556,14 @@ def gradyan_bspline_optimize_et(
     n_ctrl = len(baslangic_ctrl)
     B, d1B, d2B, d3B = bspline_matrisleri_olustur(n_ctrl, derece=3, n_ornek=n_ornek)
 
+    # Değişkenler: uçlar hariç kontrol noktaları; lb/ub saha ve irtifa sınırları
     x0 = baslangic_ctrl[1:-1].flatten()
     lb = np.tile([2.0, 2.0, Z_MIN], n_ctrl - 2)
     ub = np.tile([98.0, 98.0, Z_MAX], n_ctrl - 2)
     fn = lambda x: amac_ve_analitik_gradyan(x, B, d1B, d2B, d3B, engel_agirlik)
     lbfgs_meta = None
 
+    # Ana yöntem: SciPy'ın L-BFGS-B çözücüsü
     if yontem == "lbfgs":
         f0, _ = fn(x0)
         gecmis = [float(f0)]
@@ -482,6 +571,7 @@ def gradyan_bspline_optimize_et(
         def _cb(xk):
             fk, _ = fn(xk)
             gecmis.append(float(fk))
+        # İterasyonları SciPy yürütür: her turda fn çağrılır, maliyet ve gradyan alınır
         res_opt = minimize(
             fn, x0, method="L-BFGS-B", jac=True, bounds=bounds, callback=_cb,
             options={"maxiter": 2000, "ftol": 1e-9, "gtol": 1e-5, "maxcor": 10}
@@ -516,11 +606,13 @@ def gradyan_bspline_optimize_et(
 
 
 @lru_cache(maxsize=8)
+# GÖREV: 10.000 noktalı B-spline matrisini bir kez kurup önbellekte tutar.
 def _bspline_yogun_matris(n_ctrl: int, n_yogun: int = 10000):
     B_yogun, _, _, _ = bspline_matrisleri_olustur(n_ctrl, derece=3, n_ornek=n_yogun)
     return B_yogun
 
 
+# GÖREV: Güvenlik kapısı. Rota engellere gerçekten en az 3 m uzak mı? Optimizasyona güvenmeden ayrıca ölçer.
 def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLIK_PAYI, n_yogun=10000, adaptif_alt_bolum=8):
     """Optimizasyon sonrası zorunlu güvenlik kabul kapısı ve adaptif segment-tabanlı çarpışma kontrolü.
 
@@ -548,6 +640,7 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
     toplam_nokta = int(len(P))
 
     # Kritik segmentlerde vektörel adaptif alt-örnekleme (segment-tabanlı ek kontrol)
+    # Sınıra yakın parçaları daha sık örnekle: iki nokta arasında kaçan bir ihlal olmasın
     kritik_mask = np.minimum(d_yogun[:-1], d_yogun[1:]) < (guvenlik_payi + 1.0)
     kritik_idx = np.where(kritik_mask)[0]
     if len(kritik_idx) > 0:
@@ -584,6 +677,7 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
     }
 
 
+# GÖREV: Raporlanan sayıları hesaplar: uzunluk, açıklık, dönüş açısı, eğrilik, ivme, jerk.
 def metrik_hesapla(noktalar, V=None, A=None, J=None, ham_waypointler=None):
     """Rota uzunluğu, engel açıklığı, dönüş açısı, eğrilik ve parametrik türev büyüklüklerini hesaplar.
 
@@ -628,6 +722,8 @@ def metrik_hesapla(noktalar, V=None, A=None, J=None, ham_waypointler=None):
     }
 
 
+# GÖREV: Uçtan uca hibrit akış: PSO -> L-BFGS-B -> güvenlik kontrolü.
+# Rota güvenli çıkmazsa daha çok parçacık ve daha yüksek engel cezasıyla yeniden dener.
 def hibrit_guvenli_rota_uret(
     tohum: int = _DEFAULT_SEED,
     baslangic_engel_agirlik: float = 28.0,
@@ -652,20 +748,24 @@ def hibrit_guvenli_rota_uret(
     toplam_opt_sure = 0.0
     toplam_grad_sure = 0.0
     toplam_guvenlik_sure = 0.0
+    # --- KURTARMA DÖNGÜSÜ: her deneme öncekinden daha güçlü ayarlarla yapılır ---
     for deneme in range(int(max_deneme)):
         aktif_tohum = int(tohum) + deneme * 17
         aktif_parcacik = int(baslangic_parcacik) + deneme * 20
         aktif_w_obs = float(baslangic_engel_agirlik) if deneme == 0 else max(float(baslangic_engel_agirlik) * (2.0 ** deneme), 28.0 * (1.5 ** (deneme - 1)))
 
+        # Aşama 1: PSO ile taslak rota
         np.random.seed(aktif_tohum)
         wps_pso, hist_pso, t_pso = pso_calistir(
             n_wp=6, n_parcacik=aktif_parcacik, n_iter=n_iter_pso
         )
+        # Aşama 2: taslağı 20 kontrol noktasına çevir ve L-BFGS-B ile yumuşat
         pso_ctrl = cokgen_ornekle(wps_pso, n_ornek=n_ctrl)
         Q_hyb, P_hyb, V_hyb, A_hyb, J_hyb, hist_hyb, t_grad, lbfgs_meta = gradyan_bspline_optimize_et(
             pso_ctrl, engel_agirlik=aktif_w_obs, yontem="lbfgs", return_meta=True
         )
 
+        # Son adım: güvenlik kapısından geçir
         t_guv0 = time.perf_counter()
         kabul = guvenlik_kabul_kontrolu(Q_hyb, bspline=True, guvenlik_payi=guvenlik_payi)
         t_guv = time.perf_counter() - t_guv0
@@ -698,6 +798,7 @@ def hibrit_guvenli_rota_uret(
         }
         if en_iyi is None or kabul["min_aciklik_m"] > en_iyi["kabul"]["min_aciklik_m"]:
             en_iyi = aday
+        # Güvenliyse hemen dön, değilse bir sonraki denemeye geç
         if kabul["kabul_edildi"]:
             return aday
     if zorunlu_kabul:
@@ -715,17 +816,19 @@ def hibrit_guvenli_rota_uret(
     return en_iyi
 
 
+# GÖREV: 8 yöntemi aynı sahada çalıştırıp sonuçları tek tabloda toplar (istenirse JSON/CSV yazar).
 def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, grad_sonuc=None, hibrit_sonuc=None):
     """Tekil yöntemler ile PSO/GA + (L-BFGS-B, Armijo GD, Nesterov, Adam) hibritlerini adil ağırlıklarla (w=28.0) kıyaslar."""
     np.random.seed(_DEFAULT_SEED)
     n_ctrl = 20
     sonuclar = {}
 
+    # Yöntem 1: yalnızca gradyan (düz çizgiden başlar)
     if grad_sonuc is None:
         duz_ctrl = np.linspace(BASLANGIC, HEDEF, n_ctrl)
-        Q_pg, P_pg, V_pg, A_pg, J_pg, _, t_pg = gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs")
+        Q_pg, P_pg, V_pg, A_pg, J_pg, _, t_pg, _pg_lbfgs_meta = gradyan_bspline_optimize_et(duz_ctrl, engel_agirlik=28.0, yontem="lbfgs", return_meta=True)
     else:
-        Q_pg, P_pg, V_pg, A_pg, J_pg, t_pg = grad_sonuc
+        Q_pg, P_pg, V_pg, A_pg, J_pg, t_pg, _pg_lbfgs_meta = grad_sonuc
     kabul_pg = guvenlik_kabul_kontrolu(Q_pg, bspline=True)
     m10k_pg = kabul_pg["min_aciklik_m"]
     sonuclar["Sadece Gradyan (L-BFGS-B)"] = {
@@ -737,6 +840,7 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, 
         "lbfgs_meta": _pg_lbfgs_meta,
     }
 
+    # Yöntem 2: yalnızca PSO
     if pso_sonuc is None:
         np.random.seed(_DEFAULT_SEED)
         wps_pso, _, t_pso = pso_calistir(n_wp=6, n_parcacik=60, n_iter=120)
@@ -754,6 +858,7 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, 
     }
 
     np.random.seed(_DEFAULT_SEED)
+    # Yöntem 3: yalnızca GA
     wps_ga, _, t_ga = ga_calistir(n_wp=6, n_birey=60, n_nesil=120)
     P_ga = cokgen_ornekle(wps_ga, n_ornek=150)
     kabul_ga = guvenlik_kabul_kontrolu(wps_ga, bspline=False)
@@ -766,6 +871,7 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, 
         "sure_s": round(t_ga, 3),
     }
 
+    # Yöntem 4-7: aynı PSO taslağı üzerinde dört farklı gradyan çözücüsü
     pso_ctrl = cokgen_ornekle(wps_pso, n_ornek=n_ctrl)
     for ad, kod in [
         ("Hibrit (PSO + Armijo GD)", "armijo_gd"),
@@ -774,7 +880,7 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, 
         ("Hibrit (PSO + L-BFGS-B)", "lbfgs"),
     ]:
         if kod == "lbfgs" and hibrit_sonuc is not None:
-            Q_h, P_h, V_h, A_h, J_h, t_h = hibrit_sonuc
+            Q_h, P_h, V_h, A_h, J_h, t_h, lbfgs_meta_h = hibrit_sonuc
         else:
             Q_h, P_h, V_h, A_h, J_h, _, t_h, lbfgs_meta_h = gradyan_bspline_optimize_et(pso_ctrl, engel_agirlik=28.0, yontem=kod, return_meta=True)
         kabul_h = guvenlik_kabul_kontrolu(Q_h, bspline=True)
@@ -790,6 +896,7 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, 
             entry_h["lbfgs_meta"] = lbfgs_meta_h
         sonuclar[ad] = entry_h
 
+    # Yöntem 8: GA taslağı + L-BFGS-B
     ga_ctrl = cokgen_ornekle(wps_ga, n_ornek=n_ctrl)
     Q_gah, P_gah, V_gah, A_gah, J_gah, _, t_gah, lbfgs_meta_gah = gradyan_bspline_optimize_et(ga_ctrl, engel_agirlik=28.0, yontem="lbfgs", return_meta=True)
     kabul_gah = guvenlik_kabul_kontrolu(Q_gah, bspline=True)
@@ -803,6 +910,7 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, 
         "lbfgs_meta": lbfgs_meta_gah,
     }
 
+    # Klasör verildiyse sonuçları dosyaya yaz
     if cikti_dizini:
         os.makedirs(cikti_dizini, exist_ok=True)
         with open(os.path.join(cikti_dizini, "all_optimizers_summary.json"), "w", encoding="utf-8") as f:
@@ -818,6 +926,7 @@ def tum_yontemleri_karsilastir(cikti_dizini: str | None = None, pso_sonuc=None, 
     return sonuclar
 
 
+# GÖREV: Ana deneyi (seed = 42) çalıştırır; JSON, CSV ve 4 rapor grafiğini üretir.
 def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
     """Tek kaynaktan sim_results.json, comparison.csv ve 4 adet makale grafiği üretir."""
     os.makedirs(results_dir, exist_ok=True)
@@ -841,6 +950,7 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
     kabul_hyb = guvenlik_kabul_kontrolu(Q_hyb, bspline=True)
     min_hyb_10k = kabul_hyb["min_aciklik_m"]
 
+    # Üç ana yöntemin sonuçlarını JSON yapısına koy
     sim_json = {
         "pure_gradient": {
             "length_m": m_pg["uzunluk_m"], "min_clearance_m": m_pg["min_aciklik_m"],
@@ -886,11 +996,12 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
     tum_yontemleri_karsilastir(
         results_dir,
         pso_sonuc=(wps_pso, t_pso),
-        grad_sonuc=(Q_pg, P_pg, V_pg, A_pg, J_pg, t_pg),
-        hibrit_sonuc=(Q_hyb, P_hyb, V_hyb, A_hyb, J_hyb, t_hyb_grad),
+        grad_sonuc=(Q_pg, P_pg, V_pg, A_pg, J_pg, t_pg, _pg_lbfgs_meta),
+        hibrit_sonuc=(Q_hyb, P_hyb, V_hyb, A_hyb, J_hyb, t_hyb_grad, _hyb_lbfgs_meta),
     )
 
     # Şekil 1: 3B Rotalar
+    # Çizim: engeller silindir, üç rota farklı renkte
     fig = plt.figure(figsize=(8.2, 6.2), dpi=220)
     ax = fig.add_subplot(111, projection="3d")
     theta = np.linspace(0, 2 * np.pi, 32)
@@ -911,6 +1022,7 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
     plt.close(fig)
 
     # Şekil 2: Üstten X-Y İz Düşüm ve İrtifa Profili
+    # Çizim: solda kuş bakışı, sağda irtifa profili
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.6), dpi=220)
     for cx, cy, r, _ in ENGELLER:
         ax1.add_patch(plt.Circle((cx, cy), r, color="#ef4444", alpha=0.35))
@@ -937,6 +1049,7 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
     plt.close(fig)
 
     # Şekil 3: Eğrilik ve İvme Karşılaştırması
+    # Çizim: eğrilik ve ivme profilleri
     dt_p = 1.0 / len(P_pso)
     Vp = np.gradient(P_pso, dt_p, axis=0); Ap = np.gradient(Vp, dt_p, axis=0)
     kp_pso = np.linalg.norm(np.cross(Vp, Ap), axis=1) / ((np.linalg.norm(Vp, axis=1) + 1e-6) ** 3)
@@ -956,6 +1069,7 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
     plt.close(fig)
 
     # Şekil 4: Yakınsama (Çift Ölçek) ve İyileşme Oranları
+    # Çizim: solda iki aşamanın yakınsama eğrileri, sağda karşılaştırma çubukları
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 4.3), dpi=220)
     l1 = ax1.plot(range(len(hist_pso)), hist_pso, color="#f59e0b", lw=2.0, label="Aşama 1: PSO Maliyeti (Sol Eksen)")
     ax1.set_xlabel("İterasyon (Aşama 1: PSO | Aşama 2: L-BFGS-B)"); ax1.set_ylabel("PSO Amaç Fonksiyonu", color="#b45309")
@@ -991,6 +1105,7 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
     return sim_json
 
 
+# GÖREV: Dosya doğrudan çalıştırılınca 8 yöntemin sonucunu ekrana yazdırır.
 def main():
     """Hızlı konsol karşılaştırması yapar (dosya üretmez; results/ için experiments/run_all.py kullanın)."""
     sonuclar = tum_yontemleri_karsilastir()
