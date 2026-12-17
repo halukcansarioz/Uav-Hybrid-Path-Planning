@@ -237,6 +237,46 @@ def set_slide_title(slide, title, search_text):
     raise RuntimeError(f"Could not find slide title target containing: {search_text}")
 
 
+def replace_slide_label(slide, old_text, new_text):
+    """Replace a short slide label without changing its existing font/style runs."""
+    changed = False
+
+    def walk(shapes):
+        nonlocal changed
+        for shape in shapes:
+            if getattr(shape, "has_text_frame", False):
+                for paragraph in shape.text_frame.paragraphs:
+                    combined = paragraph.text
+                    if old_text not in combined:
+                        continue
+                    if any(old_text in run.text for run in paragraph.runs):
+                        for run in paragraph.runs:
+                            if old_text in run.text:
+                                run.text = run.text.replace(old_text, new_text)
+                                changed = True
+                    else:
+                        # Text is split across runs: keep the first run's formatting.
+                        if not paragraph.runs:
+                            raise RuntimeError(f"Label has no editable runs: {old_text}")
+                        paragraph.runs[0].text = combined.replace(old_text, new_text)
+                        for run in paragraph.runs[1:]:
+                            run.text = ""
+                        changed = True
+            if getattr(shape, "shape_type", None) == 6:
+                walk(shape.shapes)
+            if getattr(shape, "has_table", False):
+                for row in shape.table.rows:
+                    for cell in row.cells:
+                        walk(cell.shapes)
+
+    walk(slide.shapes)
+    if not changed and not any(
+        new_text in shape.text
+        for shape in slide.shapes if getattr(shape, "has_text_frame", False)
+    ):
+        raise RuntimeError(f"Could not update slide label: {old_text}")
+
+
 def update_pptx():
     prs = Presentation(DECK)
     if len(prs.slides) != 16:
@@ -248,6 +288,8 @@ def update_pptx():
 
     set_slide_title(slide14, "USGS DEM Üzerinde Arazi Simülasyonu", "Gerçek Dağlarda Test")
     set_slide_title(slide15, "Türkiye Koridorlarında CBS Simülasyon Senaryoları", "Türkiye")
+    replace_slide_label(slide14, "GERÇEK ARAZİ VERİSİ", "USGS DEM VERİSİYLE SİMÜLASYON")
+    replace_slide_label(slide15, "TÜRKİYE KORİDOR DOĞRULAMASI", "TÜRKİYE CBS SENARYOLARI")
 
     if not replace_slide_test_count(slide16):
         if not any(
