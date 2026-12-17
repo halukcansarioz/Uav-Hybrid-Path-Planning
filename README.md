@@ -1,5 +1,8 @@
 # İnsansız Hava Araçlarında (İHA) Meta-Sezgisel (PSO / GA) ve Analitik Gradyan (L-BFGS-B) Tabanlı Hibrit 3B Rota Planlama
 
+[![Python CI](https://github.com/halukcansarioz/Uav-Hybrid-Path-Planning/actions/workflows/python-ci.yml/badge.svg?branch=main)](https://github.com/halukcansarioz/Uav-Hybrid-Path-Planning/actions/workflows/python-ci.yml)
+
+
 Kocaeli Üniversitesi, Fen Bilimleri Enstitüsü, Bilgisayar Mühendisliği — **BLM 599 Optimizasyon Teorisi** Dönem Projesi
 
 **Hazırlayan:** Haluk Can Sarıöz (`255112046`) · **Sürüm / Tarih:** 15 Aralık 2026
@@ -9,6 +12,16 @@ Kocaeli Üniversitesi, Fen Bilimleri Enstitüsü, Bilgisayar Mühendisliği — 
 > 🚀 **Live Demo:** **[https://halukcansarioz.github.io/Uav-Hybrid-Path-Planning/CBS/iha_turkiye_harita_rota_planlama.html](https://halukcansarioz.github.io/Uav-Hybrid-Path-Planning/CBS/iha_turkiye_harita_rota_planlama.html)**
 
 [![Colab'da Aç](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/halukcansarioz/Uav-Hybrid-Path-Planning/blob/main/Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb)
+
+## Otomatik Kontrol (GitHub Actions)
+
+Her `main` dalı gönderiminde ve pull request'te Python 3.11 ve 3.13 üzerinde aşağıdaki kontroller otomatik çalışır:
+
+- Python dosyalarının derlenebilirlik kontrolü (`compileall`).
+- `Kod/tests` altındaki 27 birim testinin çalıştırılması.
+- Depoya eklenmiş JSON ve CSV deney çıktılarının okunabilirlik/yapı kontrolü.
+
+İş akışının ayrıntıları: [`.github/workflows/python-ci.yml`](.github/workflows/python-ci.yml).
 
 ## Kurulum ve Çalıştırma
 
