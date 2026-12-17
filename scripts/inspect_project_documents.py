@@ -2,7 +2,7 @@
 """Emit editable report and presentation text to GitHub Actions logs for safe review.
 
 This read-only audit never modifies the DOCX or PPTX files. It is used after
-source-citation revisions to confirm the rendered artifacts match repository metadata, including final bibliography renumbering.
+source-citation revisions to confirm the rendered artifacts match repository metadata, including final bibliography renumbering and hyperlink cleanup.
 """
 
 from __future__ import annotations
