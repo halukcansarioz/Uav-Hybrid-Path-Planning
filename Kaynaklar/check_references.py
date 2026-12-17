@@ -7,8 +7,8 @@ import re
 import sys
 from pathlib import Path
 
-ENTRY_START = re.compile(r"@([A-Za-z]+)\\s*\\{")
-FIELD_NAME = re.compile(r"^\\s*([A-Za-z][A-Za-z0-9_-]*)\\s*=", re.MULTILINE)
+ENTRY_START = re.compile(r"@([A-Za-z]+)\s*\{")
+FIELD_NAME = re.compile(r"^\s*([A-Za-z][A-Za-z0-9_-]*)\s*=", re.MULTILINE)
 REQUIRED_FIELDS = {
     "article": {"author", "title", "journal", "year"},
     "book": {"author", "title", "year", "publisher"},
@@ -54,7 +54,7 @@ def validate(path: Path) -> list[str]:
         body = text[opening + 1 : closing]
         key_part, separator, field_text = body.partition(",")
         key = key_part.strip()
-        line = text.count("\\n", 0, match.start()) + 1
+        line = text.count("\n", 0, match.start()) + 1
 
         if not separator or not key:
             errors.append(f"Entry at line {line} is missing its citation key or field separator.")
@@ -90,7 +90,8 @@ def main() -> int:
             print(f"ERROR: {error}", file=sys.stderr)
         return 1
 
-    print(f"OK: BibTeX structure valid ({path}; {len(ENTRY_START.findall(path.read_text(encoding='utf-8')))} entries).")
+    entry_count = len(ENTRY_START.findall(path.read_text(encoding="utf-8")))
+    print(f"OK: BibTeX structure valid ({path}; {entry_count} entries).")
     return 0
 
 
