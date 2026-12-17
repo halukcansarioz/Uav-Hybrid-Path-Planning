@@ -1,4 +1,5 @@
 name: Inspect Xu Thesis PDF Cover
+# Explicitly retrigger inspection after workflow registration.
 
 on:
   push:
