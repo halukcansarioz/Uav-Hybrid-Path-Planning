@@ -56,6 +56,21 @@ jobs:
       - name: Synchronize README and report values
         run: python scripts/sync_multiseed_docs.py
 
+      - name: Archive regenerated 30-seed evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fair-30-seed-results
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            Kod/results/multi_seed_trials.csv
+            Kod/results/multi_seed_summary.json
+            Kod/results/paired_stats_summary.json
+            README.md
+            Rapor/PROJE_KONUSU_VE_OZET.md
+            Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md
+
       - name: Validate documentation and bibliography
         run: |
           python scripts/check_project_docs.py

@@ -88,7 +88,7 @@ def main() -> int:
         f"{number(pso['time_s']['mean'], 4)} ± {number(pso['time_s']['std'], 4)} s |",
     )
     readme = replace_line(
-        readme, "| Sadece PSO + Kurtarma",
+        readme, "| Sadece PSO + Kurtarma (4-Deneme/Parçacık",
         f"| Sadece PSO + Kurtarma (4-Deneme/Parçacık, 3,72 m pay) | %{number(pso_fb['pass_rate_pct'])} "
         f"({round(pso_fb['pass_rate_pct'] * n / 100)}/{n}) | "
         f"{number(pso_fb['length_m']['mean'])} ± {number(pso_fb['length_m']['std'])} m | "
