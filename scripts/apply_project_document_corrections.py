@@ -346,6 +346,19 @@ def edit_report(path: Path) -> None:
     )
     replace_docx_paragraph(document, old_hohmann, new_hohmann)
 
+    replace_docx_text(
+        document,
+        "https://akbis.balikesir.edu.tr/profil.php?id=kucukkoc-ibrahimErişim Bağlantısı",
+        "https://akbis.balikesir.edu.tr/profil.php?id=kucukkoc-ibrahim",
+        required=False,
+    )
+    replace_docx_text(
+        document,
+        "https://doi.org/10.1109/CEC55065.2022.9870265 (Depodaki HRI-EU PDF'si, kabul edilmiş bildirinin 2022 tarihli ön baskısıdır.)Erişim Bağlantısı",
+        "https://doi.org/10.1109/CEC55065.2022.9870265 (Depodaki HRI-EU PDF'si, kabul edilmiş bildirinin 2022 tarihli ön baskısıdır.)",
+        required=False,
+    )
+
     # [30] duplicated the canonical [4] LaValle book; [31] Fast-Planner was
     # not cited in the report body, so neither belongs in this report's bibliography.
     remove_docx_paragraphs_by_prefix(document, ("[30] LaValle,", "[31] HKUST Aerial Robotics Group."))
