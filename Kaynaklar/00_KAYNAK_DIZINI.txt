@@ -1,108 +1,269 @@
-KOCAELİ ÜNİVERSİTESİ - FEN BİLİMLERİ ENSTİTÜSÜ
-BİLGİSAYAR MÜHENDİSLİĞİ ANABİLİM DALI
-BLM 599 OPTİMİZASYON TEORİSİ (GÜZ 2026)
+KOCAELI UNIVERSITESI - FEN BILIMLERI ENSTITUSU
+BILGISAYAR MUHENDISLIGI ANABILIM DALI
+BLM 599 OPTIMIZASYON TEORISI (GUZ 2026)
 
-Proje: İnsansız Hava Araçlarında (İHA) Meta-Sezgisel (PSO / GA) ve Analitik Gradyan (L-BFGS-B) Tabanlı Hibrit 3B Rota Planlama
-Öğrenci: Haluk Can Sarıöz (255112046)
-Öğretim Üyesi: Prof. Dr. Yaşar Becerikli
-Tarih: 15 Aralık 2026
+Proje: Insansiz Hava Araclarinda Meta-Sezgisel (PSO / GA) ve Analitik Gradyan (L-BFGS-B) Tabanli Hibrit 3B Rota Planlama
+Kaynak dizini son bibliyografik kontrol tarihi: 17 Aralik 2026
 
-========================================================================
-KAYNAKÇA DİZİNİ VE ARŞİV DURUMU (31 KAYNAK)
-Rapor Kaynakçası ile Birebir Eşleştirilmiş Tam Bibliyografya
-(Rapor: Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx & .pdf)
-========================================================================
+ONEMLI KULLANIM NOTLARI
+----------------------
+1. Kaynaklar DOI, resmi yayinci/dergi sayfasi, universite kaydi veya resmi
+   konferans kaydi uzerinden kontrol edilmistir. Kaynak dizininde bulunmasi,
+   her kaynagin tam metin PDF'sinin depoda bulundugu anlamina gelmez.
+2. [27] numarali Balikesir Universitesi tez kaydi bu kontrol sirasinda
+   bagimsiz olarak acilamamis ve metadata resmi kayittan teyit edilememistir.
+   Tezin kapak/katalog bilgileri kontrol edilmeden nihai raporda kullanilmasi
+   onerilmez.
+3. [28] numarali Xu tezi icin universite akademik kaynaginda 2026 yilinda
+   tamamlanmis Master tezi bilgisi gorulmektedir. Depodaki PDF dosya adi ise
+   2025 demektedir. PDF'nin kapak sayfasi ile universite kaydi eslestirilmeden
+   bu kaydi kesinlestirilmis doktora tezi gibi gostermeyin.
+4. [30], [4] numarali LaValle kitabinin ayni eserine giden ikinci kayittir.
+   Ayrica bir yayin degildir; nihai kaynakcada mukerrer madde olarak
+   tutulmamali, [4] ile birlestirilmelidir.
+5. [25] ve [32] ayni arastirma grubunun iki farkli yayinidir: [25] 2014
+   dergi makalesi, [32] 2013 konferans bildirisidir. Birbirinin yerine
+   kullanilmamalidir.
+6. Kaynak dosyalarinin telif/lisans kosullari kontrol edilmeden yeni PDF
+   kopyalari repoya yuklenmemelidir. Mumkun oldugunda DOI/yayinci/kurumsal
+   acik arsiv baglantisi kullanin.
 
+KAYNAKCA
+--------
 
-[1] Nocedal, J., & Wright, S. J. (2006). Numerical Optimization (2nd ed.). Springer Series in Operations Research and Financial Engineering, New York. ISBN: 978-0387303031.
-    Bağlantı / DOI: https://convexoptimization.com/TOOLS/nocedal.pdf
+[1] Nocedal, J., & Wright, S. J. (2006). Numerical Optimization (2nd ed.).
+    Springer, New York. https://doi.org/10.1007/978-0-387-40065-5
+    Kayit: https://link.springer.com/book/10.1007/978-0-387-40065-5
 
-[2] Boyd, S., & Vandenberghe, L. (2004). Convex Optimization. Cambridge University Press, Cambridge, UK. ISBN: 978-0521833783.
-    Bağlantı / DOI: https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf
+[2] Boyd, S., & Vandenberghe, L. (2004). Convex Optimization.
+    Cambridge University Press. https://doi.org/10.1017/CBO9780511804441
+    Acik kitap sayfasi: https://web.stanford.edu/~boyd/cvxbook/
 
-[3] Beard, R. W., & McLain, T. W. (2012). Small Unmanned Aircraft: Theory and Practice. Princeton University Press, Princeton, NJ. ISBN: 978-1400840601.
-    Bağlantı / DOI: https://doi.org/10.1515/9781400840601
+[3] Beard, R. W., & McLain, T. W. (2012). Small Unmanned Aircraft:
+    Theory and Practice. Princeton University Press.
+    E-kitap DOI: https://doi.org/10.1515/9781400840601
 
-[4] LaValle, S. M. (2006). Planning Algorithms. Cambridge University Press, Cambridge, UK. ISBN: 978-0521862059.
-    Bağlantı / DOI: https://www.cambridge.org/core/books/planning-algorithms/FC9CC7E67E851E40E3E45D6FE328B768
+[4] LaValle, S. M. (2006). Planning Algorithms.
+    Cambridge University Press.
+    https://doi.org/10.1017/CBO9780511546877
+    Yazar sayfasi / tam metin: https://lavalle.pl/planning/
 
-[5] Rao, S. S. (2019). Engineering Optimization: Theory and Practice (5th ed.). John Wiley & Sons, Hoboken, NJ. ISBN: 978-1119454717.
-    Bağlantı / DOI: https://www.wiley.com/en-us/shop/general-introductory-mathematics/engineering-optimization-theory-and-practice-5th-edition-p-9781119454717
+[5] Rao, S. S. (2019). Engineering Optimization: Theory and Practice
+    (5th ed.). Wiley. ISBN: 9781119454717.
+    Yayinci: https://www.wiley.com/en-us/Engineering+Optimization%3A+Theory+and+Practice%2C+5th+Edition-p-9781119454717
 
-[6] Liu, D. C., & Nocedal, J. (1989). On the limited memory BFGS method for large scale optimization. Mathematical Programming, 45(1–3), 503–528.
-    Bağlantı / DOI: https://doi.org/10.1007/BF01589116
+[6] Liu, D. C., & Nocedal, J. (1989). On the limited memory BFGS method
+    for large scale optimization. Mathematical Programming, 45, 503-528.
+    https://doi.org/10.1007/BF01589116
 
-[7] Zucker, M., Ratliff, N., Dragan, A. D., Pivtoraiko, M., Klingensmith, M., Dellin, C. M., Bagnell, J. A., & Srinivasa, S. S. (2013). CHOMP: Covariant Hamiltonian Optimization for Motion Planning. The International Journal of Robotics Research (IJRR), 32(9–10), 1164–1193.
-    Bağlantı / DOI: https://publications.ri.cmu.edu/storage/publications/pub_files/2013/5/CHOMP_IJRR.pdf
+[7] Zucker, M., Ratliff, N., Dragan, A. D., Pivtoraiko, M., Klingensmith,
+    M., Dellin, C. M., Bagnell, J. A., & Srinivasa, S. S. (2013). CHOMP:
+    Covariant Hamiltonian Optimization for Motion Planning. The
+    International Journal of Robotics Research, 32(9-10), 1164-1193.
+    https://doi.org/10.1177/0278364913488805
 
-[8] Zhou, B., Gao, F., Wang, L., Liu, C., & Shen, S. (2019). Robust and Efficient Quadrotor Trajectory Generation for Fast Autonomous Flight. IEEE Robotics and Automation Letters (RA-L), 4(4), 3529–3536.
-    Bağlantı / DOI: https://arxiv.org/pdf/1907.01531
+[8] Zhou, B., Gao, F., Wang, L., Liu, C., & Shen, S. (2019). Robust and
+    Efficient Quadrotor Trajectory Generation for Fast Autonomous Flight.
+    IEEE Robotics and Automation Letters, 4(4), 3529-3536.
+    https://doi.org/10.1109/LRA.2019.2927938
+    Acik arsiv: https://arxiv.org/abs/1907.01531
 
-[9] Zhou, X., Wang, Z., Ye, H., Xu, C., & Gao, F. (2020). EGO-Planner: An ESDF-Free Gradient-Based Local Planner for Quadrotors. IEEE Robotics and Automation Letters (RA-L), 6(2), 478–485.
-    Bağlantı / DOI: https://doi.org/10.1109/LRA.2020.3047728
+[9] Zhou, X., Wang, Z., Ye, H., Xu, C., & Gao, F. (2021). EGO-Planner:
+    An ESDF-Free Gradient-Based Local Planner for Quadrotors. IEEE
+    Robotics and Automation Letters, 6(2), 478-485.
+    https://doi.org/10.1109/LRA.2020.3047728
+    Not: Makale 2020 sonunda cevrim ici yayinlanmis olsa da ilgili dergi
+    sayisi 2021 yilindadir; kaynakcada dergi yili 2021 kullanilmalidir.
 
-[10] Ding, W., Gao, W., Wang, K., & Shen, S. (2019). An Efficient B-Spline-Based Kinodynamic Replanning Framework for Quadrotors. IEEE Transactions on Robotics (T-RO), 35(6), 1287–1306.
-    Bağlantı / DOI: https://doi.org/10.1109/TRO.2019.2926390
+[10] Ding, W., Gao, W., Wang, K., & Shen, S. (2019). An Efficient
+     B-Spline-Based Kinodynamic Replanning Framework for Quadrotors.
+     IEEE Transactions on Robotics, 35(6), 1287-1306.
+     https://doi.org/10.1109/TRO.2019.2926390
 
-[11] Eren, T., Aksungur, B. N., Sever, H., & Güven, E. (2024). İnsansız Hava Araçları Konulu Lisansüstü Tezlerin Bibliyometrik Analizi. Turkish Journal of Unmanned Aerial Vehicles, 6(1), 21–29.
-    Bağlantı / DOI: https://doi.org/10.51534/tiha.1478605
+[11] Aksungur, B. N., Sever, H., Guven, E., & Eren, T. (2024).
+     Insansiz Hava Araclari Konulu Lisansustu Tezlerin Bibliyometrik
+     Analizi. Turkiye Insansiz Hava Araclari Dergisi, 6(1), 21-29.
+     https://doi.org/10.51534/tiha.1478605
+     Not: Onceki dizindeki yazar siralamasi yanlisti.
 
-[12] Aydın, İ., & Altun, G. (2021). Hesapsal Zekâ Yöntemleri ile İnsansız Hava Araçları için Rota Planlaması. Dicle Üniversitesi Mühendislik Fakültesi Mühendislik Dergisi (DUMF), 12(1), 37–45.
-    Bağlantı / DOI: https://doi.org/10.24012/dumf.860192
+[12] Aydin, I., & Altun, G. (2021). Hesapsal Zeka Yontemleri ile
+     Insansiz Hava Araclari icin Rota Planlamasi. Dicle Universitesi
+     Muhendislik Fakultesi Muhendislik Dergisi, 12(1), 37-45.
+     https://doi.org/10.24012/dumf.860192
 
-[13] Çavuş, A., & Tuncer, A. (2017). İnsansız Hava Araçları İçin Yapay Arı Kolonisi Algoritması Kullanarak Rota Planlama. Karaelmas Fen ve Mühendislik Dergisi, 7(1), 259–265.
-    Bağlantı / DOI: https://dergipark.org.tr/en/download/article-file/1329394
+[13] Cavus, V., & Tuncer, A. (2017). Insansiz Hava Araclari Icin Yapay
+     Ari Kolonisi Algoritmasi Kullanarak. Karaelmas Fen ve Muhendislik
+     Dergisi, 7(1), 259-265.
+     DergiPark: https://dergipark.org.tr/en/download/article-file/1329394
+     Not: Resmi makale basligina kaynak dizininde eklenmis olan
+     "Rota Planlama" ifadesi alinmamistir.
 
-[14] Pakkan, B., & Ermiş, M. (2010). İnsansız Hava Araçlarının Genetik Algoritma Yöntemiyle Çoklu Hedeflere Planlaması. Havacılık ve Uzay Teknolojileri Dergisi, 4(3), 77–84.
-    Bağlantı / DOI: https://jast.msu.edu.tr/index.php/JAST/article/download/317/270/748
+[14] Pakkan, B., & Ermis, M. (2010). Insansiz Hava Araclarinin Genetik
+     Algoritma Yontemiyle Coklu Hedeflere Planlanmasi. Havacilik ve Uzay
+     Teknolojileri Dergisi, 4(3), 77-84.
+     PDF: https://jast.msu.edu.tr/index.php/JAST/article/download/317/270/748
 
-[15] Ercan, C., & Gencer, C. (2013). İnsansız Hava Sistemleri Rota Planlaması Dinamik Çözüm Metotları ve Literatür Araştırması. Selçuk Üniversitesi Mühendislik, Bilim ve Teknoloji Dergisi, 1(2), 51–72.
-    Bağlantı / DOI: https://dergipark.org.tr/tr/pub/sujest/article/247938
+[15] Ercan, C., & Gencer, C. (2013). Insansiz Hava Sistemleri Rota
+     Planlamasi Dinamik Cozum Metotlari ve Literatur Arastirmasi.
+     Selcuk Universitesi Muhendislik, Bilim ve Teknoloji Dergisi, 1(2),
+     51-72.
+     DergiPark: https://dergipark.org.tr/tr/pub/sujest/article/247938
 
-[16] Acar, E. B., Karabey, C., & Köse, B. (2023). İnsansız Hava Aracı ile Paket Dağıtımında Gezgin Satıcı Probleminin Genetik ve Parçacık Sürü Optimizasyon Algoritmaları ile Çözümü. Adıyaman Üniversitesi Mühendislik Bilimleri Dergisi, 10(20), 168–181.
-    Bağlantı / DOI: https://doi.org/10.54365/adyumbd.1249391
+[16] Acar, E. B., Karabey, C., & Kose, B. (2023). Insansiz Hava Araci
+     ile Paket Dagitiminda Gezgin Satici Probleminin Genetik ve Parcacik
+     Suru Optimizasyon Algoritmalari ile Cozumu. Adiyaman Universitesi
+     Muhendislik Bilimleri Dergisi, 10(20), 168-181.
+     https://doi.org/10.54365/adyumbd.1249391
 
-[17] Beşkirli, M., & Tefek, M. F. (2021). Gradyan Tabanlı Optimize Edici Algoritmasının Parametre Ayarlaması. Avrupa Bilim ve Teknoloji Dergisi, (28), DergiPark.
-    Bağlantı / DOI: https://doi.org/10.31590/ejosat.1010813
+[17] Beskirli, M., & Tefek, M. F. (2021). Gradyan Tabanli Optimize Edici
+     Algoritmasinin Parametre Ayarlamasi. Avrupa Bilim ve Teknoloji
+     Dergisi, 28, 727-742.
+     https://doi.org/10.31590/ejosat.1010813
+     Not: Onceki dizinde sayfa araligi eksikti.
 
-[18] Sun, W., Sun, P., Ding, W., Zhao, J., & Li, Y. (2024). Gradient-based autonomous obstacle avoidance trajectory planning for B-spline UAVs. Scientific Reports, 14, 14458.
-    Bağlantı / DOI: https://doi.org/10.1038/s41598-024-65463-w
+[18] Sun, W., Sun, P., Ding, W., Zhao, J., & Li, Y. (2024).
+     Gradient-based autonomous obstacle avoidance trajectory planning
+     for B-spline UAVs. Scientific Reports, 14, 14458.
+     https://doi.org/10.1038/s41598-024-65463-w
 
-[19] Cheng, Q., Zhang, Z., Du, Y., & Zhao, X. (2025). Hybrid metaheuristic-driven 3D path planning for UAVs in complex urban environments: a multi-objective fusion framework. Geocarto International, Taylor & Francis.
-    Bağlantı / DOI: https://doi.org/10.1080/10106049.2025.2538099
+[19] Cheng, Q., Zhang, Z., Du, Y., & Zhao, X. (2025). Hybrid
+     metaheuristic-driven 3D path planning for UAVs in complex urban
+     environments: a multi-objective fusion framework. Geocarto
+     International, 40(1), Article 2538099.
+     https://doi.org/10.1080/10106049.2025.2538099
 
-[20] Du, Z., Xu, G., Wang, Z., & Meng, Z. (2026). Gradient-based trajectory planner of real-time obstacle avoidance for fixed-wing unmanned aerial vehicles in cluttered environments. Chinese Journal of Aeronautics, Elsevier.
-    Bağlantı / DOI: https://doi.org/10.1016/j.cja.2026.104108
+[20] Du, Z., Xu, G., Wang, Z., & Meng, Z. (2026). Gradient-based
+     trajectory planner of real-time obstacle avoidance for fixed-wing
+     unmanned aerial vehicles in cluttered environments. Chinese
+     Journal of Aeronautics, 39(8), Article 104108.
+     https://doi.org/10.1016/j.cja.2026.104108
+     Not: Yayin yili 2026'dir; 2025 veya onceki yil olarak yazilmamalidir.
 
-[21] Kennedy, J., & Eberhart, R. (1995). Particle Swarm Optimization. Proceedings of the IEEE International Conference on Neural Networks (ICNN'95), Perth, WA, Australia, pp. 1942–1948.
-    Bağlantı / DOI: https://www.researchgate.net/publication/228518470_Particle_Swarm_Optimization
+[21] Kennedy, J., & Eberhart, R. (1995). Particle swarm optimization.
+     Proceedings of the IEEE International Conference on Neural
+     Networks, 1942-1948.
+     https://doi.org/10.1109/ICNN.1995.488968
+     Not: ResearchGate yerine resmi IEEE DOI kaydi kullanilmistir.
 
-[22] Mellinger, D., & Kumar, V. (2011). Minimum Snap Trajectory Generation and Control for Quadrotors. 2011 IEEE International Conference on Robotics and Automation (ICRA), Shanghai, China, pp. 2520–2525.
-    Bağlantı / DOI: https://doi.org/10.1109/ICRA.2011.5980409
+[22] Mellinger, D., & Kumar, V. (2011). Minimum Snap Trajectory
+     Generation and Control for Quadrotors. 2011 IEEE International
+     Conference on Robotics and Automation, 2520-2525.
+     https://doi.org/10.1109/ICRA.2011.5980409
 
-[23] Ratliff, N., Zucker, M., Bagnell, J. A., & Srinivasa, S. (2009). CHOMP: Gradient Optimization Techniques for Efficient Motion Planning. 2009 IEEE International Conference on Robotics and Automation (ICRA), Kobe, Japan, pp. 489–494.
-    Bağlantı / DOI: https://www.ri.cmu.edu/pub_files/2009/5/icra09-chomp.pdf
+[23] Ratliff, N., Zucker, M., Bagnell, J. A., & Srinivasa, S. S. (2009).
+     CHOMP: Gradient Optimization Techniques for Efficient Motion
+     Planning. 2009 IEEE International Conference on Robotics and
+     Automation, 489-494.
+     https://doi.org/10.1109/ROBOT.2009.5152817
 
-[24] Oleynikova, H., Burri, M., Taylor, Z., Nieto, J., Siegwart, R., & Galceran, E. (2016). Continuous-Time Trajectory Optimization for Online UAV Replanning. 2016 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), Daejeon, South Korea.
-    Bağlantı / DOI: https://doi.org/10.1109/IROS.2016.7759784
+[24] Oleynikova, H., Burri, M., Taylor, Z., Nieto, J., Siegwart, R., &
+     Galceran, E. (2016). Continuous-Time Trajectory Optimization for
+     Online UAV Replanning. 2016 IEEE/RSJ International Conference on
+     Intelligent Robots and Systems, 5332-5339.
+     https://doi.org/10.1109/IROS.2016.7759784
+     Acik kurumsal arsiv: https://ethz.ch/ (ETH Research Collection kaydi).
 
-[25] Ergezer, H., & Leblebicioğlu, K. (2013). 3D Path Planning for Multiple UAVs for Maximum Information Collection. 2013 International Conference on Unmanned Aircraft Systems (ICUAS), Atlanta, GA, USA (ve SİU'2013 Bildiriler Kitabı).
-    Bağlantı / DOI: https://doi.org/10.1007/s10846-013-9895-6
+[25] Ergezer, H., & Leblebicioglu, M. K. (2014). 3D Path Planning for
+     Multiple UAVs for Maximum Information Collection. Journal of
+     Intelligent & Robotic Systems, 73(1-4), 737-762.
+     https://doi.org/10.1007/s10846-013-9895-6
+     Not: Bu, 2014 yilinda yayimlanan dergi makalesidir; 2013 konferans
+     bildirisi [32] ayri bir yayindir.
 
-[26] Koyuncu, G. (2006). İnsansız Hava Aracı Disiplinlerarası Tasarım Optimizasyonu. Yüksek Lisans Tezi, İstanbul Teknik Üniversitesi (İTÜ), Fen Bilimleri Enstitüsü, İstanbul.
-    Bağlantı / DOI: https://polen.itu.edu.tr/items/0a6703ef-61e9-4bbf-911d-8643dbcb977d
+[26] Koyuncu, G. (2006). Insansiz Hava Araci Disiplinlerarasi Tasarim
+     Optimizasyonu [Yuksek lisans tezi]. Istanbul Teknik Universitesi,
+     Fen Bilimleri Enstitusu.
+     Kurumsal kayit: https://polen.itu.edu.tr/items/0a6703ef-61e9-4bbf-911d-8643dbcb977d
 
-[27] Pullu, M. (2023). İnsansız Hava Aracı Rotalama Problemleri İçin Matematiksel Model Önerileri ve Marmara Bölgesinde Bir Uygulama. Yüksek Lisans Tezi, Balıkesir Üniversitesi Fen Bilimleri Enstitüsü, Balıkesir.
-    Bağlantı / DOI: https://acikerisim.balikesir.edu.tr/items/a42b907b-bf3d-4a78-addd-d32446a1ae79/full
+[27] Pullu, M. (2023). Insansiz Hava Araci Rotalama Problemleri Icin
+     Matematiksel Model Onerileri ve Marmara Bolgesinde Bir Uygulama
+     [Yuksek lisans tezi olarak listelenmistir].
+     Onceki dizindeki kurumsal baglanti:
+     https://acikerisim.balikesir.edu.tr/items/a42b907b-bf3d-4a78-addd-d32446a1ae79/full
+     DURUM: 17.12.2026 tarihinde resmi kayit bagimsiz olarak acilamadi;
+     baslik, yazar, yil ve tez turu tam metnin kapak sayfasiyla teyit
+     edilmeden nihai akademik kaynakcada kullanilmamalidir.
 
-[28] Xu, Q. (2025). Trajectory and Resource Scheduling Optimization for UAV-Enabled Communication Systems. PhD Thesis, School of Electrical Engineering and Telecommunications, University of New South Wales (UNSW), Sydney.
-    Bağlantı / DOI: http://www2.ee.unsw.edu.au/~derrick/Qianyu_Xu_Thesis.pdf
+[28] Xu, Q. (2026). Trajectory and Resource Scheduling Optimization for
+     UAV-Enabled Communication Systems [Master's thesis kaydi].
+     School of Electrical Engineering and Telecommunications, University
+     of New South Wales.
+     Universite akademik profilinde 2026 Master tezi olarak listelenmistir.
+     Profil: https://www2.ee.unsw.edu.au/~derrick/
+     ARSIV UYARISI: Depodaki PDF dosya adi
+     "28_Xu_2025_UAV_Trajectory_Thesis.pdf" olup yil/tez turu ile
+     universite profilindeki bilgi uyusmamaktadir. PDF kapak sayfasi
+     kontrol edilip dosya adi ve bu bibliyografik kayit birlikte
+     duzeltilmelidir.
 
-[29] Honda Research Institute Europe (HRI-EU). Multi-objective 3D Path Planning for UAVs in Large-Scale Urban Scenarios (Doğrudan Teknik Doküman PDF).
-    Bağlantı / DOI: https://www.honda-ri.de/pubs/pdf/5130.pdf
+[29] Hohmann, N., Bujny, M., Adamy, J., & Olhofer, M. (2022).
+     Multi-objective 3D Path Planning for UAVs in Large-Scale Urban
+     Scenarios. 2022 IEEE Congress on Evolutionary Computation (CEC),
+     1-8.
+     https://doi.org/10.1109/CEC55065.2022.9870265
+     Not: Depodaki PDF, HRI teknik rapor/preprint adiyla bulunuyor; bu
+     künye 2022 IEEE CEC yayiniyla eslestirilmistir. Mevcut PDF adi
+     "29_HRI_2020_MultiObjective_3D_UAV_Path.pdf" yanlis yil/kurum
+     izlenimi veriyor.
 
-[30] LaValle, S. M. Planning Algorithms — Tam Metin Çevrimiçi Kitap PDF'i.
-    Bağlantı / DOI: https://lavalle.pl/planning/book.pdf
+[30] LaValle, S. M. Planning Algorithms (2006).
+     DURUM: [4] numarali eserle ayni kitaptir; ikinci bagimsiz kaynak
+     degildir. Nihai kaynakcada [4] ile birlestirilmeli ve tekrar
+     sayilmamalidir.
 
-[31] HKUST Aerial Robotics Group. Fast-Planner: A Robust and Efficient Trajectory Planner for Quadrotors (Resmi Teknik Dokümantasyon ve Kaynak Kod).
-    Bağlantı / DOI: https://github.com/HKUST-Aerial-Robotics/Fast-Planner
+[31] Zhou, B., Gao, F., & Shen, S. (n.d.). Fast-Planner: A Robust and
+     Efficient Trajectory Planner for Quadrotors [Yazilim deposu].
+     HKUST Aerial Robotics Group.
+     https://github.com/HKUST-Aerial-Robotics/Fast-Planner
+     Erisim tarihi: 17 Aralik 2026.
+     Not: Yazilim/uygulama kaynagi olarak gosterilmeli; hakemli makale
+     gibi sunulmamalidir.
+
+[32] Ergezer, H., & Leblebicioglu, M. K. (2013). 3D Path Planning for
+     UAVs for Maximum Information Collection. 2013 International
+     Conference on Unmanned Aircraft Systems (ICUAS), 79-88.
+     https://doi.org/10.1109/ICUAS.2013.6564676
+     Not: [25]'teki 2014 dergi makalesinden farkli, ayri bir konferans
+     bildirisidir.
+
+[33] Hohmann, N., Brulin, S., Adamy, J., & Olhofer, M. (2023).
+     Three-dimensional urban path planning for aerial vehicles regarding
+     many objectives. IEEE Open Journal of Intelligent Transportation
+     Systems, 4, 639-652.
+     https://doi.org/10.1109/OJITS.2023.3299496
+     Not: [29] ile ayni arastirma cizgisindeki, daha sonraki hakemli
+     dergi calismasidir; ek/ileri okuma kaynagi olarak eklenmistir.
+
+ARSIVDE BULUNAN PDF DOSYALARI
+-----------------------------
+Aşağıdaki 10 PDF dosyası depoda mevcuttur:
+- 02_Boyd_Vandenberghe_2004_Convex_Optimization.pdf                 [2]
+- 07_Zucker_CHOMP_2013_IJRR.pdf                                    [7]
+- 08_Zhou_2019_Fast_Autonomous_Flight_arXiv.pdf                    [8]
+- 11_Eren_2024_IHA_Tezler_Bibliyometrik.pdf                        [11]
+- 12_Aydin_Altun_2021_Hesapsal_Zeka_IHA.pdf                        [12]
+- 13_Cavus_Tuncer_2017_YAB_IHA_Rota.pdf                            [13]
+- 15_Ercan_Gencer_2013_IHS_Dinamik_Rota.pdf                        [15]
+- 23_Ratliff_2009_CHOMP_ICRA.pdf                                   [23]
+- 28_Xu_2025_UAV_Trajectory_Thesis.pdf                             [28]
+- 29_HRI_2020_MultiObjective_3D_UAV_Path.pdf                       [29]
+
+PDF ARSIVI ICIN ONERILEN ISLEMLER
+--------------------------------
+- [28] ve [29] PDF dosya adlari bibliyografik kayitlarla uyumsuzdur;
+  kapak sayfalari kontrol edilip adlandirma duzeltilmelidir.
+- [27] tezinin tam metni veya dogrulanabilir katalog sayfasi bulunmadan
+  PDF eklenmemeli ve kaynak kesin kabul edilmemelidir.
+- [1], [3]-[6], [9]-[10], [14], [16]-[22], [24]-[26], [31]-[33] icin
+  repoda yerel PDF yoktur. Bu durum tek basina eksiklik/yanlis kaynak
+  anlamina gelmez; DOI, resmi yayinci, konferans veya kurumsal arsiv
+  kayitlari kaynak olarak kullanilabilir.
+- Telif/lisans kontrolu yapilmadan yayinci PDF'leri depoya kopyalanmamalidir.
+
+DENETIM RAPORU
+--------------
+Ayrintili kaynak bazli bulgular, yerel PDF envanteri ve duzeltme durumu:
+Kaynaklar/01_KAYNAK_DOGRULAMA_RAPORU.md
+
+Makine tarafindan okunabilir BibTeX kayitlari:
+Kaynaklar/references.bib
