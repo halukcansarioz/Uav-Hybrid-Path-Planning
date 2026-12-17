@@ -66,6 +66,9 @@ def engel_mesafesi_3b(noktalar: np.ndarray) -> np.ndarray:
 # (gradyan) hesaplar. Uzaklık negatifse nokta engelin içindedir.
 def engel_mesafesi_ve_gradyani_3b(noktalar: np.ndarray):
     """Her 3B nokta için en yakın engele olan işaretli mesafe d(p) ve gradyanı ∇_p d(p)."""
+  noktalar = np.asarray(noktalar, dtype=float)
+    if noktalar.ndim != 2 or noktalar.shape[1] != 3:
+          raise ValueError("noktalar (N, 3) biçiminde bir dizi olmalıdır.")
     n_nokta = len(noktalar)
     if not ENGELLER:
         return np.full(n_nokta, np.inf), np.zeros((n_nokta, 3))
@@ -620,6 +623,12 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
     (d < guvenlik_payi + 1.0 m) tüm kritik eğri/çokgen segmentlerini vektörel alt-örnekleyerek
     (adaptif rafinasyon) ara noktalardaki olası ihlalleri de denetler.
     """
+  if isinstance(guvenlik_payi, (bool, np.bool_)) or not isinstance(guvenlik_payi, (int, float, np.integer, np.floating)) or not np.isfinite(guvenlik_payi) or guvenlik_payi <= 0:
+    raise ValueError("guvenlik_payi pozitif ve sonlu olmalıdır.")
+  if isinstance(n_yogun, (bool, np.bool_)) or not isinstance(n_yogun, (int, np.integer)) or n_yogun < 2:
+    raise ValueError("n_yogun en az 2 olan bir tam sayı olmalıdır.")
+  if isinstance(adaptif_alt_bolum, (bool, np.bool_)) or not isinstance(adaptif_alt_bolum, (int, np.integer)) or adaptif_alt_bolum < 0:
+    raise ValueError("adaptif_alt_bolum negatif olmayan bir tam sayı olmalıdır.")
     if bspline:
         B_yogun = _bspline_yogun_matris(len(noktalar_veya_Q), n_yogun)
         P = B_yogun @ noktalar_veya_Q
@@ -1050,7 +1059,7 @@ def tum_sonuclari_ve_grafikleri_uret(results_dir: str):
 
     # Şekil 3: Eğrilik ve İvme Karşılaştırması
     # Çizim: eğrilik ve ivme profilleri
-    dt_p = 1.0 / len(P_pso)
+    dt_p = 1.0 / (len(P_pso) - 1)
     Vp = np.gradient(P_pso, dt_p, axis=0); Ap = np.gradient(Vp, dt_p, axis=0)
     kp_pso = np.linalg.norm(np.cross(Vp, Ap), axis=1) / ((np.linalg.norm(Vp, axis=1) + 1e-6) ** 3)
     kp_hyb = np.linalg.norm(np.cross(V_hyb, A_hyb), axis=1) / ((np.linalg.norm(V_hyb, axis=1) + 1e-6) ** 3)
