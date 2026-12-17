@@ -1,0 +1,31 @@
+{
+  "veri": "USGS DEM, Jacksboro fayı, Tennessee (matplotlib jacksboro_fault_dem.npz)",
+  "guvenlik_payi_m": 50.0,
+  "tavan_m": 900.0,
+  "gradyan": {
+    "guvenli": false,
+    "uzunluk_km": 22.19463146788624,
+    "min_aciklik_m": -20.823770339276404,
+    "sure_s": 4.11939459600012
+  },
+  "pso": {
+    "n": 30,
+    "basarili": 22,
+    "ilk_denemede_basarili": 8,
+    "sure_s_ort": 1.9024516563999971,
+    "uzunluk_km_ort": 32.7417411649978,
+    "uzunluk_km_ss": 6.790560576019235,
+    "uzunluk_km_min": 24.871107604910645,
+    "uzunluk_km_max": 50.98383922959434
+  },
+  "hibrit": {
+    "n": 30,
+    "basarili": 30,
+    "ilk_denemede_basarili": 24,
+    "sure_s_ort": 3.7024143293333207,
+    "uzunluk_km_ort": 25.173322539814365,
+    "uzunluk_km_ss": 1.2483034670502793,
+    "uzunluk_km_min": 24.79364910961874,
+    "uzunluk_km_max": 31.758340693005916
+  }
+}

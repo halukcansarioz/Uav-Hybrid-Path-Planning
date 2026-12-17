@@ -66,7 +66,7 @@ python Kod/experiments/multi_seed_eval.py
 
 ```
 
-### Birim Testleri Çalıştırma (`27/27 OK — Yerel Doğrulama`)
+### Birim Testleri Çalıştırma (`30/30 OK — Yerel Doğrulama`)
 
 ```
 python -m unittest discover -s Kod/tests -p "test_*.py" -v
@@ -74,7 +74,7 @@ python -m unittest discover -s Kod/tests -p "test_*.py" -v
 
 ```
 
-> **Son yerel test çalıştırması:** `Ran 27 tests in 35.6s — OK` (`27/27` başarılı). Test paketi iki ayrı doğrulama katmanından oluşur: **(1) Canlı algoritma yürütme testleri** (`PSO`, `GA`, `Sadece L-BFGS-B`, `PSO + L-BFGS-B`, `PSO + Armijo GD`, `PSO + Nesterov`, `PSO + Adam`, `GA + L-BFGS-B` ve `lbfgs_b_sifirdan`; analitik gradyan sonlu fark doğrulaması, `B-spline` $d_1/d_2$ türev tutarlılığı, 10.000 noktalı + adaptif güvenlik kapısı, otomatik kurtarma [`zorunlu_kabul=True` → `RuntimeError`, `zorunlu_kabul=False` başarısız kurtarmada tüm denemelerin birikimli `optimization_time_s` ve `total_pipeline_time_s` toplamı, katı `max_deneme >= 1` doğrulaması], `L-BFGS-B` yakınsama meta verisi [`nit`, `status`, `success`, `zorunlu_yakinsama=True`] CBS HTML çözücü/etiket kontrolleri ve CBS 8 senaryo değişmezlik kontrolleri) ve **(2) Önceden üretilmiş JSON/CSV çıktı tutarlılık testleri** (`test_all_eight_optimizers_safety_classification_and_csv_consistency` ve `test_results_artifacts_exist_and_consistent`; `CBS/cbs_corridor_results.*` önceden hesaplanmış koridor doğrulama çıktılarıdır).
+> **Son yerel test çalıştırması:** `Ran 30 tests in 39.0s — OK` (`30/30` başarılı). Test paketi iki ayrı doğrulama katmanından oluşur: **(1) Canlı algoritma yürütme testleri** (`PSO`, `GA`, `Sadece L-BFGS-B`, `PSO + L-BFGS-B`, `PSO + Armijo GD`, `PSO + Nesterov`, `PSO + Adam`, `GA + L-BFGS-B` ve `lbfgs_b_sifirdan`; analitik gradyan sonlu fark doğrulaması, `B-spline` $d_1/d_2$ türev tutarlılığı, 10.000 noktalı + adaptif güvenlik kapısı, otomatik kurtarma [`zorunlu_kabul=True` → `RuntimeError`, `zorunlu_kabul=False` başarısız kurtarmada tüm denemelerin birikimli `optimization_time_s` ve `total_pipeline_time_s` toplamı, katı `max_deneme >= 1` doğrulaması], `L-BFGS-B` yakınsama meta verisi [`nit`, `status`, `success`, `zorunlu_yakinsama=True`] CBS HTML çözücü/etiket kontrolleri ve CBS 8 senaryo değişmezlik kontrolleri) ve **(2) Önceden üretilmiş JSON/CSV çıktı tutarlılık testleri** (`test_all_eight_optimizers_safety_classification_and_csv_consistency` ve `test_results_artifacts_exist_and_consistent`; `CBS/cbs_corridor_results.*` önceden hesaplanmış koridor doğrulama çıktılarıdır).
 
 ## Deney Sonuçları (`100 × 100 × 50 m`, 8 Engel, `d_güv = 3,0 m`, `w_obs = 28,0`)
 
@@ -123,6 +123,20 @@ Rotalar, 1,5 kg çok rotorlu bir İHA için karşılaştırma amacıyla oluştur
 Hız (6–14 m/s), ivme sınırı (2–6 m/s²) ve köşe payı (0,25–1,0 m) değiştirildiğinde modelin tahmin ettiği enerji farkı hibrit rota lehine %15,6–29,2 aralığındadır. Aynı PSO taslağının yumuşatıldığı tekil senaryoda (`seed = 42`) tahmini fark yalnızca %2,3'tür. Model aerodinamik sürükleme, rüzgâr, motor-pervane performans haritası veya gerçek batarya davranışını içermez; bu yüzdeler gerçek uçuşta sağlanacak enerji tasarrufu olarak sunulmamalıdır.
 
 Yeniden üretmek için: `python Kod/experiments/enerji_deneyi.py` (yaklaşık 6 dakika; çıktılar `Kod/results/enerji_*`).
+
+### Gerçek Arazi Verisiyle Deney (`n = 30`)
+
+Aynı yaklaşım, USGS'in Jacksboro fayı (Tennessee) sayısal yükselti modeli üzerinde denenmiştir (~30 × 32 km, ~90 m çözünürlük; Matplotlib örnek verisi, internet gerekmez). Uçuş tavanı 900 m, araziye en az mesafe 50 m.
+
+| Yöntem | Güvenli rota | Rota uzunluğu (km, güvenli rotalar) |
+| ----- | ----- | ----- |
+| Sadece Gradyan | Hayır (araziye 21 m giriyor) | — |
+| Sadece PSO | 22/30 | 32,74 ± 6,79 |
+| **Hibrit (PSO + L-BFGS-B)** | **30/30** | **25,17 ± 1,25** |
+
+![Gerçek arazi üzerinde rotalar](Kod/results/figures/fig5_gercek_arazi.png)
+
+Yeniden üretmek için: `python Kod/experiments/gercek_arazi_deneyi.py` (yaklaşık 3 dakika).
 
 ## Proje Dosyaları ve Bağlantılar
 
