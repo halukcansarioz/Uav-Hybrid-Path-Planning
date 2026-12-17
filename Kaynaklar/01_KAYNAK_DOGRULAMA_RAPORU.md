@@ -1,0 +1,112 @@
+# Kaynak doğrulama ve arşiv denetim raporu
+
+**Depo:** [Uav-Hybrid-Path-Planning](https://github.com/halukcansarioz/Uav-Hybrid-Path-Planning)  
+**Kontrol tarihi:** 17 Aralık 2026  
+**İncelenen ana kayıt:** `Kaynaklar/00_KAYNAK_DIZINI.txt)  
+**Kapsam:** 31 mevcut kaynak kaydı, yerel PDF envanteri, 2 ek akademik yayın ve 1 makine-okunabilir BibTeX dosyası.
+
+## 1. Yönetici özeti
+
+Mevcut kaynak dizinindeki kayıtların büyük bölümü DOI, yayıncı/dergi sayfası, konferans kaydı veya üniversite kaydı üzerinden bibliyografik olarak doğrulanabiliyor. Bununla birlikte kaynakçada düzeltilmesi gereken önemli hatalar ve iki belirsiz kayıt bulundu.
+
+Başlıca sonuçlar:
+
+- **[9] EGO-Planner:** Dergi cildi/yılı 2021. Makalenin çevrim içi yayın tarihi 2020 olsa da kaynakçada 2021 kullanılmalı.
+- **[11] Bibliyometrik analiz:** Yazar sıralaması düzeltilmeli.
+- **[13] Yapay Arı Kolonisi:** Başlık, resmi DergiPark kaydındaki biçime çekilmeli.
+- **[17] Gradyan tabanlı yöntem:** 727–742 sayfa aralığı eklenmeli.
+- **[20] CJA makalesi:** Yayın yılı 2026; eski dizindeki eksik/yanlış yayın yılı bilgisi düzeltilmeli.
+- **[21] PSO:** ResearchGate yerine IEEE DOI kaydı kullanılmalı.
+- **[25] Ergezer ve Leblebicioğlu:** 2014 dergi makalesi ile 2013 ICUAS bildirisi birbirinden ayrılmalı.
+- **[27] Pullu tezi:** Resmi kayıt bu denetimde bağımsız olarak doğrulanamadı; nihai raporda kullanılmadan önce tez kapağı/katalog kaydı kontrol edilmeli.
+- **[28] Xu tezi:** Üniversite akademik profilindeki 2026 Master tezi bilgisi, depodaki PDF dosya adındaki 2025 bilgisiyle uyuşmuyor. PDF başlık sayfası kontrol edilmeli.
+- **[29] Hohmann ve çalışma arkadaşları:** Kayıt 2022 IEEE CEC yayınıyla eşleştirilmeli; dosya adındaki “HRI_2020” yanıltıcı.
+- **[30] LaValle:** [4] ile aynı kitap; mükerrer kayıt.
+- **[32] ve [33]:** İki ek, konuyla ilişkili yayın kaynakçaya eklendi.
+
+**Önemli kapsam sınırı:** GitHub ağaç/metadata görünümünde yerel PDF dosyalarının varlığı ve adları kontrol edildi. PDF'lerin tam metni, kapak sayfaları ve iç atıfları tek tek okunup doğrulanmadı. Özellikle [28] ve [29] dosyalarının kapak sayfası denetimi hâlâ gerekli. Raporun DOCX/PDF içindeki kaynakça bölümü de bu commit kapsamında değiştirilmedi; bu dosyalarla satır satır eşleştirme ayrı bir editoryal aşama gerektiriyor.
+
+## 2. Kaynak bazında sonuç
+
+| No. | Sonuç | Yapılması gereken / not |
+|---:|---|---|
+| 1 | Doğrulandı | Springer kitap kaydı ve DOI eklendi. |
+| 2 | Doğrulandı | Cambridge University Press ve Stanford kitap sayfası eklendi. |
+| 3 | Doğrulandı | Princeton University Press kitabı; e-kitap DOI'si kullanıldı. |
+| 4 | Doğrulandı | LaValle'nin 2006 kitabı ve resmi yazar sayfası eklendi. |
+| 5 | Doğrulandı | Wiley 5. baskı ve ISBN kaydı eklendi. |
+| 6 | Doğrulandı | Mathematical Programming makalesi DOI ile gösterildi. |
+| 7 | Doğrulandı | IJRR makalesi, cilt/sayı/sayfa ve DOI düzeltildi. |
+| 8 | Doğrulandı | IEEE RA-L künyesi ve arXiv açık arşiv bağlantısı eklendi. |
+| 9 | Düzeltildi | Dergi yılı 2021 olarak düzeltildi; DOI'deki 2020 çevrim içi tarihine dikkat notu eklendi. |
+| 10 | Doğrulandı | IEEE Transactions on Robotics künyesi ve DOI korundu. |
+| 11 | Düzeltildi | Yazar sıralaması Aksungur, Sever, Güven, Eren olarak düzenlendi. |
+| 12 | Doğrulandı | Dergi künyesi ve DOI korundu. |
+| 13 | Düzeltildi | Resmi DergiPark başlığı kullanıldı; kaynakta olmayan “Rota Planlama” ibaresi çıkarıldı. |
+| 14 | Doğrulandı | Dergi künyesi ve PDF bağlantısı eklendi. |
+| 15 | Doğrulandı | DergiPark makale kaydı eklendi. |
+| 16 | Doğrulandı | Dergi künyesi ve DOI korundu. |
+| 17 | Düzeltildi | Sayfa aralığı 727–742 eklendi. |
+| 18 | Doğrulandı | Scientific Reports makalesi ve DOI korundu. |
+| 19 | Doğrulandı | Geocarto International kaydı; cilt/sayı/makale numarası ve DOI eklendi. |
+| 20 | Düzeltildi | 2026 yayın yılı ve makale numarası 104108 belirtildi. |
+| 21 | Düzeltildi | ResearchGate bağlantısı yerine IEEE DOI kaydı kullanıldı. |
+| 22 | Doğrulandı | ICRA bildirisi, sayfalar ve DOI korundu. |
+| 23 | Doğrulandı | ICRA bildirisi ve IEEE DOI kaydı eklendi. |
+| 24 | Doğrulandı | IROS bildirisi, sayfalar ve DOI korundu; ETH kurumsal arşiv notu eklendi. |
+| 25 | Düzeltildi | 2014 Journal of Intelligent & Robotic Systems makalesi olarak düzeltildi. |
+| 26 | Doğrulandı | İTÜ tez kaydı bağlantısı korundu. |
+| 27 | Doğrulanamadı | Balıkesir Üniversitesi kaydı bu denetimde açılamadı. Tez kapağı veya çalışan kurumsal katalog kaydı olmadan kesin kabul edilmemeli. |
+| 28 | Kısmen doğrulandı | UNSW akademik profilinde 2026 Master tezi olarak listeleniyor; depodaki PDF'nin kapak sayfasıyla uyuşmazlık çözülmeli. |
+| 29 | Düzeltildi | 2022 IEEE CEC bildirisi, yazarları ve DOI'siyle eşleştirildi. Yerel PDF adı yanıltıcı. |
+| 30 | Mükerrer | [4] ile aynı LaValle kitabı; yeni yayın sayılmamalı ve nihai kaynakçadan çıkarılmalı. |
+| 31 | Doğrulandı | Fast-Planner resmi yazılım deposu olarak gösterildi; hakemli yayın gibi sınıflandırılmadı. |
+
+## 3. Eklenen yayınlar
+
+### [32] 2013 ICUAS bildirisi
+
+Ergezer ve Leblebicioğlu'nun 2013 tarihli “3D Path Planning for UAVs for Maximum Information Collection” bildirisi, [25] numaralı 2014 dergi makalesinden farklı bir yayın olarak eklendi.
+
+DOI: [10.1109/ICUAS.2013.6564676](https://doi.org/10.1109/ICUAS.2013.6564676)
+
+### [33] 2023 IEEE Open Journal makalesi
+
+Hohmann, Brulin, Adamy ve Olhofer'ın “Three-dimensional urban path planning for aerial vehicles regarding many objectives” başlıklı devam çalışması ek kaynak/ileri okuma olarak eklendi.
+
+DOI: [10.1109/OJITS.2023.3299496](https://doi.org/10.1109/OJITS.2023.3299496)
+
+## 4. Yerel PDF envanteri
+
+GitHub ana dalındaki ağaçta aşağıdaki **10 PDF dosyası** mevcut:
+
+| Dosya | İlişkili kaynak | Durum |
+|---|---:|---|
+| `02_Boyd_Vandenberghe_2004_Convex_Optimization.pdf` | 2 | Dosya mevcut; içerik/kapak sayfası ayrıca denetlenmeli. |
+| `07_Zucker_CHOMP_2013_IJRR.pdf` | 7 | Dosya mevcut; içerik/kapak sayfası ayrıca denetlenmeli. |
+| `08_Zhou_2019_Fast_Autonomous_Flight_arXiv.pdf` | 8 | Dosya mevcut; içerik/kapak sayfası ayrıca denetlenmeli. |
+| `11_Eren_2024_IHA_Tezler_Bibliyometrik.pdf` | 11 | Dosya mevcut; içerik/kapak sayfası ayrıca denetlenmeli. |
+| `12_Aydin_Altun_2021_Hesapsal_Zeka_IHA.pdf` | 12 | Dosya mevcut; içerik/kapak sayfası ayrıca denetlenmeli. |
+| `13_Cavus_Tuncer_2017_YAB_IHA_Rota.pdf` | 13 | Dosya mevcut; içerik/kapak sayfası ayrıca denetlenmeli. |
+| `15_Ercan_Gencer_2013_IHS_Dinamik_Rota.pdf` | 15 | Dosya mevcut; içerik/kapak sayfası ayrıca denetlenmeli. |
+| `23_Ratliff_2009_CHOMP_ICRA.pdf` | 23 | Dosya mevcut; içerik/kapak sayfası ayrıca denetlenmeli. |
+| `28_Xu_2025_UAV_Trajectory_Thesis.pdf` | 28 | Dosya mevcut; yıl/tez türü uyumsuzluğu nedeniyle başlık sayfası kontrolü gerekli. |
+| `29_HRI_2020_MultiObjective_3D_UAV_Path.pdf` | 29 | Dosya mevcut; adındaki 2020/HRI bilgisi 2022 IEEE CEC künyesiyle uyuşmuyor. |
+
+Diğer kaynakların PDF'lerinin depoda bulunmaması otomatik olarak eksik veya hatalı kaynak anlamına gelmez. Kitapların ve makalelerin bir kısmı yayınevi erişiminde veya lisans kısıtlı olabilir. Bu nedenle denetim sırasında telif durumu belirsiz tam metinler depoya kopyalanmadı; DOI ve resmi kayıt bağlantıları eklendi.
+
+## 5. Rapor ve sunumla eşleştirme
+
+Bu güncelleme kaynak dizinini ve makine-okunabilir BibTeX dosyasını düzeltir. `Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx`, PDF raporu ve sunumun kaynakça slaydı henüz bu yeni numaralandırmayla güncellenmemiştir.
+
+Nihai teslimden önce:
+1. [27] ve [28] tez kayıtları tam metin kapak sayfalarından doğrulanmalı.
+2. [29] yerel PDF'nin kapak sayfası ve lisans koşulu kontrol edilmeli; dosya adı buna göre düzeltilmeli.
+3. Raporun metin içi atıfları [25]/[32] ayrımı ve [30] mükerrerliği gözetilerek eşleştirilmeli.
+4. DOCX, PDF ve sunum kaynakçaları, bu dizinin son sürümüyle senkronize edilmeli.
+
+## 6. Kalıcı bağlantılar
+
+- [Düzeltilmiş kaynak dizini](00_KAYNAK_DIZINI.txt)
+- [BibTeX kaynakça dosyası](references.bib)
+- [GitHub deposu](https://github.com/halukcansarioz/Uav-Hybrid-Path-Planning)
