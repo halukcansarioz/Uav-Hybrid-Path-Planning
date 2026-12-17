@@ -27,10 +27,10 @@ Amaç fonksiyonunda rota uzunluğu, ivme/jerk kaynaklı pürüzsüzlük, engel c
 
 ## Otomatik Kontrol (GitHub Actions)
 
-Her `main` dalı gönderiminde ve pull request'te Python 3.11 ve 3.13 üzerinde aşağıdaki kontroller otomatik çalışır:
+Her `main` dalı gönderiminde ve pull request'te Python 3.10, 3.11, 3.12 ve 3.13 üzerinde aşağıdaki kontroller otomatik çalışır:
 
 - Python dosyalarının derlenebilirlik kontrolü (`compileall`).
-- `Kod/tests` altındaki30 birim testinin çalıştırılması.
+- `Kod/tests` altındaki 31 birim testinin çalıştırılması.
 - Depoya eklenmiş JSON ve CSV deney çıktılarının okunabilirlik/yapı kontrolü.
 - Kaynakça BibTeX kayıtlarının benzersiz anahtar, dengeli parantez ve zorunlu alan kontrolü.
 - Proje başlığı, kapsam metni, Colab sürüm seçimi ve CBS arayüzü terminoloji tutarlılığı.
@@ -39,7 +39,7 @@ Her `main` dalı gönderiminde ve pull request'te Python 3.11 ve 3.13 üzerinde 
 
 ## Kurulum ve Çalıştırma
 
-* **Python Gereksinimi:** `Python >= 3.10` (Doğrulanan ortamlar: `Python 3.11` ve `Python 3.13`, Linux `x86_64` CPU)
+* **Python Gereksinimi:** `Python >= 3.10` (GitHub Actions üzerinde doğrulanan ortamlar: `Python 3.10`, `3.11`, `3.12` ve `3.13`; Linux `x86_64` CPU)
 
 ```
 git clone https://github.com/halukcansarioz/Uav-Hybrid-Path-Planning.git
@@ -66,7 +66,7 @@ python Kod/experiments/multi_seed_eval.py
 
 ```
 
-### Birim Testleri Çalıştırma (`30/30 OK — Yerel Doğrulama`)
+### Birim Testleri Çalıştırma (`31/31 OK — CI doğrulaması`)
 
 ```
 python -m unittest discover -s Kod/tests -p "test_*.py" -v
@@ -74,7 +74,7 @@ python -m unittest discover -s Kod/tests -p "test_*.py" -v
 
 ```
 
-> **Son yerel test çalıştırması:** `Ran 30 tests in 39.0s — OK` (`30/30` başarılı). Test paketi iki ayrı doğrulama katmanından oluşur: **(1) Canlı algoritma yürütme testleri** (`PSO`, `GA`, `Sadece L-BFGS-B`, `PSO + L-BFGS-B`, `PSO + Armijo GD`, `PSO + Nesterov`, `PSO + Adam`, `GA + L-BFGS-B` ve `lbfgs_b_sifirdan`; analitik gradyan sonlu fark doğrulaması, `B-spline` $d_1/d_2$ türev tutarlılığı, 10.000 noktalı + adaptif güvenlik kapısı, otomatik kurtarma [`zorunlu_kabul=True` → `RuntimeError`, `zorunlu_kabul=False` başarısız kurtarmada tüm denemelerin birikimli `optimization_time_s` ve `total_pipeline_time_s` toplamı, katı `max_deneme >= 1` doğrulaması], `L-BFGS-B` yakınsama meta verisi [`nit`, `status`, `success`, `zorunlu_yakinsama=True`] CBS HTML çözücü/etiket kontrolleri ve CBS 8 senaryo değişmezlik kontrolleri) ve **(2) Önceden üretilmiş JSON/CSV çıktı tutarlılık testleri** (`test_all_eight_optimizers_safety_classification_and_csv_consistency` ve `test_results_artifacts_exist_and_consistent`; `CBS/cbs_corridor_results.*` önceden hesaplanmış koridor doğrulama çıktılarıdır).
+> **Son CI doğrulaması:** Python 3.10, 3.11, 3.12 ve 3.13 matrisinin her birinde `Ran 31 tests — OK` (`31/31`). Test paketi iki ayrı doğrulama katmanından oluşur: **(1) Canlı algoritma yürütme testleri** (`PSO`, `GA`, `Sadece L-BFGS-B`, `PSO + L-BFGS-B`, `PSO + Armijo GD`, `PSO + Nesterov`, `PSO + Adam`, `GA + L-BFGS-B` ve `lbfgs_b_sifirdan`; analitik gradyan sonlu fark doğrulaması, `B-spline` $d_1/d_2$ türev tutarlılığı, 10.000 noktalı + adaptif güvenlik kapısı, otomatik kurtarma [`zorunlu_kabul=True` → `RuntimeError`, `zorunlu_kabul=False` başarısız kurtarmada tüm denemelerin birikimli `optimization_time_s` ve `total_pipeline_time_s` toplamı, katı `max_deneme >= 1` doğrulaması], `L-BFGS-B` yakınsama meta verisi [`nit`, `status`, `success`, `zorunlu_yakinsama=True`] CBS HTML çözücü/etiket kontrolleri ve CBS 8 senaryo değişmezlik kontrolleri) ve **(2) Önceden üretilmiş JSON/CSV çıktı tutarlılık testleri** (`test_all_eight_optimizers_safety_classification_and_csv_consistency` ve `test_results_artifacts_exist_and_consistent`; `CBS/cbs_corridor_results.*` önceden hesaplanmış koridor doğrulama çıktılarıdır).
 
 ## Deney Sonuçları (`100 × 100 × 50 m`, 8 Engel, `d_güv = 3,0 m`, `w_obs = 28,0`)
 
@@ -124,7 +124,7 @@ Hız (6–14 m/s), ivme sınırı (2–6 m/s²) ve köşe payı (0,25–1,0 m) d
 
 Yeniden üretmek için: `python Kod/experiments/enerji_deneyi.py` (yaklaşık 6 dakika; çıktılar `Kod/results/enerji_*`).
 
-### Gerçek Arazi Verisiyle Deney (`n = 30`)
+### USGS DEM Üzerinde Arazi Simülasyonu (`n = 30`)
 
 Aynı yaklaşım, USGS'in Jacksboro fayı (Tennessee) sayısal yükselti modeli üzerinde denenmiştir (~30 × 32 km, ~90 m çözünürlük; Matplotlib örnek verisi, internet gerekmez). Uçuş tavanı 900 m, araziye en az mesafe 50 m.
 
@@ -134,18 +134,30 @@ Aynı yaklaşım, USGS'in Jacksboro fayı (Tennessee) sayısal yükselti modeli 
 | Sadece PSO | 22/30 | 32,74 ± 6,79 |
 | **Hibrit (PSO + L-BFGS-B)** | **30/30** | **25,17 ± 1,25** |
 
-![Gerçek arazi üzerinde rotalar](Kod/results/figures/fig5_gercek_arazi.png)
+![USGS DEM üzerinde üretilen simülasyon rotaları](Kod/results/figures/fig5_gercek_arazi.png)
+
+USGS DEM gerçek topoğrafik yükseklik verisi sağlar; rota üretimi, güvenlik kontrolü ve başarı oranları bilgisayar simülasyonudur. Bu deney gerçek bir İHA uçuş testi veya uçuş emniyeti sertifikasyonu değildir.
 
 Yeniden üretmek için: `python Kod/experiments/gercek_arazi_deneyi.py` (yaklaşık 3 dakika).
+
+### Eşleştirilmiş 30-tohum istatistiksel değerlendirmesi
+
+Aynı 30 seed üzerinden PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B + kurtarma) yöntemleri eşleştirilmiştir. Hibrit yöntemin rota uzunluğu farkı (hibrit − PSO + kurtarma) **−21,06 m**; %95 eşleştirilmiş t güven aralığı **[−28,99; −13,13] m**, 30.000 tekrarlı eşleştirilmiş bootstrap %95 aralığı **[−29,08; −14,30] m** olarak hesaplanmıştır. Toplam işlem süresi farkı **+0,73 s** olup bootstrap aralığı **[−0,61; +1,99] s** sıfırı içerir; bu veri daha kısa işlem süresi iddiasını desteklemez. Hibrit yöntemin minimum açıklığı ortalama **0,47 m daha düşüktür** (bootstrap %95 aralık **[−0,62; −0,33] m**), ancak iki yöntem de bu 30 denemenin tamamında 3 m kabul eşiğini geçmiştir. Hibrit L-BFGS-B yakınsaması 28/30 (%93,33) olmuştur. Bu sonuçlar yalnızca mevcut simülasyon seed'leri için keşifsel karşılaştırmadır.
+
+## Türkiye koridorları ve coğrafi kapsam
+
+CBS demosundaki Kocaeli–Ankara, İstanbul–Bursa, Ankara–Konya, İzmir–Antalya ve Erzurum–Trabzon gibi koridorlar sanal/temsili senaryolardır. Kullanılan 6 km tamponlar ve engel geometrileri gerçek zamanlı NOTAM, resmî yasaklı hava sahası veya onaylı uçuş koridoru verisi olarak doğrulanmış değildir. Harita, rota planlama algoritmasının coğrafi senaryo görselleştirmesidir; uçuş izni ya da operasyonel uygunluk kanıtı değildir.
 
 ## Proje Dosyaları ve Bağlantılar
 
 - **Rapor:** [`Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf`](Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf) · [`DOCX`](Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx)
 - **Proje konusu ve özeti:** [`Rapor/PROJE_KONUSU_VE_OZET.md`](Rapor/PROJE_KONUSU_VE_OZET.md)
+- **Sınırlılıklar ve gelecek çalışmalar:** [`Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md`](Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md)
+- **Eşleştirilmiş istatistikler:** [`Kod/results/paired_stats_summary.json`](Kod/results/paired_stats_summary.json)
 - **Sunum:** [`Sunum/Sunum_Haluk_Can_Sarioz.pptx`](Sunum/Sunum_Haluk_Can_Sarioz.pptx)
 - **Google Colab:** [`Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb`](Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb)
 - **Türkiye CBS Simülatörü:** [`CBS/iha_turkiye_harita_rota_planlama.html`](CBS/iha_turkiye_harita_rota_planlama.html) · [`CBS Doğrulama Sonuçları`](CBS/cbs_corridor_results.json)
 - **Kaynaklar:** [Düzeltilmiş kaynak dizini](Kaynaklar/00_KAYNAK_DIZINI.txt) · [Kaynak doğrulama raporu](Kaynaklar/01_KAYNAK_DOGRULAMA_RAPORU.md) · [BibTeX](Kaynaklar/references.bib) · [Rapor/sunum kaynak kullanım rehberi](Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md)
 
-> Rapor DOCX/PDF ve PPTX dosyalarının proje başlığı, yöntem terminolojisi, enerji modeli kapsamı ve temel kaynakça eşleştirmeleri 17 Aralık 2026 tarihinde güncellenmiştir. [29] Hohmann kaydı IEEE CEC/DOI künyesine hizalanmıştır; [30] mükerrer LaValle ve raporda atıfsız [31] yazılım kaydı rapor kaynakçasından çıkarılmıştır. [27] Pullu tezi danışman akademik profilinden kısmen, [28] Xu tezi UNSW akademik profilinden kısmen doğrulanmıştır; her iki PDF'nin kapak/açık arşiv kontrolü hâlâ gereklidir.
+> Nihai kaynakça 39 kayıttır ve BibTeX anahtarları [1]–[39] numaralarıyla hizalanmaktadır. [27] Pullu ve [28] Xu kayıtları kısmen doğrulanmıştır; PDF kapak/arşiv teyitleri açık kalır. [29] Hohmann 2022 IEEE CEC bildirisi, [30] Fast-Planner yazılım deposudur; [31]–[39] optimizasyon, yazılım ve enerji modelinin kaynaklarıdır.
 
