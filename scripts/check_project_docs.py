@@ -36,7 +36,7 @@ def main() -> int:
         errors.append("README.md must state that PSO does not guarantee a global optimum.")
     if "Enerji modeli ana optimizasyon amaç fonksiyonunun parçası değildir" not in readme:
         errors.append("README.md must clarify that energy is not directly optimized.")
-    if "BB-Momentum" not in readme or "Python/Colab" not in readme or "`L-BFGS-B`" not in readme:
+    if "Barzilai–Borwein (BB)" not in readme or "Python/Colab" not in readme or "`L-BFGS-B`" not in readme:
         errors.append("README.md must distinguish the browser BB demo from Python/Colab L-BFGS-B.")
 
     brief = read("Rapor/PROJE_KONUSU_VE_OZET.md")
