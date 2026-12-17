@@ -374,7 +374,7 @@ def update_docx(stats, summary):
     replace_in_doc(doc, old_conclusion, new_conclusion, min_count=1, label="report conclusion metrics")
 
     # Update the existing paired-stats section in place, never leave stale values behind.
-    update_report_sections(doc, stats)
+    update_report_sections(doc, v)
 
     # The primary robustness table is DOCX table 12 (1-based): update only its numeric cells.
     if len(doc.tables) < 12:
