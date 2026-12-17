@@ -52,6 +52,12 @@ jobs:
       - name: Validate BibTeX references
         run: python Kaynaklar/check_references.py
 
+      - name: Validate canonical bibliography numbering
+        run: python Kaynaklar/check_bibliography_mapping.py
+
+      - name: Validate paired multi-seed statistical summary
+        run: python scripts/analyze_multiseed_stats.py --check
+
       - name: Validate committed result files
         run: |
           python - <<'PY'
