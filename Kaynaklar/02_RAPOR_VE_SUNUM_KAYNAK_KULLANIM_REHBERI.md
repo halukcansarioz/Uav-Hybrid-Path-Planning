@@ -10,7 +10,7 @@
 
 Bu rehber, proje konusu ve depodaki kaynak envanterine göre rapor ve sunum hazırlanırken kullanılabilecek tematik kaynak eşleştirmesini verir. Kaynak numaraları `00_KAYNAK_DIZINI.txt` içindeki numaralarla aynıdır.
 
-**Bu belge, DOCX/PDF raporundaki veya PPTX sunumundaki mevcut atıfların tek tek kontrol edildiği anlamına gelmez.** Bu üç dosyanın ikili içeriği bu işlem sırasında okunup sayfa/slayt bazında karşılaştırılamamıştır. Dolayısıyla aşağıdaki tablo, mevcut atıfların tespit edilmiş dökümü değil; ilgili konu anlatılırken kullanılabilecek editoryal rehberdir. Belge metinleri açılabildiğinde her bölüm ve slayttaki iddialar, kullanılan yöntemler ve sayısal sonuçlar gerçek kaynaklarla ayrıca eşleştirilmelidir.
+**Bu belge, DOCX/PDF raporundaki veya PPTX sunumundaki tüm atıfların doğrulandığı anlamına gelmez.** Dosyaların metinleri ve sayfa/slayt içerikleri incelendi; başlık, özet, yöntem sınıflandırması ve enerji modeli sınırlarına ilişkin metinler güncellendi. Bununla birlikte tablo, mevcut atıfların eksiksiz dökümü değil; her konuyu desteklemek için kullanılabilecek tematik kaynak rehberidir. Nihai teslimden önce tüm metin içi atıflar, kaynakça maddeleri ve slayt kaynakları gerçek DOI/yayıncı kayıtlarıyla satır satır eşleştirilmelidir.
 
 ## 2. Tematik kaynak eşleştirmesi
 
@@ -82,7 +82,7 @@ Aşağıdaki anahtarlar `references.bib` dosyasında tanımlıdır. LaTeX/BibTeX
 
 ## 6. Belge güncellemesi için kapanış kontrol listesi
 
-DOCX, PDF ve PPTX dosyaları düzenlenebilir hâle geldiğinde aşağıdaki adımlar ayrı ayrı tamamlanmalıdır:
+Belge metinlerinin başlık ve kapsam düzeltmeleri tamamlandı. Aşağıdaki son kaynakça ve atıf kontrolleri ayrıca tamamlanmalıdır:
 
 1. Rapor içindeki her kaynak atfının kaynak dizinindeki doğru kayıtla eşleştiğini kontrol et.
 2. Metin içinde atıf yapılan her kaynağın kaynakçada bulunduğunu, kaynakçada bulunan her kaynağın da metinde gerçekten kullanıldığını doğrula.
@@ -92,4 +92,4 @@ DOCX, PDF ve PPTX dosyaları düzenlenebilir hâle geldiğinde aşağıdaki adı
 6. PPTX'i açarak slayt yerleşimini, kaynakça okunabilirliğini ve bağlantıları gözden geçir.
 7. Son düzenleme tarihini ve kullanılan kaynakça sürümünü rapor/sunumun sürüm notlarına kaydet.
 
-**Durum:** Kaynak temaları, BibTeX eşleştirmesi, proje başlığı ve kapsam metni güncellendi. DOCX, PDF ve PPTX dosyalarının iç atıf ve sayfa/slayt bazında senkronizasyonu henüz yapılmadı.
+**Durum:** Kaynak temaları, BibTeX eşleştirmesi, proje başlığı ve kapsam metni güncellendi; DOCX/PDF/PPTX içindeki temel yöntem ve enerji açıklamaları hizalandı. Sayfa/slayt renderları kontrol edildi. Tüm metin içi atıf ve kaynakça maddelerinin nihai doğrulaması ise açık iş olarak duruyor.
