@@ -72,7 +72,7 @@ def replace_docx_paragraph(document, old: str, new: str) -> None:
             set_paragraph_text(paragraph, new)
             return
     # A second run is permitted when the replacement is already present.
-    if any(paragraph.text.strip() == new for paragraph in iter_docx_paragraphs(document)):
+    if any(paragraph.text.strip().startswith(new) for paragraph in iter_docx_paragraphs(document)):
         return
     raise RuntimeError(f"Required report paragraph was not found: {old[:150]}")
 
@@ -172,7 +172,7 @@ def edit_report(path: Path) -> None:
         "Enerji ve Zaman Verimliliği: Ana amaç fonksiyonunda rota uzunluğu, geometrik "
         "pürüzsüzlük, engel cezası ve eğrilik değerlendirilir; doğrudan enerji minimizasyonu "
         "yapılmaz. Enerji sonuçları ayrı ve basitleştirilmiş bir modelin tahminidir. Gerçek "
-        "batarya tüketimi donanım ve uçuş testleriyle doğrulanmalıdır [29]."
+        "batarya tüketimi donanım ve uçuş testleriyle doğrulanmalıdır."
     )
 
     replace_docx_text(document, "yapay zeka / meta-sezgisel arama yöntemleri", "meta-sezgisel arama yöntemleri")
