@@ -66,9 +66,9 @@ def engel_mesafesi_3b(noktalar: np.ndarray) -> np.ndarray:
 # (gradyan) hesaplar. Uzaklık negatifse nokta engelin içindedir.
 def engel_mesafesi_ve_gradyani_3b(noktalar: np.ndarray):
     """Her 3B nokta için en yakın engele olan işaretli mesafe d(p) ve gradyanı ∇_p d(p)."""
-  noktalar = np.asarray(noktalar, dtype=float)
+    noktalar = np.asarray(noktalar, dtype=float)
     if noktalar.ndim != 2 or noktalar.shape[1] != 3:
-          raise ValueError("noktalar (N, 3) biçiminde bir dizi olmalıdır.")
+        raise ValueError("noktalar (N, 3) biçiminde bir dizi olmalıdır.")
     n_nokta = len(noktalar)
     if not ENGELLER:
         return np.full(n_nokta, np.inf), np.zeros((n_nokta, 3))
