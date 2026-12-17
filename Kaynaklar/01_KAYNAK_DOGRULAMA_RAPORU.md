@@ -12,8 +12,8 @@ Geçerli numaralandırılmış kaynakça **39 kayıttan** oluşur. `references.b
 Önemli bibliyografik notlar:
 
 - **[25] Ergezer & Leblebicioğlu (2014):** 2014 tarihli dergi makalesidir.
-- **[27] Pullu (2023):** Balıkesir Üniversitesi açık arşiv bağlantısı bu son kontrolde bağımsız açılmadı. Önceki notlarda üniversite danışman profiline dayanan kısmi teyit vardır; tez kapağı/katalog kaydı görülmeden kesin doğrulanmış sayılmamalıdır.
-- **[28] Xu (2026):** UNSW profilinin arama indeksi aynı başlıkta 2026 tarihli Master tezi kaydı göstermiştir; açılan güncel profil görünümünde kayıt yeniden doğrulanamadı. Depodaki PDF adı 2025'tir. PDF kapağı incelenmeden yıl kesinleştirilmemelidir.
+- **[27] Pullu (2023):** Balıkesir Üniversitesi resmi akademik sistemindeki tez danışmanı profili, tezin tam başlığını, Melike Pullu yazarını, yüksek lisans türünü, 2023 yılını ve tamamlanma durumunu listeler. Bibliyografik alanlar bu kurumsal kayıtla teyit edilmiştir. Tezin tam metin PDF'si depoda bulunmamaktadır. ([resmî profil](https://akbis.balikesir.edu.tr/profil.php?id=kucukkoc-ibrahim))
+- **[28] Xu (2026):** UNSW akademik danışmanının resmî öğrenci/tez sayfası, Qianyu Xu'yu, tam başlığı, Master türünü ve 2026 tarihini listeler. Depodaki PDF'nin adı 2025'tir; bu çalışmada PDF'nin ilk sayfası doğrudan incelenemediğinden dosya adı değiştirilmemiş ve kapak eşleştirmesi açık bırakılmıştır. ([resmî öğrenci sayfası](https://www2.ee.unsw.edu.au/~derrick/student.html))
 - **[29] Hohmann et al. (2022):** 2022 IEEE Congress on Evolutionary Computation bildirisi, DOI 10.1109/CEC55065.2022.9870265.
 - **[30] Fast-Planner:** Hakemli yayın değil, HKUST Aerial Robotics Group'un yazılım deposudur.
 - **[31]–[39]:** L-BFGS-B, Armijo, Nesterov, PSO, Adam, genetik algoritma, SciPy, güvenlik odaklı UAV-PSO ve rotary-wing enerji literatürünü kapsar.
@@ -52,8 +52,8 @@ Geçerli numaralandırılmış kaynakça **39 kayıttan** oluşur. `references.b
 | 24 | Oleynikova et al. (2016) | `oleynikova2016continuous` | Sürekli-zamanlı planlama |
 | 25 | Ergezer & Leblebicioğlu (2014) | `ergezer2014multiple` | 3B çoklu UAV planlama |
 | 26 | Koyuncu (2006) | `koyuncu2006uav` | İTÜ yüksek lisans tezi |
-| 27 | Pullu (2023) | `pullu2023uavrouting` | Kısmi teyit; kapak/arşiv kontrolü açık |
-| 28 | Xu (2026) | `xu2026trajectory` | Kısmi teyit; PDF adı 2025, kapak kontrolü açık |
+| 27 | Pullu (2023) | `pullu2023uavrouting` | Balıkesir Üniversitesi danışman profilinde başlık/yazar/tür/yıl/durum teyit edildi; tam metin PDF repoda yok |
+| 28 | Xu (2026) | `xu2026trajectory` | UNSW resmi tez sayfasında başlık/yazar/Master/2026 teyit edildi; repodaki PDF adı 2025, kapak kontrolü açık |
 | 29 | Hohmann et al. (2022) | `hohmann2022multiobjective` | IEEE CEC bildirisi |
 | 30 | Zhou, Gao & Shen — Fast-Planner | `zhou_fastplanner` | Yazılım deposu; hakemli yayın değil |
 | 31 | Byrd et al. (1995) | `byrd1995lbfgsb` | Sınır kısıtlı optimizasyon |
@@ -70,11 +70,11 @@ Geçerli numaralandırılmış kaynakça **39 kayıttan** oluşur. `references.b
 
 ### [27] Pullu (2023)
 
-Balıkesir Üniversitesi açık arşiv bağlantısı bu son kontrolde açılamadı. Önceki kontrol notları, üniversite akademik danışman profilindeki kayıt üzerinden yazar/başlık/yıl/tez türü için kısmi destek bulunduğunu belirtir. Açık arşiv öğesi veya tez kapağı doğrudan incelenmediğinden kayıt **kısmen doğrulanmış** olarak kalmalıdır.
+Balıkesir Üniversitesi resmi akademik bilgi sistemindeki [Prof. Dr. İbrahim Küçükköç profili](https://akbis.balikesir.edu.tr/profil.php?id=kucukkoc-ibrahim), “İnsansız hava aracı rotalama problemleri için matematiksel model önerileri ve Marmara bölgesinde bir uygulama” başlıklı tezi Melike Pullu adına, Yüksek Lisans, 2023, Tamamlandı olarak listeler. Böylece yazar, başlık, tez türü, yıl ve tamamlanma durumu kurumsal profilden doğrulanmıştır. Açık arşiv öğesinin kendisi bu kontrolde açılamamış ve repoda tam metin PDF bulunamamıştır; bu nedenle eser künyesi teyit edilmiş, tam metin erişimi teyit edilmemiştir.
 
 ### [28] Xu (2026)
 
-UNSW akademik profilinin arama indeksi Qianyu Xu ve “Trajectory and Resource Scheduling Optimization for UAV-Enabled Communication Systems” başlıklı 2026 Master tezi kaydını göstermiştir. Açılan güncel profil görünümünde kayıt yeniden görülemedi. Repodaki PDF adı `28_Xu_2025_UAV_Trajectory_Thesis.pdf` olduğundan yıl farkı vardır. PDF kapağı incelenmeden dosya adını veya bibliyografik yılı kesin kabul etmeyin.
+UNSW akademik danışmanının [resmî öğrenci/tez sayfası](https://www2.ee.unsw.edu.au/~derrick/student.html), Qianyu Xu başlığı altında “Trajectory and Resource Scheduling Optimization for UAV-Enabled Communication Systems” eserini Master thesis, 2026 olarak listeler. Bu, yazar, başlık, tez türü ve yılı destekler. Repodaki yerel dosya `28_Xu_2025_UAV_Trajectory_Thesis.pdf` adını taşır. PDF ilk sayfası/kapak metni bu oturumda doğrudan incelenemediği için ad değişikliği yapılmamıştır; olası dosya adı/yıl uyumsuzluğu açık not olarak korunur.
 
 ### [29] Hohmann et al. (2022)
 
