@@ -38,3 +38,16 @@ Depodaki tarayıcı tabanlı CBS demo uygulaması, etkileşimli harita ve hızl�
 - L-BFGS-B, verilen başlangıç taslağını iyileştiren gradyan tabanlı yerel bir çözücüdür; global optimum garantisi vermez.
 - Enerji hesabı karşılaştırmalı ve basitleştirilmiş bir tahmindir; ana rota optimizasyon amaç fonksiyonuna doğrudan enerji terimi eklenmiş değildir.
 - Çalışmadaki sonuçlar bilgisayar simülasyonuna aittir. Gerçek uçuş, rüzgâr, sensör/GPS gürültüsü, dinamik engeller ve aerodinamik doğrulama kapsam dışındadır.
+
+
+## Coğrafi senaryoların kapsamı
+
+USGS Jacksboro (Tennessee) DEM gerçek topoğrafik yükseklik verisi sağlar; bu veri üzerinde rota üretimi, arazi açıklığı kontrolü ve 30 seed karşılaştırması bilgisayar simülasyonudur. Türkiye CBS demosundaki Kocaeli–Ankara, İstanbul–Bursa, Ankara–Konya, İzmir–Antalya ve Erzurum–Trabzon gibi koridorlar sanal/temsili senaryolardır. 6 km tamponlar ve engel geometrileri güncel NOTAM, resmî yasaklı hava sahası veya onaylı uçuş koridoru olarak doğrulanmış değildir. Çalışma gerçek İHA uçuş testi, operasyonel uçuş izni veya uçuş emniyeti sertifikasyonu iddiasında bulunmaz.
+
+## 30 tohumlu eşleştirilmiş istatistiksel değerlendirme
+
+Aynı 30 seed için PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B + kurtarma) sonuçları eşleştirilmiştir. Hibrit rota uzunluğu farkı (hibrit eksi PSO + kurtarma) −21,06 m; %95 eşleştirilmiş t güven aralığı [−28,99; −13,13] m ve 30.000 tekrarlı bootstrap %95 aralığı [−29,08; −14,30] m'dir. Toplam işlem süresi farkı +0,73 s olup bootstrap aralığı [−0,61; +1,99] s sıfırı içerir. Minimum açıklık farkı −0,47 m, bootstrap aralığı [−0,62; −0,33] m'dir. Her iki yöntem de 30/30 senaryoda 3 m eşiğini geçmiştir; hibrit L-BFGS-B yakınsaması 28/30 (%93,33) olmuştur. Bu keşifsel analiz yalnızca mevcut 30 simülasyon seed'ine genellenebilir.
+
+## Sınırlılıklar ve gelecek çalışmalar
+
+Mevcut modelde gerçek araç dinamiği/6-DoF uçuş kontrolü, aerodinamik sürükleme, rüzgâr bozuntusu, GPS/sensör belirsizliği, dinamik engeller ve donanım uçuşu yer almaz. Gelecek çalışmalar zaman parametreleştirme ve hız/ivme/jerk/minimum dönüş yarıçapı kısıtları içeren kinodinamik model, rüzgâr ve sensör belirsizliği altında Monte Carlo deneyleri, doğrulanmış resmî hava sahası verileri, SIL/HIL ve izinli saha testlerine odaklanmalıdır.
