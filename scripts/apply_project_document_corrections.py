@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Apply carefully scoped terminology and scope corrections to the report and slides.
 
-Uses existing paragraph and shape formatting where possible; see the workflow render artifact for review.
+Uses existing paragraph and shape formatting where possible; see the workflow render artifact for review. The workflow rebases its generated binary edits onto the latest main before pushing.
 """
 
 from __future__ import annotations
