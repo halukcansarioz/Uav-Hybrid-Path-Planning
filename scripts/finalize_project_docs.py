@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Targeted final edits to the current DOCX report and 16-slide presentation."""
+"""Finalize editable report and slides from the committed paired 30-seed statistics."""
 
 from __future__ import annotations
 
 import json
+import math
 import re
 from pathlib import Path
 
@@ -16,6 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx"
 DECK = ROOT / "Sunum/Sunum_Haluk_Can_Sarioz.pptx"
 STATS = ROOT / "Kod/results/paired_stats_summary.json"
+SUMMARY = ROOT / "Kod/results/multi_seed_summary.json"
+T_CRITICAL_DF29 = 2.04523
 
 
 def iter_cell_paragraphs(cell):
@@ -37,23 +40,12 @@ def iter_doc_paragraphs(document):
         yield from section.footer.paragraphs
 
 
-def replace_text(paragraph, replacements):
-    old = paragraph.text
-    new = old
-    for pattern, repl in replacements:
-        new = re.sub(pattern, repl, new)
-    if new == old:
-        return False
-    if paragraph.runs:
-        paragraph.runs[0].text = new
-        for run in paragraph.runs[1:]:
-            run.text = ""
-    else:
-        paragraph.add_run(new)
-    return True
+def fmt(value: float, digits: int = 2) -> str:
+    return f"{float(value):.{digits}f}".replace(".", ",")
+
 
 def replace_phrase_across_runs(paragraph, old, new):
-    """Replace text across one or more runs while retaining surrounding run formatting."""
+    """Replace a phrase crossing Word runs while preserving surrounding formatting."""
     runs = paragraph.runs
     combined = "".join(run.text for run in runs)
     start = combined.find(old)
@@ -91,6 +83,29 @@ def replace_phrase_across_runs(paragraph, old, new):
     return True
 
 
+def set_paragraph_text(paragraph, text):
+    if paragraph.runs:
+        paragraph.runs[0].text = text
+        for run in paragraph.runs[1:]:
+            run.text = ""
+    else:
+        paragraph.add_run(text)
+
+
+def replace_in_doc(document, old, new, min_count=1, label=None):
+    count = 0
+    for paragraph in iter_doc_paragraphs(document):
+        while old in paragraph.text:
+            if not replace_phrase_across_runs(paragraph, old, new):
+                break
+            count += 1
+    if count < min_count:
+        raise RuntimeError(
+            f"Expected at least {min_count} occurrence(s) of {label or old!r}; found {count}."
+        )
+    return count
+
+
 # Keep the prose bibliography synchronized with the verified local thesis cover.
 def update_xu_bibliography(document):
     marker = "Trajectory and Resource Scheduling Optimization for UAV-Enabled Communication Systems"
@@ -101,8 +116,7 @@ def update_xu_bibliography(document):
         )
 
     paragraph = matches[0]
-    current = paragraph.text
-    if "Master of Engineering (Telecommunications)" not in current:
+    if "Master of Engineering (Telecommunications)" not in paragraph.text:
         if not replace_phrase_across_runs(
             paragraph,
             "Master Thesis",
@@ -123,8 +137,7 @@ def update_xu_bibliography(document):
         or "October 25, 2026" not in paragraph.text
     ):
         raise RuntimeError("Xu DOCX bibliography entry did not reach the verified cover metadata.")
-    print("DOCX: Xu bibliography updated to Master of Engineering (Telecommunications), submitted October 25, 2026.")
-
+    print("DOCX: verified Xu thesis metadata is current.")
 
 
 def insert_before(anchor, text, style):
@@ -136,14 +149,67 @@ def insert_before(anchor, text, style):
     return paragraph
 
 
-def fnum(x):
-    return f"{x:.2f}".replace(".", ",")
+def stats_values(stats, summary):
+    paired = stats["paired_differences"]
+    pso = summary["pso"]
+    pso_fb = summary["pso_with_fallback"]
+    hybrid = summary["hybrid_with_fallback"]
+    n = int(stats["analysis"]["n_pairs"])
+
+    def ci(group, key, digits=2):
+        mean = float(group[key]["mean"])
+        sd = float(group[key]["std"])
+        margin = T_CRITICAL_DF29 * sd / math.sqrt(n)
+        return (mean - margin, mean + margin)
+
+    baseline_mean = float(pso_fb["length_m"]["mean"])
+    hybrid_mean = float(hybrid["length_m"]["mean"])
+    reduction_pct = (baseline_mean - hybrid_mean) / baseline_mean * 100.0
+    consistency_ratio = float(pso_fb["length_m"]["std"]) / float(hybrid["length_m"]["std"])
+    runtime = paired["total_pipeline_time_s"]
+    runtime_t = runtime["paired_t_ci95"]
+    runtime_boot = runtime["paired_bootstrap_percentile_ci95"]
+
+    if runtime_t[0] > 0 and runtime_boot[0] > 0:
+        runtime_interpretation = (
+            "Her iki %95 güven aralığı da sıfırın üzerindedir; bu 30 eşleştirilmiş "
+            "denemede hibrit işlem hattı daha uzun sürmüştür."
+        )
+    elif runtime_t[1] < 0 and runtime_boot[1] < 0:
+        runtime_interpretation = (
+            "Her iki %95 güven aralığı da sıfırın altındadır; bu 30 eşleştirilmiş "
+            "denemede hibrit işlem hattı daha kısa sürmüştür."
+        )
+    else:
+        runtime_interpretation = (
+            "Güven aralıklarından en az biri sıfırı içermektedir; bu örneklem işlem "
+            "süresi farkının yönü için kesin kanıt sunmamaktadır."
+        )
+
+    return {
+        "n": n,
+        "pso": pso,
+        "pso_fb": pso_fb,
+        "hybrid": hybrid,
+        "length": paired["length_m"],
+        "runtime": runtime,
+        "clearance": paired["minimum_clearance_m"],
+        "success": stats["safety_success"],
+        "reduction_pct": reduction_pct,
+        "consistency_ratio": consistency_ratio,
+        "runtime_interpretation": runtime_interpretation,
+        "pso_one_length_ci": ci(pso, "length_m"),
+        "pso_one_clearance_ci": ci(pso, "min_clearance_m", 4),
+        "pso_fb_length_ci": ci(pso_fb, "length_m"),
+        "pso_fb_clearance_ci": ci(pso_fb, "min_clearance_m", 4),
+        "hybrid_length_ci": ci(hybrid, "length_m"),
+        "hybrid_clearance_ci": ci(hybrid, "min_clearance_m", 4),
+    }
 
 
-def add_report_sections(document, stats):
-    if any("Eşleştirilmiş İstatistiksel Ek Değerlendirme" in p.text for p in document.paragraphs):
-        return
-
+def update_report_sections(document, v):
+    heading = "Eşleştirilmiş İstatistiksel Ek Değerlendirme"
+    matches = [p for p in document.paragraphs if heading in p.text]
     ref_heading = None
     for p in document.paragraphs:
         if p.style.name.lower().startswith("heading") and any(
@@ -154,268 +220,352 @@ def add_report_sections(document, stats):
     if ref_heading is None:
         raise RuntimeError("Could not identify the bibliography heading in the DOCX report.")
 
-    length = stats["paired_differences"]["length_m"]
-    runtime = stats["paired_differences"]["total_pipeline_time_s"]
-    clearance = stats["paired_differences"]["minimum_clearance_m"]
-    success = stats["safety_success"]
+    route = v["length"]
+    runtime = v["runtime"]
+    clearance = v["clearance"]
+    success = v["success"]
+    n = v["n"]
 
-    insert_before(ref_heading, "Eşleştirilmiş İstatistiksel Ek Değerlendirme (n = 30)", "Heading 1")
-    insert_before(
-        ref_heading,
-        (
-            "Aynı 30 seed için PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B + kurtarma) "
-            "sonuçları eşleştirilmiştir. Hibrit eksi PSO + kurtarma rota uzunluğu farkı "
-            f"{fnum(length['mean_difference'])} m; %95 eşleştirilmiş t aralığı "
-            f"[{fnum(length['paired_t_ci95'][0])}; {fnum(length['paired_t_ci95'][1])}] m ve "
-            f"30.000 tekrarlı bootstrap %95 aralığı "
-            f"[{fnum(length['paired_bootstrap_percentile_ci95'][0])}; "
-            f"{fnum(length['paired_bootstrap_percentile_ci95'][1])}] m'dir."
-        ),
-        "Normal",
+    route_text = (
+        f"Aynı {n} seed için PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B + kurtarma) "
+        f"sonuçları eşleştirilmiştir. Hibrit eksi PSO + kurtarma rota uzunluğu farkı "
+        f"{fmt(route['mean_difference'])} m; %95 eşleştirilmiş t aralığı "
+        f"[{fmt(route['paired_t_ci95'][0])}; {fmt(route['paired_t_ci95'][1])}] m ve "
+        f"30.000 tekrarlı bootstrap %95 aralığı "
+        f"[{fmt(route['paired_bootstrap_percentile_ci95'][0])}; "
+        f"{fmt(route['paired_bootstrap_percentile_ci95'][1])}] m'dir."
     )
-    insert_before(
-        ref_heading,
-        (
-            f"Toplam işlem süresi farkı {fnum(runtime['mean_difference'])} s olup bootstrap %95 aralığı "
-            f"[{fnum(runtime['paired_bootstrap_percentile_ci95'][0])}; "
-            f"{fnum(runtime['paired_bootstrap_percentile_ci95'][1])}] s sıfırı içerir; bu nedenle "
-            "işlem süresinde net bir üstünlük gösterilmemektedir. Minimum açıklık farkı "
-            f"{fnum(clearance['mean_difference'])} m (bootstrap %95 aralığı "
-            f"[{fnum(clearance['paired_bootstrap_percentile_ci95'][0])}; "
-            f"{fnum(clearance['paired_bootstrap_percentile_ci95'][1])}] m) olduğundan hibrit "
-            "yöntemin ortalama açıklık payı daha dardır."
-        ),
-        "Normal",
+    runtime_text = (
+        f"Toplam işlem süresi farkı {fmt(runtime['mean_difference'])} s; eşleştirilmiş t "
+        f"%95 aralığı [{fmt(runtime['paired_t_ci95'][0])}; {fmt(runtime['paired_t_ci95'][1])}] s, "
+        f"30.000 tekrarlı bootstrap %95 aralığı "
+        f"[{fmt(runtime['paired_bootstrap_percentile_ci95'][0])}; "
+        f"{fmt(runtime['paired_bootstrap_percentile_ci95'][1])}] s olarak hesaplanmıştır. "
+        f"{v['runtime_interpretation']} Minimum açıklık farkı {fmt(clearance['mean_difference'])} m "
+        f"(bootstrap %95 aralığı "
+        f"[{fmt(clearance['paired_bootstrap_percentile_ci95'][0])}; "
+        f"{fmt(clearance['paired_bootstrap_percentile_ci95'][1])}] m) olduğundan hibrit "
+        f"yöntemin ortalama açıklık payı daha dardır."
     )
-    insert_before(
-        ref_heading,
-        (
-            f"Her iki yöntem de bu örneklemde {success['pso_with_fallback']['passed']}/30 ve "
-            f"{success['hybrid_with_fallback']['passed']}/30 güvenli kabul almıştır. Hibrit "
-            f"L-BFGS-B yakınsaması {success['hybrid_lbfgs_converged']['passed']}/30 "
-            "(%93,33) olmuştur. Bu keşifsel analiz yalnızca mevcut 30 simülasyon seed'ini kapsar; "
-            "gerçek uçuş başarısı, evrensel performans veya daha geniş senaryolara genelleme "
-            "olarak yorumlanmamalıdır."
-        ),
-        "Normal",
+    success_text = (
+        f"Her iki yöntem de bu örneklemde {success['pso_with_fallback']['passed']}/{n} ve "
+        f"{success['hybrid_with_fallback']['passed']}/{n} güvenli kabul almıştır. Hibrit "
+        f"L-BFGS-B yakınsaması {success['hybrid_lbfgs_converged']['passed']}/{n} "
+        f"(%{fmt(v['hybrid']['lbfgs_convergence_rate_pct'])}) olmuştur. Bu keşifsel analiz "
+        f"yalnızca mevcut {n} simülasyon seed'ini kapsar; gerçek uçuş başarısı, evrensel "
+        f"performans veya daha geniş senaryolara genelleme olarak yorumlanmamalıdır."
     )
 
-    insert_before(ref_heading, "Sınırlılıklar ve Gelecek Çalışmalar", "Heading 1")
-    insert_before(
-        ref_heading,
-        (
+    if matches:
+        if len(matches) != 1:
+            raise RuntimeError(f"Expected one paired-stats section heading; found {len(matches)}.")
+        heading_paragraph = matches[0]
+        start = document.paragraphs.index(heading_paragraph)
+        body = []
+        for paragraph in document.paragraphs[start + 1:]:
+            if paragraph.style.name.lower().startswith("heading"):
+                break
+            body.append(paragraph)
+        desired = [route_text, runtime_text, success_text]
+        for index, text in enumerate(desired):
+            if index < len(body):
+                set_paragraph_text(body[index], text)
+            else:
+                insert_before(ref_heading, text, "Normal")
+        for extra in body[len(desired):]:
+            extra._element.getparent().remove(extra._element)
+    else:
+        insert_before(ref_heading, f"Eşleştirilmiş İstatistiksel Ek Değerlendirme (n = {n})", "Heading 1")
+        insert_before(ref_heading, route_text, "Normal")
+        insert_before(ref_heading, runtime_text, "Normal")
+        insert_before(ref_heading, success_text, "Normal")
+
+    limitations_title = "Sınırlılıklar ve Gelecek Çalışmalar"
+    if not any(limitations_title in p.text for p in document.paragraphs):
+        insert_before(ref_heading, limitations_title, "Heading 1")
+        insert_before(
+            ref_heading,
             "USGS Jacksboro (Tennessee) DEM gerçek topoğrafik yükseklik verisi sağlasa da bu veri "
             "üzerindeki rota üretimi ve güvenlik analizi bilgisayar simülasyonudur. Türkiye CBS "
             "koridorları ile 6 km tampon/engel geometrileri sanal ve temsili senaryolardır; güncel "
-            "NOTAM, resmî yasaklı hava sahası veya onaylı operasyonel uçuş koridoru olarak "
-            "doğrulanmış değildir. Çalışma gerçek İHA uçuşu, uçuş izni veya emniyet sertifikasyonu "
-            "iddiasında bulunmaz. Mevcut model gerçek araç dinamiği/6-DoF uçuş kontrolü, "
-            "aerodinamik sürükleme, rüzgâr bozuntusu, GPS/sensör belirsizliği, dinamik engeller "
-            "ve donanım uçuşunu kapsamamaktadır."
-        ),
-        "Normal",
-    )
-    insert_before(
-        ref_heading,
-        (
-            "Gelecek çalışmalarda zaman parametreleştirme ile hız, ivme, jerk ve minimum dönüş "
-            "yarıçapı kısıtlarını içeren kinodinamik model; rüzgâr, sensör/GPS belirsizliği ve "
-            "dinamik engeller altında daha geniş Monte Carlo deneyleri; doğrulanmış resmî hava "
-            "sahası verileri; Software-in-the-loop ve Hardware-in-the-loop doğrulaması; ardından "
-            "yalnızca gerekli izinlerle kontrollü saha uçuşları ele alınmalıdır. Enerji tahmini ise "
-            "motor-pervane performans haritası, aerodinamik sürükleme, rüzgâr ve batarya dinamikleri "
-            "ile kalibre edilmelidir."
-        ),
-        "Normal",
-    )
+            "NOTAM, resmî yasaklı hava sahası veya onaylı operasyonel uçuş koridoru olarak doğrulanmış "
+            "değildir. Çalışma gerçek İHA uçuşu, uçuş izni veya emniyet sertifikasyonu iddiasında bulunmaz.",
+            "Normal",
+        )
+        insert_before(
+            ref_heading,
+            "Gelecek çalışmalarda zaman parametreleştirme ile hız, ivme, jerk ve minimum dönüş yarıçapı "
+            "kısıtlarını içeren kinodinamik model; rüzgâr, sensör/GPS belirsizliği ve dinamik engeller "
+            "altında daha geniş Monte Carlo deneyleri; doğrulanmış resmî hava sahası verileri; "
+            "Software-in-the-loop ve Hardware-in-the-loop doğrulaması; ardından yalnızca gerekli "
+            "izinlerle kontrollü saha uçuşları ele alınmalıdır.",
+            "Normal",
+        )
 
 
-def update_docx(stats):
+def update_docx(stats, summary):
     doc = Document(REPORT)
-    changed = 0
-    for p in iter_doc_paragraphs(doc):
-        # Narrow pattern: only the test-count phrase; do not change the 30-seed results.
-        if replace_text(p, [(r"30/30(?=\s*birim\s+(?:ve\s+tutarlılık\s+)?test)", "31/31")]):
-            changed += 1
+    v = stats_values(stats, summary)
+    n = v["n"]
 
-    test_mentions = [
-        p.text for p in iter_doc_paragraphs(doc)
-        if "31/31" in p.text and "birim" in p.text.casefold()
+    old_abstract = (
+        "Eşit 3,72 m optimizasyon payıyla yürütülen 30 tohumlu Monte Carlo deneylerinde hibrit yöntem, "
+        "dört denemelik kurtarma ile %100,00 (30/30) başarıya ulaşan Sadece PSO'ya kıyasla ortalama "
+        "21,06 m (~%12,1) daha kısa (152,60 m vs. 173,66 m) ve 5,6 kat daha tutarlı rotalar üretmiştir."
+    )
+    new_abstract = (
+        f"Eşit 3,72 m optimizasyon payıyla yürütülen {n} tohumlu Monte Carlo deneylerinde iki yöntem de "
+        f"dört denemelik kurtarma ile %100 (30/30) güvenlik başarısına ulaşmıştır. Hibrit yöntem PSO + "
+        f"kurtarmaya göre ortalama {fmt(v['length']['mean_difference'] * -1)} m "
+        f"(~%{fmt(v['reduction_pct'], 1)}) daha kısa ({fmt(v['hybrid']['length_m']['mean'])} m vs. "
+        f"{fmt(v['pso_fb']['length_m']['mean'])} m) ve yaklaşık {fmt(v['consistency_ratio'], 1)} kat "
+        f"daha tutarlı rotalar üretmiştir. Hibrit L-BFGS-B yakınsaması "
+        f"{v['success']['hybrid_lbfgs_converged']['passed']}/{n} olmuştur."
+    )
+    replace_in_doc(doc, old_abstract, new_abstract, min_count=1, label="abstract paired result")
+
+    old_p147 = (
+        "aynı görevi ortalama 21,06 m (~%12,1) daha kısa (152,60 ± 3,83 m vs. 173,66 ± 21,58 m), "
+        "5,6 kat daha düşük standart sapmayla ve C² sürekli pürüzsüz yörüngeyle (maks. eğrilik "
+        "0,0373 ± 0,0161 m⁻¹) tamamlamasıdır."
+    )
+    new_p147 = (
+        f"aynı görevi ortalama {fmt(v['length']['mean_difference'] * -1)} m "
+        f"(~%{fmt(v['reduction_pct'], 1)}) daha kısa "
+        f"({fmt(v['hybrid']['length_m']['mean'])} ± {fmt(v['hybrid']['length_m']['std'])} m vs. "
+        f"{fmt(v['pso_fb']['length_m']['mean'])} ± {fmt(v['pso_fb']['length_m']['std'])} m), "
+        f"{fmt(v['consistency_ratio'], 1)} kat daha düşük standart sapmayla ve C² sürekli pürüzsüz "
+        f"yörüngeyle (maks. eğrilik {fmt(v['hybrid']['max_curvature']['mean'], 4)} ± "
+        f"{fmt(v['hybrid']['max_curvature']['std'], 4)} m⁻¹) tamamlamasıdır."
+    )
+    replace_in_doc(doc, old_p147, new_p147, min_count=1, label="30-seed report paragraph")
+
+    old_cis = (
+        "Hibrit + Güvenlik Kurtarma: rota uzunluğu [151,16; 154,03] m, minimum açıklık [3,2461; 3,4661] m; "
+        "Sadece PSO + 4-Deneme Kurtarma: rota uzunluğu [165,60; 181,71] m, minimum açıklık "
+        "[3,6981; 3,9447] m (Tek deneme Sadece PSO: rota uzunluğu [232,79; 316,32] m, minimum açıklık "
+        "[2,1589; 3,1470] m)."
+    )
+    new_cis = (
+        f"Hibrit + Güvenlik Kurtarma: rota uzunluğu "
+        f"[{fmt(v['hybrid_length_ci'][0])}; {fmt(v['hybrid_length_ci'][1])}] m, minimum açıklık "
+        f"[{fmt(v['hybrid_clearance_ci'][0], 4)}; {fmt(v['hybrid_clearance_ci'][1], 4)}] m; "
+        f"Sadece PSO + 4-Deneme Kurtarma: rota uzunluğu "
+        f"[{fmt(v['pso_fb_length_ci'][0])}; {fmt(v['pso_fb_length_ci'][1])}] m, minimum açıklık "
+        f"[{fmt(v['pso_fb_clearance_ci'][0], 4)}; {fmt(v['pso_fb_clearance_ci'][1], 4)}] m "
+        f"(Tek deneme Sadece PSO: rota uzunluğu "
+        f"[{fmt(v['pso_one_length_ci'][0])}; {fmt(v['pso_one_length_ci'][1])}] m, minimum açıklık "
+        f"[{fmt(v['pso_one_clearance_ci'][0], 4)}; {fmt(v['pso_one_clearance_ci'][1], 4)}] m)."
+    )
+    replace_in_doc(doc, old_cis, new_cis, min_count=1, label="per-method t confidence intervals")
+
+    old_conclusion = (
+        "Bu örneklemde hibrit yaklaşım ortalama 21,06 m (~%12,1) daha kısa, 5,6 kat daha tutarlı ve "
+        "C² sürekli geometrik yörüngeler üretmiştir (30 tohumda ortalama maks. eğrilik "
+        "0,0373 ± 0,0161 m⁻¹;"
+    )
+    new_conclusion = (
+        f"Bu örneklemde hibrit yaklaşım ortalama {fmt(v['length']['mean_difference'] * -1)} m "
+        f"(~%{fmt(v['reduction_pct'], 1)}) daha kısa, {fmt(v['consistency_ratio'], 1)} kat daha tutarlı "
+        f"ve C² sürekli geometrik yörüngeler üretmiştir (30 tohumda ortalama maks. eğrilik "
+        f"{fmt(v['hybrid']['max_curvature']['mean'], 4)} ± "
+        f"{fmt(v['hybrid']['max_curvature']['std'], 4)} m⁻¹;"
+    )
+    replace_in_doc(doc, old_conclusion, new_conclusion, min_count=1, label="report conclusion metrics")
+
+    # Update the existing paired-stats section in place, never leave stale values behind.
+    update_report_sections(doc, stats)
+
+    # The primary robustness table is DOCX table 12 (1-based): update only its numeric cells.
+    if len(doc.tables) < 12:
+        raise RuntimeError(f"Expected at least 12 DOCX tables; found {len(doc.tables)}.")
+    table = doc.tables[11]
+    replacements = [
+        ("5,5259 ± 4,0078 s", f"{fmt(v['pso_fb']['optimization_time_s']['mean'], 4)} ± {fmt(v['pso_fb']['optimization_time_s']['std'], 4)} s"),
+        ("5,5388 ± 4,0143 s", f"{fmt(v['pso_fb']['total_pipeline_time_s']['mean'], 4)} ± {fmt(v['pso_fb']['total_pipeline_time_s']['std'], 4)} s"),
+        ("152,60 ± 3,83 m", f"{fmt(v['hybrid']['length_m']['mean'])} ± {fmt(v['hybrid']['length_m']['std'])} m"),
+        ("3,3561 ± 0,2946 m", f"{fmt(v['hybrid']['min_clearance_m']['mean'], 4)} ± {fmt(v['hybrid']['min_clearance_m']['std'], 4)} m"),
+        ("6,2461 ± 4,1878 s", f"{fmt(v['hybrid']['optimization_time_s']['mean'], 4)} ± {fmt(v['hybrid']['optimization_time_s']['std'], 4)} s"),
+        ("6,2722 ± 4,2013 s", f"{fmt(v['hybrid']['total_pipeline_time_s']['mean'], 4)} ± {fmt(v['hybrid']['total_pipeline_time_s']['std'], 4)} s"),
     ]
-    if not test_mentions:
-        raise RuntimeError("DOCX unit test count was not updated to 31/31.")
-    add_report_sections(doc, stats)
+    for row in table.rows:
+        for cell in row.cells:
+            for old, new in replacements:
+                for paragraph in cell.paragraphs:
+                    while old in paragraph.text:
+                        if not replace_phrase_across_runs(paragraph, old, new):
+                            break
+
+    # Update outdated unit-test counts, including prose and speaker notes copied into the DOCX.
+    for paragraph in iter_doc_paragraphs(doc):
+        if "31/31" in paragraph.text and any(word in paragraph.text.casefold() for word in ("birim", "test")):
+            replace_phrase_across_runs(paragraph, "31/31", "33/33")
+        if "31 test" in paragraph.text.casefold():
+            replace_phrase_across_runs(paragraph, "31 test", "33 test")
+        if "27/27 birim testi" in paragraph.text:
+            replace_phrase_across_runs(paragraph, "27/27 birim testi", "33/33 birim testi")
+
     update_xu_bibliography(doc)
     doc.save(REPORT)
-    print(f"DOCX: updated {changed} test-count paragraph(s), added paired statistics and limitations.")
+
+    # Validate that paired-result stale values are no longer present in relevant report text.
+    all_text = "\n".join(p.text for p in iter_doc_paragraphs(doc))
+    stale = ("21,06 m (~%12,1)", "152,60 ± 3,83 m", "5,6 kat daha", "31/31 birim testi")
+    found = [token for token in stale if token in all_text]
+    if found:
+        raise RuntimeError(f"DOCX still contains stale paired-result text: {found}")
+    print("DOCX: updated abstract, 30-seed analysis, confidence intervals, conclusion, robustness table and test count.")
 
 
-def set_shape_text(shape, value):
-    if getattr(shape, "has_text_frame", False):
-        shape.text_frame.text = value
-        return True
-    return False
+def replace_run_phrase(paragraph, old, new):
+    """Replace text spanning PowerPoint runs without resetting the paragraph style."""
+    runs = paragraph.runs
+    combined = "".join(run.text for run in runs)
+    start = combined.find(old)
+    if start < 0:
+        return False
+    end = start + len(old)
+    cursor = 0
+    first_index = last_index = None
+    first_offset = last_offset = None
+    for index, run in enumerate(runs):
+        run_start = cursor
+        run_end = cursor + len(run.text)
+        if first_index is None and run_start <= start < run_end:
+            first_index = index
+            first_offset = start - run_start
+        if run_start < end <= run_end:
+            last_index = index
+            last_offset = end - run_start
+            break
+        cursor = run_end
+    if first_index is None or last_index is None:
+        raise RuntimeError(f"Could not map PowerPoint text to runs: {old}")
+    prefix = runs[first_index].text[:first_offset]
+    suffix = runs[last_index].text[last_offset:]
+    if first_index == last_index:
+        runs[first_index].text = prefix + new + suffix
+    else:
+        runs[first_index].text = prefix + new
+        for run in runs[first_index + 1:last_index]:
+            run.text = ""
+        runs[last_index].text = suffix
+    return True
 
 
-def append_note(slide, note):
-    frame = slide.notes_slide.notes_text_frame
-    if note in frame.text:
-        return
-    p = frame.add_paragraph()
-    p.text = note
-
-
-def replace_slide_test_count(slide):
-    """Change only the unit-test count token and preserve all run formatting."""
-    changed = False
-
-    def process_frame(frame):
-        nonlocal changed
-        for paragraph in frame.paragraphs:
-            paragraph_text = paragraph.text
-            if "birim" not in paragraph_text.casefold() or "test" not in paragraph_text.casefold():
-                continue
-            if "30/30" not in paragraph_text:
-                continue
-            run_changed = False
-            for run in paragraph.runs:
-                if "30/30" in run.text:
-                    run.text = run.text.replace("30/30", "31/31")
-                    run_changed = True
-                    changed = True
-            if not run_changed:
-                raise RuntimeError(
-                    "The 30/30 unit-test token spans multiple runs; refusing to reset paragraph styling."
-                )
-
-    def walk(shapes):
-        for shape in shapes:
-            if getattr(shape, "has_text_frame", False):
-                process_frame(shape.text_frame)
-            if getattr(shape, "shape_type", None) == 6:
-                walk(shape.shapes)
-            if getattr(shape, "has_table", False):
-                for row in shape.table.rows:
-                    for cell in row.cells:
-                        process_frame(cell.text_frame)
-
-    walk(slide.shapes)
+def replace_in_text_frame(frame, replacements):
+    changed = 0
+    for paragraph in frame.paragraphs:
+        for old, new in replacements:
+            while old in paragraph.text:
+                if not replace_run_phrase(paragraph, old, new):
+                    break
+                changed += 1
     return changed
 
 
-def set_slide_title(slide, title, search_text):
-    title_shape = slide.shapes.title
-    if title_shape is not None:
-        if title_shape.text != title:
-            title_shape.text = title
-        return
-    # The title may already have been corrected by a previous successful pass.
-    for shape in slide.shapes:
-        if getattr(shape, "has_text_frame", False) and title.casefold() in shape.text.casefold():
-            return
-    for shape in slide.shapes:
-        if getattr(shape, "has_text_frame", False) and search_text.casefold() in shape.text.casefold():
-            shape.text = title
-            return
-    raise RuntimeError(f"Could not find slide title target containing either current title or source label: {search_text}")
+def walk_shapes_replace(shapes, replacements):
+    changed = 0
+    for shape in shapes:
+        if getattr(shape, "has_text_frame", False):
+            changed += replace_in_text_frame(shape.text_frame, replacements)
+        if getattr(shape, "shape_type", None) == 6:
+            changed += walk_shapes_replace(shape.shapes, replacements)
+        if getattr(shape, "has_table", False):
+            for row in shape.table.rows:
+                for cell in row.cells:
+                    changed += replace_in_text_frame(cell.text_frame, replacements)
+    return changed
 
 
-def replace_slide_label(slide, old_text, new_text):
-    """Replace a short slide label without changing its existing font/style runs."""
-    changed = False
-
-    def process_frame(frame):
-        nonlocal changed
-        for paragraph in frame.paragraphs:
-            combined = paragraph.text
-            if old_text not in combined:
-                continue
-            if any(old_text in run.text for run in paragraph.runs):
-                for run in paragraph.runs:
-                    if old_text in run.text:
-                        run.text = run.text.replace(old_text, new_text)
-                        changed = True
-            else:
-                if not paragraph.runs:
-                    raise RuntimeError(f"Label has no editable runs: {old_text}")
-                paragraph.runs[0].text = combined.replace(old_text, new_text)
-                for run in paragraph.runs[1:]:
-                    run.text = ""
-                changed = True
-
-    def walk(shapes):
-        for shape in shapes:
-            if getattr(shape, "has_text_frame", False):
-                process_frame(shape.text_frame)
-            if getattr(shape, "shape_type", None) == 6:
-                walk(shape.shapes)
-            if getattr(shape, "has_table", False):
-                for row in shape.table.rows:
-                    for cell in row.cells:
-                        process_frame(cell.text_frame)
-
-    walk(slide.shapes)
-    if not changed and not any(
-        new_text in shape.text
-        for shape in slide.shapes if getattr(shape, "has_text_frame", False)
-    ):
-        raise RuntimeError(f"Could not update slide label: {old_text}")
+def replace_notes(slide, replacements):
+    return replace_in_text_frame(slide.notes_slide.notes_text_frame, replacements)
 
 
-def update_pptx():
+def update_pptx(stats, summary):
     prs = Presentation(DECK)
     if len(prs.slides) != 16:
         raise RuntimeError(f"Expected the latest 16-slide deck; found {len(prs.slides)}.")
+    v = stats_values(stats, summary)
+    pso = v["pso_fb"]
+    hybrid = v["hybrid"]
+    n = v["n"]
 
-    slide14 = prs.slides[13]
-    slide15 = prs.slides[14]
+    # Dynamic replacements for all paired multi-seed claims.
+    fmt_pairs = [
+        ("21,06 m (%12,1)", f"{fmt(v['length']['mean_difference'] * -1)} m (%{fmt(v['reduction_pct'], 1)})"),
+        ("21,06 m", f"{fmt(v['length']['mean_difference'] * -1)} m"),
+        ("21,1 m", f"{fmt(v['length']['mean_difference'] * -1, 1)} m"),
+        ("−21,1 m", f"−{fmt(v['length']['mean_difference'] * -1, 1)} m"),
+        ("152,60 ± 3,83 m", f"{fmt(hybrid['length_m']['mean'])} ± {fmt(hybrid['length_m']['std'])} m"),
+        ("152,60 m", f"{fmt(hybrid['length_m']['mean'])} m"),
+        ("152,60", fmt(hybrid["length_m"]["mean"])),
+        ("3,3561 m", f"{fmt(hybrid['min_clearance_m']['mean'], 4)} m"),
+        ("3,3561", fmt(hybrid["min_clearance_m"]["mean"], 4)),
+        ("0,0373 ± 0,0161", f"{fmt(hybrid['max_curvature']['mean'], 4)} ± {fmt(hybrid['max_curvature']['std'], 4)}"),
+        ("5,6 kat", f"{fmt(v['consistency_ratio'], 1)} kat"),
+        ("5,54 s", f"{fmt(pso['total_pipeline_time_s']['mean'], 2)} s"),
+        ("6,27 s", f"{fmt(hybrid['total_pipeline_time_s']['mean'], 2)} s"),
+        ("173,66 → 152,60 m (%12,1 kısa)", f"{fmt(pso['length_m']['mean'])} → {fmt(hybrid['length_m']['mean'])} m (%{fmt(v['reduction_pct'], 1)} kısa)"),
+        ("31/31 birim testi", "33/33 birim testi"),
+        ("31 test içerir", "33 test içerir"),
+        ("27/27 birim testi", "33/33 birim testi"),
+    ]
+
+    # Slides 10, 12 and 16 carry the multi-seed claims.
+    for slide_index in (9, 11, 15):
+        walk_shapes_replace(prs.slides[slide_index].shapes, fmt_pairs)
+
+    # Add the paired runtime caveat to the slide 12 notes and update the existing notes paragraph.
+    runtime_note = (
+        f"Yeni eşleştirilmiş sonuç: hibrit işlem hattı ortalama {fmt(stats['paired_differences']['total_pipeline_time_s']['mean_difference'])} s "
+        f"daha uzundur; eşleştirilmiş t %95 aralığı "
+        f"[{fmt(stats['paired_differences']['total_pipeline_time_s']['paired_t_ci95'][0])}; "
+        f"{fmt(stats['paired_differences']['total_pipeline_time_s']['paired_t_ci95'][1])}] s, bootstrap %95 aralığı "
+        f"[{fmt(stats['paired_differences']['total_pipeline_time_s']['paired_bootstrap_percentile_ci95'][0])}; "
+        f"{fmt(stats['paired_differences']['total_pipeline_time_s']['paired_bootstrap_percentile_ci95'][1])}] s'dir; "
+        "her iki aralık da sıfırın üzerindedir."
+    )
+    slide10 = prs.slides[9]
+    slide12 = prs.slides[11]
     slide16 = prs.slides[15]
 
-    set_slide_title(slide14, "USGS DEM Üzerinde Arazi Simülasyonu", "Gerçek Dağlarda Test")
-    set_slide_title(slide15, "Türkiye Koridorlarında CBS Simülasyon Senaryoları", "Türkiye")
-    replace_slide_label(slide14, "GERÇEK ARAZİ VERİSİ", "USGS DEM VERİSİYLE SİMÜLASYON")
-    replace_slide_label(slide15, "TÜRKİYE KORİDOR DOĞRULAMASI", "TÜRKİYE CBS SENARYOLARI")
+    for slide in (slide10, slide12, slide16):
+        replace_notes(slide, fmt_pairs)
+    append_note(slide12, runtime_note)
+    append_note(slide16, runtime_note)
 
-    if not replace_slide_test_count(slide16):
-        if not any(
-            "31/31" in shape.text and "birim" in shape.text.casefold()
-            for shape in slide16.shapes if getattr(shape, "has_text_frame", False)
-        ):
-            raise RuntimeError("Could not update the slide 16 unit-test count to 31/31.")
+    # Ensure the unit-test count is current in the visible final slide and its notes.
+    replace_notes(slide16, [("31 test içerir", "33 test içerir"), ("27/27 birim testi", "33/33 birim testi")])
 
-    append_note(
-        slide14,
-        (
-            "Kapsam notu: USGS Jacksboro (Tennessee) DEM gerçek topoğrafik yükseklik verisidir; "
-            "rota üretimi ve 30 seed sonuçları bilgisayar simülasyonudur. Bu slayt gerçek İHA "
-            "uçuşu, saha testi veya uçuş emniyeti sertifikasyonu göstermez. 900 m tavan ve "
-            "50 m arazi açıklığı simülasyon parametreleridir."
-        ),
-    )
-    append_note(
-        slide15,
-        (
-            "Kapsam notu: Türkiye CBS koridorları ve 6 km tampon/engel geometrileri sanal ve "
-            "temsili senaryolardır. Gerçek zamanlı NOTAM, resmî yasaklı hava sahası veya onaylı "
-            "operasyonel uçuş koridoru olarak doğrulanmış değildir; gerçek uçuş testi yapılmamıştır."
-        ),
-    )
-    append_note(
-        slide16,
-        (
-            "Güncel Kod/tests paketi 31 test içerir. GitHub Actions matrisi Python 3.10, 3.11, "
-            "3.12 ve 3.13 sürümlerini kapsar. 30 seed ifadesi ayrı simülasyon örneklem boyutudur; "
-            "birim test sayısıyla karıştırılmamalıdır."
-        ),
-    )
+    # Keep the deck's labels and browser-method scope corrections intact.
+    set_slide_title(prs.slides[13], "USGS DEM Üzerinde Arazi Simülasyonu", "Gerçek Dağlarda Test")
+    set_slide_title(prs.slides[14], "Türkiye Koridorlarında CBS Simülasyon Senaryoları", "Türkiye")
+    replace_slide_label(prs.slides[13], "GERÇEK ARAZİ VERİSİ", "USGS DEM VERİSİYLE SİMÜLASYON")
+    replace_slide_label(prs.slides[14], "TÜRKİYE KORİDOR DOĞRULAMASI", "TÜRKİYE CBS SENARYOLARI")
+
     prs.save(DECK)
-    print("PPTX: 16 slides; simulation titles and speaker notes updated; test count aligned to 31.")
+
+    # Read-after-write validation.
+    check = Presentation(DECK)
+    visible_text = "\n".join(
+        shape.text
+        for slide in check.slides
+        for shape in slide.shapes
+        if getattr(shape, "has_text_frame", False)
+    )
+    if "152,60" in visible_text or "21,06" in visible_text or "5,6 kat" in visible_text:
+        raise RuntimeError("PPTX still contains stale paired multi-seed values.")
+    if "33/33 birim testi" not in visible_text:
+        raise RuntimeError("PPTX visible test count is not 33/33.")
+    print("PPTX: updated slide 10/12/16 paired metrics, speaker notes and test count.")
 
 
 def main():
     stats = json.loads(STATS.read_text(encoding="utf-8"))
-    update_docx(stats)
-    update_pptx()
+    summary = json.loads(SUMMARY.read_text(encoding="utf-8"))
+    update_docx(stats, summary)
+    update_pptx(stats, summary)
 
 
 if __name__ == "__main__":
