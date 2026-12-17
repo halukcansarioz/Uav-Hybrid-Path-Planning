@@ -32,8 +32,8 @@
 | 24 | Oleynikova, H., Burri, M., Taylor, Z., Nieto, J., Siegwart, R., & Galceran, E. (2016). Continuous-Time Trajectory Optimization for Online UAV Replanning. 2016 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), Daejeon, South Korea. | Elle | [aç](https://doi.org/10.1109/IROS.2016.7759784) |
 | 25 | Ergezer, H., & Leblebicioğlu, K. (2014). 3D Path Planning for Multiple UAVs for Maximum Information Collection. Journal of Intelligent & Robotic Systems, 73(1–4), 737–762. | Elle | [aç](https://doi.org/10.1007/s10846-013-9895-6) |
 | 26 | Koyuncu, G. (2006). İnsansız Hava Aracı Disiplinlerarası Tasarım Optimizasyonu. Yüksek Lisans Tezi, İstanbul Teknik Üniversitesi (İTÜ), Fen Bilimleri Enstitüsü, İstanbul. | Elle | [aç](https://polen.itu.edu.tr/items/0a6703ef-61e9-4bbf-911d-8643dbcb977d) |
-| 27 | Pullu, M. (2023). İnsansız Hava Aracı Rotalama Problemleri İçin Matematiksel Model Önerileri ve Marmara Bölgesinde Bir Uygulama. Yüksek Lisans Tezi, Balıkesir Üniversitesi Fen Bilimleri Enstitüsü, Balıkesir. | Elle | [aç](https://acikerisim.balikesir.edu.tr/items/a42b907b-bf3d-4a78-addd-d32446a1ae79) |
-| 28 | Xu, Q. (2026). Trajectory and Resource Scheduling Optimization for UAV-Enabled Communication Systems. Master Thesis, School of Electrical Engineering and Telecommunications, University of New South Wales (UNSW), Sydney. | Repoda | [aç](http://www2.ee.unsw.edu.au/~derrick/Qianyu_Xu_Thesis.pdf) |
+| 27 | Pullu, M. (2023). İnsansız Hava Aracı Rotalama Problemleri İçin Matematiksel Model Önerileri ve Marmara Bölgesinde Bir Uygulama. Yüksek Lisans Tezi, Balıkesir Üniversitesi Fen Bilimleri Enstitüsü, Balıkesir. | Elle — kısmi teyit; kapak/açık arşiv kontrolü açık | [aç](https://acikerisim.balikesir.edu.tr/items/a42b907b-bf3d-4a78-addd-d32446a1ae79) |
+| 28 | Xu, Q. (2026). Trajectory and Resource Scheduling Optimization for UAV-Enabled Communication Systems. Master Thesis, School of Electrical Engineering and Telecommunications, University of New South Wales (UNSW), Sydney. | Repoda — PDF adı 2025; kapak/yıl teyidi açık | [aç](http://www2.ee.unsw.edu.au/~derrick/Qianyu_Xu_Thesis.pdf) |
 | 29 | Hohmann, N., Bujny, M., Adamy, J., & Olhofer, M. (2022). Multi-objective 3D path planning for UAVs in large-scale urban scenarios. 2022 IEEE Congress on Evolutionary Computation (CEC), 1–8. | Repoda | [aç](https://doi.org/10.1109/CEC55065.2022.9870265) |
 | 30 | Zhou, B., Gao, F., & Shen, S. Fast-Planner: A Robust and Efficient Trajectory Planner for Quadrotors (yazılım deposu). HKUST Aerial Robotics Group, GitHub. | Elle | [aç](https://github.com/HKUST-Aerial-Robotics/Fast-Planner) |
 | 31 | Byrd, R. H., Lu, P., Nocedal, J., & Zhu, C. (1995). A limited memory algorithm for bound constrained optimization. SIAM Journal on Scientific Computing, 16(5), 1190–1208. | Elle | [aç](https://doi.org/10.1137/0916069) |
@@ -45,3 +45,10 @@
 | 37 | Virtanen, P., et al. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. Nature Methods, 17(3), 261–272. | Defter | [aç](https://doi.org/10.1038/s41592-019-0686-2) |
 | 38 | Phung, M. D., & Ha, Q. P. (2021). Safety-enhanced UAV path planning with spherical vector-based particle swarm optimization. Applied Soft Computing, 107, 107376. | Defter | [aç](https://doi.org/10.1016/j.asoc.2021.107376) |
 | 39 | Zeng, Y., Xu, J., & Zhang, R. (2019). Energy minimization for wireless communication with rotary-wing UAV. IEEE Transactions on Wireless Communications, 18(4), 2329–2345. | Defter | [aç](https://doi.org/10.1109/TWC.2019.2902559) |
+
+
+## Açık bibliyografik doğrulama notları
+
+- **[27] Pullu:** Balıkesir Üniversitesi açık arşiv sayfası ve tez kapağı bu kontrolde doğrudan incelenemedi; danışman akademik profil bilgisi kısmi teyit sağlar.
+- **[28] Xu:** UNSW akademik profil arama indeksi aynı başlıkta 2026 Master tezi kaydı göstermiştir; depodaki PDF dosya adı 2025 olduğundan kapak sayfası karşılaştırması gereklidir.
+- [27] ve [28] kaynakları, bu açık kontroller tamamlanmadan kesin doğrulanmış kabul edilmemelidir.
