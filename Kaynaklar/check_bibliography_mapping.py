@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Check canonical numbered bibliography order against references.bib."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+EXPECTED = [
+    "nocedal2006numerical", "boyd2004convex", "beard2012small", "lavalle2006planning",
+    "rao2019engineering", "liu1989limited", "zucker2013chomp", "zhou2019fast",
+    "zhou2021egoplanner", "ding2019bspline", "aksungur2024bibliometric",
+    "aydin2021hesapsal", "cavus2017bee", "pakkan2010genetic", "ercan2013dynamic",
+    "acar2023tsp", "beskirli2021gradient", "sun2024bspline", "cheng2025hybrid",
+    "du2026fixedwing", "kennedy1995pso", "mellinger2011minimumsnap",
+    "ratliff2009chomp", "oleynikova2016continuous", "ergezer2014multiple",
+    "koyuncu2006uav", "pullu2023uavrouting", "xu2026trajectory",
+    "hohmann2022multiobjective", "zhou_fastplanner", "byrd1995lbfgsb",
+    "armijo1966", "nesterov1983", "shi1998modified", "kingma2015adam",
+    "holland1992", "virtanen2020scipy", "phung2021spso", "zeng2019energy",
+]
+
+
+def main() -> int:
+    text = (ROOT / "Kaynaklar/references.bib").read_text(encoding="utf-8")
+    actual = re.findall(r"^@\w+\s*\{\s*([^,\s]+)\s*,", text, flags=re.MULTILINE)
+    if actual != EXPECTED:
+        print(f"Expected {len(EXPECTED)} entries in canonical order; found {len(actual)}.")
+        for number, (expected, found) in enumerate(zip(EXPECTED, actual), 1):
+            if expected != found:
+                print(f"First mismatch [{number}]: expected {expected}, found {found}")
+                break
+        return 1
+    if len(set(actual)) != 39:
+        print("BibTeX keys are not unique.")
+        return 1
+    print("OK: 39 unique BibTeX entries follow the canonical [1]-[39] order.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
