@@ -39,7 +39,7 @@ python Kod/experiments/multi_seed_eval.py
 
 ```
 
-### Birim Testleri Çalıştırma (`23/23 OK — Yerel Doğrulama`)
+### Birim Testleri Çalıştırma (`27/27 OK — Yerel Doğrulama`)
 
 ```
 python -m unittest discover -s Kod/tests -p "test_*.py" -v
@@ -47,7 +47,7 @@ python -m unittest discover -s Kod/tests -p "test_*.py" -v
 
 ```
 
-> **Son yerel test çalıştırması:** `Ran 23 tests in 36.518s — OK` (`23/23` başarılı). Test paketi iki ayrı doğrulama katmanından oluşur: **(1) Canlı algoritma yürütme testleri** (`PSO`, `GA`, `Sadece L-BFGS-B`, `PSO + L-BFGS-B`, `PSO + Armijo GD`, `PSO + Nesterov`, `PSO + Adam`, `GA + L-BFGS-B` ve `lbfgs_b_sifirdan`; analitik gradyan sonlu fark doğrulaması, `B-spline` $d_1/d_2$ türev tutarlılığı, 10.000 noktalı + adaptif güvenlik kapısı, otomatik kurtarma [`zorunlu_kabul=True` → `RuntimeError`, `zorunlu_kabul=False` başarısız kurtarmada tüm denemelerin birikimli `optimization_time_s` ve `total_pipeline_time_s` toplamı, katı `max_deneme >= 1` doğrulaması], `L-BFGS-B` yakınsama meta verisi [`nit`, `status`, `success`, `zorunlu_yakinsama=True`] CBS HTML çözücü/etiket kontrolleri ve CBS 8 senaryo değişmezlik kontrolleri) ve **(2) Önceden üretilmiş JSON/CSV çıktı tutarlılık testleri** (`test_all_eight_optimizers_safety_classification_and_csv_consistency` ve `test_results_artifacts_exist_and_consistent`; `CBS/cbs_corridor_results.*` önceden hesaplanmış koridor doğrulama çıktılarıdır).
+> **Son yerel test çalıştırması:** `Ran 27 tests in 35.6s — OK` (`27/27` başarılı). Test paketi iki ayrı doğrulama katmanından oluşur: **(1) Canlı algoritma yürütme testleri** (`PSO`, `GA`, `Sadece L-BFGS-B`, `PSO + L-BFGS-B`, `PSO + Armijo GD`, `PSO + Nesterov`, `PSO + Adam`, `GA + L-BFGS-B` ve `lbfgs_b_sifirdan`; analitik gradyan sonlu fark doğrulaması, `B-spline` $d_1/d_2$ türev tutarlılığı, 10.000 noktalı + adaptif güvenlik kapısı, otomatik kurtarma [`zorunlu_kabul=True` → `RuntimeError`, `zorunlu_kabul=False` başarısız kurtarmada tüm denemelerin birikimli `optimization_time_s` ve `total_pipeline_time_s` toplamı, katı `max_deneme >= 1` doğrulaması], `L-BFGS-B` yakınsama meta verisi [`nit`, `status`, `success`, `zorunlu_yakinsama=True`] CBS HTML çözücü/etiket kontrolleri ve CBS 8 senaryo değişmezlik kontrolleri) ve **(2) Önceden üretilmiş JSON/CSV çıktı tutarlılık testleri** (`test_all_eight_optimizers_safety_classification_and_csv_consistency` ve `test_results_artifacts_exist_and_consistent`; `CBS/cbs_corridor_results.*` önceden hesaplanmış koridor doğrulama çıktılarıdır).
 
 ## Deney Sonuçları (`100 × 100 × 50 m`, 8 Engel, `d_güv = 3,0 m`, `w_obs = 28,0`)
 
@@ -83,6 +83,19 @@ Tekil başlangıç değerine bağlı yanlılığı ortadan kaldırmak için `Kod
 \* *Adil Güvenlik Payı ve Asıl Üstünlük Notu (`n = 30`):* Her iki yönteme de aynı `3,72 m` (`3,0 + 0,72 m`) optimizasyon güvenlik payı verildiğinde tek denemede başarı **Hibrit `17/30` (`%56,67`)** vs. **PSO `15/30` (`%50,00`)**, 4 denemelik kurtarma ile ise her ikisi de **`30/30` (`%100,00`)** başarıya ulaşır (`28/30 = %93,33` L-BFGS-B yakınsaması). Bu nedenle hibrit yaklaşımın temel üstünlüğü başarı oranı değil, **ortalama `21,06 m` (~%12,1) daha kısa**, **`5,6×` daha tutarlı** (`SS: 3,83 m` vs. `21,58 m`) ve **$C^2$ sürekli pürüzsüz yörünge** üretmesidir; `n = 30` sınırlı bir simülasyon örneklemidir.
 
 > **Simülasyon Sınırı:** Bu çalışmadaki tüm metrikler ve `%100,00 (30/30)` başarı oranı, rüzgar bozuntusu, sensör/GPS gürültüsü, dinamik engeller ve fiziksel donanım uçuş testlerini içermeyen **idealize edilmiş 3B silindirik engel bilgisayar simülasyonuna** aittir; gerçek uçuş başarısı olarak yorumlanmamalıdır.
+
+### Enerji Tüketimi Karşılaştırması (`n = 30`)
+
+Rotalar, 1,5 kg çok rotorlu bir İHA için basit bir enerji modeliyle (seyir + tırmanış + virajdan sonra yeniden hızlanma) değerlendirilmiştir.
+
+| Yöntem | Rota (m) | Süre (s) | Enerji (kJ, Ort ± SS) |
+| ----- | ----- | ----- | ----- |
+| Sadece PSO + Kurtarma | 174,1 | 22,3 | 5,28 ± 1,01 |
+| **Hibrit + Kurtarma** | **152,5** | **17,8** | **4,04 ± 0,08** (−%23,5) |
+
+Hız (6–14 m/s), ivme sınırı (2–6 m/s²) ve köşe payı (0,25–1,0 m) değiştirildiğinde tasarruf %15,6–29,2 arasındadır. Aynı PSO taslağının yumuşatıldığı tekil senaryoda (`seed = 42`) fark yalnızca %2,3'tür. Model aerodinamik sürükleme, rüzgar ve batarya davranışını içermez.
+
+Yeniden üretmek için: `python Kod/experiments/enerji_deneyi.py` (yaklaşık 6 dakika; çıktılar `Kod/results/enerji_*`).
 
 ## Proje Dosyaları ve Bağlantılar
 

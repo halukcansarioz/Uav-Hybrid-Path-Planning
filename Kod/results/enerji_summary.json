@@ -1,0 +1,111 @@
+{
+  "parametreler": {
+    "kutle": 1.5,
+    "g": 9.81,
+    "p0": 180.0,
+    "verim": 0.7,
+    "v_seyir": 10.0,
+    "a_max": 4.0,
+    "kose_payi": 0.5
+  },
+  "seed_42": {
+    "pso": {
+      "uzunluk_m": 151.03024227983252,
+      "sure_s": 17.99717684368931,
+      "e_sure_J": 3239.4918318640757,
+      "e_tirmanis_J": 793.4012839831488,
+      "e_hizlanma_J": 185.54219817117365,
+      "enerji_J": 4218.4353140183985
+    },
+    "hibrit": {
+      "uzunluk_m": 151.25749311980732,
+      "sure_s": 17.62574990010379,
+      "e_sure_J": 3172.6349820186824,
+      "e_tirmanis_J": 840.0516421339591,
+      "e_hizlanma_J": 107.14285714285715,
+      "enerji_J": 4119.829481295498
+    }
+  },
+  "cok_seed": {
+    "durum": "Varsayılan",
+    "pso_kJ_ort": 5.279581493561862,
+    "pso_kJ_ss": 1.012369145819361,
+    "hibrit_kJ_ort": 4.040328897778256,
+    "hibrit_kJ_ss": 0.08418012627408494,
+    "tasarruf_yuzde": 23.472553597189506,
+    "hibritin_daha_az_harcadigi": 30,
+    "n": 30
+  },
+  "duyarlilik": [
+    {
+      "durum": "Varsayılan",
+      "pso_kJ_ort": 5.279581493561862,
+      "pso_kJ_ss": 1.012369145819361,
+      "hibrit_kJ_ort": 4.040328897778256,
+      "hibrit_kJ_ss": 0.08418012627408494,
+      "tasarruf_yuzde": 23.472553597189506,
+      "hibritin_daha_az_harcadigi": 30,
+      "n": 30
+    },
+    {
+      "durum": "Seyir hızı 6 m/s",
+      "pso_kJ_ort": 6.628023798403193,
+      "pso_kJ_ss": 1.051638139040627,
+      "hibrit_kJ_ort": 5.5964637248524,
+      "hibrit_kJ_ss": 0.0998234667510038,
+      "tasarruf_yuzde": 15.563614509038326,
+      "hibritin_daha_az_harcadigi": 30,
+      "n": 30
+    },
+    {
+      "durum": "Seyir hızı 14 m/s",
+      "pso_kJ_ort": 5.2418181800825625,
+      "pso_kJ_ss": 1.0770996150934973,
+      "hibrit_kJ_ort": 3.709291425834997,
+      "hibrit_kJ_ss": 0.1667881633313348,
+      "tasarruf_yuzde": 29.236549258246637,
+      "hibritin_daha_az_harcadigi": 30,
+      "n": 30
+    },
+    {
+      "durum": "Köşe payı 0,25 m",
+      "pso_kJ_ort": 5.583301012354691,
+      "pso_kJ_ss": 1.0176533172746975,
+      "hibrit_kJ_ort": 4.040328897778256,
+      "hibrit_kJ_ss": 0.08418012627408494,
+      "tasarruf_yuzde": 27.635481432259457,
+      "hibritin_daha_az_harcadigi": 30,
+      "n": 30
+    },
+    {
+      "durum": "Köşe payı 1,0 m",
+      "pso_kJ_ort": 5.0191726158328835,
+      "pso_kJ_ss": 0.9714576298794991,
+      "hibrit_kJ_ort": 4.040328897778256,
+      "hibrit_kJ_ss": 0.08418012627408494,
+      "tasarruf_yuzde": 19.502093133176647,
+      "hibritin_daha_az_harcadigi": 30,
+      "n": 30
+    },
+    {
+      "durum": "İvme sınırı 2 m/s²",
+      "pso_kJ_ort": 6.453308729983293,
+      "pso_kJ_ss": 1.3092241011577768,
+      "hibrit_kJ_ort": 4.665597684393886,
+      "hibrit_kJ_ss": 0.18438436025324137,
+      "tasarruf_yuzde": 27.702239585770382,
+      "hibritin_daha_az_harcadigi": 30,
+      "n": 30
+    },
+    {
+      "durum": "İvme sınırı 6 m/s²",
+      "pso_kJ_ort": 4.882930370152644,
+      "pso_kJ_ss": 0.902943292180288,
+      "hibrit_kJ_ort": 3.865178654948962,
+      "hibrit_kJ_ss": 0.07941704932925042,
+      "tasarruf_yuzde": 20.84305198011386,
+      "hibritin_daha_az_harcadigi": 30,
+      "n": 30
+    }
+  ]
+}

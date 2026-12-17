@@ -403,5 +403,36 @@ class TestHybridUAVPlanner(unittest.TestCase):
         self.assertIn("BB-Momentum", html)
 
 
+# TEST: Enerji modelinin, cevabı elle bilinen basit rotalarda doğru sonuç verdiğini kontrol eder.
+class TestEnerjiModeli(unittest.TestCase):
+    def setUp(self):
+        import enerji_modeli
+        self.em = enerji_modeli
+        self.p = enerji_modeli.EnerjiParametreleri()
+
+    def test_duz_ucus_analitik(self):
+        # 100 m düz uçuş: 2,5 s hızlanma + 7,5 s seyir + 2,5 s frenleme = 12,5 s
+        r = self.em.cokgen_enerjisi([[0, 0, 10], [100, 0, 10]])
+        self.assertAlmostEqual(r["sure_s"], 12.5, places=1)
+        self.assertAlmostEqual(r["e_hizlanma_J"], 0.5 * 1.5 * 100 / 0.7, places=1)
+        self.assertAlmostEqual(r["e_tirmanis_J"], 0.0, places=6)
+
+    def test_tirmanis_enerjisi(self):
+        r = self.em.cokgen_enerjisi([[0, 0, 0], [100, 0, 20]])
+        self.assertAlmostEqual(r["e_tirmanis_J"], 1.5 * 9.81 * 20 / 0.7, places=3)
+
+    def test_keskin_kose_daha_pahali(self):
+        duz = self.em.cokgen_enerjisi([[0, 0, 0], [50, 0, 0], [100, 0, 0]])
+        kose = self.em.cokgen_enerjisi([[0, 0, 0], [50, 0, 0], [50, 50, 0]])
+        self.assertAlmostEqual(duz["uzunluk_m"], kose["uzunluk_m"], places=6)
+        self.assertGreater(kose["enerji_J"], duz["enerji_J"])
+
+    def test_bspline_duz_cizgi_cokgenle_ayni(self):
+        Q = np.linspace([0, 0, 10], [100, 0, 10], 20)
+        a = self.em.bspline_enerjisi(Q)
+        b = self.em.cokgen_enerjisi([[0, 0, 10], [100, 0, 10]])
+        self.assertAlmostEqual(a["enerji_J"] / b["enerji_J"], 1.0, places=2)
+
+
 if __name__ == "__main__":
     unittest.main()
