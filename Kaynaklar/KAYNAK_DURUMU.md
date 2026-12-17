@@ -42,7 +42,7 @@
 | 34 | Shi, Y., & Eberhart, R. (1998). A modified particle swarm optimizer. IEEE International Conference on Evolutionary Computation Proceedings, 69–73. | Elle | [aç](https://doi.org/10.1109/ICEC.1998.699146) |
 | 35 | Kingma, D. P., & Ba, J. (2015). Adam: A method for stochastic optimization. International Conference on Learning Representations (ICLR 2015). | Defter | [aç](https://arxiv.org/abs/1412.6980) |
 | 36 | Holland, J. H. (1992). Adaptation in Natural and Artificial Systems. MIT Press. | Elle | [aç](https://doi.org/10.7551/mitpress/1090.001.0001) |
-| 37 | Virtanen, P., et al. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. Nature Methods, 17(3), 261–272. | Defter | [aç](https://doi.org/10.1038/s41592-019-0686-2) |
+| 37 | Virtanen, P., et al. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. Nature Methods, 17(3), 261–272. | Repoda (yazar sürümü) | [aç](https://doi.org/10.1038/s41592-019-0686-2) |
 | 38 | Phung, M. D., & Ha, Q. P. (2021). Safety-enhanced UAV path planning with spherical vector-based particle swarm optimization. Applied Soft Computing, 107, 107376. | Defter | [aç](https://doi.org/10.1016/j.asoc.2021.107376) |
 | 39 | Zeng, Y., Xu, J., & Zhang, R. (2019). Energy minimization for wireless communication with rotary-wing UAV. IEEE Transactions on Wireless Communications, 18(4), 2329–2345. | Defter | [aç](https://doi.org/10.1109/TWC.2019.2902559) |
 
