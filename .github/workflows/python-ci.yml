@@ -1,0 +1,82 @@
+name: Python CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Python ${{ matrix.python-version }} tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: Kod/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r Kod/requirements.txt
+
+      - name: Compile Python sources
+        run: python -m compileall -q Kod
+
+      - name: Run unit tests
+        run: python -m unittest discover -s Kod/tests -p "test_*.py" -v
+
+      - name: Validate committed result files
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+
+          root = Path("Kod/results")
+          required_json = (
+              "sim_results.json",
+              "all_optimizers_summary.json",
+              "multi_seed_summary.json",
+              "enerji_summary.json",
+          )
+          for name in required_json:
+              path = root / name
+              with path.open(encoding="utf-8") as stream:
+                  json.load(stream)
+              print(f"OK JSON: {path}")
+
+          required_csv = (
+              "comparison.csv",
+              "all_optimizers_comparison.csv",
+              "multi_seed_trials.csv",
+              "enerji_trials.csv",
+          )
+          for name in required_csv:
+              path = root / name
+              with path.open(encoding="utf-8-sig", newline="") as stream:
+                  rows = list(csv.reader(stream))
+              if not rows or len(rows[0]) < 2:
+                  raise SystemExit(f"Invalid or empty CSV: {path}")
+              print(f"OK CSV: {path} ({len(rows) - 1} data rows)")
+          PY
