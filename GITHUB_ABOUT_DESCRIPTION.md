@@ -1,15 +1,13 @@
-# GitHub About açıklaması
+# GitHub About açıklaması ve Topics
 
-## Description (GitHub About alanına yapıştırılacak metin)
+**Durum:** 17 Aralık 2026 tarihinde GitHub depo metadata alanlarından kontrol edildi; Description ve Topics kayıtlıdır.
 
-3D UAV path planning with PSO/GA, B-spline trajectory refinement using analytic-gradient L-BFGS-B, independent safety-clearance validation, and simplified energy estimation.
+## Description
 
-## Önerilen Topics
+`3D UAV path planning with PSO/GA, B-spline trajectory refinement using analytic-gradient L-BFGS-B, independent safety-clearance validation, and simplified energy estimation.`
 
-`uav` · `uav-path-planning` · `3d-path-planning` · `trajectory-optimization` · `particle-swarm-optimization` · `genetic-algorithm` · `b-spline` · `lbfgsb` · `scipy` · `gis` · `python`
+## Kayıtlı Topics
 
-## Ayarlama
+`3d-path-planning` · `b-spline` · `genetic-algorithm` · `gis` · `jupyter-notebook` · `lbfgsb` · `metaheuristics` · `optimization` · `particle-swarm-optimization` · `path-planning` · `python` · `scipy` · `trajectory-optimization` · `uav` · `uav-path-planning`
 
-GitHub depo ana sayfasında **About** bölümünün yanındaki dişli simgesini seç. **Description** alanına yukarıdaki metni yapıştırıp **Save changes** düğmesine bas. Topics değerlerini de aynı pencerede ekleyebilirsin.
-
-Not: Bu dosya açıklama metnini ve konu etiketlerini hazırlar. Bağlı GitHub işlemlerinde depo metadata/Description yazma izni bulunmadığından About alanının kendisi otomatik değiştirilemedi.
+Bu değerler depodaki About alanında kayıtlı son durumla eşleşir. GitHub API üzerinden tekrar okunarak doğrulanmıştır.
