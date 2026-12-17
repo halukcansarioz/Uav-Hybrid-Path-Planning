@@ -1,3 +1,4 @@
+# Bootstrap trigger: execute the paired 30-seed reproduction after the fairness fix.
 name: Reproduce Fair 30-Seed Comparison
 
 on:
