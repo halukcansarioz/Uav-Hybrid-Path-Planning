@@ -1,0 +1,78 @@
+{
+  "analysis": {
+    "source": "Kod/results/multi_seed_trials.csv",
+    "comparison": "hybrid_with_fallback minus pso_with_fallback",
+    "seed_ids": [
+      0,
+      29
+    ],
+    "n_pairs": 30,
+    "bootstrap_resamples": 30000,
+    "bootstrap_seed": 20261217,
+    "paired_t_critical_df29_95": 2.04523,
+    "scope": "Exploratory paired simulation analysis; not real-flight validation."
+  },
+  "safety_success": {
+    "pso_with_fallback": {
+      "passed": 30,
+      "total": 30
+    },
+    "hybrid_with_fallback": {
+      "passed": 30,
+      "total": 30
+    },
+    "pso_first_attempt": {
+      "passed": 15,
+      "total": 30
+    },
+    "hybrid_lbfgs_converged": {
+      "passed": 28,
+      "total": 30
+    }
+  },
+  "mean_lengths_m": {
+    "pso_with_fallback": 173.655,
+    "hybrid_with_fallback": 152.5953
+  },
+  "paired_differences": {
+    "length_m": {
+      "n_pairs": 30,
+      "mean_difference": -21.0597,
+      "sample_sd": 21.2282,
+      "paired_t_ci95": [
+        -28.9864,
+        -13.1329
+      ],
+      "paired_bootstrap_percentile_ci95": [
+        -29.0753,
+        -14.2973
+      ]
+    },
+    "total_pipeline_time_s": {
+      "n_pairs": 30,
+      "mean_difference": 0.7334,
+      "sample_sd": 3.6736,
+      "paired_t_ci95": [
+        -0.6384,
+        2.1051
+      ],
+      "paired_bootstrap_percentile_ci95": [
+        -0.614,
+        1.9865
+      ]
+    },
+    "minimum_clearance_m": {
+      "n_pairs": 30,
+      "mean_difference": -0.4654,
+      "sample_sd": 0.4169,
+      "paired_t_ci95": [
+        -0.621,
+        -0.3097
+      ],
+      "paired_bootstrap_percentile_ci95": [
+        -0.6214,
+        -0.3276
+      ]
+    }
+  }
+}
