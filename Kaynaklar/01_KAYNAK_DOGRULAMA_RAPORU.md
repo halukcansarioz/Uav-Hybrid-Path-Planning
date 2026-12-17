@@ -101,7 +101,7 @@ Bu güncelleme kaynak dizinini ve makine-okunabilir BibTeX dosyasını düzeltir
 
 Nihai teslimden önce:
 1. [27] ve [28] tez kayıtları tam metin kapak sayfalarından doğrulanmalı.
-2. [29] yerel PDF'nin kapak sayfası ve lisans koşulu kontrol edilmeli; dosya adı buna göre düzeltilmeli.
+2. [29] yerel PDF'nin 2022 IEEE CEC künyesiyle eşleşen dosya adı korunmalı; kapak sayfası ve lisans koşulu ayrıca kontrol edilmeli.
 3. Raporun metin içi atıfları [25]/[32] ayrımı ve [30] mükerrerliği gözetilerek eşleştirilmeli.
 4. DOCX, PDF ve sunum kaynakçaları, bu dizinin son sürümüyle senkronize edilmeli.
 
@@ -136,3 +136,11 @@ Proje başlığı ve kısa açıklaması, yöntemin gerçek kapsamını yansıta
 **Açık kalan belge işlemi:** `Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx`, PDF raporları ve `Sunum/Sunum_Haluk_Can_Sarioz.pptx` dosyalarının ikili içeriği bu işlemde düzenlenemedi. Dolayısıyla raporun tamamı ve sunum slaytları başlık/atıf bakımından senkronize edilmiş değildir. Düzenlenebilir dosyalar yüklenmeli veya yerel çalışma kopyası üzerinde düzenlenip tekrar depoya gönderilmelidir.
 
 **Bibliyografik açık maddeler:** [27] ve [28] kayıtları için tez kapak sayfası/kurumsal metadata doğrulaması, [29] PDF dosyasının kapak ve lisans kontrolü gereklidir. [29] dosya adı bibliyografik kayıtla uyumlu olacak şekilde zaten düzeltilmiştir; yeniden adlandırma değil, içerik doğrulaması beklenmektedir.
+
+## 9. GitHub About açıklaması için önerilen kısa metin
+
+Depo ayarlarında kullanılacak İngilizce kısa açıklama önerisi:
+
+> 3D UAV route planning using PSO/GA metaheuristic search and gradient-based B-spline refinement (SciPy L-BFGS-B), with safety validation and modeled energy analysis.
+
+Bu metin öneri olarak kaydedilmiştir; GitHub deposunun About/Description alanı bu işlemde güncellenmemiştir.
