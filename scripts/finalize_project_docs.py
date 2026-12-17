@@ -259,10 +259,10 @@ def update_report_sections(document, v):
     if matches:
         if len(matches) != 1:
             raise RuntimeError(f"Expected one paired-stats section heading; found {len(matches)}.")
-        heading_paragraph = matches[0]
-        start = document.paragraphs.index(heading_paragraph)
+        paragraphs = document.paragraphs
+        start = next(i for i, paragraph in enumerate(paragraphs) if heading in paragraph.text)
         body = []
-        for paragraph in document.paragraphs[start + 1:]:
+        for paragraph in paragraphs[start + 1:]:
             if paragraph.style.name.lower().startswith("heading"):
                 break
             body.append(paragraph)
