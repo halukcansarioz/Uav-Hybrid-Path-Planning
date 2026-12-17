@@ -11,8 +11,7 @@
 - Çalışma gerçek uçuş, izin veya uçuş emniyeti sertifikasyonu iddiasında bulunmaz.
 
 ## Sayısal sonuçların kapsamı
-
-Aynı 30 seed için PSO + güvenlik kurtarması ve Hibrit (PSO + L-BFGS-B + kurtarma) sonuçları eşleştirilmiştir. Hibrit rota uzunluğu farkı ortalama −21,06 m; %95 paired-bootstrap aralığı −29,08 ile −14,30 m'dir. Toplam işlem süresi farkı +0,73 s olup %95 bootstrap aralığı −0,61 ile +1,99 s sıfırı içerir. Hibrit minimum açıklığı ortalama 0,47 m daha düşüktür; iki yöntem de 30/30 denemede 3 m eşiğini sağlamıştır. Hibrit L-BFGS-B yakınsaması 28/30 (%93,33) olmuştur. Sonuçlar keşifsel simülasyon karşılaştırmasıdır.
+Aynı 30 seed üzerinden PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B + kurtarma) yöntemleri eşleştirilmiştir. Her iki yöntemin küresel PSO arama aşamasında aynı 3,72 m optimizasyon güvenlik hedefi kullanılmış; nihai kabul kapısında iki yöntem de en az 3,0 m açıklık şartına tabi tutulmuştur. Hibrit rota uzunluğu farkı (hibrit − PSO + kurtarma) **-20,11 m**; %95 eşleştirilmiş t güven aralığı **[-28,46; -11,75] m**, 30.000 tekrarlı eşleştirilmiş bootstrap %95 aralığı **[-28,54; -12,89] m** olarak hesaplanmıştır. Toplam işlem süresi farkı **1,42 s** olup bootstrap aralığı **[0,26; 2,43] s** sıfırı içerir; bu veri daha kısa işlem süresi iddiasını desteklemez. Hibrit minimum açıklık farkı **-0,46 m** olup bootstrap %95 aralığı **[-0,60; -0,34] m**'dir. PSO + kurtarma güvenlik başarısı 30/30, hibrit başarı 30/30; L-BFGS-B yakınsaması 28/30 olmuştur. Sonuçlar yalnızca mevcut 30 simülasyon seed'i için keşifsel karşılaştırmadır.
 
 ## Gelecek çalışma öncelikleri
 
@@ -23,8 +22,8 @@ Aynı 30 seed için PSO + güvenlik kurtarması ve Hibrit (PSO + L-BFGS-B + kurt
 5. **Donanım doğrulaması:** Önce Software-in-the-loop, sonra Hardware-in-the-loop ve yalnızca gerekli izinlerle kontrollü saha uçuş testi.
 6. **İstatistik:** Daha geniş seed ve harita kümesi; eşleştirilmiş Wilcoxon testi, bootstrap duyarlılık analizi ve etki büyüklüğü raporu.
 
-## Teslim öncesi açık bibliyografik işler
+## Bibliyografik durum
 
-- [27] Pullu tezinin Balıkesir Üniversitesi açık arşiv kaydı ve tez kapağı doğrudan doğrulanmalı.
-- [28] Xu tezinin PDF kapak yılı, UNSW akademik profilindeki 2026 Master tezi kaydıyla eşleştirilmeli.
-- [29] Hohmann ve arkadaşlarının 2022 IEEE CEC bildirisi DOI ile kullanılmalı.
+- [27] Pullu (2023): yazar, başlık, tez türü ve yıl Balıkesir Üniversitesi resmî akademik profilinden bibliyografik olarak doğrulanmıştır; tam metin PDF depoda değildir.
+- [28] Xu (2026): UNSW resmî öğrenci/tez sayfası ve depodaki PDF kapağı başlık, yazar, derece ve yılı doğrulamaktadır; kapakta 25 Ekim 2026 teslim tarihi yer alır.
+- [29] Hohmann ve arkadaşları (2022): IEEE CEC bildirisi DOI 10.1109/CEC55065.2022.9870265 ile kaynaklandırılmalıdır.

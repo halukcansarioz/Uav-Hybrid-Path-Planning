@@ -30,7 +30,7 @@ Amaç fonksiyonunda rota uzunluğu, ivme/jerk kaynaklı pürüzsüzlük, engel c
 Her `main` dalı gönderiminde ve pull request'te Python 3.10, 3.11, 3.12 ve 3.13 üzerinde aşağıdaki kontroller otomatik çalışır:
 
 - Python dosyalarının derlenebilirlik kontrolü (`compileall`).
-- `Kod/tests` altındaki 31 birim testinin çalıştırılması.
+- `Kod/tests` altındaki 33 birim testinin çalıştırılması.
 - Depoya eklenmiş JSON ve CSV deney çıktılarının okunabilirlik/yapı kontrolü.
 - Kaynakça BibTeX kayıtlarının benzersiz anahtar, dengeli parantez ve zorunlu alan kontrolü.
 - Proje başlığı, kapsam metni, Colab sürüm seçimi ve CBS arayüzü terminoloji tutarlılığı.
@@ -75,7 +75,7 @@ python Kod/experiments/iterasyon_goster.py           # özet tablolar
 python Kod/experiments/iterasyon_goster.py --hepsi   # her iterasyon tek tek
 ```
 
-### Birim Testleri Çalıştırma (`31/31 OK — CI doğrulaması`)
+### Birim Testleri Çalıştırma (`33/33 OK — CI doğrulaması`)
 
 ```
 python -m unittest discover -s Kod/tests -p "test_*.py" -v
@@ -112,11 +112,11 @@ Tekil başlangıç değerine bağlı yanlılığı ortadan kaldırmak için `Kod
 
 | Yöntem (`n = 30`) | Başarı Oranı (`≥ 3,0 m`) | Rota Uzunluğu (Ort ± SS) | Min. Açıklık (Ort ± SS) | Maks. Dönüş / Eğrilik | Çalışma Süresi (Ort ± SS) | 
 | ----- | ----- | ----- | ----- | ----- | ----- | 
-| Sadece PSO (Tek Deneme, 60 Parçacık, `3,72 m` pay) | %50,00 (`15/30`) | `274,56 ± 111,86 m` | `2,6530 ± 1,3230 m` | — | `2,3944 ± 0,0639 s` | 
-| Sadece PSO + Kurtarma (4-Deneme/Parçacık, `3,72 m` pay) | %100,00 (`30/30`) | `173,66 ± 21,58 m` | `3,8214 ± 0,3302 m` | — | Opt: `5,5259 ± 4,0078 s` · Toplam: `5,5388 ± 4,0143 s` | 
-| **Hibrit (PSO + L-BFGS-B + Kurtarma, `3,72 m` pay)** | **%100,00** (`30/30`)\* | **`152,60 ± 3,83 m`** | **`3,3561 ± 0,2946 m`** | `1,66 ± 0,61°` / `0,0373 ± 0,0161` | Opt: **`6,2461 ± 4,1878 s`** · Toplam: **`6,2722 ± 4,2013 s`** | 
+| Sadece PSO (Tek Deneme, 60 Parçacık, 3,72 m pay) | %50,00 (15/30) | 274,56 ± 111,86 m | 2,6530 ± 1,3230 m | — | 2,9058 ± 0,0362 s |
+| Sadece PSO + Kurtarma (4-Deneme/Parçacık, 3,72 m pay) | %100,00 (30/30) | 173,66 ± 21,58 m | 3,8214 ± 0,3302 m | — | Opt: 6,6638 ± 4,8094 s · Toplam: 6,6778 ± 4,8162 s |
+| **Hibrit (PSO + L-BFGS-B + Kurtarma, 3,72 m pay)** | **%100,00** (30/30) | **153,55 ± 5,12 m** | **3,3624 ± 0,2956 m** | 1,65 ± 0,65° / 0,0367 ± 0,0163 | Opt: **8,0555 ± 5,0212 s** · Toplam: **8,0928 ± 5,0384 s** |
 
-\* *Adil Güvenlik Payı ve Asıl Üstünlük Notu (`n = 30`):* Her iki yönteme de aynı `3,72 m` (`3,0 + 0,72 m`) optimizasyon güvenlik payı verildiğinde tek denemede başarı **Hibrit `17/30` (`%56,67`)** vs. **PSO `15/30` (`%50,00`)**, 4 denemelik kurtarma ile ise her ikisi de **`30/30` (`%100,00`)** başarıya ulaşır (`28/30 = %93,33` L-BFGS-B yakınsaması). Bu nedenle hibrit yaklaşımın temel üstünlüğü başarı oranı değil, **ortalama `21,06 m` (~%12,1) daha kısa**, **`5,6×` daha tutarlı** (`SS: 3,83 m` vs. `21,58 m`) ve **$C^2$ sürekli pürüzsüz yörünge** üretmesidir; `n = 30` sınırlı bir simülasyon örneklemidir.
+\* *Eşit güvenlik hedefi ve karşılaştırma notu (n = 30):* Her iki yöntemin küresel PSO aramasında aynı 3,72 m hedef açıklığı kullanılmış, bağımsız son kabul kapısında iki yöntem de 3,0 m eşiğine tabi tutulmuştur. Tek denemede başarı Hibrit 17/30 (%56,67) vs. PSO 15/30 (%50,00); 4 denemelik kurtarma ile PSO 30/30 ve Hibrit 30/30 başarı sağlamıştır. Hibrit L-BFGS-B yakınsaması 28/30 (%93,33). Eşleştirilmiş ortalama rota farkı **-20,11 m** (hibrit − PSO + kurtarma; yaklaşık %11,6 daha kısa), PSO'ya göre rota uzunluğu standart sapması **4,2×** daha düşüktür. Sonuçlar sınırlı sayıdaki idealize edilmiş simülasyon seed'ine aittir.
 
 > **Simülasyon Sınırı:** Bu çalışmadaki tüm metrikler ve `%100,00 (30/30)` başarı oranı, rüzgar bozuntusu, sensör/GPS gürültüsü, dinamik engeller ve fiziksel donanım uçuş testlerini içermeyen **idealize edilmiş 3B silindirik engel bilgisayar simülasyonuna** aittir; gerçek uçuş başarısı olarak yorumlanmamalıdır.
 
@@ -150,8 +150,7 @@ USGS DEM gerçek topoğrafik yükseklik verisi sağlar; rota üretimi, güvenlik
 Yeniden üretmek için: `python Kod/experiments/gercek_arazi_deneyi.py` (yaklaşık 3 dakika).
 
 ### Eşleştirilmiş 30-tohum istatistiksel değerlendirmesi
-
-Aynı 30 seed üzerinden PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B + kurtarma) yöntemleri eşleştirilmiştir. Hibrit yöntemin rota uzunluğu farkı (hibrit − PSO + kurtarma) **−21,06 m**; %95 eşleştirilmiş t güven aralığı **[−28,99; −13,13] m**, 30.000 tekrarlı eşleştirilmiş bootstrap %95 aralığı **[−29,08; −14,30] m** olarak hesaplanmıştır. Toplam işlem süresi farkı **+0,73 s** olup bootstrap aralığı **[−0,61; +1,99] s** sıfırı içerir; bu veri daha kısa işlem süresi iddiasını desteklemez. Hibrit yöntemin minimum açıklığı ortalama **0,47 m daha düşüktür** (bootstrap %95 aralık **[−0,62; −0,33] m**), ancak iki yöntem de bu 30 denemenin tamamında 3 m kabul eşiğini geçmiştir. Hibrit L-BFGS-B yakınsaması 28/30 (%93,33) olmuştur. Bu sonuçlar yalnızca mevcut simülasyon seed'leri için keşifsel karşılaştırmadır.
+Aynı 30 seed üzerinden PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B + kurtarma) yöntemleri eşleştirilmiştir. Her iki yöntemin küresel PSO arama aşamasında aynı 3,72 m optimizasyon güvenlik hedefi kullanılmış; nihai kabul kapısında iki yöntem de en az 3,0 m açıklık şartına tabi tutulmuştur. Hibrit rota uzunluğu farkı (hibrit − PSO + kurtarma) **-20,11 m**; %95 eşleştirilmiş t güven aralığı **[-28,46; -11,75] m**, 30.000 tekrarlı eşleştirilmiş bootstrap %95 aralığı **[-28,54; -12,89] m** olarak hesaplanmıştır. Toplam işlem süresi farkı **1,42 s** olup bootstrap aralığı **[0,26; 2,43] s** sıfırı içerir; bu veri daha kısa işlem süresi iddiasını desteklemez. Hibrit minimum açıklık farkı **-0,46 m** olup bootstrap %95 aralığı **[-0,60; -0,34] m**'dir. PSO + kurtarma güvenlik başarısı 30/30, hibrit başarı 30/30; L-BFGS-B yakınsaması 28/30 olmuştur. Sonuçlar yalnızca mevcut 30 simülasyon seed'i için keşifsel karşılaştırmadır.
 
 ## Türkiye koridorları ve coğrafi kapsam
 

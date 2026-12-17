@@ -15,10 +15,10 @@
       "max": 3.8813
     },
     "time_s": {
-      "mean": 2.3944,
-      "std": 0.0639,
-      "min": 2.2705,
-      "max": 2.5136
+      "mean": 2.9058,
+      "std": 0.0362,
+      "min": 2.7954,
+      "max": 2.9599
     }
   },
   "pso_with_fallback": {
@@ -37,16 +37,16 @@
       "max": 5.516
     },
     "optimization_time_s": {
-      "mean": 5.5259,
-      "std": 4.0078,
-      "min": 2.322,
-      "max": 14.9654
+      "mean": 6.6638,
+      "std": 4.8094,
+      "min": 2.7872,
+      "max": 17.5128
     },
     "total_pipeline_time_s": {
-      "mean": 5.5388,
-      "std": 4.0143,
-      "min": 2.3297,
-      "max": 14.9929
+      "mean": 6.6778,
+      "std": 4.8162,
+      "min": 2.7933,
+      "max": 17.537
     }
   },
   "hybrid_with_fallback": {
@@ -54,52 +54,52 @@
     "first_attempt_pass_rate_pct": 56.67,
     "lbfgs_convergence_rate_pct": 93.33,
     "length_m": {
-      "mean": 152.5953,
-      "std": 3.834,
-      "min": 150.57,
+      "mean": 153.5457,
+      "std": 5.1187,
+      "min": 150.58,
       "max": 172.14
     },
     "min_clearance_m": {
-      "mean": 3.3561,
-      "std": 0.2946,
-      "min": 3.0238,
-      "max": 3.9989
+      "mean": 3.3624,
+      "std": 0.2956,
+      "min": 3.0239,
+      "max": 3.8297
     },
     "max_curvature": {
-      "mean": 0.0373,
-      "std": 0.0161,
+      "mean": 0.0367,
+      "std": 0.0163,
       "min": 0.0188,
-      "max": 0.0645
+      "max": 0.0646
     },
     "max_turn_deg": {
-      "mean": 1.66,
-      "std": 0.6108,
+      "mean": 1.6547,
+      "std": 0.6473,
       "min": 0.96,
       "max": 3.04
     },
     "optimization_time_s": {
-      "mean": 6.2461,
-      "std": 4.1878,
-      "min": 2.8852,
-      "max": 17.6235
+      "mean": 8.0555,
+      "std": 5.0212,
+      "min": 4.0304,
+      "max": 23.2186
     },
     "safety_check_time_s": {
-      "mean": 0.0261,
-      "std": 0.016,
-      "min": 0.0083,
-      "max": 0.0582
+      "mean": 0.0373,
+      "std": 0.0212,
+      "min": 0.0108,
+      "max": 0.088
     },
     "total_pipeline_time_s": {
-      "mean": 6.2722,
-      "std": 4.2013,
-      "min": 2.8941,
-      "max": 17.6818
+      "mean": 8.0928,
+      "std": 5.0384,
+      "min": 4.0597,
+      "max": 23.3021
     },
     "time_s": {
-      "mean": 6.2461,
-      "std": 4.1878,
-      "min": 2.8852,
-      "max": 17.6235
+      "mean": 8.0555,
+      "std": 5.0212,
+      "min": 4.0304,
+      "max": 23.2186
     }
   }
 }
