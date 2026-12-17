@@ -84,4 +84,6 @@ jobs:
             exit 1
           fi
           git commit -m "Align report and presentation with verified project scope"
+          git fetch origin main
+          git rebase origin/main
           git push origin HEAD:main
