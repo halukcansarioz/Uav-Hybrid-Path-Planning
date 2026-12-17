@@ -10,11 +10,14 @@ ONEMLI KULLANIM NOTLARI
 1. Kaynaklar DOI, resmi yayinci/dergi sayfasi, universite kaydi veya resmi
    konferans kaydi uzerinden kontrol edilmistir. Kaynak dizininde bulunmasi,
    her kaynagin tam metin PDF'sinin depoda bulundugu anlamina gelmez.
-2. [27] Pullu tezi kismen dogrulanmistir; Balikesir Universitesi acik
-   arsiv kaydi ve tez kapagi bu kontrolde bagimsiz incelenememistir.
-3. [28] Xu tezi icin UNSW akademik profilinin arama indeksi 2026 tarihli
-   Master tezi kaydi gostermektedir; depodaki PDF adi 2025 demektedir.
-   PDF kapagi gorulmeden yil kesinlestirilmemelidir.
+2. [27] Pullu icin Balikesir Universitesi resmi akademik sistemindeki
+   tez danismani profili; tam basligi, MELIKE PULLU yazarini, yuksek lisans
+   turunu, 2023 yilini ve tamamlanma durumunu dogrulamaktadir. Tezin tam
+   metin PDF'si repoda bulunmamaktadir.
+3. [28] Xu icin UNSW akademik danismaninin resmi ogrenci/tez sayfasi;
+   Qianyu Xu adini, tam basligi, Master tez turunu ve 2026 tarihini
+   listelemektedir. Depodaki PDF dosya adi 2025 dedigi icin dosya kapagi
+   dogrudan kontrol edilmeden PDF dosya adi degistirilmemistir.
 4. [30] Fast-Planner hakemli yayin degil, resmi yazilim deposudur.
 5. [25] Ergezer/Leblebicioglu (2014) dergi makalesidir; [29] Hohmann et al.
    (2022) IEEE CEC bildirisidir; farkli eserlerdir.
@@ -31,11 +34,15 @@ Eski taslak listelerdeki kaynak numaralari ve eslestirmeler guncel degildir.
 GUNCEL NUMARALANDIRMA OZETI
 --------------------------
 [25] Ergezer ve Leblebicioglu (2014) dergi makalesidir.
-[27] Pullu (2023) kaydi kismen dogrulanmistir; Balikesir Universitesi
-     acik arsiv kaydi ve tez kapagi ayrica incelenmelidir.
-[28] Xu (2026) kaydi UNSW akademik profil arama indeksinde Master tezi
-     olarak listelenmistir; depodaki PDF dosya adi 2025 dedigi icin kapak
-     sayfasi ile yil/tez turu eslestirmesi acik kalir.
+[27] Pullu (2023): Balikesir Universitesi resmi akademik sistemindeki
+     danisman profili tam baslik, yazar, yuksek lisans turu, yil ve
+     tamamlanma durumunu dogrular. Tezin tam metin PDF'si repoda yoktur.
+     https://akbis.balikesir.edu.tr/profil.php?id=kucukkoc-ibrahim
+[28] Xu (2026): UNSW akademik danismaninin resmi ogrenci sayfasi tam
+     baslik, yazar, Master turu ve 2026 tarihini listeler. Depodaki PDF
+     adi 2025 oldugundan dosya kapagi kontrolu acik kalir; dosya adi
+     bu nedenle degistirilmemistir.
+     https://www2.ee.unsw.edu.au/~derrick/student.html
 [29] Hohmann ve arkadaslari (2022), 2022 IEEE CEC bildirisidir:
      https://doi.org/10.1109/CEC55065.2022.9870265
 [30] Fast-Planner, hakemli makale degil resmi yazilim deposudur:
@@ -171,7 +178,10 @@ Numaralar rapor ile birebir aynıdır. Çelişki olursa bu liste geçerlidir.
     https://polen.itu.edu.tr/items/0a6703ef-61e9-4bbf-911d-8643dbcb977d
 
 [27] Pullu, M. (2023). İnsansız Hava Aracı Rotalama Problemleri İçin Matematiksel Model Önerileri ve Marmara Bölgesinde Bir Uygulama. Yüksek Lisans Tezi, Balıkesir Üniversitesi Fen Bilimleri Enstitüsü, Balıkesir.
-    https://acikerisim.balikesir.edu.tr/items/a42b907b-bf3d-4a78-addd-d32446a1ae79
+    https://akbis.balikesir.edu.tr/profil.php?id=kucukkoc-ibrahim
+    Not: Üniversitenin resmi akademik sistemindeki danışman profili; yazar,
+    tam başlık, yüksek lisans türü, yıl ve tamamlanma durumunu listeler.
+    Tezin tam metin PDF'si bu repoda bulunmamaktadır.
 
 [28] Xu, Q. (2026). Trajectory and Resource Scheduling Optimization for UAV-Enabled Communication Systems. Master Thesis, School of Electrical Engineering and Telecommunications, University of New South Wales (UNSW), Sydney.
     http://www2.ee.unsw.edu.au/~derrick/Qianyu_Xu_Thesis.pdf
