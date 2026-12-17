@@ -24,7 +24,7 @@ Başlıca sonuçlar:
 - **[30] LaValle:** [4] ile aynı kitap; mükerrer kayıt.
 - **[32] ve [33]:** İki ek, konuyla ilişkili yayın kaynakçaya eklendi.
 
-**Önemli kapsam sınırı:** GitHub ağaç/metadata görünümünde yerel PDF dosyalarının varlığı ve adları kontrol edildi. PDF'lerin tam metni, kapak sayfaları ve iç atıfları tek tek okunup doğrulanmadı. Özellikle [28] ve [29] dosyalarının kapak sayfası denetimi hâlâ gerekli. Raporun DOCX/PDF içindeki kaynakça bölümü de bu commit kapsamında değiştirilmedi; bu dosyalarla satır satır eşleştirme ayrı bir editoryal aşama gerektiriyor.
+**Önemli kapsam sınırı:** Yerel PDF'lerin varlığı ve adları kontrol edildi; PDF'lerin tam metni, kapak sayfaları ve iç atıfları tek tek doğrulanmış değildir. [28] Xu tezinin PDF adı (2025) ile akademik profildeki yıl (2026) eşleştirilmelidir. DOCX/PDF/PPTX dosyalarının metni incelenmiş; başlık, özet, yöntem sınıflandırması, enerji modeli sınırları ve sonuç ifadeleri güncellenmiştir. Bununla birlikte rapordaki her metin içi atıfın DOI/yayıncı kaydıyla tek tek eşleştirilmesi henüz tamamlanmamıştır.
 
 ## 2. Kaynak bazında sonuç
 
@@ -97,7 +97,7 @@ Diğer kaynakların PDF'lerinin depoda bulunmaması otomatik olarak eksik veya h
 
 ## 5. Rapor ve sunumla eşleştirme
 
-Bu güncelleme kaynak dizinini ve makine-okunabilir BibTeX dosyasını düzeltir. `Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx`, PDF raporu ve sunumun kaynakça slaydı henüz bu yeni numaralandırmayla güncellenmemiştir.
+Kaynak dizini ve makine-okunabilir BibTeX dosyası güncellenmiştir. 17 Aralık 2026 tarihli belge düzenlemesinde DOCX raporunun başlığı/özeti/yöntem ve enerji açıklamaları; PDF raporu ve PPTX sunumunun karşılık gelen metinleri de bu terminolojiyle hizalanmıştır. Kaynak numaralarının rapor ve sunum içindeki tüm atıflarla son eşleştirmesi ise açık kalmıştır.
 
 Nihai teslimden önce:
 1. [27] ve [28] tez kayıtları tam metin kapak sayfalarından doğrulanmalı.
@@ -120,7 +120,7 @@ Kaynakça envanterinin rapor ve sunumda tutarlı kullanılabilmesi için aşağ�
 
 BibTeX dosyasında yapılan ek biçim kontrolünde 30 kayıt ve 30 benzersiz anahtar bulundu. [29] numaralı Hohmann ve arkadaşlarının 2022 IEEE CEC bildirisi, yanlışlıkla `@article` türünde tanımlandığından `@inproceedings` olarak düzeltildi. Bu kontrol, kaynakların bibliyografik metadata doğrulamasının veya BibTeX motoruyla tam derleme testinin yerine geçmez.
 
-**Açık kalan iş:** Raporun DOCX/PDF ve sunumun PPTX dosyaları bu aşamada değiştirilmedi. Belge içi atıflar, kaynakça maddeleri ve slayt kaynakları dosyaların gerçek içeriği açılıp incelenerek eşleştirilmelidir. [27] ve [28] için belirtilen doğrulama uyarıları, [30] için mükerrer kayıt uyarısı aynen geçerlidir.
+**Açık kalan iş:** DOCX/PDF/PPTX dosyalarında içerik ve terminoloji düzeltmeleri yapılmıştır; ancak rapor ve sunumdaki tüm kaynak atıfları, kaynak dizini ve BibTeX kayıtlarıyla satır satır son kontrolden geçirilmemiştir. [27] ve [28] için doğrulama uyarıları, [30] için mükerrer kayıt uyarısı geçerliliğini korur.
 
 ## 8. Proje kapsamı ve uygulama terminolojisi — 17 Aralık 2026
 
@@ -133,7 +133,7 @@ Proje başlığı ve kısa açıklaması, yöntemin gerçek kapsamını yansıta
 - CBS arayüzündeki “yapay zekâ yöntemi” açıklaması “meta-sezgisel arama yöntemi” olarak, “C² Optimum” etiketi ise “C² Sürekli” olarak düzeltildi. Yanıltıcı iç solver anahtarı `lbfgs`, `bb` olarak değiştirildi.
 - Colab defterindeki eski sabit commit SHA kaldırıldı; yeni oturumların varsayılan olarak `main` dalının güncel HEAD sürümünü kullanması sağlandı. Yerel HTML kopyası bulunamadığında, eski sıkıştırılmış gömülü kopya yerine güncel HTML dosyası GitHub raw bağlantısından alınır.
 
-**Açık kalan belge işlemi:** `Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx`, PDF raporları ve `Sunum/Sunum_Haluk_Can_Sarioz.pptx` dosyalarının ikili içeriği bu işlemde düzenlenemedi. Dolayısıyla raporun tamamı ve sunum slaytları başlık/atıf bakımından senkronize edilmiş değildir. Düzenlenebilir dosyalar yüklenmeli veya yerel çalışma kopyası üzerinde düzenlenip tekrar depoya gönderilmelidir.
+**Belge durumu:** `Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx`, iki PDF rapor kopyası ve `Sunum/Sunum_Haluk_Can_Sarioz.pptx` güncellendi. DOCX/PDF için 28 sayfa, PPTX için 15 slayt render edilerek görsel kontrol yapıldı. Başlık, özet, yöntem terminolojisi, enerji modeli kapsamı ve sonuç ifadeleri hizalandı. Kalan iş, belgedeki tüm kaynak atıflarının doğrulanmış kaynak diziniyle son akademik eşleştirmesidir.
 
 **Bibliyografik açık maddeler:** [27] ve [28] kayıtları için tez kapak sayfası/kurumsal metadata doğrulaması, [29] PDF dosyasının kapak ve lisans kontrolü gereklidir. [29] dosya adı bibliyografik kayıtla uyumlu olacak şekilde zaten düzeltilmiştir; yeniden adlandırma değil, içerik doğrulaması beklenmektedir.
 
