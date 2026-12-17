@@ -45,7 +45,7 @@ jobs:
 
       - name: Restore original slide deck before style-preserving edit
         run: |
-          git show 7249a4e6720fc5b6dae0078e5c4176fda0ceb498:Sunum/Sunum_Haluk_Can_Sarioz.pptx > /tmp/original-presentation.pptx
+          git show df60249104add8c09f0f852ab90d47d40c20fe1c:Sunum/Sunum_Haluk_Can_Sarioz.pptx > /tmp/original-presentation.pptx
           test -s /tmp/original-presentation.pptx
           cp /tmp/original-presentation.pptx Sunum/Sunum_Haluk_Can_Sarioz.pptx
 
