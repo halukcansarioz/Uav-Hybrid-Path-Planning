@@ -105,4 +105,4 @@ Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları destekledi
 - [ ] DOCX/PDF sayfa taşması, tablo/şekil numaraları ve kaynakça kontrol edildi.
 - [ ] PPTX 16 slaydın tamamı render edilerek görsel kontrol edildi.
 - [ ] CBS arazi/koridor sonuçlarının simülasyon olduğu görünür biçimde yazıldı.
-- [ ] GitHub About Description alanı `GITHUB_ABOUT_DESCRIPTION.md` içindeki metinle elle kaydedildi (bağlı GitHub aracı repo metadata yazamıyor).
+- [x] GitHub About Description ve 15 Topics değeri GitHub depo metadata alanlarından okunarak doğrulandı; `GITHUB_ABOUT_DESCRIPTION.md` güncel kayıtla eşleştirildi.
