@@ -13,7 +13,7 @@ Geçerli numaralandırılmış kaynakça **39 kayıttan** oluşur. `references.b
 
 - **[25] Ergezer & Leblebicioğlu (2014):** 2014 tarihli dergi makalesidir.
 - **[27] Pullu (2023):** Balıkesir Üniversitesi resmi akademik sistemindeki tez danışmanı profili, tezin tam başlığını, Melike Pullu yazarını, yüksek lisans türünü, 2023 yılını ve tamamlanma durumunu listeler. Bibliyografik alanlar bu kurumsal kayıtla teyit edilmiştir. Tezin tam metin PDF'si depoda bulunmamaktadır. ([resmî profil](https://akbis.balikesir.edu.tr/profil.php?id=kucukkoc-ibrahim))
-- **[28] Xu (2026):** UNSW akademik danışmanının resmî öğrenci/tez sayfası, Qianyu Xu'yu, tam başlığı, Master türünü ve 2026 tarihini listeler. Depodaki PDF'nin ilk sayfası doğrudan incelenemediğinden, doğrulanmamış bir yıl varsayımı taşımaması için dosya `28_Xu_UAV_Trajectory_Thesis.pdf` adıyla yıl içermeyecek şekilde yeniden adlandırılmıştır. Bu işlem kapaktaki yılı doğrulamaz; kapak eşleştirmesi açık kalır. ([resmî öğrenci sayfası](https://www2.ee.unsw.edu.au/~derrick/student.html))
+- **[28] Xu (2026):** UNSW akademik danışmanının resmî öğrenci/tez sayfası kaydı ve depodaki PDF kapağı birbiriyle uyumludur. İlk sayfa `Qianyu Xu`, tam tez başlığı, `Master of Engineering (Telecommunications)`, `Submitted: October 25, 2026`, `Course: ELEC9453 (Thesis Part C)` ve `Supervisor: Prof. Derrick Wing Kwan Ng` bilgilerini gösterir. Sayfa metin olarak çıkarılmış ve 180 dpi PNG render üzerinden görsel kontrol edilmiştir. Dosya `28_Xu_2026_UAV_Trajectory_Thesis.pdf` olarak adlandırılmıştır. ([resmî öğrenci sayfası](https://www2.ee.unsw.edu.au/~derrick/student.html))
 - **[29] Hohmann et al. (2022):** 2022 IEEE Congress on Evolutionary Computation bildirisi, DOI 10.1109/CEC55065.2022.9870265.
 - **[30] Fast-Planner:** Hakemli yayın değil, HKUST Aerial Robotics Group'un yazılım deposudur.
 - **[31]–[39]:** L-BFGS-B, Armijo, Nesterov, PSO, Adam, genetik algoritma, SciPy, güvenlik odaklı UAV-PSO ve rotary-wing enerji literatürünü kapsar.
@@ -53,7 +53,7 @@ Geçerli numaralandırılmış kaynakça **39 kayıttan** oluşur. `references.b
 | 25 | Ergezer & Leblebicioğlu (2014) | `ergezer2014multiple` | 3B çoklu UAV planlama |
 | 26 | Koyuncu (2006) | `koyuncu2006uav` | İTÜ yüksek lisans tezi |
 | 27 | Pullu (2023) | `pullu2023uavrouting` | Balıkesir Üniversitesi danışman profilinde başlık/yazar/tür/yıl/durum teyit edildi; tam metin PDF repoda yok |
-| 28 | Xu (2026) | `xu2026trajectory` | UNSW resmi tez sayfasında başlık/yazar/Master/2026 teyit edildi; PDF adı yıl içermeyecek şekilde nötrleştirildi, kapak kontrolü açık |
+| 28 | Xu (2026) | `xu2026trajectory` | UNSW sayfası ve PDF kapağı başlık/yazar/derece/yılı doğruladı; teslim tarihi 25 Ekim 2026 |
 | 29 | Hohmann et al. (2022) | `hohmann2022multiobjective` | IEEE CEC bildirisi |
 | 30 | Zhou, Gao & Shen — Fast-Planner | `zhou_fastplanner` | Yazılım deposu; hakemli yayın değil |
 | 31 | Byrd et al. (1995) | `byrd1995lbfgsb` | Sınır kısıtlı optimizasyon |
@@ -74,7 +74,7 @@ Balıkesir Üniversitesi resmi akademik bilgi sistemindeki [Prof. Dr. İbrahim K
 
 ### [28] Xu (2026)
 
-UNSW akademik danışmanının [resmî öğrenci/tez sayfası](https://www2.ee.unsw.edu.au/~derrick/student.html), Qianyu Xu başlığı altında “Trajectory and Resource Scheduling Optimization for UAV-Enabled Communication Systems” eserini Master thesis, 2026 olarak listeler. Bu, yazar, başlık, tez türü ve yılı destekler. PDF ilk sayfası/kapak metni bu oturumda doğrudan incelenemediği için dosya `28_Xu_UAV_Trajectory_Thesis.pdf` adıyla yıl içermeyecek şekilde düzenlenmiştir. Böylece dosya adı bibliyografik yılı peşinen iddia etmez; PDF'nin kendi kapak bilgisi ayrıca doğrulanmalıdır.
+UNSW akademik danışmanının [resmî öğrenci/tez sayfası](https://www2.ee.unsw.edu.au/~derrick/student.html), Qianyu Xu başlığını Master thesis, 2026 olarak listeler. Depodaki 80 sayfalık PDF'nin ilk sayfası da `pdftotext` ile çıkarılmış ve 180 dpi PNG render üzerinden görsel olarak incelenmiştir. Kapak; `Qianyu Xu`, tam başlık, `Master of Engineering (Telecommunications)`, `Submitted: October 25, 2026`, `Course: ELEC9453 (Thesis Part C)` ve `Supervisor: Prof. Derrick Wing Kwan Ng` bilgilerini içerir. Kaynak yılı ve dosya adı bu nedenle 2026 olarak doğrulanmıştır.
 
 ### [29] Hohmann et al. (2022)
 
@@ -94,7 +94,7 @@ GitHub ana dalında 10 PDF bulunmaktadır:
 | `13_Cavus_Tuncer_2017_YAB_IHA_Rota.pdf` | 13 | Dosya mevcut; kapak/tam metin kontrolü ayrı |
 | `15_Ercan_Gencer_2013_IHS_Dinamik_Rota.pdf` | 15 | Dosya mevcut; kapak/tam metin kontrolü ayrı |
 | `23_Ratliff_2009_CHOMP_ICRA.pdf` | 23 | Dosya mevcut; kapak/tam metin kontrolü ayrı |
-| `28_Xu_UAV_Trajectory_Thesis.pdf` | 28 | Dosya adı yıl içermeyecek şekilde nötrleştirildi; PDF kapak/ilk sayfa kontrolü bekliyor |
+| `28_Xu_2026_UAV_Trajectory_Thesis.pdf` | 28 | PDF kapak bilgileri 25 Ekim 2026 teslim tarihi ve MEng (Telecommunications) derecesiyle doğrulandı |
 | `29_Hohmann_2022_MultiObjective_3D_UAV_Path.pdf` | 29 | IEEE CEC künyesiyle uyumlu; içerik kontrolü ayrı |
 
 PDF'lerin repoda bulunmaması kaynağın hatalı olduğu anlamına gelmez. Telif/lisans incelemesi olmadan yeni tam metin kopyaları depoya eklenmemelidir.
@@ -110,7 +110,7 @@ PDF'lerin repoda bulunmaması kaynağın hatalı olduğu anlamına gelmez. Telif
 ## 6. Sonraki akademik kontrol listesi
 
 1. [27] Pullu: bibliyografik alanlar resmî Balıkesir Üniversitesi akademik profilinden doğrulandı; tam metin PDF depoda yok.
-2. [28] Xu: resmî UNSW öğrenci/tez sayfası 2026 Master kaydını doğruluyor; PDF dosya adı yıl içermeyecek şekilde nötrleştirildi. PDF kapağı/ilk sayfası erişilebilir olduğunda ayrıca doğrulanmalı.
+2. [28] Xu: resmî UNSW öğrenci/tez sayfası ile PDF kapağı 2026 yılını, başlığı, yazarı ve Master of Engineering (Telecommunications) derecesini doğrulamaktadır; kapakta teslim tarihi 25 Ekim 2026'dır.
 3. [29] Hohmann kaynağında IEEE CEC bildirisi ve DOI atfını koru.
 4. Rapor metin içi atıflarını tam yazar/başlık/DOI ile akademik son okumadan geçir.
 5. Gerçek uçuş iddiasında bulunmadan, daha gerçekçi dinamik ve belirsizlik deneyleri ekle.
