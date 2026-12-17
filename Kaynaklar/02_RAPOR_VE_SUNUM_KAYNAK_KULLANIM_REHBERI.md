@@ -24,6 +24,9 @@ Bu rehber, proje konusu ve depodaki kaynak envanterine göre rapor ve sunum haz�
 | Gradyan tabanlı hareket planlama ve CHOMP | [7], [23], [24] | CHOMP yaklaşımı, gradyan tabanlı hareket planlama ve sürekli zamanlı yörünge optimizasyonu. |
 | Quadrotor yörünge üretimi, B-spline ve düzgünlük | [8], [9], [10], [18], [22] | Hızlı uçuş için yörünge üretimi, yerel planlama, B-spline tabanlı yeniden planlama, engelden kaçınma ve minimum-snap ilkeleri. |
 | Kentsel 3B İHA rotası ve çok amaçlı planlama | [19], [29], [33] | Karmaşık/kentsel ortamlarda çok amaçlı 3B rota planlama. [29] ve [33] aynı araştırma çizgisindeki farklı yayınlardır. |
+| Türkiye'de İHA rotalama ve matematiksel modelleme | [27] | Balıkesir Üniversitesi akademik profilinde kayıtlı 2023 yüksek lisans tezi; açık arşiv/kapak doğrulaması tamamlanmadığı için kısmen doğrulanmış kaynaktır. |
+| İHA destekli iletişimde yörünge ve kaynak çizelgelemesi | [28] | UNSW akademik profilinde 2026 Master tezi olarak listelenen çalışma; yerel PDF dosya adındaki yıl farkı kapak üzerinden kontrol edilmelidir. |
+| Çok amaçlı 3B şehirsel rota ve enerji/gürültü modellemesi | [29] | Hohmann ve arkadaşlarının 2022 IEEE CEC bildirisi; HRI Europe resmi preprint sayfası aynı kabul edilmiş bildiriyi tanımlar. |
 | Sabit kanatlı İHA'larda engelden kaçınma | [20] | Sabit kanatlı İHA'lar için gerçek zamanlı yörünge planlama bağlamı. |
 | Yazılım uygulaması / karşılaştırma sistemi | [31] | Fast-Planner yazılım deposu. Hakemli makale olarak değil, yazılım kaynağı olarak gösterilmelidir. |
 | Türkiye'deki İHA literatürünün genel görünümü | [11], [12], [13], [14], [15], [16] | Türkiye'deki tez, dergi ve uygulama çalışmalarına ilişkin literatür bağlamı. |
@@ -67,10 +70,10 @@ Aşağıdaki anahtarlar `references.bib` dosyasında tanımlıdır. LaTeX/BibTeX
 
 ## 4. Nihai kaynakçaya alınmadan önce dikkat edilecekler
 
-- **[27] Pullu tezi:** Resmî kurumsal kayıt bu denetimde bağımsız olarak doğrulanamadı. Tez kapağı veya çalışan katalog kaydı görülmeden nihai kaynakçaya kesin kayıt olarak alınmamalıdır.
-- **[28] Xu tezi:** Üniversite profilinde 2026 Master tezi olarak listelenmesine karşın arşivdeki PDF adı 2025 bilgisini taşıyor. PDF'nin kapak sayfası ve tez metadata bilgisi eşleştirilmelidir.
+- **[27] Pullu tezi:** Balıkesir Üniversitesi akademik sistemindeki danışman profili, yazar/başlık/yıl/tez türünü destekliyor; tez kapağı/açık arşiv kaydı ayrıca görülmediği için kısmen doğrulanmıştır.
+- **[28] Xu tezi:** UNSW akademik profilinde Qianyu Xu'nun aynı başlıklı 2026 Master tezi listeleniyor. PDF dosya adındaki 2025 ibaresi kapak sayfasıyla eşleştirilmelidir.
 - **[30] LaValle:** [4] ile aynı kitaptır. Mükerrer kaynak olarak kaynakçaya ikinci kez yazılmamalıdır.
-- **[29] Hohmann ve arkadaşları:** Bibliyografik kayıt 2022 IEEE CEC yayınına göre düzeltilmiştir; depodaki PDF'nin kapak ve tam metin kontrolü henüz yapılmış sayılmaz.
+- **[29] Hohmann ve arkadaşları:** IEEE DOI kaydı ve HRI Europe resmi preprint sayfası aynı 2022 IEEE CEC bildirisini doğruluyor; rapor atfı tam yazar ve konferans künyesine çevrildi.
 - Kaynak dizininde yer alması, bir yayının tam metninin depoda bulunduğu anlamına gelmez. PDF eklemeden önce telif/lisans koşulları kontrol edilmelidir.
 
 ## 5. Yöntem ve demo ayrımı
@@ -86,10 +89,10 @@ Belge metinlerinin başlık ve kapsam düzeltmeleri tamamlandı. Aşağıdaki so
 
 1. Rapor içindeki her kaynak atfının kaynak dizinindeki doğru kayıtla eşleştiğini kontrol et.
 2. Metin içinde atıf yapılan her kaynağın kaynakçada bulunduğunu, kaynakçada bulunan her kaynağın da metinde gerçekten kullanıldığını doğrula.
-3. [27], [28] ve [30] için yukarıdaki uyarıları uygula; mükerrer ve belirsiz kayıtları nihai kaynakçaya taşıma.
+3. [27] ve [28] için kalan kapak/arşiv kontrollerini tamamla; [30] numaralı mükerrer LaValle kaydını nihai rapor kaynakçasına taşıma.
 4. Sunumdaki teknik iddialar, yöntem tanımları ve literatür karşılaştırmalarına uygun atıfları ekle; slayt başına gereksiz kaynak yığılmasından kaçın.
 5. DOCX'ten yeniden PDF üret ve son PDF'nin sayfa taşması, tablo/şekil numarası, bağlantı ve kaynakça düzenini kontrol et.
 6. PPTX'i açarak slayt yerleşimini, kaynakça okunabilirliğini ve bağlantıları gözden geçir.
 7. Son düzenleme tarihini ve kullanılan kaynakça sürümünü rapor/sunumun sürüm notlarına kaydet.
 
-**Durum:** Kaynak temaları, BibTeX eşleştirmesi, proje başlığı ve kapsam metni güncellendi; DOCX/PDF/PPTX içindeki temel yöntem ve enerji açıklamaları hizalandı. Sayfa/slayt renderları kontrol edildi. Tüm metin içi atıf ve kaynakça maddelerinin nihai doğrulaması ise açık iş olarak duruyor.
+**Durum:** Kaynak temaları, BibTeX eşleştirmesi ve DOCX/PDF/PPTX temel yöntem/enerji açıklamaları güncellendi. Rapor kaynakçasındaki [29] Hohmann kaydı IEEE/DOI künyesiyle hizalandı; [30] mükerrer ve [31] raporda atıfsız kaynaklar çıkarıldı. Kalan [27]/[28] kapak/açık arşiv kontrolleri ve tüm atıfların son akademik incelemesi açık iş olarak duruyor.
