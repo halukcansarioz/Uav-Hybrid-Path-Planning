@@ -19,6 +19,20 @@ Amaç fonksiyonunda rota uzunluğu, ivme/jerk kaynaklı pürüzsüzlük, engel c
 
 > **Terminoloji Notu:** Bu çalışmada küresel arama aşamasında kullanılan PSO (Parçacık Sürüsü Optimizasyonu) ve GA (Genetik Algoritma), makine öğrenmesiyle eğitilen modeller değil **meta-sezgisel optimizasyon yöntemleridir**; ikinci aşamadaki L-BFGS-B ise analitik gradyan tabanlı yerel yörünge iyileştirmesidir.
 
+### Resmî Dönem Projesi Konu Metni ve Kapsam Eşleştirmesi
+
+> **İnsansız Hava Araçlarında (İHA) Yapay Zeka ve Gradyan Tabanlı Hibrit Optimizasyon Yöntemi ile 3 Boyutlu Rota Planlama**
+>
+> İnsansız Hava Araçları (İHA) için yapay zeka ve gradyan yöntemlerini birleştiren hibrit bir rota planlama modeli geliştirilmektedir. Gradyan algoritmaları ile engelli ortamlarda yerel minimumlara takılırken, sadece yapay zeka (PSO) kullanımı uçuş dinamiğine aykırı keskin köşeli rotalar üretmektedir. Önce yapay zeka ile engellerden kaçınan global bir taslak rota oluşturulacak, ardından gradyan optimizasyonu devreye girerek bu yörüngeyi pürüzsüzleştirecektir. Böylece ani manevralardan arındırılmış, enerji verimli ve aerodinamik açıdan optimum bir uçuş rotası elde edilecektir.
+
+| Resmî Metindeki İfade | Depodaki Gerçek Uygulama ve Kapsam |
+| :--- | :--- |
+| **Yapay zeka (PSO)** | Makine öğrenmesi modeli değil, klasik **meta-sezgisel optimizasyon** yöntemleri (`PSO` ve karşılaştırmalı `GA`) olarak uygulanır. |
+| **Gradyan optimizasyonu** | Kübik B-spline kontrol noktaları üzerinde analitik gradyanlı SciPy `L-BFGS-B` (tarayıcıdaki CBS demosunda hafif web L-BFGS / `Barzilai–Borwein (BB)` seçenekleri) olarak uygulanır. |
+| **Ani manevralardan arındırılmış** | $C^2$ sürekli B-spline temsili, ivme/jerk pürüzsüzlük cezası ve eğrilik kısıtıyla doğrudan sağlanır. |
+| **Enerji verimli** | Ana amaç fonksiyonunun parçası değildir; ayrı ve basitleştirilmiş bir modelle (`Kod/enerji_modeli.py` ve canlı Open-Meteo rüzgâr etkili `Kod/experiments/canli_hava_ve_iterasyon.py`) son-değerlendirme olarak tahmin edilir. |
+| **Aerodinamik açıdan optimum** | CFD/sürükleme, batarya davranışı ve gerçek uçuş testi kapsam dışındadır; sonuçlar idealize edilmiş 3B simülasyon ve gerçek DEM arazi modelinde geometrik açıdan düzgün ($C^2$ sürekli, düşük eğrilikli) yörüngeler olarak yorumlanır. |
+
 > 🚀 **Live Demo:** **[https://halukcansarioz.github.io/Uav-Hybrid-Path-Planning/CBS/iha_turkiye_harita_rota_planlama.html](https://halukcansarioz.github.io/Uav-Hybrid-Path-Planning/CBS/iha_turkiye_harita_rota_planlama.html)**
 >
 > **Demo/araştırma kodu ayrımı:** Tarayıcıdaki CBS demosunun ikinci aşamasında varsayılan çözücü, iki döngülü özyineleme ve Armijo geri izlemesiyle çalışan **sınırlı bellekli L-BFGS**'tir (5 Türkiye koridorunda 6 km şartı sağlanmıştır: [`CBS/cbs_corridor_results_lbfgs.json`](CBS/cbs_corridor_results_lbfgs.json)). Karşılaştırma için hafif Barzilai–Borwein (BB) momentum seçeneği de bulunur ve rapordaki Tablo 5 bu seçenekle üretilmiştir. Ana Python/Colab uygulamasında ise SciPy `L-BFGS-B` (Wolfe çizgi araması, Cauchy noktası) kullanılır; web L-BFGS'i bunun birebir aynısı değildir, sayıları birbirine eşdeğer yorumlanmamalıdır.
