@@ -58,14 +58,14 @@ def count_unittest_methods() -> int:
 
 
 def update_test_count_text(text: str, test_count: int) -> str:
-    """Replace maintained historical test counts with the discovered count."""
+    """Update only unit-test count phrases, regardless of their previous value."""
     ratio = f"{test_count}/{test_count}"
-    for old_count in (31, 33, 38, 44, 51):
-        text = text.replace(f"{old_count}/{old_count}", ratio)
-        text = text.replace(f"{old_count} birim testinin", f"{test_count} birim testinin")
-        text = text.replace(f"{old_count} birim testi", f"{test_count} birim testi")
-        text = text.replace(f"{old_count} test içerir", f"{test_count} test içerir")
-        text = text.replace(f"Ran {old_count} tests", f"Ran {test_count} tests")
+    count = str(test_count)
+    text = re.sub(r"(?<=altındaki )\d+(?= birim testinin)", count, text)
+    text = re.sub(r"\b\d+/\d+(?= OK — CI doğrulaması)", ratio, text)
+    text = re.sub(r"(?<=Ran )\d+(?= tests)", count, text)
+    text = re.sub(r"(?<=Kod/tests paketi )\d+(?= test içerir)", count, text)
+    text = re.sub(r"(?<=Kod/tests paketi )\d+(?= birim testi)", count, text)
     return text
 
 
