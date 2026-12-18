@@ -264,7 +264,7 @@ def main() -> int:
         "| 21 | 30 Tohumda Eşleştirilmiş Karşılaştırma |",
         f"| 21 | 30 Tohumda Eşleştirilmiş Karşılaştırma | 30 rastgele tohumla eşleştirilmiş karşılaştırma: "
         f"hibrit rota uzunlukta ortalama {number(route_saving)} m daha kısa "
-        f"(fark {number(length_diff)} m); hibrit işlem hattı {number(runtime['mean_difference'])} s daha uzun |",
+        f"(fark {number(length_diff)} m); hibrit işlem hattı {number(paired['paired_differences']['total_pipeline_time_s']['mean_difference'])} s daha uzun |",
     )
     explainer = replace_line(
         explainer,
