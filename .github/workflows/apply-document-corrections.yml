@@ -36,7 +36,7 @@ jobs:
           sudo apt-get install -y libreoffice poppler-utils
 
       - name: Apply report and slide corrections
-        run: python scripts/apply_project_document_corrections.py
+        run: python scripts/finalize_project_docs.py
 
       - name: Export corrected report PDF
         run: |

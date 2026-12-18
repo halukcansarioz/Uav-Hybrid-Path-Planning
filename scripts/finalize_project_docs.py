@@ -22,6 +22,16 @@ STATS = ROOT / "Kod/results/paired_stats_summary.json"
 SUMMARY = ROOT / "Kod/results/multi_seed_summary.json"
 T_CRITICAL_DF29 = 2.04523
 
+ENERGY_SCOPE_NOTE = (
+    "Önemli karşılaştırma notu: Önceki kayıtlı enerji deneyinde PSO araması 3,72 m, "
+    "hibrit arama ise 3,0 m optimizasyon güvenlik hedefi kullanmıştır. Bu nedenle "
+    "%23,5 enerji farkı ve %15,6–29,2 duyarlılık aralığı eşit koşullarda yapılmış "
+    "adil bir yöntem karşılaştırması değildir. Güncel deney kodu her iki yöntemde de "
+    "3,72 m hedef ve bağımsız 3,0 m son güvenlik kapısı kullanır; yeni deney "
+    "yeniden üretilmeden eski yüzdeler yöntem üstünlüğü olarak sunulmamalıdır. "
+    "Enerji değerleri gerçek uçuş ölçümü değil, basitleştirilmiş model tahminidir."
+)
+
 
 def count_unittest_methods() -> int:
     """Count discoverable test methods defined on unittest.TestCase subclasses."""
@@ -252,6 +262,43 @@ def insert_before(anchor, text, style):
     paragraph.style = style
     paragraph.add_run(text)
     return paragraph
+
+
+def ensure_energy_scope_note_docx(document):
+    """Add a persistent fairness caveat to the energy section in the report."""
+    paragraphs = list(iter_doc_paragraphs(document))
+    if any(ENERGY_SCOPE_NOTE[:45] in paragraph.text for paragraph in paragraphs):
+        return
+
+    # Replace an old headline claim where it exists; otherwise insert the note
+    # immediately before the energy comparison heading.
+    for paragraph in document.paragraphs:
+        lowered = paragraph.text.casefold()
+        if ("23,5" in paragraph.text and "enerji" in lowered and "hibrit" in lowered):
+            set_paragraph_text(paragraph, ENERGY_SCOPE_NOTE)
+            return
+
+    heading = next(
+        (
+            paragraph for paragraph in document.paragraphs
+            if "Basitleştirilmiş Model ile Tahmini Enerji Tüketimi Karşılaştırması" in paragraph.text
+        ),
+        None,
+    )
+    if heading is None:
+        heading = next(
+            (
+                paragraph for paragraph in document.paragraphs
+                if "enerji" in paragraph.text.casefold()
+                and "karşılaştır" in paragraph.text.casefold()
+                and paragraph.style.name.startswith("Heading")
+            ),
+            None,
+        )
+    if heading is None:
+        raise RuntimeError("Could not find the energy comparison section in the DOCX report.")
+    insert_before(heading, ENERGY_SCOPE_NOTE, "Normal")
+
 
 
 def stats_values(stats, summary):
@@ -581,6 +628,7 @@ def update_docx(stats, summary):
             if old in paragraph.text and any(word in paragraph.text.casefold() for word in ("birim", "test")):
                 replace_phrase_across_runs(paragraph, old, new)
 
+    ensure_energy_scope_note_docx(doc)
     update_xu_bibliography(doc)
     doc.save(REPORT)
 
@@ -809,6 +857,23 @@ def update_pptx(stats, summary):
         walk_shapes_replace(slide.shapes, fmt_pairs)
         replace_notes(slide, fmt_pairs)
 
+    # Slide 22 contains the historical energy model comparison; flag the unequal targets.
+    set_slide_title(prs.slides[21], "Önceki Enerji Koşusu: Eşit Hedef Değil", "%23,5")
+    notes_frame = prs.slides[21].notes_slide.notes_text_frame
+    old_energy_notes = False
+    for paragraph in notes_frame.paragraphs:
+        lowered = paragraph.text.casefold()
+        if ("23,5" in paragraph.text and "enerji" in lowered and "hibrit" in lowered):
+            paragraph.text = ENERGY_SCOPE_NOTE
+            old_energy_notes = True
+        elif "%15,6" in paragraph.text and "%29,2" in paragraph.text:
+            paragraph.text = (
+                "Önceki %15,6–29,2 duyarlılık aralığı da eşit optimizasyon hedefi "
+                "kullanılmadığından geçerli bir yöntem üstünlüğü kanıtı değildir."
+            )
+    if not old_energy_notes:
+        append_note(prs.slides[21], ENERGY_SCOPE_NOTE)
+
     # Slide 23 is the USGS terrain simulation; slide 26 is the Türkiye CBS scenarios.
     set_slide_title(prs.slides[22], "USGS DEM Üzerinde Arazi Simülasyonu", "USGS DEM")
     set_slide_title(prs.slides[25], "Türkiye Koridorlarında CBS Simülasyon Senaryoları", "Türkiye Koridorlarında")
@@ -913,6 +978,16 @@ def update_speaker_script(stats):
     )
     for old, new in replacements:
         text = text.replace(old, new)
+    if "eşit koşullarda yapılmış bir yöntem karşılaştırması değil" not in text:
+        note_line = ENERGY_SCOPE_NOTE
+        marker = "## Slayt 22 —"
+        heading_start = text.find(marker)
+        if heading_start < 0:
+            raise RuntimeError("Speaker script is missing the energy-comparison slide heading.")
+        heading_end = text.find("\\n", heading_start)
+        if heading_end < 0:
+            raise RuntimeError("Speaker script energy heading is not newline-terminated.")
+        text = text[:heading_end + 1] + "\\n" + note_line + "\\n" + text[heading_end + 1:]
     if "## Slayt 23 — Kapak" in text or "## Slayt 26 — Kapak" in text:
         raise RuntimeError("Speech script still has placeholder slide headings.")
     stale_speech = (
