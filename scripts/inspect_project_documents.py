@@ -7,12 +7,37 @@ source-citation revisions to confirm the rendered artifacts match repository met
 
 from __future__ import annotations
 
+import ast
 from pathlib import Path
 from docx import Document
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def count_unittest_methods() -> int:
+    """Count discoverable tests in unittest.TestCase subclasses."""
+    count = 0
+    for path in sorted((ROOT / "Kod/tests").glob("test_*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.ClassDef):
+                continue
+            is_test_case = any(
+                (isinstance(base, ast.Attribute) and base.attr == "TestCase")
+                or (isinstance(base, ast.Name) and base.id == "TestCase")
+                for base in node.bases
+            )
+            if is_test_case:
+                count += sum(
+                    isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    and member.name.startswith("test_")
+                    for member in node.body
+                )
+    if count < 1:
+        raise RuntimeError("No unittest.TestCase methods were found.")
+    return count
 
 
 def emit(label: str, value: str) -> None:
@@ -109,16 +134,37 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
             pptx_parts.append(slide.notes_slide.notes_text_frame.text)
     pptx_text = "\\n".join(pptx_parts)
 
-    obsolete = ("21,06", "152,60", "5,6 kat", "31/31 birim testi", "33/33 birim testi", "27/27 birim testi")
-    for label, text in (("DOCX", docx_text), ("PPTX", pptx_text)):
+    test_count = count_unittest_methods()
+    test_ratio = f"{test_count}/{test_count}"
+    obsolete = (
+        "21,06", "152,60", "5,6 kat",
+        "31/31 birim testi", "33/33 birim testi", "27/27 birim testi",
+        "31 test içerir", "33 test içerir",
+    )
+    for label, text, parts in (
+        ("DOCX", docx_text, docx_parts),
+        ("PPTX", pptx_text, pptx_parts),
+    ):
         found = [marker for marker in obsolete if marker in text]
         if found:
             raise RuntimeError(f"{label} still contains obsolete paired-result/test-count markers: {found}")
-        required = ("20,11 m", "153,55", "38/38")
+        required = ("20,11 m", "153,55")
         missing = [marker for marker in required if marker not in text]
         if missing:
             raise RuntimeError(f"{label} is missing current fair 30-seed markers: {missing}")
-    print("DOCX/PPTX check: fair 30-seed results and 38/38 unit-test count present; obsolete markers absent.", flush=True)
+        count_context = any(
+            test_ratio in part and "test" in part.casefold()
+            for part in parts
+        )
+        if not count_context:
+            raise RuntimeError(
+                f"{label} does not associate the discovered {test_ratio} count with a test statement."
+            )
+    print(
+        f"DOCX/PPTX check: fair 30-seed results and {test_ratio} test count present; "
+        "obsolete markers absent.",
+        flush=True,
+    )
 
 def main() -> None:
     report = ROOT / "Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx"
