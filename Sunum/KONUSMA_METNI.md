@@ -200,8 +200,8 @@ Bu sınırlılıklar gelecek çalışmaları da belirliyor: kinodinamik kısıtl
 
 ## Slayt 29 — Özet ve Sonraki Adımlar
 
-Sonuç olarak, bu çalışmada PSO ile oluşturulan taslak rota L-BFGS-B ile iyileştirilmiş ve incelenen simülasyon senaryosunda 3,3276 m minimum açıklık ile C² sürekli geometrik yörünge elde edilmiştir. Eşit 3,72 m payla 30 tohumda her iki yaklaşım da dört denemelik kurtarma ile %100 simülasyon başarısına ulaşırken hibrit rotalar ortalama 20,11 m (%11,6) daha kısa ve 4,2 kat daha tutarlıdır. Bu bulgular gerçek uçuş veya global optimum garantisi değildir; 38/38 birim testi yazılım doğrulamasını, fiziksel uçuş doğrulamasını değil, ifade eder.
-Güncel Kod/tests paketi 38 test içerir. GitHub Actions matrisi Python 3.10, 3.11, 3.12 ve 3.13 sürümlerini kapsar. 30 seed ifadesi ayrı simülasyon örneklem boyutudur; birim test sayısıyla karıştırılmamalıdır.
+Sonuç olarak, bu çalışmada PSO ile oluşturulan taslak rota L-BFGS-B ile iyileştirilmiş ve incelenen simülasyon senaryosunda 3,3276 m minimum açıklık ile C² sürekli geometrik yörünge elde edilmiştir. Eşit 3,72 m payla 30 tohumda her iki yaklaşım da dört denemelik kurtarma ile %100 simülasyon başarısına ulaşırken hibrit rotalar ortalama 20,11 m (%11,6) daha kısa ve 4,2 kat daha tutarlıdır. Bu bulgular gerçek uçuş veya global optimum garantisi değildir; 44/44 birim testi yazılım doğrulamasını, fiziksel uçuş doğrulamasını değil, ifade eder.
+Güncel Kod/tests paketi 44 test içerir. GitHub Actions matrisi Python 3.10, 3.11, 3.12 ve 3.13 sürümlerini kapsar. 30 seed ifadesi ayrı simülasyon örneklem boyutudur; birim test sayısıyla karıştırılmamalıdır.
 Yeni eşleştirilmiş sonuç: hibrit işlem hattı ortalama 1,42 s daha uzundur; eşleştirilmiş t %95 aralığı [0,25; 2,58] s, bootstrap %95 aralığı [0,26; 2,43] s'dir; her iki aralık da sıfırın üzerindedir.
 
 ## Slayt 30 — Seçilmiş Kaynaklar ve Proje Deposu
