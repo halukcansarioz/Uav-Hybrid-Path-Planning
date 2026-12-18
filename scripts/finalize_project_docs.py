@@ -548,6 +548,17 @@ def update_docx(stats, summary):
                 if not replace_phrase_across_runs(paragraph, old, new):
                     break
 
+    # Apply the same current-value replacements to every table, not only the
+    # primary robustness table; report revisions can move metrics between tables.
+    for table in doc.tables:
+        for row in table.rows:
+            for cell in row.cells:
+                for paragraph in cell.paragraphs:
+                    for old, new in current_doc_replacements:
+                        while old in paragraph.text:
+                            if not replace_phrase_across_runs(paragraph, old, new):
+                                break
+
     update_xu_bibliography(doc)
     doc.save(REPORT)
 
