@@ -15,7 +15,7 @@ Aynı 30 seed üzerinden PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B 
 
 ## Gelecek çalışma öncelikleri
 
-1. **Kinematik prototipin sınırlarının genişletilmesi:** `Kod/zaman_parametreleme.py` artık örneklenmiş translasyonel hız profili ile hız, dikey hız, ivme, jerk ve yanal ivme limit kontrollerini sağlar. Sonraki adım bunu gerçek araç limitleriyle kalibre etmek, minimum dönüş yarıçapı ve zaman-bağımlı engel kısıtlarını eklemektir. Bu prototip tam 6-DoF model değildir.
+1. **Kinematik ve sürekli geometri güvenliğinin gerçek araç/ortamla genişletilmesi:** `Kod/zaman_parametreleme.py` örneklenmiş translasyonel hız, dikey hız, ivme, jerk ve yanal ivme limitlerini denetler. `Kod/surekli_guvenlik.py` ise mevcut dikey silindir modelinde B-spline düğüm aralıkları ve poligon segmentleri için 1-Lipschitz alt sınırla sürekli açıklığı sertifikalandırır. Sonraki adım; doğrulamayı gerçek bina/terrain mesh'lerine, konum belirsizliğine ve hareketli engellere genişletmek, kinematiği gerçek araç parametreleriyle kalibre etmek ve 6-DoF uçuş dinamiğini eklemektir. Mevcut iki katman uçuş denetleyicisi veya operasyonel emniyet sertifikası değildir.
 2. **Belirsizlik ve dayanıklılık:** Rüzgâr, GPS/sensör hatası ve dinamik engeller altında daha geniş çoklu tohumlu Monte Carlo analizleri.
 3. **Hava sahası doğrulaması:** Güncel/resmî hava sahası, NOTAM, geofence ve yasaklı alan veri kaynaklarının izlenebilir şekilde eklenmesi.
 4. **Enerji modeli:** Motor-pervane performans haritası, aerodinamik sürükleme, rüzgâr ve batarya modeli; mümkün olduğunda kalibre edilmiş ölçümler.
