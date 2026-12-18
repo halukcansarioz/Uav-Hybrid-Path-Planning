@@ -1,0 +1,45 @@
+{
+  "source_csv": "Kod/results/multi_seed_trials.csv",
+  "comparison": "hybrid_with_fallback minus pso_with_fallback",
+  "n_pairs": 30,
+  "bootstrap_resamples": 30000,
+  "bootstrap_seed": 20261217,
+  "metrics": {
+    "length_m": {
+      "n_pairs": 30,
+      "mean_diff": -20.1093,
+      "std_diff": 22.3755,
+      "cohens_d_paired": -0.8987,
+      "wilcoxon_statistic": 19.0,
+      "wilcoxon_p_value": 1.1259382846859185e-05,
+      "bootstrap_ci_95": [
+        -28.5391,
+        -12.9339
+      ]
+    },
+    "total_pipeline_time_s": {
+      "n_pairs": 30,
+      "mean_diff": 1.415,
+      "std_diff": 3.1218,
+      "cohens_d_paired": 0.4533,
+      "wilcoxon_statistic": 91.0,
+      "wilcoxon_p_value": 0.0027663204818964005,
+      "bootstrap_ci_95": [
+        0.252,
+        2.436
+      ]
+    },
+    "minimum_clearance_m": {
+      "n_pairs": 30,
+      "mean_diff": -0.4591,
+      "std_diff": 0.3638,
+      "cohens_d_paired": -1.262,
+      "wilcoxon_statistic": 6.0,
+      "wilcoxon_p_value": 3.1797762823178307e-06,
+      "bootstrap_ci_95": [
+        -0.5958,
+        -0.3394
+      ]
+    }
+  }
+}
