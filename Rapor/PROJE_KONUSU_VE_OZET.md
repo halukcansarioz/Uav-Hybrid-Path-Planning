@@ -26,7 +26,7 @@ Ayrıca, farklı rotaların tahmini enerji gereksinimlerini karşılaştırmak a
 | :--- | :--- |
 | **Yapay zeka (PSO)** | Makine öğrenmesi modeli değil, klasik **meta-sezgisel optimizasyon** yöntemleri (`PSO` ve karşılaştırmalı `GA`) olarak uygulanır. |
 | **Gradyan optimizasyonu** | Kübik B-spline kontrol noktaları üzerinde analitik gradyanlı SciPy `L-BFGS-B` (tarayıcıdaki CBS demosunda hafif web L-BFGS / `Barzilai–Borwein (BB)` seçenekleri) olarak uygulanır. |
-| **Ani manevralardan arındırılmış** | $C^2$ sürekli B-spline temsili, ivme/jerk pürüzsüzlük cezası ve eğrilik kısıtıyla doğrudan sağlanır. |
+| **Geometrik olarak düzgün yörünge** | Kübik B-spline geometrik olarak $C^2$ süreklidir; optimizasyondaki V/A/J terimleri normalize $u\in[0,1]$ parametresine göre düzgünlük göstergeleridir. Fiziksel ivme/jerk limitleri veya zamana bağlı uçuş dinamiği doğrulaması değildir. |
 | **Enerji verimli** | Ana amaç fonksiyonunun parçası değildir; ayrı ve basitleştirilmiş bir modelle (`Kod/enerji_modeli.py` ve canlı Open-Meteo rüzgâr etkili `Kod/experiments/canli_hava_ve_iterasyon.py`) son-değerlendirme olarak tahmin edilir. |
 | **Aerodinamik açıdan optimum** | CFD/sürükleme, batarya davranışı ve gerçek uçuş testi kapsam dışındadır; sonuçlar idealize edilmiş 3B simülasyon ve gerçek DEM arazi modelinde geometrik açıdan düzgün ($C^2$ sürekli, düşük eğrilikli) yörüngeler olarak yorumlanır. |
 

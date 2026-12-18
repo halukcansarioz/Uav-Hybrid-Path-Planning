@@ -8,12 +8,17 @@ source-citation revisions to confirm the rendered artifacts match repository met
 from __future__ import annotations
 
 import ast
+import json
 from pathlib import Path
 from docx import Document
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def format_tr(value: float, digits: int = 2) -> str:
+    return f"{float(value):.{digits}f}".replace(".", ",")
 
 
 def count_unittest_methods() -> int:
@@ -136,6 +141,18 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
 
     test_count = count_unittest_methods()
     test_ratio = f"{test_count}/{test_count}"
+    stats = json.loads((ROOT / "Kod/results/paired_stats_summary.json").read_text(encoding="utf-8"))
+    summary = json.loads((ROOT / "Kod/results/multi_seed_summary.json").read_text(encoding="utf-8"))
+    paired = stats["paired_differences"]
+    pso = summary["pso_with_fallback"]
+    hybrid = summary["hybrid_with_fallback"]
+    convergence = stats["safety_success"]["hybrid_lbfgs_converged"]
+    route_saving = format_tr(-paired["length_m"]["mean_difference"])
+    hybrid_length = format_tr(hybrid["length_m"]["mean"])
+    pso_length = format_tr(pso["length_m"]["mean"])
+    hybrid_std = format_tr(hybrid["length_m"]["std"])
+    pso_std = format_tr(pso["length_m"]["std"])
+    convergence_ratio = f"{convergence['passed']}/{convergence['total']}"
     if len(prs.slides) != 30:
         raise RuntimeError(f"Expected the current 30-slide deck; found {len(prs.slides)}.")
     obsolete = (
@@ -143,10 +160,13 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
         "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi",
         "31 test içerir", "33 test içerir", "38 test içerir",
         "1,42 s daha uzundur", "1,42 s daha yavaş", "+1,42",
+        "1,41 s daha uzundur", "1,41 s daha yavaş", "+1,41",
+        "20,11 m", "20,1 m", "153,55", "28/30", "93,33",
+        "~1,4 s yavaş", "1,4 saniye yavaş",
         "2,3944 ± 0,0639 s", "6,6638 ± 4,8094 s", "6,6778 ± 4,8162 s",
         "8,0555 ± 5,0212 s", "8,0928 ± 5,0384 s",
         "[0,25; 2,58] s", "[0,26; 2,43] s", "[0,25 ; 2,58]", "[0,26 ; 2,43]",
-        "6,68 s", "8,09 s",
+        "[0,25; 2,56] s", "[0,25; 2,41] s", "6,68 s", "8,09 s",
     )
     for label, text, parts in (
         ("DOCX", docx_text, docx_parts),
@@ -155,7 +175,7 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
         found = [marker for marker in obsolete if marker in text]
         if found:
             raise RuntimeError(f"{label} still contains obsolete paired-result/test-count markers: {found}")
-        required = ("20,11 m", "153,55")
+        required = (f"{route_saving} m", hybrid_length, convergence_ratio)
         missing = [marker for marker in required if marker not in text]
         if missing:
             raise RuntimeError(f"{label} is missing current fair 30-seed markers: {missing}")
@@ -218,13 +238,16 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
 
     guide_path = ROOT / "Rapor/GRAFIKLER_VE_FORMULLER.md"
     guide_text = guide_path.read_text(encoding="utf-8")
-    stale_guide_markers = ("152,60 ± 3,83 m", "21,06 m (~%12,1)", "5,6 kat")
+    stale_guide_markers = (
+        "152,60 ± 3,83 m", "21,06 m (~%12,1)", "5,6 kat",
+        "20,11 m", "153,55 ± 5,12 m", "28/30 olmuştur",
+    )
     found_stale_guide = [marker for marker in stale_guide_markers if marker in guide_text]
     if found_stale_guide:
         raise RuntimeError(f"Explanatory guide contains stale paired-result metrics: {found_stale_guide}")
     required_guide_markers = (
-        "153,55 ± 5,12 m",
-        "173,66 ± 21,58 m",
+        f"{hybrid_length} ± {hybrid_std} m",
+        f"{pso_length} ± {pso_std} m",
         r"u\in[0,1]",
         "fiziksel hız/ivme/jerk limitleri",
     )

@@ -11,7 +11,7 @@ Kocaeli Üniversitesi, Fen Bilimleri Enstitüsü, Bilgisayar Mühendisliği — 
 
 Bu çalışmada, insansız hava araçlarının (İHA) engellerle dolu üç boyutlu ortamlarda güvenli ve geometrik açıdan düzgün rotalar oluşturabilmesi için meta-sezgisel ve gradyan tabanlı optimizasyon yöntemleri birleştirilmektedir. İlk aşamada PSO ile engelleri dikkate alan bir taslak rota oluşturulur; ikinci aşamada bu taslak kübik B-spline ile temsil edilir ve analitik gradyan hesabına dayalı L-BFGS-B ile iyileştirilir. GA, alternatif bir meta-sezgisel yöntem olarak karşılaştırmalara dâhildir.
 
-Amaç fonksiyonunda rota uzunluğu, ivme/jerk kaynaklı pürüzsüzlük, engel cezası ve eğrilik birlikte değerlendirilir. Elde edilen rota ayrıca yoğun ve adaptif örnekleme ile en az 3 m engel açıklığı şartına göre denetlenir. Performans, geometrik ölçütler, işlem süresi ve ayrı bir basitleştirilmiş enerji tüketimi tahmini üzerinden karşılaştırılır.
+Amaç fonksiyonunda rota uzunluğu, normalize eğri parametresi u'ya göre hesaplanan düzgünlük terimleri, engel cezası ve geometrik eğrilik birlikte değerlendirilir. Bu türev terimleri fiziksel zaman-parametreli hız/ivme/jerk veya sert uçuş dinamiği sınırları değildir. Elde edilen rota ayrıca yoğun ve adaptif örnekleme ile en az 3 m engel açıklığı şartına göre denetlenir. Performans, geometrik ölçütler, işlem süresi ve ayrı bir basitleştirilmiş enerji tüketimi tahmini üzerinden karşılaştırılır.
 
 **Kapsam notu:** PSO global optimum garantisi vermez; L-BFGS-B yerel iyileştirme yapar. Enerji modeli ana optimizasyon amaç fonksiyonunun parçası değildir ve aerodinamik sürükleme, rüzgâr veya gerçek batarya davranışını içermez. Bu nedenle çalışma aerodinamik optimum veya gerçek uçuşta doğrulanmış enerji tasarrufu iddiasında bulunmaz.
 
@@ -29,7 +29,7 @@ Amaç fonksiyonunda rota uzunluğu, ivme/jerk kaynaklı pürüzsüzlük, engel c
 | :--- | :--- |
 | **Yapay zeka (PSO)** | Makine öğrenmesi modeli değil, klasik **meta-sezgisel optimizasyon** yöntemleri (`PSO` ve karşılaştırmalı `GA`) olarak uygulanır. |
 | **Gradyan optimizasyonu** | Kübik B-spline kontrol noktaları üzerinde analitik gradyanlı SciPy `L-BFGS-B` (tarayıcıdaki CBS demosunda hafif web L-BFGS / `Barzilai–Borwein (BB)` seçenekleri) olarak uygulanır. |
-| **Ani manevralardan arındırılmış** | $C^2$ sürekli B-spline temsili, ivme/jerk pürüzsüzlük cezası ve eğrilik kısıtıyla doğrudan sağlanır. |
+| **Geometrik olarak düzgün yörünge** | Kübik B-spline geometrik olarak $C^2$ süreklidir; optimizasyondaki V/A/J terimleri normalize $u\in[0,1]$ parametresine göre düzgünlük göstergeleridir. Fiziksel ivme/jerk limitleri veya zamana bağlı uçuş dinamiği doğrulaması değildir. |
 | **Enerji verimli** | Ana amaç fonksiyonunun parçası değildir; ayrı ve basitleştirilmiş bir modelle (`Kod/enerji_modeli.py` ve canlı Open-Meteo rüzgâr etkili `Kod/experiments/canli_hava_ve_iterasyon.py`) son-değerlendirme olarak tahmin edilir. |
 | **Aerodinamik açıdan optimum** | CFD/sürükleme, batarya davranışı ve gerçek uçuş testi kapsam dışındadır; sonuçlar idealize edilmiş 3B simülasyon ve gerçek DEM arazi modelinde geometrik açıdan düzgün ($C^2$ sürekli, düşük eğrilikli) yörüngeler olarak yorumlanır. |
 
