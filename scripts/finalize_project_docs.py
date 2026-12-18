@@ -751,6 +751,10 @@ def update_pptx(stats, summary):
         ("38/38 birim testi", f"{test_ratio} birim testi"),
         ("44/44 birim testi", f"{test_ratio} birim testi"),
         ("51/51 birim testi", f"{test_ratio} birim testi"),
+        ("59/59 birim testi", f"{test_ratio} birim testi"),
+        ("59 birim testi", f"{test_ratio} birim testi"),
+        ("59/59", test_ratio),
+        ("59 test içerir", f"{test_count} test içerir"),
         ("51/51", test_ratio),
         ("31 test içerir", f"{test_count} test içerir"),
         ("33 test içerir", f"{test_count} test içerir"),
@@ -832,7 +836,7 @@ def update_pptx(stats, summary):
     complete_text = visible_text + "\n" + notes_text
     if f"{test_ratio} birim testi" not in complete_text:
         raise RuntimeError(f"PPTX test count is not {test_ratio}.")
-    obsolete_counts = ("31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "51/51 birim testi", "31 test içerir", "33 test içerir", "38 test içerir", "51 test içerir")
+    obsolete_counts = ("27/27 birim testi", "31/31 birim testi", "33/33 birim testi", "38/38 birim testi", "44/44 birim testi", "51/51 birim testi", "59/59 birim testi", "59 birim testi", "31 test içerir", "33 test içerir", "38 test içerir", "44 test içerir", "51 test içerir", "59 test içerir")
     remaining_obsolete_counts = [marker for marker in obsolete_counts if marker in complete_text]
     if remaining_obsolete_counts:
         raise RuntimeError(
