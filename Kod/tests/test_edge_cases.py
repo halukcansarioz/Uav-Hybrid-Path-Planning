@@ -89,6 +89,35 @@ class TestEdgeCases(unittest.TestCase):
         self.assertGreater(sonuc["enerji_J"], 0.0)
         self.assertTrue(np.isfinite(sonuc["enerji_J"]))
 
+    def _ornek_x(self):
+        B, d1, d2, d3 = planner.bspline_matrisleri_olustur(20)
+        t = np.linspace(0.0, 1.0, 20)
+        Q = np.column_stack([5.0 + 90.0 * t, 5.0 + 90.0 * t + 6.0 * np.sin(np.pi * t), 8.0 + 24.0 * t])
+        return Q[1:-1].flatten(), (B, d1, d2, d3)
+
+    def test_ruzgar_sifir_iken_rüzgarsiz_amaçla_ayni(self):
+        x, M = self._ornek_x()
+        f0, g0 = planner.amac_ve_analitik_gradyan(x, *M)
+        f1, g1 = planner.amac_ve_analitik_gradyan(x, *M, ruzgar=[0.0, 0.0, 0.0], ruzgar_kesme=0.3)
+        self.assertAlmostEqual(f0, f1, places=8)
+        self.assertLess(float(np.abs(g0 - g1).max()), 1e-9)
+
+    def test_ruzgarli_analitik_gradyan_sonlu_farkla_uyumlu(self):
+        x, M = self._ornek_x()
+        kw = dict(ruzgar=[3.0, -2.5, 0.0], ruzgar_kesme=0.3)
+        _, g = planner.amac_ve_analitik_gradyan(x, *M, **kw)
+        for i in (0, 7, 20, 41, 53):
+            e = np.zeros_like(x)
+            e[i] = 1e-6
+            fd = (planner.amac_ve_analitik_gradyan(x + e, *M, **kw)[0]
+                  - planner.amac_ve_analitik_gradyan(x - e, *M, **kw)[0]) / 2e-6
+            self.assertAlmostEqual(g[i], fd, delta=1e-4 * (1.0 + abs(fd)))
+
+    def test_ruzgar_hizi_hava_hizindan_buyukse_hata(self):
+        x, M = self._ornek_x()
+        with self.assertRaises(ValueError):
+            planner.amac_ve_analitik_gradyan(x, *M, ruzgar=[12.0, 0.0, 0.0], ucus_hizi=10.0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -564,7 +564,8 @@ def update_docx(stats, summary):
         ("38/38", test_ratio),
         ("44/44", test_ratio),
         ("51/51", test_ratio),
-        ("51/51", test_ratio),
+        ("59/59", test_ratio),
+        ("47/47", test_ratio),
         ("27/27 birim testi", f"{test_ratio} birim testi"),
         ("44/44 birim testi", f"{test_ratio} birim testi"),
         ("51/51 birim testi", f"{test_ratio} birim testi"),
@@ -574,7 +575,8 @@ def update_docx(stats, summary):
         ("38 test", f"{test_count} test"),
         ("44 test", f"{test_count} test"),
         ("51 test", f"{test_count} test"),
-        ("51 test", f"{test_count} test"),
+        ("59 test", f"{test_count} test"),
+        ("47 test", f"{test_count} test"),
     )
     for paragraph in iter_doc_paragraphs(doc):
         for old, new in count_replacements:
@@ -716,12 +718,26 @@ def replace_slide_label(slide, old_text, new_text):
         raise RuntimeError(f"Could not update slide label: {old_text}")
 
 
+# Sunum: 18 slaytlık ana akış + 14 yedek slayt (rüzgâr slaydı dahil).
+EXPECTED_SLIDES = 32
+
+
+def slide_containing(prs, text):
+    """Başlık kutusu (üstten 621792 EMU) metni içeren ilk slaytı döndürür; slayt sırası değişse de çalışır."""
+    for slide in prs.slides:
+        for shape in slide.shapes:
+            if (getattr(shape, "has_text_frame", False) and shape.top == 621792
+                    and text.casefold() in shape.text_frame.text.casefold()):
+                return slide
+    raise RuntimeError(f"Slide containing {text!r} not found.")
+
+
 def update_pptx(stats, summary):
     test_count = count_unittest_methods()
     test_ratio = f"{test_count}/{test_count}"
     prs = Presentation(DECK)
-    if len(prs.slides) != 30:
-        raise RuntimeError(f"Expected the current 30-slide deck; found {len(prs.slides)}.")
+    if len(prs.slides) != EXPECTED_SLIDES:
+        raise RuntimeError(f"Expected the current {EXPECTED_SLIDES}-slide deck; found {len(prs.slides)}.")
     v = stats_values(stats, summary)
     pso = v["pso_fb"]
     hybrid = v["hybrid"]
@@ -799,17 +815,32 @@ def update_pptx(stats, summary):
         ("[0,25; 2,41] s", f"[{fmt(v['runtime']['paired_bootstrap_percentile_ci95'][0])}; {fmt(v['runtime']['paired_bootstrap_percentile_ci95'][1])}] s"),
     ]
 
-    # The current deck has 30 slides. Apply corrections across all visible shapes
+    # Önceki test sayıları ne olursa olsun (örn. 59/59 → 62/62) güncelle: metinde geçen sayılar taranır.
+    import re as _re
+    _deck_text = "\n".join(
+        sh.text_frame.text for sl in prs.slides for sh in sl.shapes if getattr(sh, "has_text_frame", False)
+    ) + "\n" + "\n".join(sl.notes_slide.notes_text_frame.text for sl in prs.slides if sl.has_notes_slide)
+    for _m in sorted(set(_re.findall(r"\b(\d+)/\1 birim testi", _deck_text))):
+        if int(_m) != test_count:
+            fmt_pairs.append((f"{_m}/{_m} birim testi", f"{test_ratio} birim testi"))
+    for _m in sorted(set(_re.findall(r"\b(\d+) (?:birim testi|test içerir)", _deck_text))):
+        if int(_m) != test_count:
+            fmt_pairs.append((f"{_m} birim testi", f"{test_count} birim testi"))
+            fmt_pairs.append((f"{_m} test içerir", f"{test_count} test içerir"))
+
+    # The current deck has {EXPECTED_SLIDES} slides. Apply corrections across all visible shapes
     # and notes so obsolete values cannot remain hidden in speaker notes.
     for slide in prs.slides:
         walk_shapes_replace(slide.shapes, fmt_pairs)
         replace_notes(slide, fmt_pairs)
 
     # Slide 23 is the USGS terrain simulation; slide 26 is the Türkiye CBS scenarios.
-    set_slide_title(prs.slides[22], "USGS DEM Üzerinde Arazi Simülasyonu", "USGS DEM")
-    set_slide_title(prs.slides[25], "Türkiye Koridorlarında CBS Simülasyon Senaryoları", "Türkiye Koridorlarında")
-    replace_slide_label(prs.slides[22], "GERÇEK ARAZİ VERİSİ", "USGS DEM VERİSİYLE SİMÜLASYON")
-    replace_slide_label(prs.slides[25], "TÜRKİYE KORİDOR DOĞRULAMASI", "TÜRKİYE CBS SENARYOLARI")
+    usgs_slide = slide_containing(prs, "USGS DEM")
+    cbs_slide = slide_containing(prs, "Türkiye Koridorlarında")
+    set_slide_title(usgs_slide, "USGS DEM Üzerinde Arazi Simülasyonu", "USGS DEM")
+    set_slide_title(cbs_slide, "Türkiye Koridorlarında CBS Simülasyon Senaryoları", "Türkiye Koridorlarında")
+    replace_slide_label(usgs_slide, "GERÇEK ARAZİ VERİSİ", "USGS DEM VERİSİYLE SİMÜLASYON")
+    replace_slide_label(cbs_slide, "TÜRKİYE KORİDOR DOĞRULAMASI", "TÜRKİYE CBS SENARYOLARI")
 
     prs.save(DECK)
 
@@ -850,7 +881,7 @@ def update_pptx(stats, summary):
     expected_hybrid = fmt(hybrid["length_m"]["mean"]) + " m"
     if expected_route not in complete_text or expected_hybrid not in complete_text:
         raise RuntimeError("PPTX does not contain the current paired route metrics.")
-    print(f"PPTX: updated paired metrics and {test_ratio} unit-test count across 30 slides.")
+    print(f"PPTX: updated paired metrics and {test_ratio} unit-test count across {EXPECTED_SLIDES} slides.")
 
 
 def update_speaker_script(stats):

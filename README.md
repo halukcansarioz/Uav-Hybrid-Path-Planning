@@ -44,7 +44,7 @@ Amaç fonksiyonunda rota uzunluğu, normalize eğri parametresi u'ya göre hesap
 Her `main` dalı gönderiminde ve pull request'te Python 3.10, 3.11, 3.12 ve 3.13 üzerinde aşağıdaki kontroller otomatik çalışır:
 
 - Python dosyalarının derlenebilirlik kontrolü (`compileall`).
-- `Kod/tests` altındaki 59 birim testinin çalıştırılması.
+- `Kod/tests` altındaki 62 birim testinin çalıştırılması.
 - Depoya eklenmiş JSON ve CSV deney çıktılarının okunabilirlik/yapı kontrolü.
 - Kaynakça BibTeX kayıtlarının benzersiz anahtar, dengeli parantez ve zorunlu alan kontrolü.
 - Proje başlığı, kapsam metni, Colab sürüm seçimi ve CBS arayüzü terminoloji tutarlılığı.
@@ -95,7 +95,7 @@ Canlı Open-Meteo hava/rüzgâr verisiyle (ağ gerekir, `--offline` ağsız çal
 python Kod/experiments/canli_hava_ve_iterasyon.py
 ```
 
-### Birim Testleri Çalıştırma (`59/59 OK — CI doğrulaması`)
+### Birim Testleri Çalıştırma (`62/62 OK — CI doğrulaması`)
 
 ```
 python -m unittest discover -s Kod/tests -p "test_*.py" -v
@@ -103,7 +103,7 @@ python -m unittest discover -s Kod/tests -p "test_*.py" -v
 
 ```
 
-> **Son CI doğrulaması:** Python 3.10, 3.11, 3.12 ve 3.13 matrisinin her birinde `Ran 59 tests — OK` (`59/59`). Test paketi iki ayrı doğrulama katmanından oluşur: **(1) Canlı algoritma yürütme testleri** (`PSO`, `GA`, `Sadece L-BFGS-B`, `PSO + L-BFGS-B`, `PSO + Armijo GD`, `PSO + Nesterov`, `PSO + Adam`, `GA + L-BFGS-B` ve `lbfgs_b_sifirdan`; analitik gradyan sonlu fark doğrulaması, `B-spline` $d_1/d_2$ türev tutarlılığı, 10.000 noktalı + adaptif güvenlik kapısı, otomatik kurtarma [`zorunlu_kabul=True` → `RuntimeError`, `zorunlu_kabul=False` başarısız kurtarmada tüm denemelerin birikimli `optimization_time_s` ve `total_pipeline_time_s` toplamı, katı `max_deneme >= 1` doğrulaması], `L-BFGS-B` yakınsama meta verisi [`nit`, `status`, `success`, `zorunlu_yakinsama=True`], CBS HTML çözücü/etiket kontrolleri ve CBS 8 senaryo değişmezlik kontrolleri) ve **(2) Önceden üretilmiş JSON/CSV çıktı tutarlılık testleri** (`test_all_eight_optimizers_safety_classification_and_csv_consistency` ve `test_results_artifacts_exist_and_consistent`; `CBS/cbs_corridor_results.*` önceden hesaplanmış koridor doğrulama çıktılarıdır).
+> **Son CI doğrulaması:** Python 3.10, 3.11, 3.12 ve 3.13 matrisinin her birinde `Ran 62 tests — OK` (`62/62`). Test paketi iki ayrı doğrulama katmanından oluşur: **(1) Canlı algoritma yürütme testleri** (`PSO`, `GA`, `Sadece L-BFGS-B`, `PSO + L-BFGS-B`, `PSO + Armijo GD`, `PSO + Nesterov`, `PSO + Adam`, `GA + L-BFGS-B` ve `lbfgs_b_sifirdan`; analitik gradyan sonlu fark doğrulaması, `B-spline` $d_1/d_2$ türev tutarlılığı, 10.000 noktalı + adaptif güvenlik kapısı, otomatik kurtarma [`zorunlu_kabul=True` → `RuntimeError`, `zorunlu_kabul=False` başarısız kurtarmada tüm denemelerin birikimli `optimization_time_s` ve `total_pipeline_time_s` toplamı, katı `max_deneme >= 1` doğrulaması], `L-BFGS-B` yakınsama meta verisi [`nit`, `status`, `success`, `zorunlu_yakinsama=True`], CBS HTML çözücü/etiket kontrolleri ve CBS 8 senaryo değişmezlik kontrolleri) ve **(2) Önceden üretilmiş JSON/CSV çıktı tutarlılık testleri** (`test_all_eight_optimizers_safety_classification_and_csv_consistency` ve `test_results_artifacts_exist_and_consistent`; `CBS/cbs_corridor_results.*` önceden hesaplanmış koridor doğrulama çıktılarıdır).
 
 ## Deney Sonuçları (`100 × 100 × 50 m`, 8 Engel, `d_güv = 3,0 m`, `w_obs = 28,0`)
 
@@ -152,6 +152,23 @@ Rotalar, 1,5 kg çok rotorlu bir İHA için karşılaştırma amacıyla oluştur
 Hız (6–14 m/s), ivme sınırı (2–6 m/s²) ve köşe payı (0,25–1,0 m) değiştirildiğinde modelin tahmin ettiği enerji farkı hibrit rota lehine %15,6–29,2 aralığındadır. Aynı PSO taslağının yumuşatıldığı tekil senaryoda (`seed = 42`) tahmini fark yalnızca %2,3'tür. Model aerodinamik sürükleme, rüzgâr, motor-pervane performans haritası veya gerçek batarya davranışını içermez; bu yüzdeler gerçek uçuşta sağlanacak enerji tasarrufu olarak sunulmamalıdır.
 
 Yeniden üretmek için: `python Kod/experiments/enerji_deneyi.py` (yaklaşık 6 dakika; çıktılar `Kod/results/enerji_*`).
+
+### Rüzgâr Farkındalıklı Optimizasyon (`n = 30`)
+
+Amaç fonksiyonunun uzunluk terimi isteğe bağlı olarak rüzgârlı uçuş süresiyle değiştirilebilir (`ruzgar`, `ruzgar_kesme` parametreleri; varsayılan rüzgârsız, önceki tüm sonuçlar bu kipte). Aynı PSO taslağından rüzgârsız hibrit (A) ve rüzgâr farkındalıklı hibrit (B) üretilip aynı rüzgârda değerlendirilir (hava hızı 10 m/s, yatay rüzgâr):
+
+| Rüzgâr koşulu | A süre (s) | B süre (s) | Fark |
+|---|---:|---:|---:|
+| Sabit 5 m/s, arkadan | 11,20 | 11,20 | -0,000 s (%-0,00) |
+| Sabit 5 m/s, karşıdan | 28,17 | 28,17 | -0,000 s (%-0,00) |
+| Sabit 5 m/s, yandan | 18,26 | 18,26 | 0,004 s (%0,02) |
+| Kesmeli 4 m/s (α = 0,3), arkadan | 10,90 | 10,90 | -0,001 s (%-0,01) |
+| Kesmeli 4 m/s (α = 0,3), karşıdan | 32,11 | 32,03 | -0,072 s (%-0,22) |
+| Kesmeli 4 m/s (α = 0,3), yandan | 19,21 | 19,20 | -0,011 s (%-0,06) |
+
+Tüm koşullarda B rotaları güvenlik kapısını geçmiştir (30/30). Kazanç çok küçüktür: başlangıç ve hedef sabit olduğundan düzgün rüzgârda en hızlı rota zaten neredeyse düz çizgidir. Sonuç, rüzgârın amaç fonksiyonuna katılabildiğini gösteren bir genişletme olarak okunmalıdır; gerçek rüzgâr verisi, türbülans ve zamanla değişim yoktur.
+
+Yeniden üretmek için: `python Kod/experiments/ruzgar_deneyi.py` (yaklaşık 5 dakika; çıktılar `Kod/results/ruzgar_*`).
 
 ### USGS DEM Üzerinde Arazi Simülasyonu (`n = 30`)
 
@@ -238,7 +255,7 @@ CBS demosundaki Kocaeli–Ankara, İstanbul–Bursa, Ankara–Konya, İzmir–An
 - **Sınırlılıklar ve gelecek çalışmalar:** [`Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md`](Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md)
 - **Eşleştirilmiş istatistikler:** [`Kod/results/paired_stats_summary.json`](Kod/results/paired_stats_summary.json)
 - **Sürekli açıklık doğrulaması:** [`Kod/surekli_guvenlik.py`](Kod/surekli_guvenlik.py) · [Testler](Kod/tests/test_surekli_guvenlik.py)
-- **Sunum:** [`Sunum/Sunum_Haluk_Can_Sarioz.pptx`](Sunum/Sunum_Haluk_Can_Sarioz.pptx) (30 slayt; her slaydın konuşmacı notunda konuşma metni var)
+- **Sunum:** [`Sunum/Sunum_Haluk_Can_Sarioz.pptx`](Sunum/Sunum_Haluk_Can_Sarioz.pptx) (32 slayt: 18 slaytlık ana akış + 14 yedek slayt; her slaydın konuşmacı notunda konuşma metni var)
 - **Konuşma metni:** [`Sunum/KONUSMA_METNI.md`](Sunum/KONUSMA_METNI.md) (sunum notlarının düz metin hâli)
 - **GitHub About açıklaması ve Topics:** [`GITHUB_ABOUT_DESCRIPTION.md`](GITHUB_ABOUT_DESCRIPTION.md)
 - **Google Colab:** [`Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb`](Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb)

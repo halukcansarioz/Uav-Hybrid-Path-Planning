@@ -1,0 +1,132 @@
+{
+  "hava_hizi_ms": 10.0,
+  "n_seed": 30,
+  "kosullar": {
+    "sabit_arkadan_5": {
+      "ruzgar_ms_z10": [
+        3.5355,
+        3.5355,
+        0.0
+      ],
+      "kesme_alfa": 0.0,
+      "A_sure_s_ort": 11.200457798309836,
+      "B_sure_s_ort": 11.200289222135414,
+      "sure_farki_s_ort": -0.00016857617442204523,
+      "sure_farki_yuzde": -0.0015050828944463642,
+      "sure_farki_ss": 0.0006949444822890357,
+      "A_enerji_kJ_ort": 2.703412194665828,
+      "B_enerji_kJ_ort": 2.7033286885295578,
+      "enerji_farki_kJ_ort": -8.350613627085294e-05,
+      "B_daha_kisa_sure_seed_sayisi": 19,
+      "A_guvenli": 30,
+      "B_guvenli": 30,
+      "A_uzunluk_m_ort": 153.45892776784544,
+      "B_uzunluk_m_ort": 153.45720444538074
+    },
+    "sabit_karsidan_5": {
+      "ruzgar_ms_z10": [
+        -3.5355,
+        -3.5355,
+        0.0
+      ],
+      "kesme_alfa": 0.0,
+      "A_sure_s_ort": 28.171020546786966,
+      "B_sure_s_ort": 28.170779051197695,
+      "sure_farki_s_ort": -0.00024149558928634462,
+      "sure_farki_yuzde": -0.0008572482806764639,
+      "sure_farki_ss": 0.0006722300177992879,
+      "A_enerji_kJ_ort": 5.7581134893917145,
+      "B_enerji_kJ_ort": 5.758015668386293,
+      "enerji_farki_kJ_ort": -9.782100541939747e-05,
+      "B_daha_kisa_sure_seed_sayisi": 19,
+      "A_guvenli": 30,
+      "B_guvenli": 30,
+      "A_uzunluk_m_ort": 153.45892776784544,
+      "B_uzunluk_m_ort": 153.4566073088155
+    },
+    "sabit_yandan_5": {
+      "ruzgar_ms_z10": [
+        -3.5355,
+        3.5355,
+        0.0
+      ],
+      "kesme_alfa": 0.0,
+      "A_sure_s_ort": 18.256982307582515,
+      "B_sure_s_ort": 18.261456197177964,
+      "sure_farki_s_ort": 0.004473889595452126,
+      "sure_farki_yuzde": 0.02450508808125439,
+      "sure_farki_ss": 0.02963131605698394,
+      "A_enerji_kJ_ort": 3.9735866063349095,
+      "B_enerji_kJ_ort": 3.974523835237812,
+      "enerji_farki_kJ_ort": 0.0009372289029021733,
+      "B_daha_kisa_sure_seed_sayisi": 25,
+      "A_guvenli": 30,
+      "B_guvenli": 30,
+      "A_uzunluk_m_ort": 153.45892776784544,
+      "B_uzunluk_m_ort": 153.49266524065112
+    },
+    "kesmeli_arkadan_4": {
+      "ruzgar_ms_z10": [
+        2.8284,
+        2.8284,
+        0.0
+      ],
+      "kesme_alfa": 0.3,
+      "A_sure_s_ort": 10.904436158687089,
+      "B_sure_s_ort": 10.903655398959213,
+      "sure_farki_s_ort": -0.0007807597278764788,
+      "sure_farki_yuzde": -0.007160019248262384,
+      "sure_farki_ss": 0.0027218331736907444,
+      "A_enerji_kJ_ort": 2.650128299533733,
+      "B_enerji_kJ_ort": 2.649961402013973,
+      "enerji_farki_kJ_ort": -0.0001668975197599745,
+      "B_daha_kisa_sure_seed_sayisi": 15,
+      "A_guvenli": 30,
+      "B_guvenli": 30,
+      "A_uzunluk_m_ort": 153.45892776784544,
+      "B_uzunluk_m_ort": 153.45898365587365
+    },
+    "kesmeli_karsidan_4": {
+      "ruzgar_ms_z10": [
+        -2.8284,
+        -2.8284,
+        0.0
+      ],
+      "kesme_alfa": 0.3,
+      "A_sure_s_ort": 32.10599134068487,
+      "B_sure_s_ort": 32.03398018826887,
+      "sure_farki_s_ort": -0.07201115241600534,
+      "sure_farki_yuzde": -0.2242919449266544,
+      "sure_farki_ss": 0.11699570557729262,
+      "A_enerji_kJ_ort": 6.466408232293333,
+      "B_enerji_kJ_ort": 6.452919893375007,
+      "enerji_farki_kJ_ort": -0.013488338918326282,
+      "B_daha_kisa_sure_seed_sayisi": 30,
+      "A_guvenli": 30,
+      "B_guvenli": 30,
+      "A_uzunluk_m_ort": 153.45892776784544,
+      "B_uzunluk_m_ort": 153.42730734147239
+    },
+    "kesmeli_yandan_4": {
+      "ruzgar_ms_z10": [
+        -2.8284,
+        2.8284,
+        0.0
+      ],
+      "kesme_alfa": 0.3,
+      "A_sure_s_ort": 19.206454885490253,
+      "B_sure_s_ort": 19.195588068951146,
+      "sure_farki_s_ort": -0.01086681653911287,
+      "sure_farki_yuzde": -0.056578981409642334,
+      "sure_farki_ss": 0.0535975958031847,
+      "A_enerji_kJ_ort": 4.1444916703583035,
+      "B_enerji_kJ_ort": 4.142455001681942,
+      "enerji_farki_kJ_ort": -0.002036668676360887,
+      "B_daha_kisa_sure_seed_sayisi": 29,
+      "A_guvenli": 30,
+      "B_guvenli": 30,
+      "A_uzunluk_m_ort": 153.45892776784544,
+      "B_uzunluk_m_ort": 153.47519850967848
+    }
+  }
+}
