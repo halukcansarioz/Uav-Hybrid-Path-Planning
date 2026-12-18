@@ -316,6 +316,8 @@ def update_report_sections(document, v):
     success = v["success"]
     n = v["n"]
 
+    # The generated paired-results section is the canonical place for current
+    # multi-seed values; legacy DOCX prose may use older wording and formatting.
     route_text = (
         f"Aynı {n} seed için PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B + kurtarma) "
         f"sonuçları eşleştirilmiştir. Hibrit eksi PSO + kurtarma rota uzunluğu farkı "
