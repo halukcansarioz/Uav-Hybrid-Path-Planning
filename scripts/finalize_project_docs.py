@@ -393,6 +393,31 @@ def update_report_sections(document, v):
         )
 
 
+def replace_paragraph_span_by_markers(document, start_marker, end_marker, replacement, label):
+    """Replace a changing numeric phrase between stable text markers within one paragraph."""
+    matches = [
+        paragraph
+        for paragraph in iter_doc_paragraphs(document)
+        if start_marker in paragraph.text and end_marker in paragraph.text
+    ]
+    if len(matches) != 1:
+        raise RuntimeError(
+            f"Expected one paragraph for {label!r}; found {len(matches)}."
+        )
+    paragraph = matches[0]
+    paragraph_text = paragraph.text
+    start = paragraph_text.index(start_marker)
+    end = paragraph_text.rfind(end_marker, start) + len(end_marker)
+    if end <= start:
+        raise RuntimeError(f"Could not locate the end marker for {label!r}.")
+    old_fragment = paragraph_text[start:end]
+    if old_fragment == replacement:
+        return 0
+    if not replace_phrase_across_runs(paragraph, old_fragment, replacement):
+        raise RuntimeError(f"Could not replace the marked DOCX fragment for {label!r}.")
+    return 1
+
+
 def update_docx(stats, summary):
     doc = Document(REPORT)
     update_trajectory_scope_prose(doc)
@@ -409,11 +434,6 @@ def update_docx(stats, summary):
     ):
         ensure_table_caption(doc, table_index, caption)
 
-    old_abstract = (
-        "Eşit 3,72 m optimizasyon payıyla yürütülen 30 tohumlu Monte Carlo deneylerinde hibrit yöntem, "
-        "dört denemelik kurtarma ile %100,00 (30/30) başarıya ulaşan Sadece PSO'ya kıyasla ortalama "
-        "21,06 m (~%12,1) daha kısa (152,60 m vs. 173,66 m) ve 5,6 kat daha tutarlı rotalar üretmiştir."
-    )
     new_abstract = (
         f"Eşit 3,72 m optimizasyon payıyla yürütülen {n} tohumlu Monte Carlo deneylerinde iki yöntem de "
         f"dört denemelik kurtarma ile %100 (30/30) güvenlik başarısına ulaşmıştır. Hibrit yöntem PSO + "
@@ -423,13 +443,14 @@ def update_docx(stats, summary):
         f"daha tutarlı rotalar üretmiştir. Hibrit L-BFGS-B yakınsaması "
         f"{v['success']['hybrid_lbfgs_converged']['passed']}/{n} olmuştur."
     )
-    replace_in_doc(doc, old_abstract, new_abstract, min_count=1, label="abstract paired result")
-
-    old_p147 = (
-        "aynı görevi ortalama 21,06 m (~%12,1) daha kısa (152,60 ± 3,83 m vs. 173,66 ± 21,58 m), "
-        "5,6 kat daha düşük standart sapmayla ve C² sürekli pürüzsüz yörüngeyle (maks. eğrilik "
-        "0,0373 ± 0,0161 m⁻¹) tamamlamasıdır."
+    replace_paragraph_span_by_markers(
+        doc,
+        "Eşit 3,72 m optimizasyon payıyla yürütülen",
+        "olmuştur.",
+        new_abstract,
+        "abstract paired result",
     )
+
     new_p147 = (
         f"aynı görevi ortalama {fmt(v['length']['mean_difference'] * -1)} m "
         f"(~%{fmt(v['reduction_pct'], 1)}) daha kısa "
@@ -439,14 +460,10 @@ def update_docx(stats, summary):
         f"yörüngeyle (maks. eğrilik {fmt(v['hybrid']['max_curvature']['mean'], 4)} ± "
         f"{fmt(v['hybrid']['max_curvature']['std'], 4)} m⁻¹) tamamlamasıdır."
     )
-    replace_in_doc(doc, old_p147, new_p147, min_count=1, label="30-seed report paragraph")
-
-    old_cis = (
-        "Hibrit + Güvenlik Kurtarma: rota uzunluğu [151,16; 154,03] m, minimum açıklık [3,2461; 3,4661] m; "
-        "Sadece PSO + 4-Deneme Kurtarma: rota uzunluğu [165,60; 181,71] m, minimum açıklık "
-        "[3,6981; 3,9447] m (Tek deneme Sadece PSO: rota uzunluğu [232,79; 316,32] m, minimum açıklık "
-        "[2,1589; 3,1470] m)."
+    replace_paragraph_span_by_markers(
+        doc, "aynı görevi ortalama", "tamamlamasıdır.", new_p147, "30-seed report paragraph"
     )
+
     new_cis = (
         f"Hibrit + Güvenlik Kurtarma: rota uzunluğu "
         f"[{fmt(v['hybrid_length_ci'][0])}; {fmt(v['hybrid_length_ci'][1])}] m, minimum açıklık "
@@ -458,13 +475,14 @@ def update_docx(stats, summary):
         f"[{fmt(v['pso_one_length_ci'][0])}; {fmt(v['pso_one_length_ci'][1])}] m, minimum açıklık "
         f"[{fmt(v['pso_one_clearance_ci'][0], 4)}; {fmt(v['pso_one_clearance_ci'][1], 4)}] m)."
     )
-    replace_in_doc(doc, old_cis, new_cis, min_count=1, label="per-method t confidence intervals")
-
-    old_conclusion = (
-        "Bu örneklemde hibrit yaklaşım ortalama 21,06 m (~%12,1) daha kısa, 5,6 kat daha tutarlı ve "
-        "C² sürekli geometrik yörüngeler üretmiştir (30 tohumda ortalama maks. eğrilik "
-        "0,0373 ± 0,0161 m⁻¹;"
+    replace_paragraph_span_by_markers(
+        doc,
+        "Hibrit + Güvenlik Kurtarma: rota uzunluğu",
+        "m).",
+        new_cis,
+        "per-method t confidence intervals",
     )
+
     new_conclusion = (
         f"Bu örneklemde hibrit yaklaşım ortalama {fmt(v['length']['mean_difference'] * -1)} m "
         f"(~%{fmt(v['reduction_pct'], 1)}) daha kısa, {fmt(v['consistency_ratio'], 1)} kat daha tutarlı "
@@ -472,7 +490,13 @@ def update_docx(stats, summary):
         f"{fmt(v['hybrid']['max_curvature']['mean'], 4)} ± "
         f"{fmt(v['hybrid']['max_curvature']['std'], 4)} m⁻¹;"
     )
-    replace_in_doc(doc, old_conclusion, new_conclusion, min_count=1, label="report conclusion metrics")
+    replace_paragraph_span_by_markers(
+        doc,
+        "Bu örneklemde hibrit yaklaşım ortalama",
+        "m⁻¹;",
+        new_conclusion,
+        "report conclusion metrics",
+    )
 
     # Update the existing paired-stats section in place, never leave stale values behind.
     update_report_sections(doc, v)
@@ -485,6 +509,12 @@ def update_docx(stats, summary):
         ("5,5259 ± 4,0078 s", f"{fmt(v['pso_fb']['optimization_time_s']['mean'], 4)} ± {fmt(v['pso_fb']['optimization_time_s']['std'], 4)} s"),
         ("5,5388 ± 4,0143 s", f"{fmt(v['pso_fb']['total_pipeline_time_s']['mean'], 4)} ± {fmt(v['pso_fb']['total_pipeline_time_s']['std'], 4)} s"),
         ("152,60 ± 3,83 m", f"{fmt(v['hybrid']['length_m']['mean'])} ± {fmt(v['hybrid']['length_m']['std'])} m"),
+        ("153,55 ± 5,12 m", f"{fmt(v['hybrid']['length_m']['mean'])} ± {fmt(v['hybrid']['length_m']['std'])} m"),
+        ("3,3624 ± 0,2956 m", f"{fmt(v['hybrid']['min_clearance_m']['mean'], 4)} ± {fmt(v['hybrid']['min_clearance_m']['std'], 4)} m"),
+        ("6,6080 ± 4,7706 s", f"{fmt(v['pso_fb']['optimization_time_s']['mean'], 4)} ± {fmt(v['pso_fb']['optimization_time_s']['std'], 4)} s"),
+        ("6,6217 ± 4,7774 s", f"{fmt(v['pso_fb']['total_pipeline_time_s']['mean'], 4)} ± {fmt(v['pso_fb']['total_pipeline_time_s']['std'], 4)} s"),
+        ("7,9896 ± 4,9966 s", f"{fmt(v['hybrid']['optimization_time_s']['mean'], 4)} ± {fmt(v['hybrid']['optimization_time_s']['std'], 4)} s"),
+        ("8,0284 ± 5,0150 s", f"{fmt(v['hybrid']['total_pipeline_time_s']['mean'], 4)} ± {fmt(v['hybrid']['total_pipeline_time_s']['std'], 4)} s"),
         ("3,3561 ± 0,2946 m", f"{fmt(v['hybrid']['min_clearance_m']['mean'], 4)} ± {fmt(v['hybrid']['min_clearance_m']['std'], 4)} m"),
         ("6,2461 ± 4,1878 s", f"{fmt(v['hybrid']['optimization_time_s']['mean'], 4)} ± {fmt(v['hybrid']['optimization_time_s']['std'], 4)} s"),
         ("6,2722 ± 4,2013 s", f"{fmt(v['hybrid']['total_pipeline_time_s']['mean'], 4)} ± {fmt(v['hybrid']['total_pipeline_time_s']['std'], 4)} s"),
@@ -525,7 +555,9 @@ def update_docx(stats, summary):
     # Validate that paired-result stale values are no longer present in relevant report text.
     all_text = "\n".join(p.text for p in iter_doc_paragraphs(doc))
     stale = (
-        "21,06 m (~%12,1)", "152,60 ± 3,83 m", "5,6 kat daha",
+        "21,06 m (~%12,1)", "152,60 ± 3,83 m", "5,6 kat daha", "153,55 ± 5,12 m",
+        "3,3624 ± 0,2956 m", "6,6080 ± 4,7706 s", "6,6217 ± 4,7774 s",
+        "7,9896 ± 4,9966 s", "8,0284 ± 5,0150 s",
         "sonsuz eğrilik (κ → ∞)", "sonsuz ivme talebiyle", "uçuş dinamiğine uygunluğu hedefleyen",
         "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi",
         "2,3944 ± 0,0639 s", "6,6638 ± 4,8094 s", "6,6778 ± 4,8162 s",
