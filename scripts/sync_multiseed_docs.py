@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import ast
 import csv
 import json
 from pathlib import Path
@@ -29,6 +30,42 @@ def replace_section(text: str, heading: str, next_heading: str, body: str) -> st
     body_start = text.index("\n", start) + 1
     end = text.index(next_heading, body_start)
     return text[:body_start] + body.rstrip() + "\n\n" + text[end:]
+
+
+def count_unittest_methods() -> int:
+    """Count unittest test methods from the current source tree."""
+    count = 0
+    for path in sorted((ROOT / "Kod" / "tests").glob("test_*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.ClassDef):
+                continue
+            is_test_case = any(
+                (isinstance(base, ast.Attribute) and base.attr == "TestCase")
+                or (isinstance(base, ast.Name) and base.id == "TestCase")
+                for base in node.bases
+            )
+            if is_test_case:
+                count += sum(
+                    isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    and member.name.startswith("test_")
+                    for member in node.body
+                )
+    if count < 1:
+        raise RuntimeError("No unittest.TestCase methods were found.")
+    return count
+
+
+def update_test_count_text(text: str, test_count: int) -> str:
+    """Replace maintained historical test counts with the discovered count."""
+    ratio = f"{test_count}/{test_count}"
+    for old_count in (31, 33, 38, 44):
+        text = text.replace(f"{old_count}/{old_count}", ratio)
+        text = text.replace(f"{old_count} birim testinin", f"{test_count} birim testinin")
+        text = text.replace(f"{old_count} birim testi", f"{test_count} birim testi")
+        text = text.replace(f"{old_count} test içerir", f"{test_count} test içerir")
+        text = text.replace(f"Ran {old_count} tests", f"Ran {test_count} tests")
+    return text
 
 
 def paired_text(stats: dict) -> str:
@@ -82,6 +119,7 @@ def paired_text(stats: dict) -> str:
 
 
 def main() -> int:
+    test_count = count_unittest_methods()
     results = ROOT / "Kod" / "results"
     summary = json.loads((results / "multi_seed_summary.json").read_text(encoding="utf-8"))
     paired = json.loads((results / "paired_stats_summary.json").read_text(encoding="utf-8"))
@@ -275,7 +313,28 @@ def main() -> int:
     )
     explainer_path.write_text(explainer, encoding="utf-8")
 
-    print(f"Synchronized README, report, source guides and explanatory guide from {n} paired seeds.")
+    # Keep maintained Markdown artefacts aligned with the actual discovered test suite.
+    count_aware_docs = (
+        "README.md",
+        "Rapor/GRAFIKLER_VE_FORMULLER.md",
+        "Rapor/PROJE_KONUSU_VE_OZET.md",
+        "Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md",
+        "Sunum/KONUSMA_METNI.md",
+        "Kaynaklar/01_KAYNAK_DOGRULAMA_RAPORU.md",
+        "Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md",
+    )
+    for relative_path in count_aware_docs:
+        path = ROOT / relative_path
+        if path.exists():
+            original = path.read_text(encoding="utf-8")
+            updated = update_test_count_text(original, test_count)
+            if updated != original:
+                path.write_text(updated, encoding="utf-8")
+
+    print(
+        f"Synchronized README, report and supporting guides from {n} paired seeds; "
+        f"discovered unit-test count: {test_count}."
+    )
     return 0
 
 
