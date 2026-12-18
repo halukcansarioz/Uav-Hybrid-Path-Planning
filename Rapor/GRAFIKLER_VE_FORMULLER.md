@@ -380,22 +380,37 @@ Not: Köşeli bir çizginin köşesinde eğrilik teorik olarak tanımsızdır. T
 
 | Slayt | Görsel | Ne anlatıyor |
 |---|---|---|
-| 1 | Kapak fotoğrafı | Süsleme, veri içermez |
-| 2 | Üç kart | Gradyan tek başına takılır, PSO tek başına köşeli, hibrit ikisini birleştirir |
-| 3 | İkonlar + 3,0 m kutusu | Modelin dört parçası: konum, engele uzaklık, ceza, B-spline |
-| 4 | İki metin bloğu | Solda amaç fonksiyonunun dört terimi (bkz. 3.5), sağda çözücü (bkz. 3.9) |
-| 5 | 4 adımlı akış şeması | Problemi tanımla → PSO → L-BFGS-B → 10.000 noktada kontrol |
-| 6 | PSO formülleri | Hız, konum ve atalet güncellemesi (bkz. 3.7) |
-| 7 | Hesap tablosu | Tek bir sayının bir turda nasıl değiştiği: 37,55 m → 31,84 m. Atalet −0,40, bilişsel 0, sosyal −5,31 |
-| 8 | L-BFGS-B formülleri + tablo | Tek bir kontrol noktasının ilk adımda nasıl oynadığı. Gradyan negatif olduğu için x, y, z artırılmış; maliyet %33 düşmüş (bkz. 3.9) |
-| 9 | İki grafik + tablo | Rotanın iterasyonlarla değişimi ve maliyetin düşüşü (yukarıdaki "L-BFGS-B iterasyonları" şekli). Tabloda açıklığın 2,50 m'den 3,33 m'ye çıkışı |
-| 10 | Dört sonuç kartı | C² sürekli (köşe yok), 30 deneyde ortalama 20,11 m daha kısa, 3,33 m açıklık, 3,6 s süre |
-| 11 | 3B rota grafiği | Şekil 1 ile aynı sahne: gradyan engele giriyor, PSO köşeli, hibrit yumuşak |
-| 12 | Metrik tablosu + kutu | Üstte tek deney (seed 42) için üç yöntemin sayıları, altta 30 farklı başlangıçla tekrar |
-| 13 | Enerji tablosu | Basitleştirilmiş modelde PSO 5,28 kJ, hibrit 4,04 kJ (−%23,5). Ölçüm değil, tahmindir |
-| 14 | Arazi haritası + kesit | Yukarıdaki "Gerçek arazi şekli" |
-| 15 | Koridor tablosu | Harita uygulamasının Türkiye rotalarındaki sonuçları: uzunluk, en yakın açıklık, eğrilik, eğim |
-| 16 | Özet maddeleri | Dört ana sonuç ve proje çıktıları |
+| 1 | İnsansız Hava Araçları için Meta-Sezgisel ve Gradyan Tabanlı Hibrit Optimizasyon ile 3 Boyutlu Rota Planlama | Kapak slaytı: BLM 599 dönem projesi başlığı ve sunum girişi |
+| 2 | Proje Özeti ve Sunum Akışı | 100×100×50 m alanda 8 silindirik engel için PSO ve L-BFGS-B birleşimli hibrit 3B rota planlama özeti |
+| 3 | Literatür Taraması ve Kaynak Yapısı | Toplam 39 kaynak (6 kitap, 22 dergi makalesi, 7 bildiri, 3 tez, 1 web adresi; %2,6 internet oranı) |
+| 4 | Tekil Yöntemlerin Sınırlamaları | Yerel optimizasyonun (L-BFGS-B) yerel en küçükte takılması ve PSO'nun köşeli rota üretmesi |
+| 5 | İHA Hareket Modeli ve Engel Alanı | 3B konum/yönelim, 8 silindirik engel için işaretli uzaklık alanı, 3,0 m güvenlik payı ve 3–48 m irtifa |
+| 6 | Kinematik Büyüklükler ve Engel Mesafe Alanı | Konum p(t), hız, ivme, jerk, eğrilik (κ) tanımları ve işaretli engel mesafe alanı |
+| 7 | Gradyan Tabanlı Optimizasyon ve KKT Çerçevesi | Dört maliyet teriminin dengelenmesi, zincir kuralıyla analitik türevler ve KKT çerçevesi |
+| 8 | Amaç Fonksiyonunun Dört Terimi ve Analitik Gradyan | 20 kontrol noktası (18 serbest = 54 değişken); uzunluk, pürüzsüzlük, engel güvenliği ve yumuşak dönüş |
+| 9 | Kübik B-Spline Parametrizasyonu | 150 örnek nokta yerine C² sürekli kübik B-spline temsili ve düşük boyutlu optimizasyon |
+| 10 | İki Aşamalı Hibrit Rota Planlama Akışı | 4 aşamalı akış: ortam/sınır tanımı → PSO (60 parçacık, 120 adım) → L-BFGS-B → güvenlik kontrolü |
+| 11 | Benzetim Senaryosu ve Hiperparametreler | 100×100×50 m saha, 8 silindir (r=8–11 m, h=35–48 m), başlangıç (5,5,8), hedef (95,95,32) ve tüm ayarlar |
+| 12 | Güvenlik Kabul Kapısı ve Otomatik Kurtarma | Sürekli B-spline eğrisinin 10.000 noktada örneklenerek en yakın engele mesafe kontrolü ve kurtarma |
+| 13 | PSO: Bir İterasyonda Ne Oluyor? | 60 parçacıkla bir turda hız güncelleme, konum kaydırma, maliyet ölçümü ve en iyi güncellemesi |
+| 14 | PSO: Sayılarla Tek Bir Adım | Tek bir kontrol noktası koordinatında sayısal tur hesabı (y = 37,55 m → 31,84 m; atalet −0,40, bilişsel 0, sosyal −5,31) |
+| 15 | L-BFGS-B: Sayılarla Tek Bir Adım | Analitik gradyan hesabı ve kontrol noktasının maliyeti düşürecek ters yönde güncellenmesi (bkz. 3.9) |
+| 16 | İterasyonlar İlerledikçe Rota | İki grafik ve tablo: maliyetin 441 binden düşüşü, açıklığın 2,50 m'den 2,81 m (50.), 3,12 m (100.) ve 3,33 m'ye çıkışı |
+| 17 | Hibrit Model Temel Performans Kazanımları | Dört sonuç kartı: C² süreklilik (κ_max = 0,0209 m⁻¹, R_min ≈ 47,8 m; PSO'da 41,25° kırıklar) ve eşit 3,72 m güvenlik payı kazanımları |
+| 18 | 3B Uzayda Çarpışmasız ve Düzgün Rota | 3B rota grafiği (Şekil 1): Sadece Gradyan engelin içinde (−0,5757 m), PSO köşeli, hibrit yumuşak ve çarpışmasız |
+| 19 | Üç Yöntemin Tam Simülasyon Metrikleri | Metrik tablosu ve kutu: üstte tekil senaryoda sekiz çözücü, altta eşit 3,72 m payla 30 tohumlu Monte Carlo sağlamlık testi (30/30) |
+| 20 | Tüm Optimizasyon Yöntemleri (seed = 42) | Sekiz yöntemin (2 meta-sezgisel, 1 gradyan, 5 hibrit) aynı saha, amaç fonksiyonu ve güvenlik kapısıyla karşılaştırılması |
+| 21 | 30 Tohumda Eşleştirilmiş Karşılaştırma | 30 rastgele tohumla eşleştirilmiş karşılaştırma: hibrit rota uzunlukta ortalama 20,11 m daha kısa (fark −20,11 m) |
+| 22 | Basitleştirilmiş Modelde Tahmini Enerji Farkı: %23,5 | Havada kalma süresi, tırmanış ve viraj yavaşlama/hızlanma hesabıyla tahmini enerji ortalama %23,5 daha düşük (ölçüm değil, tahmin) |
+| 23 | Kapak (Gerçek arazi: USGS Tennessee) | USGS Tennessee yükselti haritasında 900 m tavanlı deney: sadece gradyan dağa çarpıyor, PSO 22/30 güvenli rota buluyor |
+| 24 | Yazılım Yapısı, Testler ve Tekrarlanabilirlik | Yaklaşık 1.100 satırlık çekirdek Python modülü (mesafe alanı, PSO, GA, B-spline, analitik gradyan) ve test yapısı |
+| 25 | Türkiye CBS Simülasyon Uygulaması | İstemci tarafında çalışan tek HTML dosyası, Leaflet haritası, 8 harita katmanı ve 3B uçuş penceresi |
+| 26 | Kapak (Türkiye uçuş koridorları ve sınır senaryoları) | Beş Türkiye koridoru ve üç sınır senaryosu; engel içeren yedi senaryoda 6 km güvenlik şartı ve 0,09°–1,28° eğim sonuçları |
+| 27 | Gerçek İHA Entegrasyon Mimarisi | Eşlik bilgisayarı + uçuş kontrolcüsü iki katmanlı donanım mimarisi, stereo derinlik kamerası / 3B LiDAR algılama |
+| 28 | Kapsam, Sınırlılıklar ve Dürüst Okuma | Model kapsamı dışı unsurlar: gerçek uçuş yok, 6-DoF dinamik, aerodinamik sürükleme, rüzgâr ve sensör gürültüsü yok |
+| 29 | Özet ve Sonraki Adımlar | 3,3276 m minimum açıklıklı C² sürekli yörünge, eşit 3,72 m payla 30/30 güvenlik başarısı özeti ve sonraki adımlar |
+| 30 | Seçilmiş Kaynaklar ve Proje Deposu | 39 kaynaklı tam kaynakça özeti, `Kaynaklar/` klasör yapısı ve proje deposu bağlantıları |
+
 
 ---
 
