@@ -534,6 +534,9 @@ def update_docx(stats, summary):
         ("153,55", fmt(v["hybrid"]["length_m"]["mean"])),
         ("28/30", f"{v['success']['hybrid_lbfgs_converged']['passed']}/{n}"),
         ("%93,33", f"%{fmt(v['hybrid']['lbfgs_convergence_rate_pct'])}"),
+        ("0,0373 ± 0,0161", f"{fmt(v['hybrid']['max_curvature']['mean'], 4)} ± {fmt(v['hybrid']['max_curvature']['std'], 4)}"),
+        ("0,0373", fmt(v['hybrid']['max_curvature']['mean'], 4)),
+        ("0,0161", fmt(v['hybrid']['max_curvature']['std'], 4)),
         ("1,41 s", f"{fmt(v['runtime']['mean_difference'])} s"),
     )
     for paragraph in iter_doc_paragraphs(doc):
