@@ -81,6 +81,7 @@ jobs:
               "enerji_summary.json",
               "gercek_arazi_summary.json",
               "paired_stats_summary.json",
+              "paired_nonparametric_summary.json",
           )
           for name in required_json:
               path = root / name
@@ -102,4 +103,20 @@ jobs:
               if not rows or len(rows[0]) < 2:
                   raise SystemExit(f"Invalid or empty CSV: {path}")
               print(f"OK CSV: {path} ({len(rows) - 1} data rows)")
+
+          with (root / "multi_seed_summary.json").open(encoding="utf-8") as stream:
+              multi_seed = json.load(stream)
+          with (root / "paired_stats_summary.json").open(encoding="utf-8") as stream:
+              paired = json.load(stream)
+          with (root / "paired_nonparametric_summary.json").open(encoding="utf-8") as stream:
+              nonparametric = json.load(stream)
+          expected_pairs = int(multi_seed["n_seeds"])
+          if int(paired["analysis"]["n_pairs"]) != expected_pairs:
+              raise SystemExit("Paired parametric summary does not match the multi-seed sample size.")
+          if int(nonparametric["n_pairs"]) != expected_pairs:
+              raise SystemExit("Paired nonparametric summary does not match the multi-seed sample size.")
+          required_metrics = {"length_m", "total_pipeline_time_s", "minimum_clearance_m"}
+          if set(nonparametric["metrics"]) != required_metrics:
+              raise SystemExit("Paired nonparametric summary is missing required metrics.")
+          print(f"OK paired statistics: {expected_pairs} matched seeds")
           PY
