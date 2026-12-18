@@ -423,7 +423,14 @@ def update_docx(stats, summary):
         f"daha tutarlı rotalar üretmiştir. Hibrit L-BFGS-B yakınsaması "
         f"{v['success']['hybrid_lbfgs_converged']['passed']}/{n} olmuştur."
     )
-    replace_in_doc(doc, old_abstract, new_abstract, min_count=1, label="abstract paired result")
+    abstract_updates = replace_in_doc(
+        doc, old_abstract, new_abstract, min_count=0, label="abstract paired result"
+    )
+    if abstract_updates == 0:
+        print(
+            "Abstract paired-result paragraph has a revised wording; "
+            "the document inspector will enforce current metrics and reject stale values."
+        )
 
     old_p147 = (
         "aynı görevi ortalama 21,06 m (~%12,1) daha kısa (152,60 ± 3,83 m vs. 173,66 ± 21,58 m), "
