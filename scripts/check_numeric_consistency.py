@@ -117,6 +117,15 @@ def main():
     need(tr(ga["pso"]["uzunluk_km_ort"]), ["rapor", "README"], "arazi PSO uzunluk")
     need(tr(ga["hibrit"]["uzunluk_km_ort"]), ["rapor", "README"], "arazi hibrit uzunluk")
 
+    # Rüzgâr farkındalıklı deney
+    rz = jl("ruzgar_summary.json")["kosullar"]
+    for k, v in rz.items():
+        need(tr(v["A_sure_s_ort"]), ["rapor", "README"], f"rüzgâr {k} A süre")
+        need(tr(v["B_sure_s_ort"]), ["rapor", "README"], f"rüzgâr {k} B süre")
+        need(tr(abs(v["sure_farki_yuzde"])), ["rapor", "README"], f"rüzgâr {k} yüzde fark")
+        if v["B_guvenli"] != 30:
+            errors.append(f"rüzgâr {k}: B rotaları 30/30 güvenli değil")
+
     # Eşleştirilmiş istatistik
     ps = jl("paired_stats_summary.json")["paired_differences"]
     need(tr(ps["length_m"]["mean_difference"]), ["rapor", "README"], "eşleştirilmiş fark")
