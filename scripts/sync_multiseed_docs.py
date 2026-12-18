@@ -357,7 +357,7 @@ def main() -> int:
             ]
         elif isinstance(source, str):
             updated_source = re.sub(
-                r"\\b\\d+/\\d+ Birim Test Paketi\\b",
+                r"\b\d+/\d+ Birim Test Paketi\b",
                 f"{test_count}/{test_count} Birim Test Paketi",
                 source,
             )
