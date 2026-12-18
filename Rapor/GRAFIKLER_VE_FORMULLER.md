@@ -93,24 +93,29 @@ $$m\,\ddot p = -m g e_3 + T R e_3 - f_{drag}, \qquad I\dot\omega + \omega\times(
 
 **Anlamı:** İlk denklem "kuvvet = kütle × ivme", ikincisi bunun dönme hali. Simülasyonda çözülmez; rotanın neden pürüzsüz olması gerektiğini açıklamak için vardır.
 
-### 3.2 Hız, ivme, jerk, eğrilik (2), (3), (4)
+### 3.2 Eğri parametresi, türevler ve geometrik eğrilik (2), (3), (4)
 
-$$v=\dot p,\quad a=\ddot p,\quad j=\dddot p, \qquad \kappa=\frac{\lVert v\times a\rVert}{\lVert v\rVert^3}$$
+Koddaki B-spline eğrisi gerçek zamanla değil, normalize edilmiş $u\in[0,1]$ parametresiyle örneklenir:
 
-$$\lVert v\rVert\le v_{max},\quad \lVert a\rVert\le a_{max},\quad \kappa\le\kappa_{max},\quad z_{min}\le z\le z_{max}$$
+$P(u)=B(u)Q,\quad P_u=\frac{dP}{du},\quad P_{uu}=\frac{d^2P}{du^2},\quad P_{uuu}=\frac{d^3P}{du^3}$
+
+Geometrik eğrilik, düzenli bir eğri parametrelemesi için şu şekilde hesaplanır:
+
+$\kappa(u)=\frac{\lVert P_u(u)\times P_{uu}(u)\rVert}{\lVert P_u(u)\rVert^3}$
 
 | Sembol | Ne demek |
 |---|---|
-| $v$ | Hız vektörü |
-| $a$ | İvme vektörü |
-| $j$ | Jerk (sarsıntı): ivmenin ne kadar hızlı değiştiği |
-| $\kappa$ | Eğrilik: rotanın o noktada ne kadar kıvrıldığı. Dönüş yarıçapı $=1/\kappa$. Düz yolda 0 |
+| $u$ | 0 ile 1 arasındaki normalize eğri parametresi; fiziksel zaman değildir |
+| $P(u)$ | Eğri üzerindeki konum vektörü |
+| $P_u$ | Eğrinin $u$ parametresine göre birinci türevi; kod değişkeni V |
+| $P_{uu}$ | $u$ parametresine göre ikinci türev; kod değişkeni A |
+| $P_{uuu}$ | $u$ parametresine göre üçüncü türev; kod değişkeni J |
+| $\kappa$ | Geometrik eğrilik. Dönüş yarıçapı $=1/\kappa$ |
 | $\times$ | Vektörel çarpım |
 | $\lVert\cdot\rVert$ | Vektörün uzunluğu |
-| $v_{max}, a_{max}, \kappa_{max}$ | İzin verilen en büyük hız, ivme, eğrilik |
-| $z_{min}, z_{max}$ | En alçak ve en yüksek uçuş irtifası (3 m, 48 m) |
+| $z_{min}, z_{max}$ | Kontrol noktalarına uygulanan irtifa sınırları (3 m, 48 m) |
 
-**Örnek:** $\kappa = 0{,}0209$ m⁻¹ ise dönüş yarıçapı $1/0{,}0209 \approx 47{,}8$ m. Hız, ivme ve $\kappa$ sınırları genel fiziksel koşullardır; kodda sert kısıt olarak uygulanan irtifa sınırıdır.
+**Önemli uygulama ayrımı:** bspline_matrisleri_olustur fonksiyonu $u$ değerlerini np.linspace(0, 1, n_ornek) ile üretir ve SciPy B-spline türevlerini bu parametreye göre alır. Dolayısıyla kodda V, A ve J adlarıyla tutulan diziler fiziksel hız (m/s), ivme (m/s²) ve jerk (m/s³) değildir; sırasıyla $dP/du$, $d^2P/du^2$ ve $d^3P/du^3$ değerleridir. Eğrilik bu türevlerden geometrik olarak hesaplanabilir; ancak fiziksel hız/ivme/jerk limitleri için ayrıca zaman parametreleştirmesi ve araç dinamiği modeli gerekir. Bu proje kodu böyle bir zaman yasası oluşturmaz ve bu dinamik limitleri sert kısıt olarak uygulamaz.
 
 ### 3.3 Engele uzaklık (5), (6)
 
@@ -189,7 +194,7 @@ $$\nabla_Q J = B^T(G_{len}+G_{obs})+\nabla_Q J_{pürüzsüzlük}+B'^{T}G_{V,\kap
 | $\nabla_Q$ | Q'ya göre gradyan (tüm kısmi türevlerin listesi) |
 | $\partial$ | Kısmi türev |
 | $B$ | Kontrol noktalarından eğri noktalarını üreten matris: $P=BQ$ |
-| $B', B'', B'''$ | Aynı şeyin 1., 2., 3. türevi: hız, ivme, jerk üretir |
+| $B', B'', B'''$ | B-spline baz fonksiyonlarının $u$ parametresine göre 1., 2. ve 3. türevleri; fiziksel zaman türevleri değildir |
 | $^T$ | Matrisin devriği (transpozu) |
 | $s_i = d_{güv,etkin}-d(p_i)$ | i. noktanın ihlal miktarı. Pozitifse fazla yakın |
 | $\text{softplus}_{k_s}(s)$ | $\frac{1}{k_s}\ln(1+e^{k_s s})$, yumuşak rampa |
@@ -472,7 +477,7 @@ Aynı rotayı üç boyutlu gösterir. İHA rota boyunca uçurulabilir; kamera İ
 Fonksiyon konveks değil. Düz çizgiden başlayınca yerel minimuma düşüyor ve rota engelin içinden geçiyor.
 
 **Neden sadece PSO kullanmadın?**
-PSO rotası köşeli (41°) ve farklı başlangıçlarda daha uzun ve tutarsız (30 deneyde 173,66 ± 21,58 m; hibrit 152,60 ± 3,83 m).
+PSO rotası köşeli (41°) ve farklı başlangıçlarda daha uzun ve tutarsızdır (30 deneyde 173,66 ± 21,58 m; hibrit 153,55 ± 5,12 m).
 
 **Model eğittin mi?**
 Hayır. Makine öğrenmesi yok. PSO ve GA arama algoritmaları.
