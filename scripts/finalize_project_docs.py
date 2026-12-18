@@ -564,13 +564,16 @@ def update_docx(stats, summary):
         ("38/38", test_ratio),
         ("44/44", test_ratio),
         ("51/51", test_ratio),
+        ("51/51", test_ratio),
         ("27/27 birim testi", f"{test_ratio} birim testi"),
         ("44/44 birim testi", f"{test_ratio} birim testi"),
+        ("51/51 birim testi", f"{test_ratio} birim testi"),
         ("51/51 birim testi", f"{test_ratio} birim testi"),
         ("31 test", f"{test_count} test"),
         ("33 test", f"{test_count} test"),
         ("38 test", f"{test_count} test"),
         ("44 test", f"{test_count} test"),
+        ("51 test", f"{test_count} test"),
         ("51 test", f"{test_count} test"),
     )
     for paragraph in iter_doc_paragraphs(doc):
@@ -747,6 +750,7 @@ def update_pptx(stats, summary):
         ("33/33 birim testi", f"{test_ratio} birim testi"),
         ("38/38 birim testi", f"{test_ratio} birim testi"),
         ("44/44 birim testi", f"{test_ratio} birim testi"),
+        ("51/51 birim testi", f"{test_ratio} birim testi"),
         ("31 test içerir", f"{test_count} test içerir"),
         ("33 test içerir", f"{test_count} test içerir"),
         ("38 test içerir", f"{test_count} test içerir"),
@@ -861,8 +865,10 @@ def update_speaker_script(stats):
         ("## Slayt 26 — Kapak", "## Slayt 26 — Türkiye Koridorlarında CBS Simülasyon Senaryoları"),
         ("38/38 birim testi", f"{count}/{count} birim testi"),
         ("44/44 birim testi", f"{count}/{count} birim testi"),
+        ("51/51 birim testi", f"{count}/{count} birim testi"),
         ("38 test içerir", f"{count} test içerir"),
         ("44 test içerir", f"{count} test içerir"),
+        ("51 test içerir", f"{count} test içerir"),
         ("1,42 s daha uzundur", f"{fmt(runtime['mean_difference'])} s daha uzundur"),
         ("1,41 s daha uzundur", f"{fmt(runtime['mean_difference'])} s daha uzundur"),
         ("1,42 saniye daha yavaş", f"{fmt(runtime['mean_difference'])} saniye daha yavaş"),
@@ -904,6 +910,7 @@ def update_speaker_script(stats):
         "1,42 s", "1,41 s", "20,11 m", "153,55", "28/30", "93,33",
         "eksi 28,46 ile eksi 11,75", "eksi 28,54 ile eksi 12,89",
         "[0,25; 2,56] s", "[0,25; 2,41] s",
+        "51/51 birim testi", "51 test içerir",
     )
     if any(marker in text for marker in stale_speech):
         raise RuntimeError("Speech script still contains superseded paired results.")
