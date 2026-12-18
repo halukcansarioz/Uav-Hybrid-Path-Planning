@@ -3,6 +3,7 @@ name: Finalize report, slides and visual QA
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - "scripts/finalize_project_docs.py"
       - ".github/workflows/finalize-project-docs.yml"
