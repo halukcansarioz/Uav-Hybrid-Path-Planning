@@ -142,7 +142,9 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
         "21,06", "152,60", "5,6 kat",
         "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi",
         "31 test içerir", "33 test içerir", "38 test içerir",
-        "1,42 s daha uzundur", "[0,25; 2,58] s", "[0,26; 2,43] s",
+        "1,42 s daha uzundur", "1,42 s daha yavaş", "+1,42",
+        "[0,25; 2,58] s", "[0,26; 2,43] s", "[0,25 ; 2,58]", "[0,26 ; 2,43]",
+        "6,68 s", "8,09 s",
     )
     for label, text, parts in (
         ("DOCX", docx_text, docx_parts),
