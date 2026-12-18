@@ -179,6 +179,13 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
     for heading in required_headings:
         if heading not in speech_text:
             raise RuntimeError(f"Speech script is missing the matching slide heading: {heading}")
+    required_captions = (
+        "Tablo 1:", "Tablo 2:", "Tablo 3:", "Tablo 4:", "Tablo 5:",
+        "Şekil 1:", "Şekil 2:", "Şekil 3:", "Şekil 4:",
+    )
+    for caption in required_captions:
+        if caption not in docx_text:
+            raise RuntimeError(f"DOCX is missing a required numbered caption: {caption}")
     if "## Slayt 23 — Kapak" in speech_text or "## Slayt 26 — Kapak" in speech_text:
         raise RuntimeError("Speech script still contains placeholder slide headings.")
     if test_ratio not in speech_text:
