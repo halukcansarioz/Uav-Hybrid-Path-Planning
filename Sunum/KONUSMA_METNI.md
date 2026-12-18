@@ -167,7 +167,7 @@ Kapsam notu: USGS Jacksboro (Tennessee) DEM gerçek topoğrafik yükseklik veris
 Yazılım tarafını kısaca anlatayım, çünkü sonuçların güvenilirliği buna dayanıyor.
 Çekirdek tek bir Python modülü, yaklaşık 1100 satır: engel mesafe alanı ve gradyanı, PSO, genetik algoritma, B-spline matrisleri, dört terimli amaç fonksiyonu ve analitik gradyanı, L-BFGS-B, bunun yanında sıfırdan yazdığım L-BFGS, Armijo, Nesterov ve Adam çözücüleri, güvenlik kapısı ve hibrit akış. Her fonksiyonun başında görevini anlatan Türkçe açıklamalar var; Colab defterinde de aynı yorumlar bulunuyor.
 Bunun yanında enerji modeli, USGS gerçek arazi deneyi ve deneylerin kendisi ayrı dosyalarda. Deneyler sonuçları JSON ve CSV olarak Kod results klasörüne yazıyor; rapor ve sunumdaki tüm sayılar bu dosyalardan geliyor. Rapordaki bir sayının sonuç dosyasından farklı olup olmadığını denetleyen otomatik bir betik de yazdım; ilk çalıştırmada üç tutarsızlık yakaladı ve düzelttim.
-Kalite güvencesi için 59 birim testi var. Bunlar analitik gradyanı sonlu farklarla doğruluyor, güvenlik kapısı ve kurtarma mantığını, L-BFGS-B yakınsama bilgilerini, enerji modelinin uç durumlarını ve CBS uygulamasının çözücü ve etiketlerini denetliyor. GitHub Actions bunları Python 3.10'dan 3.13'e dört sürümde her değişiklikte çalıştırıyor.
+Kalite güvencesi için 62 birim testi var. Bunlar analitik gradyanı sonlu farklarla doğruluyor, güvenlik kapısı ve kurtarma mantığını, L-BFGS-B yakınsama bilgilerini, enerji modelinin uç durumlarını ve CBS uygulamasının çözücü ve etiketlerini denetliyor. GitHub Actions bunları Python 3.10'dan 3.13'e dört sürümde her değişiklikte çalıştırıyor.
 Tekrarlanabilirlik için sabit tohum, yani 42 kullanıyorum; iterasyon_goster betiği de rapordaki iterasyon örneklerini yeniden üretiyor.
 
 ## Slayt 25 — Türkiye CBS Simülasyon Uygulaması
@@ -200,8 +200,8 @@ Bu sınırlılıklar gelecek çalışmaları da belirliyor: kinodinamik kısıtl
 
 ## Slayt 29 — Özet ve Sonraki Adımlar
 
-Sonuç olarak, bu çalışmada PSO ile oluşturulan taslak rota L-BFGS-B ile iyileştirilmiş ve incelenen simülasyon senaryosunda 3,3276 m minimum açıklık ile C² sürekli geometrik yörünge elde edilmiştir. Eşit 3,72 m payla 30 tohumda her iki yaklaşım da dört denemelik kurtarma ile %100 simülasyon başarısına ulaşırken hibrit rotalar ortalama 20,20 m (%11,6) daha kısa ve 4,2 kat daha tutarlıdır. Bu bulgular gerçek uçuş veya global optimum garantisi değildir; 59/59 birim testi yazılım doğrulamasını, fiziksel uçuş doğrulamasını değil, ifade eder.
-Güncel Kod/tests paketi 59 test içerir. GitHub Actions matrisi Python 3.10, 3.11, 3.12 ve 3.13 sürümlerini kapsar. 30 seed ifadesi ayrı simülasyon örneklem boyutudur; birim test sayısıyla karıştırılmamalıdır.
+Sonuç olarak, bu çalışmada PSO ile oluşturulan taslak rota L-BFGS-B ile iyileştirilmiş ve incelenen simülasyon senaryosunda 3,3276 m minimum açıklık ile C² sürekli geometrik yörünge elde edilmiştir. Eşit 3,72 m payla 30 tohumda her iki yaklaşım da dört denemelik kurtarma ile %100 simülasyon başarısına ulaşırken hibrit rotalar ortalama 20,20 m (%11,6) daha kısa ve 4,2 kat daha tutarlıdır. Bu bulgular gerçek uçuş veya global optimum garantisi değildir; 62/62 birim testi yazılım doğrulamasını, fiziksel uçuş doğrulamasını değil, ifade eder.
+Güncel Kod/tests paketi 62 test içerir. GitHub Actions matrisi Python 3.10, 3.11, 3.12 ve 3.13 sürümlerini kapsar. 30 seed ifadesi ayrı simülasyon örneklem boyutudur; birim test sayısıyla karıştırılmamalıdır.
 Yeni eşleştirilmiş sonuç: hibrit işlem hattı ortalama 1,06 s daha uzundur; eşleştirilmiş t %95 aralığı [0,21; 1,91] s, bootstrap %95 aralığı [0,21; 1,79] s'dir; her iki aralık da sıfırın üzerindedir.
 
 ## Slayt 30 — Seçilmiş Kaynaklar ve Proje Deposu
