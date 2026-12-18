@@ -169,6 +169,34 @@ USGS DEM gerçek topoğrafik yükseklik verisi sağlar; rota üretimi, güvenlik
 
 Yeniden üretmek için: `python Kod/experiments/gercek_arazi_deneyi.py` (yaklaşık 3 dakika).
 
+### Zaman Parametreleme: Translasyonel Kinematik Katmanı
+
+Geometrik B-spline rota üretildikten ve mevcut bağımsız güvenlik kapısından geçtikten sonra, örneklenmiş rota `Kod/zaman_parametreleme.py` ile zamana bağlanabilir. Katman; toplam hız, dikey hız, teğetsel/toplam ivme, jerk ve eğrilikten türetilen yanal ivme limitlerini uygular. Başlangıç ve bitiş hızı sıfırdır; keskin dönüşlerde hız üst sınırı düşer. Rota geometrisini değiştirmez.
+
+Çalıştırma:
+
+```bash
+python Kod/experiments/zaman_parametreleme_ornegi.py
+```
+
+Kendi rotana uygulamak için:
+
+```python
+from zaman_parametreleme import KinematikSinirlar, zaman_parametrele
+
+limits = KinematikSinirlar(
+    maks_hiz_mps=10.0,
+    maks_dikey_hiz_mps=3.0,
+    maks_ivme_mps2=4.0,
+    maks_jerk_mps3=8.0,
+    maks_yanal_ivme_mps2=3.0,
+)
+timed_route = zaman_parametrele(route["P"], limits)
+print(timed_route.sure_s, timed_route.metrikler)
+```
+
+**Kapsam sınırı:** Varsayılan sayılar yalnızca örnek limitlerdir; gerçek İHA'nın üretici verisi veya ölçülmüş performansıyla değiştirilmelidir. Bu katman örneklenmiş translasyonel kinematik kontrolüdür; 6-DoF dinamik, yönelim/itki, motor-pervane, aerodinamik sürükleme, batarya, rüzgâr veya uçuş kontrolcüsü modeli değildir. Gerçek uçuşa uygunluk veya emniyet sertifikasyonu sağlamaz.
+
 ### Eşleştirilmiş 30-tohum istatistiksel değerlendirmesi
 Aynı 30 seed üzerinden PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B + kurtarma) yöntemleri eşleştirilmiştir. Her iki yöntemin küresel PSO arama aşamasında aynı 3,72 m optimizasyon güvenlik hedefi kullanılmış; nihai kabul kapısında iki yöntem de en az 3,0 m açıklık şartına tabi tutulmuştur. Hibrit rota uzunluğu farkı (hibrit − PSO + kurtarma) **-20,20 m**; %95 eşleştirilmiş t güven aralığı **[-28,54; -11,86] m**, 30.000 tekrarlı eşleştirilmiş bootstrap %95 aralığı **[-28,64; -12,99] m** olarak hesaplanmıştır. Toplam işlem süresi farkı **1,06 s**; eşleştirilmiş t güven aralığı **[0,21; 1,91] s**, 30.000 tekrarlı bootstrap %95 aralığı **[0,21; 1,79] s** olarak hesaplanmıştır. Her iki %95 güven aralığı da sıfırın üzerindedir; bu 30 eşleştirilmiş denemede hibrit işlem hattı daha uzun sürmüştür. Hibrit minimum açıklık farkı **-0,46 m** olup bootstrap %95 aralığı **[-0,60; -0,34] m**'dir. PSO + kurtarma güvenlik başarısı 30/30, hibrit başarı 30/30; L-BFGS-B yakınsaması 27/30 olmuştur. Sonuçlar yalnızca mevcut 30 simülasyon seed'i için keşifsel karşılaştırmadır.
 
