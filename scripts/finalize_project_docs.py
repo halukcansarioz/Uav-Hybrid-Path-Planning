@@ -519,6 +519,22 @@ def update_docx(stats, summary):
             if old in paragraph.text and any(word in paragraph.text.casefold() for word in ("birim", "test")):
                 replace_phrase_across_runs(paragraph, old, new)
 
+    current_doc_replacements = (
+        ("20,11 m (%11,6)", f"{fmt(v['length']['mean_difference'] * -1)} m (%{fmt(v['reduction_pct'], 1)})"),
+        ("20,11 m", f"{fmt(v['length']['mean_difference'] * -1)} m"),
+        ("153,55 ± 5,12 m", f"{fmt(v['hybrid']['length_m']['mean'])} ± {fmt(v['hybrid']['length_m']['std'])} m"),
+        ("153,55 m", f"{fmt(v['hybrid']['length_m']['mean'])} m"),
+        ("153,55", fmt(v["hybrid"]["length_m"]["mean"])),
+        ("28/30", f"{v['success']['hybrid_lbfgs_converged']['passed']}/{n}"),
+        ("%93,33", f"%{fmt(v['hybrid']['lbfgs_convergence_rate_pct'])}"),
+        ("1,41 s", f"{fmt(v['runtime']['mean_difference'])} s"),
+    )
+    for paragraph in iter_doc_paragraphs(doc):
+        for old, new in current_doc_replacements:
+            while old in paragraph.text:
+                if not replace_phrase_across_runs(paragraph, old, new):
+                    break
+
     update_xu_bibliography(doc)
     doc.save(REPORT)
 
@@ -665,6 +681,18 @@ def update_pptx(stats, summary):
 
     # Dynamic replacements for all paired multi-seed claims.
     fmt_pairs = [
+        ("20,11 m (%11,6)", f"{fmt(v['length']['mean_difference'] * -1)} m (%{fmt(v['reduction_pct'], 1)})"),
+        ("20,11 m", f"{fmt(v['length']['mean_difference'] * -1)} m"),
+        ("153,55 ± 5,12 m", f"{fmt(hybrid['length_m']['mean'])} ± {fmt(hybrid['length_m']['std'])} m"),
+        ("153,55 m", f"{fmt(hybrid['length_m']['mean'])} m"),
+        ("153,55", fmt(hybrid["length_m"]["mean"])),
+        ("28/30", f"{v['success']['hybrid_lbfgs_converged']['passed']}/{n}"),
+        ("%93,33", f"%{fmt(hybrid['lbfgs_convergence_rate_pct'])}"),
+        ("1,41 s daha uzundur", f"{fmt(v['runtime']['mean_difference'])} s daha uzundur"),
+        ("1,41 s daha yavaş", f"{fmt(v['runtime']['mean_difference'])} s daha yavaş"),
+        ("1,41 s", f"{fmt(v['runtime']['mean_difference'])} s"),
+        ("[0,25; 2,56] s", f"[{fmt(v['runtime']['paired_t_ci95'][0])}; {fmt(v['runtime']['paired_t_ci95'][1])}] s"),
+        ("[0,25; 2,41] s", f"[{fmt(v['runtime']['paired_bootstrap_percentile_ci95'][0])}; {fmt(v['runtime']['paired_bootstrap_percentile_ci95'][1])}] s"),
         ("21,06 m (%12,1)", f"{fmt(v['length']['mean_difference'] * -1)} m (%{fmt(v['reduction_pct'], 1)})"),
         ("21,06 m", f"{fmt(v['length']['mean_difference'] * -1)} m"),
         ("21,1 m", f"{fmt(v['length']['mean_difference'] * -1, 1)} m"),
@@ -720,7 +748,7 @@ def update_pptx(stats, summary):
         for shape in slide.shapes
         if getattr(shape, "has_text_frame", False)
     )
-    if "152,60" in visible_text or "21,06" in visible_text or "5,6 kat" in visible_text:
+    if any(token in visible_text for token in ("152,60", "21,06", "5,6 kat", "20,11 m", "153,55", "28/30", "1,41 s")):
         raise RuntimeError("PPTX still contains stale paired multi-seed values.")
     notes_text = "\n".join(
         slide.notes_slide.notes_text_frame.text
@@ -738,12 +766,32 @@ def update_pptx(stats, summary):
     print(f"PPTX: updated paired metrics and {test_ratio} unit-test count across 30 slides.")
 
 
-def update_speaker_script(stats):
-    """Keep the Markdown speech script aligned with slide titles and paired statistics."""
+def update_speaker_script(stats, summary):
+    """Keep the Markdown speech script aligned with the current paired results."""
     text = SPEECH.read_text(encoding="utf-8")
     count = count_unittest_methods()
+    values = stats_values(stats, summary)
     runtime = stats["paired_differences"]["total_pipeline_time_s"]
+    saving = fmt(values["length"]["mean_difference"] * -1)
+    hybrid_mean = fmt(values["hybrid"]["length_m"]["mean"])
+    hybrid_sd = fmt(values["hybrid"]["length_m"]["std"])
+    converged = f"{values['success']['hybrid_lbfgs_converged']['passed']}/{values['n']}"
     replacements = (
+        ("20,11 m (%11,6)", f"{saving} m (%{fmt(values['reduction_pct'], 1)})"),
+        ("20,11 m", f"{saving} m"),
+        ("eksi 20,11 metre", f"eksi {saving} metre"),
+        ("153,55 ± 5,12 m", f"{hybrid_mean} ± {hybrid_sd} m"),
+        ("153,55 m", f"{hybrid_mean} m"),
+        ("hibrit 153,55", f"hibrit {hybrid_mean}"),
+        ("28/30", converged),
+        ("%93,33", f"%{fmt(values['hybrid']['lbfgs_convergence_rate_pct'])}"),
+        ("eksi 28,46 ile eksi 11,75", "eksi 28,54 ile eksi 11,86"),
+        ("eksi 28,54 ile eksi 12,89", "eksi 28,64 ile eksi 12,99"),
+        ("1,41 s daha uzundur", f"{fmt(runtime['mean_difference'])} s daha uzundur"),
+        ("1,41 saniye daha uzundur", f"{fmt(runtime['mean_difference'])} saniye daha uzundur"),
+        ("1,42 saniye daha yavaş", f"{fmt(runtime['mean_difference'])} saniye daha yavaş"),
+        ("[0,25; 2,56] s", f"[{fmt(runtime['paired_t_ci95'][0])}; {fmt(runtime['paired_t_ci95'][1])}] s"),
+        ("[0,25; 2,41] s", f"[{fmt(runtime['paired_bootstrap_percentile_ci95'][0])}; {fmt(runtime['paired_bootstrap_percentile_ci95'][1])}] s"),
         ("## Slayt 23 — Kapak", "## Slayt 23 — USGS DEM Üzerinde Arazi Simülasyonu"),
         ("## Slayt 26 — Kapak", "## Slayt 26 — Türkiye Koridorlarında CBS Simülasyon Senaryoları"),
         ("38/38 birim testi", f"{count}/{count} birim testi"),
@@ -757,8 +805,9 @@ def update_speaker_script(stats):
         text = text.replace(old, new)
     if "## Slayt 23 — Kapak" in text or "## Slayt 26 — Kapak" in text:
         raise RuntimeError("Speech script still has placeholder slide headings.")
-    if "1,42 s daha uzundur" in text or "[0,25; 2,58] s" in text or "[0,26; 2,43] s" in text:
-        raise RuntimeError("Speech script still contains superseded paired-runtime values.")
+    stale_speech = ("20,11 m", "153,55", "28/30", "1,41 s", "1,42 s daha", "eksi 28,46 ile eksi 11,75", "eksi 28,54 ile eksi 12,89")
+    if any(token in text for token in stale_speech):
+        raise RuntimeError(f"Speech script still contains superseded paired results: {[t for t in stale_speech if t in text]}")
     SPEECH.write_text(text, encoding="utf-8")
     print("Speech script: slide headings, paired runtime statistics and test counts synchronized.")
 
@@ -768,7 +817,7 @@ def main():
     summary = json.loads(SUMMARY.read_text(encoding="utf-8"))
     update_docx(stats, summary)
     update_pptx(stats, summary)
-    update_speaker_script(stats)
+    update_speaker_script(stats, summary)
 
 
 if __name__ == "__main__":
