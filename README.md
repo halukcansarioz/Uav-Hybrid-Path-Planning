@@ -73,6 +73,7 @@ Rapordaki PSO ve L-BFGS-B iterasyon örneklerini, tablolarını ve şeklini yeni
 ```
 python Kod/experiments/iterasyon_goster.py           # özet tablolar
 python Kod/experiments/iterasyon_goster.py --hepsi   # her iterasyon tek tek
+python Kod/experiments/canli_hava_ve_iterasyon.py         # canlı Open-Meteo hava + iterasyon
 ```
 
 ### Birim Testleri Çalıştırma (`38/38 OK — CI doğrulaması`)
