@@ -170,10 +170,13 @@ def update_xu_bibliography(document):
     print("DOCX: verified Xu thesis metadata is current.")
 
 
-def replace_paragraph_by_marker(document, marker, replacement, bold_prefix=None):
-    """Replace one paragraph by a stable text marker, independent of Word run splitting."""
+def replace_paragraph_by_marker(document, marker, replacement, bold_prefix=None, required=True):
+    """Replace one paragraph by a stable marker; optional markers support revised report wording."""
     matches = [p for p in iter_doc_paragraphs(document) if marker in p.text]
     if len(matches) != 1:
+        if not required and not matches:
+            print(f"DOCX paragraph marker already changed or removed; skipped optional update: {marker!r}")
+            return False
         raise RuntimeError(
             f"Expected one paragraph containing {marker!r}; found {len(matches)}."
         )
@@ -211,7 +214,8 @@ def update_trajectory_scope_prose(document):
     replace_paragraph_by_marker(
         document,
         "Burada v(t) hız vektörünü",
-        "Burada v(t), a(t) ve j(t), genel zaman-parametreli uçuş modelindeki hız, ivme ve jerk büyüklüklerini; κ(t) ise geometrik eğriliği gösterir. Bu büyüklüklerin fiziksel limitleri gerçek uçuşta zaman parametrizasyonu ve araç dinamiğiyle birlikte denetlenmelidir. Bu projenin optimizasyon kodunda kullanılan V, A ve J ise normalize eğri parametresi u∈[0,1]'e göre türevlerdir; fiziksel m/s, m/s² veya m/s³ değerleri değildir. Çalışmada hız profili ve sert hız/ivme/jerk kısıtları uygulanmamıştır."
+        "Burada v(t), a(t) ve j(t), genel zaman-parametreli uçuş modelindeki hız, ivme ve jerk büyüklüklerini; κ(t) ise geometrik eğriliği gösterir. Bu büyüklüklerin fiziksel limitleri gerçek uçuşta zaman parametrizasyonu ve araç dinamiğiyle birlikte denetlenmelidir. Bu projenin optimizasyon kodunda kullanılan V, A ve J ise normalize eğri parametresi u∈[0,1]'e göre türevlerdir; fiziksel m/s, m/s² veya m/s³ değerleri değildir. Çalışmada hız profili ve sert hız/ivme/jerk kısıtları uygulanmamıştır.",
+        required=False,
     )
 
 
