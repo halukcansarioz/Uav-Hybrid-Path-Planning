@@ -136,10 +136,13 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
 
     test_count = count_unittest_methods()
     test_ratio = f"{test_count}/{test_count}"
+    if len(prs.slides) != 30:
+        raise RuntimeError(f"Expected the current 30-slide deck; found {len(prs.slides)}.")
     obsolete = (
         "21,06", "152,60", "5,6 kat",
-        "31/31 birim testi", "33/33 birim testi", "27/27 birim testi",
-        "31 test içerir", "33 test içerir",
+        "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi",
+        "31 test içerir", "33 test içerir", "38 test içerir",
+        "1,42 s daha uzundur", "[0,25; 2,58] s", "[0,26; 2,43] s",
     )
     for label, text, parts in (
         ("DOCX", docx_text, docx_parts),
@@ -160,9 +163,28 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
             raise RuntimeError(
                 f"{label} does not associate the discovered {test_ratio} count with a test statement."
             )
+        if test_ratio not in text:
+            raise RuntimeError(f"{label} does not contain the current {test_ratio} test count.")
+
+    speech_path = ROOT / "Sunum/KONUSMA_METNI.md"
+    speech_text = speech_path.read_text(encoding="utf-8")
+    required_headings = (
+        "## Slayt 23 — USGS DEM Üzerinde Arazi Simülasyonu",
+        "## Slayt 26 — Türkiye Koridorlarında CBS Simülasyon Senaryoları",
+    )
+    for heading in required_headings:
+        if heading not in speech_text:
+            raise RuntimeError(f"Speech script is missing the matching slide heading: {heading}")
+    if "## Slayt 23 — Kapak" in speech_text or "## Slayt 26 — Kapak" in speech_text:
+        raise RuntimeError("Speech script still contains placeholder slide headings.")
+    if test_ratio not in speech_text:
+        raise RuntimeError(f"Speech script does not contain the current {test_ratio} test count.")
+    if any(token in speech_text for token in ("1,42 s daha uzundur", "[0,25; 2,58] s", "[0,26; 2,43] s")):
+        raise RuntimeError("Speech script contains superseded paired-runtime statistics.")
+
     print(
-        f"DOCX/PPTX check: fair 30-seed results and {test_ratio} test count present; "
-        "obsolete markers absent.",
+        f"DOCX/PPTX check: 30 slides, fair 30-seed results and {test_ratio} test count present; "
+        "speaker script headings/runtime synchronized; obsolete markers absent.",
         flush=True,
     )
 
