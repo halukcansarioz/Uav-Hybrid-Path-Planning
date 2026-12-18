@@ -24,6 +24,10 @@ import time
 import numpy as np
 from scipy.interpolate import BSpline
 from scipy.optimize import minimize
+from surekli_guvenlik import (
+    check_bspline_continuous_safety,
+    check_polyline_continuous_safety,
+)
 import matplotlib
 if not os.environ.get("MPLBACKEND"):
     matplotlib.use("Agg")
@@ -622,7 +626,9 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
     10.000 yoğun nokta üzerinde minimum engel açıklığını hesaplar; güvenlik sınırına yakın
     (d < guvenlik_payi + 1.0 m) tüm kritik eğri/çokgen segmentlerini vektörel alt-örnekleyerek
     (adaptif rafinasyon) ara noktalardaki olası ihlalleri de denetler.
-    adaptif_alt_bolum=0 yalnızca temel yoğun örnekleme kontrolünü yapar.
+    adaptif_alt_bolum=0 yalnızca temel yoğun örnekleme kontrolünü yapar. Ek olarak,
+    her B-spline düğüm aralığı veya poligon segmenti Lipschitz hız üst sınırıyla
+    sürekli olarak sertifikalandırılır; derinlik/bütçe yetmezse rota reddedilir.
     """
     if isinstance(guvenlik_payi, (bool, np.bool_)) or not isinstance(guvenlik_payi, (int, float, np.integer, np.floating)) or not np.isfinite(guvenlik_payi) or guvenlik_payi <= 0:
         raise ValueError("guvenlik_payi pozitif ve sonlu olmalıdır.")
@@ -637,12 +643,20 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
         P = cokgen_ornekle(noktalar_veya_Q, n_ornek=n_yogun)
 
     if not ENGELLER:
+        surekli = (
+            check_bspline_continuous_safety(noktalar_veya_Q, ENGELLER, guvenlik_payi)
+            if bspline
+            else check_polyline_continuous_safety(noktalar_veya_Q, ENGELLER, guvenlik_payi)
+        )
         return {
             "min_aciklik_m": None,
             "carpisma_yok": True,
             "guvenlik_3m_saglandi": True,
-            "kabul_edildi": True,
+            "kabul_edildi": bool(surekli["safe"]),
             "degerlendirilen_nokta": int(len(P)),
+            "surekli_dogrulama": surekli,
+            "surekli_guvenlik_saglandi": bool(surekli["safe"]),
+            "surekli_degerlendirilen_nokta": int(surekli["evaluated_points"]),
         }
 
     d_yogun = engel_mesafesi_3b(P)
@@ -678,12 +692,35 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
         min_c = min(min_c, min_alt)
         toplam_nokta += int(len(P_alt))
 
+    # Dense/adaptive samples are useful diagnostics but cannot, alone, prove
+    # that no short collision exists between samples. Certify every knot span
+    # (B-spline) or every full line segment (polyline) using a Lipschitz bound.
+    surekli = (
+        check_bspline_continuous_safety(
+            noktalar_veya_Q, ENGELLER, guvenlik_payi
+        )
+        if bspline
+        else check_polyline_continuous_safety(
+            noktalar_veya_Q, ENGELLER, guvenlik_payi
+        )
+    )
+    surekli_min = surekli["min_sampled_clearance_m"]
+    if surekli_min is not None and np.isfinite(surekli_min):
+        min_c = min(min_c, float(surekli_min))
+    if surekli["certified_min_clearance_m"] is not None:
+        min_c = min(min_c, float(surekli["certified_min_clearance_m"]))
+
+    surekli_guvenli = bool(surekli["safe"])
+    kabul = bool(min_c >= guvenlik_payi and surekli_guvenli)
     return {
         "min_aciklik_m": round(min_c, 4),
-        "carpisma_yok": bool(min_c > 0.0),
-        "guvenlik_3m_saglandi": bool(min_c >= guvenlik_payi),
-        "kabul_edildi": bool(min_c >= guvenlik_payi),
+        "carpisma_yok": bool(min_c > 0.0 and surekli_guvenli),
+        "guvenlik_3m_saglandi": kabul,
+        "kabul_edildi": kabul,
         "degerlendirilen_nokta": toplam_nokta,
+        "surekli_dogrulama": surekli,
+        "surekli_guvenlik_saglandi": surekli_guvenli,
+        "surekli_degerlendirilen_nokta": int(surekli["evaluated_points"]),
     }
 
 
