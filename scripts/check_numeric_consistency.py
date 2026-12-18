@@ -54,6 +54,8 @@ def pptx_text(path):
 
     for s in Presentation(path).slides:
         walk(s.shapes)
+        if s.has_notes_slide:
+            out.append(s.notes_slide.notes_text_frame.text)
     return norm("\n".join(out))
 
 
@@ -61,7 +63,8 @@ def main():
     rep = docx_text(ROOT / "Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx")
     sld = pptx_text(ROOT / "Sunum/Sunum_Haluk_Can_Sarioz.pptx")
     rdm = norm((ROOT / "README.md").read_text(encoding="utf-8"))
-    docs = {"rapor": rep, "sunum": sld, "README": rdm}
+    speech = norm((ROOT / "Sunum/KONUSMA_METNI.md").read_text(encoding="utf-8"))
+    docs = {"rapor": rep, "sunum": sld, "README": rdm, "speech": speech}
     errors = []
 
     def need(token, where, why):
@@ -119,7 +122,8 @@ def main():
 
     # Eşleştirilmiş istatistik
     ps = jl("paired_stats_summary.json")["paired_differences"]
-    need(tr(ps["length_m"]["mean_difference"]), ["rapor", "README"], "eşleştirilmiş fark")
+    need(tr(ps["length_m"]["mean_difference"]), ["rapor", "sunum", "README", "speech"], "eşleştirilmiş rota farkı")
+    need(tr(ps["total_pipeline_time_s"]["mean_difference"]), ["rapor", "sunum", "README", "speech"], "eşleştirilmiş süre farkı")
     need(tr(ps["minimum_clearance_m"]["mean_difference"]).lstrip("-"), ["rapor", "README"], "açıklık farkı")
 
     # Türkiye koridorları (BB ile kayıtlı sonuçlar): rapor tablosu
@@ -149,6 +153,12 @@ def main():
                 errors.append(f"[{w}] eski/hatalı ifade: {bad}")
     if re.search(r"30 tohumda[^.]{0,80}0,0209", rep):
         errors.append("[rapor] 0,0209 eğrilik 30 tohum sonucu gibi yazılmış (tekil seed 42 değeridir)")
+    for bad in ("1,42 s daha uzundur", "[0,25; 2,58] s", "[0,26; 2,43] s"):
+        if bad in sld or bad in speech:
+            errors.append(f"Eski eşleştirilmiş süre değeri sunum/konuşma metninde kaldı: {bad}")
+    for bad_heading in ("## Slayt 23 — Kapak", "## Slayt 26 — Kapak"):
+        if bad_heading in speech:
+            errors.append(f"Konuşma metninde eski slayt başlığı kaldı: {bad_heading}")
 
     if errors:
         print("TUTARSIZLIK BULUNDU:")
