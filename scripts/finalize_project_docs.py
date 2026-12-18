@@ -563,12 +563,15 @@ def update_docx(stats, summary):
         ("33/33", test_ratio),
         ("38/38", test_ratio),
         ("44/44", test_ratio),
+        ("51/51", test_ratio),
         ("27/27 birim testi", f"{test_ratio} birim testi"),
         ("44/44 birim testi", f"{test_ratio} birim testi"),
+        ("51/51 birim testi", f"{test_ratio} birim testi"),
         ("31 test", f"{test_count} test"),
         ("33 test", f"{test_count} test"),
         ("38 test", f"{test_count} test"),
         ("44 test", f"{test_count} test"),
+        ("51 test", f"{test_count} test"),
     )
     for paragraph in iter_doc_paragraphs(doc):
         for old, new in count_replacements:
@@ -585,7 +588,7 @@ def update_docx(stats, summary):
         "3,3624 ± 0,2956 m", "6,6080 ± 4,7706 s", "6,6217 ± 4,7774 s",
         "7,9896 ± 4,9966 s", "8,0284 ± 5,0150 s",
         "sonsuz eğrilik (κ → ∞)", "sonsuz ivme talebiyle", "uçuş dinamiğine uygunluğu hedefleyen",
-        "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi",
+        "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "51/51 birim testi",
         "2,3944 ± 0,0639 s", "6,6638 ± 4,8094 s", "6,6778 ± 4,8162 s",
         "8,0555 ± 5,0212 s", "8,0928 ± 5,0384 s",
     )
@@ -823,7 +826,7 @@ def update_pptx(stats, summary):
     complete_text = visible_text + "\n" + notes_text
     if f"{test_ratio} birim testi" not in complete_text:
         raise RuntimeError(f"PPTX test count is not {test_ratio}.")
-    obsolete_counts = ("31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "31 test içerir", "33 test içerir", "38 test içerir")
+    obsolete_counts = ("31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "51/51 birim testi", "31 test içerir", "33 test içerir", "38 test içerir", "51 test içerir")
     if any(marker in complete_text for marker in obsolete_counts):
         raise RuntimeError("PPTX still contains an obsolete unit-test count.")
     stale_runtime_values = (
