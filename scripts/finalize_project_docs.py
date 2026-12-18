@@ -602,9 +602,9 @@ def update_pptx(stats, summary):
         ("33 test içerir", f"{test_count} test içerir"),
         ("38 test içerir", f"{test_count} test içerir"),
         ("27/27 birim testi", f"{test_ratio} birim testi"),
-        ("1,42 s daha uzundur", f"{fmt(stats[\"paired_differences\"][\"total_pipeline_time_s\"][\"mean_difference\"])} s daha uzundur"),
-        ("[0,25; 2,58] s", f"[{fmt(stats[\"paired_differences\"][\"total_pipeline_time_s\"][\"paired_t_ci95\"][0])}; {fmt(stats[\"paired_differences\"][\"total_pipeline_time_s\"][\"paired_t_ci95\"][1])}] s"),
-        ("[0,26; 2,43] s", f"[{fmt(stats[\"paired_differences\"][\"total_pipeline_time_s\"][\"paired_bootstrap_percentile_ci95\"][0])}; {fmt(stats[\"paired_differences\"][\"total_pipeline_time_s\"][\"paired_bootstrap_percentile_ci95\"][1])}] s"),
+        ("1,42 s daha uzundur", f"{fmt(v['runtime']['mean_difference'])} s daha uzundur"),
+        ("[0,25; 2,58] s", f"[{fmt(v['runtime']['paired_t_ci95'][0])}; {fmt(v['runtime']['paired_t_ci95'][1])}] s"),
+        ("[0,26; 2,43] s", f"[{fmt(v['runtime']['paired_bootstrap_percentile_ci95'][0])}; {fmt(v['runtime']['paired_bootstrap_percentile_ci95'][1])}] s"),
     ]
 
     # The current deck has 30 slides. Apply corrections across all visible shapes
