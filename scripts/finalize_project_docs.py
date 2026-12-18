@@ -170,6 +170,20 @@ def update_xu_bibliography(document):
     print("DOCX: verified Xu thesis metadata is current.")
 
 
+def ensure_table_caption(document, table_index, text):
+    """Add a numbered caption immediately before a referenced table, idempotently."""
+    if any(paragraph.text.strip() == text for paragraph in document.paragraphs):
+        return
+    if table_index < 1 or table_index > len(document.tables):
+        raise RuntimeError(f"Table {table_index} is unavailable for caption {text!r}.")
+    table = document.tables[table_index - 1]
+    element = OxmlElement("w:p")
+    table._tbl.addprevious(element)
+    paragraph = Paragraph(element, table._parent)
+    paragraph.style = "Caption"
+    paragraph.add_run(text)
+
+
 def insert_before(anchor, text, style):
     element = OxmlElement("w:p")
     anchor._p.addprevious(element)
@@ -338,6 +352,16 @@ def update_docx(stats, summary):
     v = stats_values(stats, summary)
     n = v["n"]
 
+    # Explicit captions for the five numbered tables cited in the report body.
+    for table_index, caption in (
+        (3, "Tablo 1: Gradyan, meta-sezgisel ve hibrit rota planlama yaklaşımlarının nitel karşılaştırması."),
+        (9, "Tablo 2: Benzetim senaryosu ve optimizasyon hiperparametreleri."),
+        (10, "Tablo 3: Tekil senaryoda üç temel yöntemin sayısal performans ölçütleri (seed = 42)."),
+        (15, "Tablo 4: Önerilen İHA entegrasyon mimarisi için donanım ve yazılım bileşenleri."),
+        (16, "Tablo 5: Türkiye CBS koridor simülasyon senaryolarının rota ve güvenlik metrikleri."),
+    ):
+        ensure_table_caption(doc, table_index, caption)
+
     old_abstract = (
         "Eşit 3,72 m optimizasyon payıyla yürütülen 30 tohumlu Monte Carlo deneylerinde hibrit yöntem, "
         "dört denemelik kurtarma ile %100,00 (30/30) başarıya ulaşan Sadece PSO'ya kıyasla ortalama "
@@ -462,7 +486,13 @@ def update_docx(stats, summary):
     found = [token for token in stale if token in all_text]
     if found:
         raise RuntimeError(f"DOCX still contains stale paired-result text: {found}")
-    print("DOCX: updated abstract, 30-seed analysis, confidence intervals, conclusion, robustness table and test count.")
+    required_captions = (
+        "Tablo 1:", "Tablo 2:", "Tablo 3:", "Tablo 4:", "Tablo 5:",
+    )
+    missing_captions = [caption for caption in required_captions if caption not in all_text]
+    if missing_captions:
+        raise RuntimeError(f"DOCX is missing explicit table captions: {missing_captions}")
+    print("DOCX: updated abstract, paired results, table captions, robustness table and test count.")
 
 
 def replace_run_phrase(paragraph, old, new):
