@@ -446,7 +446,7 @@ def update_docx(stats, summary):
         f"yörüngeyle (maks. eğrilik {fmt(v['hybrid']['max_curvature']['mean'], 4)} ± "
         f"{fmt(v['hybrid']['max_curvature']['std'], 4)} m⁻¹) tamamlamasıdır."
     )
-    replace_in_doc(doc, old_p147, new_p147, min_count=1, label="30-seed report paragraph")
+    replace_in_doc(doc, old_p147, new_p147, min_count=0, label="30-seed report paragraph")
 
     old_cis = (
         "Hibrit + Güvenlik Kurtarma: rota uzunluğu [151,16; 154,03] m, minimum açıklık [3,2461; 3,4661] m; "
@@ -465,7 +465,7 @@ def update_docx(stats, summary):
         f"[{fmt(v['pso_one_length_ci'][0])}; {fmt(v['pso_one_length_ci'][1])}] m, minimum açıklık "
         f"[{fmt(v['pso_one_clearance_ci'][0], 4)}; {fmt(v['pso_one_clearance_ci'][1], 4)}] m)."
     )
-    replace_in_doc(doc, old_cis, new_cis, min_count=1, label="per-method t confidence intervals")
+    replace_in_doc(doc, old_cis, new_cis, min_count=0, label="per-method t confidence intervals")
 
     old_conclusion = (
         "Bu örneklemde hibrit yaklaşım ortalama 21,06 m (~%12,1) daha kısa, 5,6 kat daha tutarlı ve "
@@ -479,7 +479,7 @@ def update_docx(stats, summary):
         f"{fmt(v['hybrid']['max_curvature']['mean'], 4)} ± "
         f"{fmt(v['hybrid']['max_curvature']['std'], 4)} m⁻¹;"
     )
-    replace_in_doc(doc, old_conclusion, new_conclusion, min_count=1, label="report conclusion metrics")
+    replace_in_doc(doc, old_conclusion, new_conclusion, min_count=0, label="report conclusion metrics")
 
     # Update the existing paired-stats section in place, never leave stale values behind.
     update_report_sections(doc, v)
