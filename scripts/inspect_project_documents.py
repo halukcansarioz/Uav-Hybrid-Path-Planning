@@ -179,6 +179,22 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
     for heading in required_headings:
         if heading not in speech_text:
             raise RuntimeError(f"Speech script is missing the matching slide heading: {heading}")
+    obsolete_dynamic_claims = (
+        "sonsuz eğrilik (κ → ∞)",
+        "sonsuz ivme talebiyle",
+        "uçuş dinamiğine uygunluğu hedefleyen",
+    )
+    found_dynamic_claims = [marker for marker in obsolete_dynamic_claims if marker in docx_text]
+    if found_dynamic_claims:
+        raise RuntimeError(f"DOCX retains overclaimed waypoint/dynamic-feasibility wording: {found_dynamic_claims}")
+    required_scope_clarifications = (
+        "klasik diferansiyel geometri anlamında eğrilik köşede tanımlı değildir",
+        "fiziksel zamanla parametrelenmiş kinodinamik uygulanabilirlik ayrıca doğrulanmamıştır",
+    )
+    missing_scope = [marker for marker in required_scope_clarifications if marker not in docx_text]
+    if missing_scope:
+        raise RuntimeError(f"DOCX is missing technical-scope clarifications: {missing_scope}")
+
     required_captions = (
         "Tablo 1:", "Tablo 2:", "Tablo 3:", "Tablo 4:", "Tablo 5:",
         "Şekil 1:", "Şekil 2:", "Şekil 3:", "Şekil 4:",
