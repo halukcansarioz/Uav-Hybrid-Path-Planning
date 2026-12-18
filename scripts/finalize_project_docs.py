@@ -205,7 +205,8 @@ def update_trajectory_scope_prose(document):
     replace_paragraph_by_marker(
         document,
         "İki Aşamalı Yaklaşımın Gerekçesi:",
-        "İki Aşamalı Yaklaşımın Gerekçesi: Önerilen hibrit yöntem, PSO ile engellerin etrafından geçen aday bir koridor belirler; ardından gradyan tabanlı optimizasyon bu koridoru geometrik açıdan C² sürekli ve daha düzgün bir B-spline eğrisine dönüştürür. Buradaki süreklilik geometrik eğri özelliğidir; fiziksel zaman-parametreli kinematik uygulanabilirlik anlamına gelmez. Kodun türevleri normalize u parametresine göredir; hız profili, zaman parametrizasyonu ve araç dinamiği limitleri ayrıca doğrulanmamıştır."
+        "İki Aşamalı Yaklaşımın Gerekçesi: Önerilen hibrit yöntem, PSO ile engellerin etrafından geçen aday bir koridor belirler; ardından gradyan tabanlı optimizasyon bu koridoru geometrik açıdan C² sürekli ve daha düzgün bir B-spline eğrisine dönüştürür. Buradaki süreklilik geometrik eğri özelliğidir; fiziksel zaman-parametreli kinematik uygulanabilirlik anlamına gelmez. Kodun türevleri normalize u parametresine göredir; hız profili, zaman parametrizasyonu ve araç dinamiği limitleri ayrıca doğrulanmamıştır.",
+        bold_prefix="İki Aşamalı Yaklaşımın Gerekçesi:"
     )
     replace_paragraph_by_marker(
         document,
