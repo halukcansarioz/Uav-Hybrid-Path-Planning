@@ -125,9 +125,13 @@ def replace_in_doc(document, old, new, min_count=1, label=None):
                 break
             count += 1
     if count < min_count:
-        raise RuntimeError(
-            f"Expected at least {min_count} occurrence(s) of {label or old!r}; found {count}."
-        )
+        current_text = "\n".join(p.text for p in iter_doc_paragraphs(document))
+        if new not in current_text:
+            raise RuntimeError(
+                f"Expected at least {min_count} occurrence(s) of {label or old!r}; found {count}; "
+                "the replacement text is also absent."
+            )
+        print(f"{label or old}: already current; skipped.")
     return count
 
 
