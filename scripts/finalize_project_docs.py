@@ -611,212 +611,28 @@ def update_docx(stats, summary):
         ("38/38", test_ratio),
         ("44/44", test_ratio),
         ("51/51", test_ratio),
-        ("51/51", test_ratio),
-        ("27/27 birim testi", f"{test_ratio} birim testi"),
-        ("44/44 birim testi", f"{test_ratio} birim testi"),
-        ("51/51 birim testi", "59/59 birim testi", "59 birim testi", "59 test içerir", f"{test_ratio} birim testi"),
-        ("51/51 birim testi", f"{test_ratio} birim testi"),
-        ("59/59 birim testi", f"{count}/{count} birim testi"),
-        ("59 birim testi", f"{count} birim testi"),
-        ("59/59 birim testi", f"{test_ratio} birim testi"),
         ("59/59", test_ratio),
-        ("31 test", f"{test_count} test"),
-        ("33 test", f"{test_count} test"),
-        ("38 test", f"{test_count} test"),
-        ("44 test", f"{test_count} test"),
-        ("51 test", f"{test_count} test"),
-        ("51 test", f"{test_count} test"),
-        ("59 test", f"{test_count} test"),
-    )
-    for paragraph in iter_doc_paragraphs(doc):
-        for old, new in count_replacements:
-            if old in paragraph.text and any(word in paragraph.text.casefold() for word in ("birim", "test")):
-                replace_phrase_across_runs(paragraph, old, new)
-
-    ensure_energy_scope_note_docx(doc)
-    update_xu_bibliography(doc)
-    doc.save(REPORT)
-
-    # Validate that paired-result stale values are no longer present in relevant report text.
-    all_text = "\n".join(p.text for p in iter_doc_paragraphs(doc))
-    if ENERGY_SCOPE_NOTE[:45] not in all_text:
-        raise RuntimeError("DOCX is missing the energy-comparison fairness caveat.")
-    stale = (
-        "21,06 m (~%12,1)", "152,60 ± 3,83 m", "5,6 kat daha", "153,55 ± 5,12 m",
-        "3,3624 ± 0,2956 m", "6,6080 ± 4,7706 s", "6,6217 ± 4,7774 s",
-        "7,9896 ± 4,9966 s", "8,0284 ± 5,0150 s",
-        "sonsuz eğrilik (κ → ∞)", "sonsuz ivme talebiyle", "uçuş dinamiğine uygunluğu hedefleyen",
-        "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "51/51 birim testi", "59/59 birim testi", "59 test içerir",
-        "2,3944 ± 0,0639 s", "6,6638 ± 4,8094 s", "6,6778 ± 4,8162 s",
-        "8,0555 ± 5,0212 s", "8,0928 ± 5,0384 s",
-    )
-    found = [token for token in stale if token in all_text]
-    if found:
-        raise RuntimeError(f"DOCX still contains stale paired-result text: {found}")
-    required_captions = (
-        "Tablo 1:", "Tablo 2:", "Tablo 3:", "Tablo 4:", "Tablo 5:",
-    )
-    missing_captions = [caption for caption in required_captions if caption not in all_text]
-    if missing_captions:
-        raise RuntimeError(f"DOCX is missing explicit table captions: {missing_captions}")
-    print("DOCX: updated abstract, paired results, table captions, robustness table and test count.")
-
-
-def replace_run_phrase(paragraph, old, new):
-    """Replace text spanning PowerPoint runs without resetting the paragraph style."""
-    runs = paragraph.runs
-    combined = "".join(run.text for run in runs)
-    start = combined.find(old)
-    if start < 0:
-        return False
-    end = start + len(old)
-    cursor = 0
-    first_index = last_index = None
-    first_offset = last_offset = None
-    for index, run in enumerate(runs):
-        run_start = cursor
-        run_end = cursor + len(run.text)
-        if first_index is None and run_start <= start < run_end:
-            first_index = index
-            first_offset = start - run_start
-        if run_start < end <= run_end:
-            last_index = index
-            last_offset = end - run_start
-            break
-        cursor = run_end
-    if first_index is None or last_index is None:
-        raise RuntimeError(f"Could not map PowerPoint text to runs: {old}")
-    prefix = runs[first_index].text[:first_offset]
-    suffix = runs[last_index].text[last_offset:]
-    if first_index == last_index:
-        runs[first_index].text = prefix + new + suffix
-    else:
-        runs[first_index].text = prefix + new
-        for run in runs[first_index + 1:last_index]:
-            run.text = ""
-        runs[last_index].text = suffix
-    return True
-
-
-def replace_in_text_frame(frame, replacements):
-    changed = 0
-    for paragraph in frame.paragraphs:
-        for old, new in replacements:
-            while old in paragraph.text:
-                if not replace_run_phrase(paragraph, old, new):
-                    break
-                changed += 1
-    return changed
-
-
-def walk_shapes_replace(shapes, replacements):
-    changed = 0
-    for shape in shapes:
-        if getattr(shape, "has_text_frame", False):
-            changed += replace_in_text_frame(shape.text_frame, replacements)
-        if getattr(shape, "shape_type", None) == 6:
-            changed += walk_shapes_replace(shape.shapes, replacements)
-        if getattr(shape, "has_table", False):
-            for row in shape.table.rows:
-                for cell in row.cells:
-                    changed += replace_in_text_frame(cell.text_frame, replacements)
-    return changed
-
-
-def replace_notes(slide, replacements):
-    return replace_in_text_frame(slide.notes_slide.notes_text_frame, replacements)
-
-
-def append_note(slide, note):
-    frame = slide.notes_slide.notes_text_frame
-    if note not in frame.text:
-        frame.add_paragraph().text = note
-
-
-def set_slide_title(slide, title, search_text):
-    title_shape = slide.shapes.title
-    if title_shape is not None:
-        if title_shape.text != title:
-            title_shape.text = title
-        return
-    for shape in slide.shapes:
-        if getattr(shape, "has_text_frame", False) and title.casefold() in shape.text.casefold():
-            return
-    for shape in slide.shapes:
-        if getattr(shape, "has_text_frame", False) and search_text.casefold() in shape.text.casefold():
-            shape.text = title
-            return
-    raise RuntimeError(f"Could not find slide title target: {search_text}")
-
-
-def replace_slide_label(slide, old_text, new_text):
-    """Replace a short slide label without resetting the surrounding style."""
-    changed = 0
-    def walk(shapes):
-        nonlocal changed
-        for shape in shapes:
-            if getattr(shape, "has_text_frame", False):
-                changed += replace_in_text_frame(shape.text_frame, [(old_text, new_text)])
-            if getattr(shape, "shape_type", None) == 6:
-                walk(shape.shapes)
-            if getattr(shape, "has_table", False):
-                for row in shape.table.rows:
-                    for cell in row.cells:
-                        changed += replace_in_text_frame(cell.text_frame, [(old_text, new_text)])
-    walk(slide.shapes)
-    if changed == 0 and not any(
-        new_text in shape.text
-        for shape in slide.shapes if getattr(shape, "has_text_frame", False)
-    ):
-        raise RuntimeError(f"Could not update slide label: {old_text}")
-
-
-def update_pptx(stats, summary):
-    test_count = count_unittest_methods()
-    test_ratio = f"{test_count}/{test_count}"
-    prs = Presentation(DECK)
-    if len(prs.slides) != 30:
-        raise RuntimeError(f"Expected the current 30-slide deck; found {len(prs.slides)}.")
-    v = stats_values(stats, summary)
-    pso = v["pso_fb"]
-    hybrid = v["hybrid"]
-    n = v["n"]
-
-    # Dynamic replacements for all paired multi-seed claims.
-    fmt_pairs = [
-        ("21,06 m (%12,1)", f"{fmt(v['length']['mean_difference'] * -1)} m (%{fmt(v['reduction_pct'], 1)})"),
-        ("21,06 m", f"{fmt(v['length']['mean_difference'] * -1)} m"),
-        ("21,1 m", f"{fmt(v['length']['mean_difference'] * -1, 1)} m"),
-        ("−21,1 m", f"−{fmt(v['length']['mean_difference'] * -1, 1)} m"),
-        ("152,60 ± 3,83 m", f"{fmt(hybrid['length_m']['mean'])} ± {fmt(hybrid['length_m']['std'])} m"),
-        ("152,60 m", f"{fmt(hybrid['length_m']['mean'])} m"),
-        ("152,60", fmt(hybrid["length_m"]["mean"])),
-        ("3,3561 m", f"{fmt(hybrid['min_clearance_m']['mean'], 4)} m"),
-        ("3,3561", fmt(hybrid["min_clearance_m"]["mean"], 4)),
-        ("0,0373 ± 0,0161", f"{fmt(hybrid['max_curvature']['mean'], 4)} ± {fmt(hybrid['max_curvature']['std'], 4)}"),
-        ("5,6 kat", f"{fmt(v['consistency_ratio'], 1)} kat"),
-        ("5,54 s", f"{fmt(pso['total_pipeline_time_s']['mean'], 2)} s"),
-        ("6,27 s", f"{fmt(hybrid['total_pipeline_time_s']['mean'], 2)} s"),
-        ("6,68 s", f"{fmt(pso['total_pipeline_time_s']['mean'], 2)} s"),
-        ("8,09 s", f"{fmt(hybrid['total_pipeline_time_s']['mean'], 2)} s"),
-        ("173,66 → 152,60 m (%12,1 kısa)", f"{fmt(pso['length_m']['mean'])} → {fmt(hybrid['length_m']['mean'])} m (%{fmt(v['reduction_pct'], 1)} kısa)"),
-        ("%12,1 kısa", f"%{fmt(v['reduction_pct'], 1)} kısa"),
+        ("27/27 birim testi", f"{test_ratio} birim testi"),
+        ("27/27 birim testi", f"{test_ratio} birim testi"),
         ("31/31 birim testi", f"{test_ratio} birim testi"),
         ("33/33 birim testi", f"{test_ratio} birim testi"),
         ("38/38 birim testi", f"{test_ratio} birim testi"),
         ("44/44 birim testi", f"{test_ratio} birim testi"),
         ("51/51 birim testi", f"{test_ratio} birim testi"),
         ("59/59 birim testi", f"{test_ratio} birim testi"),
-        ("59 birim testi", f"{test_ratio} birim testi"),
-        ("59/59", test_ratio),
-        ("59 test içerir", f"{test_count} test içerir"),
+        ("59 birim testi", f"{test_count} birim testi"),
+        ("31/31", test_ratio),
+        ("33/33", test_ratio),
+        ("38/38", test_ratio),
+        ("44/44", test_ratio),
         ("51/51", test_ratio),
+        ("59/59", test_ratio),
         ("31 test içerir", f"{test_count} test içerir"),
         ("33 test içerir", f"{test_count} test içerir"),
         ("38 test içerir", f"{test_count} test içerir"),
         ("44 test içerir", f"{test_count} test içerir"),
         ("51 test içerir", f"{test_count} test içerir"),
-        ("59 test içerir", f"{count} test içerir"),
+        ("59 test içerir", f"{test_count} test içerir"),
         ("27/27 birim testi", f"{test_ratio} birim testi"),
         ("1,42 s daha uzundur", f"{fmt(v['runtime']['mean_difference'])} s daha uzundur"),
         ("1,42 s daha yavaş", f"{fmt(v['runtime']['mean_difference'])} s daha yavaş"),
@@ -947,12 +763,20 @@ def update_speaker_script(stats):
     replacements = (
         ("## Slayt 23 — Kapak", "## Slayt 23 — USGS DEM Üzerinde Arazi Simülasyonu"),
         ("## Slayt 26 — Kapak", "## Slayt 26 — Türkiye Koridorlarında CBS Simülasyon Senaryoları"),
+        ("27/27 birim testi", f"{count}/{count} birim testi"),
+        ("31/31 birim testi", f"{count}/{count} birim testi"),
+        ("33/33 birim testi", f"{count}/{count} birim testi"),
         ("38/38 birim testi", f"{count}/{count} birim testi"),
         ("44/44 birim testi", f"{count}/{count} birim testi"),
         ("51/51 birim testi", f"{count}/{count} birim testi"),
+        ("59/59 birim testi", f"{count}/{count} birim testi"),
+        ("27 test içerir", f"{count} test içerir"),
+        ("31 test içerir", f"{count} test içerir"),
+        ("33 test içerir", f"{count} test içerir"),
         ("38 test içerir", f"{count} test içerir"),
         ("44 test içerir", f"{count} test içerir"),
         ("51 test içerir", f"{count} test içerir"),
+        ("59 test içerir", f"{count} test içerir"),
         ("1,42 s daha uzundur", f"{fmt(runtime['mean_difference'])} s daha uzundur"),
         ("1,41 s daha uzundur", f"{fmt(runtime['mean_difference'])} s daha uzundur"),
         ("1,42 saniye daha yavaş", f"{fmt(runtime['mean_difference'])} saniye daha yavaş"),
