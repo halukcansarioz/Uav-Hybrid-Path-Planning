@@ -417,6 +417,11 @@ def update_docx(stats, summary):
         ("3,3561 ± 0,2946 m", f"{fmt(v['hybrid']['min_clearance_m']['mean'], 4)} ± {fmt(v['hybrid']['min_clearance_m']['std'], 4)} m"),
         ("6,2461 ± 4,1878 s", f"{fmt(v['hybrid']['optimization_time_s']['mean'], 4)} ± {fmt(v['hybrid']['optimization_time_s']['std'], 4)} s"),
         ("6,2722 ± 4,2013 s", f"{fmt(v['hybrid']['total_pipeline_time_s']['mean'], 4)} ± {fmt(v['hybrid']['total_pipeline_time_s']['std'], 4)} s"),
+        ("2,3944 ± 0,0639 s", f"{fmt(v['pso']['time_s']['mean'], 4)} ± {fmt(v['pso']['time_s']['std'], 4)} s"),
+        ("6,6638 ± 4,8094 s", f"{fmt(v['pso_fb']['optimization_time_s']['mean'], 4)} ± {fmt(v['pso_fb']['optimization_time_s']['std'], 4)} s"),
+        ("6,6778 ± 4,8162 s", f"{fmt(v['pso_fb']['total_pipeline_time_s']['mean'], 4)} ± {fmt(v['pso_fb']['total_pipeline_time_s']['std'], 4)} s"),
+        ("8,0555 ± 5,0212 s", f"{fmt(v['hybrid']['optimization_time_s']['mean'], 4)} ± {fmt(v['hybrid']['optimization_time_s']['std'], 4)} s"),
+        ("8,0928 ± 5,0384 s", f"{fmt(v['hybrid']['total_pipeline_time_s']['mean'], 4)} ± {fmt(v['hybrid']['total_pipeline_time_s']['std'], 4)} s"),
     ]
     for row in table.rows:
         for cell in row.cells:
@@ -451,6 +456,8 @@ def update_docx(stats, summary):
     stale = (
         "21,06 m (~%12,1)", "152,60 ± 3,83 m", "5,6 kat daha",
         "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi",
+        "2,3944 ± 0,0639 s", "6,6638 ± 4,8094 s", "6,6778 ± 4,8162 s",
+        "8,0555 ± 5,0212 s", "8,0928 ± 5,0384 s",
     )
     found = [token for token in stale if token in all_text]
     if found:

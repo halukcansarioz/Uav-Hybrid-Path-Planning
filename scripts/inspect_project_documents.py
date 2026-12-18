@@ -143,6 +143,8 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
         "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi",
         "31 test içerir", "33 test içerir", "38 test içerir",
         "1,42 s daha uzundur", "1,42 s daha yavaş", "+1,42",
+        "2,3944 ± 0,0639 s", "6,6638 ± 4,8094 s", "6,6778 ± 4,8162 s",
+        "8,0555 ± 5,0212 s", "8,0928 ± 5,0384 s",
         "[0,25; 2,58] s", "[0,26; 2,43] s", "[0,25 ; 2,58]", "[0,26 ; 2,43]",
         "6,68 s", "8,09 s",
     )
