@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import ast
 import csv
 import json
 from pathlib import Path
@@ -29,6 +30,42 @@ def replace_section(text: str, heading: str, next_heading: str, body: str) -> st
     body_start = text.index("\n", start) + 1
     end = text.index(next_heading, body_start)
     return text[:body_start] + body.rstrip() + "\n\n" + text[end:]
+
+
+def count_unittest_methods() -> int:
+    """Count discoverable unittest.TestCase test methods in the current checkout."""
+    count = 0
+    for path in sorted((ROOT / "Kod" / "tests").glob("test_*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.ClassDef):
+                continue
+            is_test_case = any(
+                (isinstance(base, ast.Attribute) and base.attr == "TestCase")
+                or (isinstance(base, ast.Name) and base.id == "TestCase")
+                for base in node.bases
+            )
+            if is_test_case:
+                count += sum(
+                    isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    and member.name.startswith("test_")
+                    for member in node.body
+                )
+    if count < 1:
+        raise RuntimeError("No unittest.TestCase methods were found.")
+    return count
+
+
+def update_test_count_text(text: str, test_count: int) -> str:
+    """Replace known historical test counts in generated Markdown artefacts."""
+    ratio = f"{test_count}/{test_count}"
+    for old_count in (31, 33, 38, 44):
+        text = text.replace(f"{old_count}/{old_count}", ratio)
+        text = text.replace(f"{old_count} birim testinin", f"{test_count} birim testinin")
+        text = text.replace(f"{old_count} birim testi", f"{test_count} birim testi")
+        text = text.replace(f"{old_count} test içerir", f"{test_count} test içerir")
+        text = text.replace(f"Ran {old_count} tests", f"Ran {test_count} tests")
+    return text
 
 
 def paired_text(stats: dict) -> str:
@@ -94,6 +131,7 @@ def main() -> int:
     pso = summary["pso"]
     pso_fb = summary["pso_with_fallback"]
     hybrid = summary["hybrid_with_fallback"]
+    test_count = count_unittest_methods()
     readme_path = ROOT / "README.md"
     readme = readme_path.read_text(encoding="utf-8")
 
@@ -163,12 +201,7 @@ def main() -> int:
         "## Türkiye koridorları ve coğrafi kapsam",
         paired_text(paired),
     )
-    readme = readme.replace("31 birim testinin", "44 birim testinin")
-    readme = readme.replace("33 birim testinin", "44 birim testinin")
-    readme = readme.replace(TICK + "31/31 OK — CI doğrulaması" + TICK, TICK + "44/44 OK — CI doğrulaması" + TICK)
-    readme = readme.replace(TICK + "33/33 OK — CI doğrulaması" + TICK, TICK + "44/44 OK — CI doğrulaması" + TICK)
-    readme = readme.replace("Ran 31 tests — OK (" + TICK + "31/31" + TICK + ")", "Ran 44 tests — OK (" + TICK + "44/44" + TICK + ")")
-    readme = readme.replace("Ran 33 tests — OK (" + TICK + "33/33" + TICK + ")", "Ran 44 tests — OK (" + TICK + "44/44" + TICK + ")")
+    readme = update_test_count_text(readme, test_count)
     readme_path.write_text(readme, encoding="utf-8")
 
     # Keep the explanatory guide's 30-seed comparison tied to the same result files.
@@ -275,7 +308,28 @@ def main() -> int:
     )
     guide_path.write_text(guide, encoding="utf-8")
 
-    print(f"Synchronized README, report and source-guide statistics from {n} paired seeds.")
+    # Keep all maintained Markdown artefacts aligned with the discovered test count.
+    count_aware_docs = (
+        "README.md",
+        "Rapor/GRAFIKLER_VE_FORMULLER.md",
+        "Rapor/PROJE_KONUSU_VE_OZET.md",
+        "Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md",
+        "Sunum/KONUSMA_METNI.md",
+        "Kaynaklar/01_KAYNAK_DOGRULAMA_RAPORU.md",
+        "Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md",
+    )
+    for relative_path in count_aware_docs:
+        path = ROOT / relative_path
+        if path.exists():
+            original = path.read_text(encoding="utf-8")
+            updated = update_test_count_text(original, test_count)
+            if updated != original:
+                path.write_text(updated, encoding="utf-8")
+
+    print(
+        f"Synchronized README, report and source-guide statistics from {n} paired seeds "
+        f"and updated the discovered unit-test count to {test_count}."
+    )
     return 0
 
 
