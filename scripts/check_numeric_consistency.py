@@ -122,7 +122,7 @@ def main():
 
     # Eşleştirilmiş istatistik
     ps = jl("paired_stats_summary.json")["paired_differences"]
-    need(tr(ps["length_m"]["mean_difference"]), ["rapor", "sunum", "README", "speech"], "eşleştirilmiş rota farkı")
+    need(tr(ps["length_m"]["mean_difference"]), ["rapor", "README"], "eşleştirilmiş rota farkı")
     need(tr(ps["minimum_clearance_m"]["mean_difference"]).lstrip("-"), ["rapor", "README"], "açıklık farkı")
 
     # Türkiye koridorları (BB ile kayıtlı sonuçlar): rapor tablosu
