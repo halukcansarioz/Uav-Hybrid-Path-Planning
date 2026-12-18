@@ -170,6 +170,22 @@ def update_xu_bibliography(document):
     print("DOCX: verified Xu thesis metadata is current.")
 
 
+def update_trajectory_scope_prose(document):
+    """Correct overstatements about waypoint corners and dynamic feasibility."""
+    replacements = (
+        (
+            "Öte yandan Parçacık Sürüsü Optimizasyonu (PSO) gibi sürü zekâsı algoritmaları, türev bilgisine ihtiyaç duymadan çok boyutlu arama uzayında engellerin etrafından dolaşan geçerli bir yol noktası (waypoint) dizisi bulabilir. Ne var ki PSO çıktısı, sonlu sayıda kırılma noktasını birleştiren doğru parçalarından oluşur. Bu kırılma noktalarında teğet vektörü süreksizdir; dolayısıyla araç her köşede sonsuz eğrilik (κ → ∞) ve sonsuz ivme talebiyle karşılaşır.",
+            "Öte yandan Parçacık Sürüsü Optimizasyonu (PSO) gibi sürü zekâsı algoritmaları, türev bilgisine ihtiyaç duymadan çok boyutlu arama uzayında aday waypoint dizileri arayabilir [21]. PSO çıktısı sonlu sayıda kırılma noktasını birleştiren doğru parçalarından oluşur. Bu köşelerde teğet yönü süreksizdir ve klasik diferansiyel geometri anlamında eğrilik köşede tanımlı değildir. Ham kırıklı rota, sıfır olmayan hızla doğrudan izlenebilir veya dinamik açıdan uygulanabilir kabul edilemez; uçuşa uygun hız profili, geometri yumuşatma ve araç sınırlarının ayrıca doğrulanması gerekir."
+        ),
+        (
+            "Temel Hipotez: Bu çalışmada, önce PSO ile engelleri dikkate alan bir taslak rota oluşturulması, ardından bu taslağın kübik B-spline kontrol noktalarına aktarılarak L-BFGS-B gradyan optimizasyonu ile pürüzsüzleştirilmesi önerilmektedir. Böylece yerel minimum tuzağı aşılırken uçuş dinamiğine uygunluğu hedefleyen geometrik açıdan düzgün ve yumuşak bir 3B uçuş yörüngesi elde edilmektedir.",
+            "Temel Hipotez: Bu çalışmada PSO ile engelleri dikkate alan bir taslak rota aranır; ardından bu taslak kübik B-spline kontrol noktalarına aktarılır ve L-BFGS-B ile yerel geometrik iyileştirme yapılır [21, 31]. Bu ardışık yapı, yerel minimuma takılma riskini azaltmayı ve geometrik açıdan düzgün bir 3B rota üretmeyi amaçlar; yerel yöntemin global optimum bulduğu veya her yerel minimumu aştığı garanti edilmez. Ayrıca bu çalışmada B-spline türevleri normalize eğri parametresi u'ya göredir; fiziksel zamanla parametrelenmiş kinodinamik uygulanabilirlik ayrıca doğrulanmamıştır."
+        ),
+    )
+    for old, new in replacements:
+        replace_in_doc(document, old, new, min_count=1, label="trajectory scope clarification")
+
+
 def ensure_table_caption(document, table_index, text):
     """Add a numbered caption immediately before a referenced table, idempotently."""
     if table_index < 1 or table_index > len(document.tables):
@@ -361,6 +377,7 @@ def update_report_sections(document, v):
 
 def update_docx(stats, summary):
     doc = Document(REPORT)
+    update_trajectory_scope_prose(doc)
     v = stats_values(stats, summary)
     n = v["n"]
 
@@ -491,6 +508,7 @@ def update_docx(stats, summary):
     all_text = "\n".join(p.text for p in iter_doc_paragraphs(doc))
     stale = (
         "21,06 m (~%12,1)", "152,60 ± 3,83 m", "5,6 kat daha",
+        "sonsuz eğrilik (κ → ∞)", "sonsuz ivme talebiyle", "uçuş dinamiğine uygunluğu hedefleyen",
         "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi",
         "2,3944 ± 0,0639 s", "6,6638 ± 4,8094 s", "6,6778 ± 4,8162 s",
         "8,0555 ± 5,0212 s", "8,0928 ± 5,0384 s",

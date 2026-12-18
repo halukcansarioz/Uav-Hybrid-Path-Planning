@@ -296,9 +296,9 @@ def ga_calistir(n_wp: int = 6, n_birey: int = 60, n_nesil: int = 120):
 # AŞAMA 2: ANALİTİK GRADYAN VE SIFIRDAN GRADYAN OPTİMİZASYON ÇÖZÜCÜLERİ
 # =====================================================================
 # GÖREV: Kontrol noktalarından eğriyi üreten matrisleri kurar.
-# B @ Q = konum, d1B @ Q = 1. türev, d2B @ Q = 2. türev, d3B @ Q = 3. türev
+# B @ Q = konum, d1B @ Q = dP/du, d2B @ Q = d²P/du², d3B @ Q = d³P/du³
 def bspline_matrisleri_olustur(n_ctrl: int, derece: int = 3, n_ornek: int = 150):
-    """Kenetli (clamped) kübik B-spline konum, hız, ivme ve sarsıntı matrislerini kurar."""
+    """Kenetli kübik B-spline için normalize u parametresine göre türev matrislerini kurar."""
     # Düğüm vektörü: uçlarda tekrarlı olduğu için eğri tam kalkışta başlar, tam hedefte biter
     n_ic = n_ctrl - derece - 1
     dugumler = np.concatenate([
@@ -340,7 +340,7 @@ def amac_ve_analitik_gradyan(
     # Kalkış ve hedef sabittir; yalnızca aradaki noktalar (x) optimize edilir
     Q = np.vstack([BASLANGIC, x.reshape(n_ctrl - 2, 3), HEDEF])
 
-    # Eğri üzerindeki konum (P), hız (V), ivme (A) ve jerk (J)
+    # Eğri üzerindeki konum (P) ve normalize u parametresine göre türevler (V, A, J); fiziksel zaman türevleri değildir.
     P = B @ Q
     V = d1B @ Q
     A = d2B @ Q

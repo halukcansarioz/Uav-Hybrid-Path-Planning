@@ -179,6 +179,22 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
     for heading in required_headings:
         if heading not in speech_text:
             raise RuntimeError(f"Speech script is missing the matching slide heading: {heading}")
+    obsolete_dynamic_claims = (
+        "sonsuz eğrilik (κ → ∞)",
+        "sonsuz ivme talebiyle",
+        "uçuş dinamiğine uygunluğu hedefleyen",
+    )
+    found_dynamic_claims = [marker for marker in obsolete_dynamic_claims if marker in docx_text]
+    if found_dynamic_claims:
+        raise RuntimeError(f"DOCX retains overclaimed waypoint/dynamic-feasibility wording: {found_dynamic_claims}")
+    required_scope_clarifications = (
+        "klasik diferansiyel geometri anlamında eğrilik köşede tanımlı değildir",
+        "fiziksel zamanla parametrelenmiş kinodinamik uygulanabilirlik ayrıca doğrulanmamıştır",
+    )
+    missing_scope = [marker for marker in required_scope_clarifications if marker not in docx_text]
+    if missing_scope:
+        raise RuntimeError(f"DOCX is missing technical-scope clarifications: {missing_scope}")
+
     required_captions = (
         "Tablo 1:", "Tablo 2:", "Tablo 3:", "Tablo 4:", "Tablo 5:",
         "Şekil 1:", "Şekil 2:", "Şekil 3:", "Şekil 4:",
@@ -199,6 +215,22 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
         raise RuntimeError(f"Speech script does not contain the current {test_ratio} test count.")
     if any(token in speech_text for token in ("1,42 s daha uzundur", "[0,25; 2,58] s", "[0,26; 2,43] s")):
         raise RuntimeError("Speech script contains superseded paired-runtime statistics.")
+
+    guide_path = ROOT / "Rapor/GRAFIKLER_VE_FORMULLER.md"
+    guide_text = guide_path.read_text(encoding="utf-8")
+    stale_guide_markers = ("152,60 ± 3,83 m", "21,06 m (~%12,1)", "5,6 kat")
+    found_stale_guide = [marker for marker in stale_guide_markers if marker in guide_text]
+    if found_stale_guide:
+        raise RuntimeError(f"Explanatory guide contains stale paired-result metrics: {found_stale_guide}")
+    required_guide_markers = (
+        "153,55 ± 5,12 m",
+        "173,66 ± 21,58 m",
+        r"u\in[0,1]",
+        "fiziksel hız/ivme/jerk limitleri",
+    )
+    missing_guide = [marker for marker in required_guide_markers if marker not in guide_text]
+    if missing_guide:
+        raise RuntimeError(f"Explanatory guide is missing current metrics/parameter-time caveats: {missing_guide}")
 
     print(
         f"DOCX/PPTX check: 30 slides, fair 30-seed results and {test_ratio} test count present; "

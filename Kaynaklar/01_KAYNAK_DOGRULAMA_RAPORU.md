@@ -124,3 +124,26 @@ PDF'lerin repoda bulunmaması kaynağın hatalı olduğu anlamına gelmez. Telif
 - [Kaynak durum tablosu](KAYNAK_DURUMU.md)
 - [Rapor/sunum kaynak rehberi](02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md)
 - [GitHub deposu](https://github.com/halukcansarioz/Uav-Hybrid-Path-Planning)
+
+
+## 8. Teknik iddialar için birincil kaynakla sınırlı içerik denetimi (18 Aralık 2026)
+
+Bu bölüm, rapordaki bütün 39 atfın satır satır incelendiği anlamına gelmez. Aşağıdaki denetim, yöntem ve fiziksel uygulanabilirlik iddialarını etkileyen seçilmiş birincil yayınlarla sınırlıdır.
+
+| Rapordaki konu/iddia | Kontrol edilen birincil kaynak | Kaynağın desteklediği kapsam ve rapora uygulanabilecek sınır |
+|---|---|---|
+| PSO'nun türev gerektirmeyen meta-sezgisel arama yöntemi olarak kullanılması | [21] Kennedy & Eberhart (1995), [IEEE Xplore](https://doi.org/10.1109/ICNN.1995.488968) | Özgün çalışma, parçacık sürüsü metoduyla sürekli doğrusal olmayan fonksiyonların optimizasyonu kavramını tanıtır. Bu kaynak PSO ailesini tanımlar; bu projedeki PSO'nun global optimum bulduğunu veya her başlangıçta güvenli rota bulacağını kanıtlamaz. |
+| L-BFGS-B'nin kutu kısıtlı yerel iyileştirmede kullanılması | [6] Liu & Nocedal (1989), [31] Byrd et al. (1995), [SIAM DOI](https://doi.org/10.1137/0916069) | [6] sınırlı hafızalı BFGS yönteminin büyük ölçekli optimizasyondaki temelini, [31] ise basit sınırlar altındaki doğrusal olmayan optimizasyon için gradyan izdüşümü ve sınırlı hafızalı Hessian yaklaşımını açıklar. Bu yayınlar kodun SciPy L-BFGS-B çağrısıyla yöntemsel olarak tutarlıdır; çözümün global optimum olduğunu söylemez. |
+| B-spline yörüngesi ve fiziksel dinamik uygulanabilirlik | [10] Ding et al. (2019), [22] Mellinger & Kumar (2011) | Bu yayınlar B-spline/kuadrotor yörünge üretimini hız, ivme, kontrol girdisi ve zaman/kinodinamik uygulanabilirlik bağlamında ele alır. Projedeki kod ise eğriyi $u\\in[0,1]$ parametresinde optimize eder; fiziksel zaman yasası, hız-ivme sınırları veya otopilot izleme denetimi uygulamaz. Dolayısıyla yayınlar teorik bağlamı destekler, projenin dinamik uçuş uygunluğunu doğrulamaz. |
+| Enerji hesabının literatürle ilişkisi | [39] Zeng et al. (2019), [IEEE Xplore](https://doi.org/10.1109/TWC.2019.2902559) | Zeng et al. döner kanatlı İHA için kapalı biçimli itki gücü modeli geliştirir ve haberleşme kısıtları altında rota, zaman tahsisi ve görev süresini birlikte optimize eder. Projedeki Kod/enerji_modeli.py ise sabit varsayımlı, ayrı çalışan bir karşılaştırma tahminidir; Zeng modelinin doğrudan uygulanması değildir ve ana rota amaç fonksiyonuna bağlı değildir. |
+| Güvenlik ve 30 tohumlu performans sonuçları | Proje kodu ve Kod/results/multi_seed_trials.csv, multi_seed_summary.json | 30/30 kabul, minimum açıklık ve rota/süre istatistikleri dış literatür iddiası değildir; bu depodaki kod ve simülasyon çıktılarının sonuçlarıdır. 10.000 noktalı + adaptif kontrol, sayısal bir simülasyon kabul kapısıdır; sürekli uzay için matematiksel çarpışmasızlık ispatı, gerçek uçuş emniyeti veya mevzuat onayı değildir. |
+
+### Düzeltilen yorumlar
+
+- Kırıklı waypoint rotasının köşelerinde teğet süreksizdir; klasik eğrilik köşede tanımlı değildir. “Her köşede sonsuz ivme” ifadesi zaman parametrelemesi ve hız profili belirtilmeden mutlak bir fiziksel sonuç gibi yazılmamalıdır.
+- Kodun B-spline V, A, J dizileri gerçek zamana göre hız/ivme/jerk değil, normalize u parametresine göre birinci/ikinci/üçüncü türevlerdir. Geometrik eğrilik bu türevlerle hesaplanabilir; fiziksel dinamik limitleri için zaman parametreleştirmesi gerekir.
+- Enerji yüzdeleri, literatürdeki gerçek rotorlu İHA güç modelinin veya uçuş testinin sonucu değildir; proje içindeki basitleştirilmiş modelin tahminidir.
+
+### Kalan akademik denetim
+
+[1]–[39] kaynaklarının tamamı için her rapor cümlesinin özgün yayın metniyle eşleştirilmesi, özellikle [11]–[20], [23]–[30] ve [32]–[38] için iddia bazında ayrıca yapılmalıdır. Bu sınırlı denetim tamamlanmış akademik kaynak incelemesi olarak sunulmamalıdır.
