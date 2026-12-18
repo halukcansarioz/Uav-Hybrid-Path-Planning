@@ -19,6 +19,20 @@ Amaç fonksiyonunda rota uzunluğu, ivme/jerk kaynaklı pürüzsüzlük, engel c
 
 > **Terminoloji Notu:** Bu çalışmada küresel arama aşamasında kullanılan PSO (Parçacık Sürüsü Optimizasyonu) ve GA (Genetik Algoritma), makine öğrenmesiyle eğitilen modeller değil **meta-sezgisel optimizasyon yöntemleridir**; ikinci aşamadaki L-BFGS-B ise analitik gradyan tabanlı yerel yörünge iyileştirmesidir.
 
+### Resmî Dönem Projesi Konu Metni ve Kapsam Eşleştirmesi
+
+> **İnsansız Hava Araçlarında (İHA) Yapay Zeka ve Gradyan Tabanlı Hibrit Optimizasyon Yöntemi ile 3 Boyutlu Rota Planlama**
+>
+> İnsansız Hava Araçları (İHA) için yapay zeka ve gradyan yöntemlerini birleştiren hibrit bir rota planlama modeli geliştirilmektedir. Gradyan algoritmaları ile engelli ortamlarda yerel minimumlara takılırken, sadece yapay zeka (PSO) kullanımı uçuş dinamiğine aykırı keskin köşeli rotalar üretmektedir. Önce yapay zeka ile engellerden kaçınan global bir taslak rota oluşturulacak, ardından gradyan optimizasyonu devreye girerek bu yörüngeyi pürüzsüzleştirecektir. Böylece ani manevralardan arındırılmış, enerji verimli ve aerodinamik açıdan optimum bir uçuş rotası elde edilecektir.
+
+| Resmî Metindeki İfade | Depodaki Gerçek Uygulama ve Kapsam |
+| :--- | :--- |
+| **Yapay zeka (PSO)** | Makine öğrenmesi modeli değil, klasik **meta-sezgisel optimizasyon** yöntemleri (`PSO` ve karşılaştırmalı `GA`) olarak uygulanır. |
+| **Gradyan optimizasyonu** | Kübik B-spline kontrol noktaları üzerinde analitik gradyanlı SciPy `L-BFGS-B` (tarayıcıdaki CBS demosunda hafif web L-BFGS / `Barzilai–Borwein (BB)` seçenekleri) olarak uygulanır. |
+| **Ani manevralardan arındırılmış** | $C^2$ sürekli B-spline temsili, ivme/jerk pürüzsüzlük cezası ve eğrilik kısıtıyla doğrudan sağlanır. |
+| **Enerji verimli** | Ana amaç fonksiyonunun parçası değildir; ayrı ve basitleştirilmiş bir modelle (`Kod/enerji_modeli.py` ve canlı Open-Meteo rüzgâr etkili `Kod/experiments/canli_hava_ve_iterasyon.py`) son-değerlendirme olarak tahmin edilir. |
+| **Aerodinamik açıdan optimum** | CFD/sürükleme, batarya davranışı ve gerçek uçuş testi kapsam dışındadır; sonuçlar idealize edilmiş 3B simülasyon ve gerçek DEM arazi modelinde geometrik açıdan düzgün ($C^2$ sürekli, düşük eğrilikli) yörüngeler olarak yorumlanır. |
+
 > 🚀 **Live Demo:** **[https://halukcansarioz.github.io/Uav-Hybrid-Path-Planning/CBS/iha_turkiye_harita_rota_planlama.html](https://halukcansarioz.github.io/Uav-Hybrid-Path-Planning/CBS/iha_turkiye_harita_rota_planlama.html)**
 >
 > **Demo/araştırma kodu ayrımı:** Tarayıcıdaki CBS demosunun ikinci aşamasında varsayılan çözücü, iki döngülü özyineleme ve Armijo geri izlemesiyle çalışan **sınırlı bellekli L-BFGS**'tir (5 Türkiye koridorunda 6 km şartı sağlanmıştır: [`CBS/cbs_corridor_results_lbfgs.json`](CBS/cbs_corridor_results_lbfgs.json)). Karşılaştırma için hafif Barzilai–Borwein (BB) momentum seçeneği de bulunur ve rapordaki Tablo 5 bu seçenekle üretilmiştir. Ana Python/Colab uygulamasında ise SciPy `L-BFGS-B` (Wolfe çizgi araması, Cauchy noktası) kullanılır; web L-BFGS'i bunun birebir aynısı değildir, sayıları birbirine eşdeğer yorumlanmamalıdır.
@@ -30,7 +44,7 @@ Amaç fonksiyonunda rota uzunluğu, ivme/jerk kaynaklı pürüzsüzlük, engel c
 Her `main` dalı gönderiminde ve pull request'te Python 3.10, 3.11, 3.12 ve 3.13 üzerinde aşağıdaki kontroller otomatik çalışır:
 
 - Python dosyalarının derlenebilirlik kontrolü (`compileall`).
-- `Kod/tests` altındaki 38 birim testinin çalıştırılması.
+- `Kod/tests` altındaki 44 birim testinin çalıştırılması.
 - Depoya eklenmiş JSON ve CSV deney çıktılarının okunabilirlik/yapı kontrolü.
 - Kaynakça BibTeX kayıtlarının benzersiz anahtar, dengeli parantez ve zorunlu alan kontrolü.
 - Proje başlığı, kapsam metni, Colab sürüm seçimi ve CBS arayüzü terminoloji tutarlılığı.
@@ -81,7 +95,7 @@ Canlı Open-Meteo hava/rüzgâr verisiyle (ağ gerekir, `--offline` ağsız çal
 python Kod/experiments/canli_hava_ve_iterasyon.py
 ```
 
-### Birim Testleri Çalıştırma (`38/38 OK — CI doğrulaması`)
+### Birim Testleri Çalıştırma (`44/44 OK — CI doğrulaması`)
 
 ```
 python -m unittest discover -s Kod/tests -p "test_*.py" -v
@@ -89,7 +103,7 @@ python -m unittest discover -s Kod/tests -p "test_*.py" -v
 
 ```
 
-> **Son CI doğrulaması:** Python 3.10, 3.11, 3.12 ve 3.13 matrisinin her birinde `Ran 38 tests — OK` (`38/38`). Test paketi iki ayrı doğrulama katmanından oluşur: **(1) Canlı algoritma yürütme testleri** (`PSO`, `GA`, `Sadece L-BFGS-B`, `PSO + L-BFGS-B`, `PSO + Armijo GD`, `PSO + Nesterov`, `PSO + Adam`, `GA + L-BFGS-B` ve `lbfgs_b_sifirdan`; analitik gradyan sonlu fark doğrulaması, `B-spline` $d_1/d_2$ türev tutarlılığı, 10.000 noktalı + adaptif güvenlik kapısı, otomatik kurtarma [`zorunlu_kabul=True` → `RuntimeError`, `zorunlu_kabul=False` başarısız kurtarmada tüm denemelerin birikimli `optimization_time_s` ve `total_pipeline_time_s` toplamı, katı `max_deneme >= 1` doğrulaması], `L-BFGS-B` yakınsama meta verisi [`nit`, `status`, `success`, `zorunlu_yakinsama=True`] CBS HTML çözücü/etiket kontrolleri ve CBS 8 senaryo değişmezlik kontrolleri) ve **(2) Önceden üretilmiş JSON/CSV çıktı tutarlılık testleri** (`test_all_eight_optimizers_safety_classification_and_csv_consistency` ve `test_results_artifacts_exist_and_consistent`; `CBS/cbs_corridor_results.*` önceden hesaplanmış koridor doğrulama çıktılarıdır).
+> **Son CI doğrulaması:** Python 3.10, 3.11, 3.12 ve 3.13 matrisinin her birinde `Ran 44 tests — OK` (`44/44`). Test paketi iki ayrı doğrulama katmanından oluşur: **(1) Canlı algoritma yürütme testleri** (`PSO`, `GA`, `Sadece L-BFGS-B`, `PSO + L-BFGS-B`, `PSO + Armijo GD`, `PSO + Nesterov`, `PSO + Adam`, `GA + L-BFGS-B` ve `lbfgs_b_sifirdan`; analitik gradyan sonlu fark doğrulaması, `B-spline` $d_1/d_2$ türev tutarlılığı, 10.000 noktalı + adaptif güvenlik kapısı, otomatik kurtarma [`zorunlu_kabul=True` → `RuntimeError`, `zorunlu_kabul=False` başarısız kurtarmada tüm denemelerin birikimli `optimization_time_s` ve `total_pipeline_time_s` toplamı, katı `max_deneme >= 1` doğrulaması], `L-BFGS-B` yakınsama meta verisi [`nit`, `status`, `success`, `zorunlu_yakinsama=True`] CBS HTML çözücü/etiket kontrolleri ve CBS 8 senaryo değişmezlik kontrolleri) ve **(2) Önceden üretilmiş JSON/CSV çıktı tutarlılık testleri** (`test_all_eight_optimizers_safety_classification_and_csv_consistency` ve `test_results_artifacts_exist_and_consistent`; `CBS/cbs_corridor_results.*` önceden hesaplanmış koridor doğrulama çıktılarıdır).
 
 ## Deney Sonuçları (`100 × 100 × 50 m`, 8 Engel, `d_güv = 3,0 m`, `w_obs = 28,0`)
 

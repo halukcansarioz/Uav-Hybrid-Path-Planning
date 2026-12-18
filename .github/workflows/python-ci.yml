@@ -43,6 +43,9 @@ jobs:
       - name: Compile Python sources
         run: python -m compileall -q Kod
 
+      - name: Validate embedded CBS JavaScript syntax
+        run: python scripts/check_cbs_javascript.py
+
       - name: Validate project documentation and demo terminology
         run: python scripts/check_project_docs.py
 

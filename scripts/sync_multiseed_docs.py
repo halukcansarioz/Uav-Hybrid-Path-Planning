@@ -146,19 +146,29 @@ def main() -> int:
         f"PSO'ya göre rota uzunluğu standart sapması **{number(ratio, 1)}×** daha düşüktür. "
         "Sonuçlar sınırlı sayıdaki idealize edilmiş simülasyon seed'ine aittir."
     )
-    readme = replace_line(readme, r"\* *Adil Güvenlik Payı", footnote)
+    footnote_prefixes = (r"\* *Eşit güvenlik hedefi", r"\* *Adil Güvenlik Payı")
+    matching_prefixes = [
+        prefix for prefix in footnote_prefixes
+        if any(line.startswith(prefix) for line in readme.splitlines())
+    ]
+    if len(matching_prefixes) != 1:
+        raise ValueError(
+            "Expected exactly one supported paired-comparison footnote; "
+            f"found {len(matching_prefixes)}."
+        )
+    readme = replace_line(readme, matching_prefixes[0], footnote)
     readme = replace_section(
         readme,
         "### Eşleştirilmiş 30-tohum istatistiksel değerlendirmesi",
         "## Türkiye koridorları ve coğrafi kapsam",
         paired_text(paired),
     )
-    readme = readme.replace("31 birim testinin", "38 birim testinin")
-    readme = readme.replace("33 birim testinin", "38 birim testinin")
-    readme = readme.replace(TICK + "31/31 OK — CI doğrulaması" + TICK, TICK + "38/38 OK — CI doğrulaması" + TICK)
-    readme = readme.replace(TICK + "33/33 OK — CI doğrulaması" + TICK, TICK + "38/38 OK — CI doğrulaması" + TICK)
-    readme = readme.replace("Ran 31 tests — OK (" + TICK + "31/31" + TICK + ")", "Ran 38 tests — OK (" + TICK + "38/38" + TICK + ")")
-    readme = readme.replace("Ran 33 tests — OK (" + TICK + "33/33" + TICK + ")", "Ran 38 tests — OK (" + TICK + "38/38" + TICK + ")")
+    readme = readme.replace("31 birim testinin", "44 birim testinin")
+    readme = readme.replace("33 birim testinin", "44 birim testinin")
+    readme = readme.replace(TICK + "31/31 OK — CI doğrulaması" + TICK, TICK + "44/44 OK — CI doğrulaması" + TICK)
+    readme = readme.replace(TICK + "33/33 OK — CI doğrulaması" + TICK, TICK + "44/44 OK — CI doğrulaması" + TICK)
+    readme = readme.replace("Ran 31 tests — OK (" + TICK + "31/31" + TICK + ")", "Ran 44 tests — OK (" + TICK + "44/44" + TICK + ")")
+    readme = readme.replace("Ran 33 tests — OK (" + TICK + "33/33" + TICK + ")", "Ran 44 tests — OK (" + TICK + "44/44" + TICK + ")")
     readme_path.write_text(readme, encoding="utf-8")
 
     project_path = ROOT / "Rapor" / "PROJE_KONUSU_VE_OZET.md"
