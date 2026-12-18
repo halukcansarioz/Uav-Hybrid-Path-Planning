@@ -152,16 +152,26 @@ def ensure_pptx_energy_scope_note(presentation) -> None:
         notes.add_paragraph().text = ENERGY_SCOPE_NOTE
 
 def replace_docx_paragraph(document, old: str, new: str) -> None:
-    for paragraph in iter_docx_paragraphs(document):
+    paragraphs = list(iter_docx_paragraphs(document))
+    for paragraph in paragraphs:
         if paragraph.text.strip() == old:
             set_paragraph_text(paragraph, new)
             return
     # A second run is permitted when the replacement is already present.
-    for paragraph in iter_docx_paragraphs(document):
+    for paragraph in paragraphs:
         if paragraph.text.strip().startswith(new):
             if paragraph.text.strip() != new:
                 set_paragraph_text(paragraph, new)
             return
+    # Reports may contain a numerically refreshed or lightly reworded version of the
+    # same long paragraph. Match a distinctive prefix rather than failing on harmless
+    # punctuation or metric edits made by the report finalizer.
+    old_prefix = old.strip()[:80]
+    if len(old_prefix) >= 40:
+        for paragraph in paragraphs:
+            if old_prefix in paragraph.text.strip():
+                set_paragraph_text(paragraph, new)
+                return
     raise RuntimeError(f"Required report paragraph was not found: {old[:150]}")
 
 
