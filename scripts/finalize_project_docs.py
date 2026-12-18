@@ -593,6 +593,8 @@ def update_pptx(stats, summary):
         ("5,6 kat", f"{fmt(v['consistency_ratio'], 1)} kat"),
         ("5,54 s", f"{fmt(pso['total_pipeline_time_s']['mean'], 2)} s"),
         ("6,27 s", f"{fmt(hybrid['total_pipeline_time_s']['mean'], 2)} s"),
+        ("6,68 s", f"{fmt(pso['total_pipeline_time_s']['mean'], 2)} s"),
+        ("8,09 s", f"{fmt(hybrid['total_pipeline_time_s']['mean'], 2)} s"),
         ("173,66 → 152,60 m (%12,1 kısa)", f"{fmt(pso['length_m']['mean'])} → {fmt(hybrid['length_m']['mean'])} m (%{fmt(v['reduction_pct'], 1)} kısa)"),
         ("%12,1 kısa", f"%{fmt(v['reduction_pct'], 1)} kısa"),
         ("31/31 birim testi", f"{test_ratio} birim testi"),
@@ -603,6 +605,10 @@ def update_pptx(stats, summary):
         ("38 test içerir", f"{test_count} test içerir"),
         ("27/27 birim testi", f"{test_ratio} birim testi"),
         ("1,42 s daha uzundur", f"{fmt(v['runtime']['mean_difference'])} s daha uzundur"),
+        ("1,42 s daha yavaş", f"{fmt(v['runtime']['mean_difference'])} s daha yavaş"),
+        ("+1,42", f"+{fmt(v['runtime']['mean_difference'])}"),
+        ("[0,25 ; 2,58]", f"[{fmt(v['runtime']['paired_t_ci95'][0])} ; {fmt(v['runtime']['paired_t_ci95'][1])}]"),
+        ("[0,26 ; 2,43]", f"[{fmt(v['runtime']['paired_bootstrap_percentile_ci95'][0])} ; {fmt(v['runtime']['paired_bootstrap_percentile_ci95'][1])}]"),
         ("[0,25; 2,58] s", f"[{fmt(v['runtime']['paired_t_ci95'][0])}; {fmt(v['runtime']['paired_t_ci95'][1])}] s"),
         ("[0,26; 2,43] s", f"[{fmt(v['runtime']['paired_bootstrap_percentile_ci95'][0])}; {fmt(v['runtime']['paired_bootstrap_percentile_ci95'][1])}] s"),
     ]
@@ -642,7 +648,7 @@ def update_pptx(stats, summary):
     obsolete_counts = ("31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "31 test içerir", "33 test içerir", "38 test içerir")
     if any(marker in complete_text for marker in obsolete_counts):
         raise RuntimeError("PPTX still contains an obsolete unit-test count.")
-    if "1,42 s daha uzundur" in complete_text or "[0,25; 2,58] s" in complete_text or "[0,26; 2,43] s" in complete_text:
+    if any(token in complete_text for token in ("1,42 s daha uzundur", "1,42 s daha yavaş", "+1,42", "[0,25; 2,58] s", "[0,26; 2,43] s", "[0,25 ; 2,58]", "[0,26 ; 2,43]", "6,68 s", "8,09 s")):
         raise RuntimeError("PPTX still contains superseded paired-runtime values.")
     print(f"PPTX: updated paired metrics and {test_ratio} unit-test count across 30 slides.")
 
