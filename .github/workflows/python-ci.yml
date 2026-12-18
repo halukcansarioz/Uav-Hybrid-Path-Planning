@@ -66,6 +66,7 @@ jobs:
           python -m pip install python-docx python-pptx
           python scripts/sync_multiseed_docs.py
           python scripts/finalize_project_docs.py
+          python scripts/apply_project_document_corrections.py
           python scripts/inspect_project_documents.py
 
       - name: Validate report, slides and README numbers against result files
