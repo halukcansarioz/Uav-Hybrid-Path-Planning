@@ -141,16 +141,27 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
         "31/31 birim testi", "33/33 birim testi", "27/27 birim testi",
         "31 test içerir", "33 test içerir",
     )
-    for label, text in (("DOCX", docx_text), ("PPTX", pptx_text)):
+    for label, text, parts in (
+        ("DOCX", docx_text, docx_parts),
+        ("PPTX", pptx_text, pptx_parts),
+    ):
         found = [marker for marker in obsolete if marker in text]
         if found:
             raise RuntimeError(f"{label} still contains obsolete paired-result/test-count markers: {found}")
-        required = ("20,11 m", "153,55", f"{test_ratio} birim testi")
+        required = ("20,11 m", "153,55")
         missing = [marker for marker in required if marker not in text]
         if missing:
-            raise RuntimeError(f"{label} is missing current fair 30-seed/test-count markers: {missing}")
+            raise RuntimeError(f"{label} is missing current fair 30-seed markers: {missing}")
+        count_context = any(
+            test_ratio in part and "test" in part.casefold()
+            for part in parts
+        )
+        if not count_context:
+            raise RuntimeError(
+                f"{label} does not associate the discovered {test_ratio} count with a test statement."
+            )
     print(
-        f"DOCX/PPTX check: fair 30-seed results and {test_ratio} unit-test count present; "
+        f"DOCX/PPTX check: fair 30-seed results and {test_ratio} test count present; "
         "obsolete markers absent.",
         flush=True,
     )
