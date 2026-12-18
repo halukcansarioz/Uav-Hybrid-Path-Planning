@@ -751,10 +751,12 @@ def update_pptx(stats, summary):
         ("38/38 birim testi", f"{test_ratio} birim testi"),
         ("44/44 birim testi", f"{test_ratio} birim testi"),
         ("51/51 birim testi", f"{test_ratio} birim testi"),
+        ("51/51", test_ratio),
         ("31 test içerir", f"{test_count} test içerir"),
         ("33 test içerir", f"{test_count} test içerir"),
         ("38 test içerir", f"{test_count} test içerir"),
         ("44 test içerir", f"{test_count} test içerir"),
+        ("51 test içerir", f"{test_count} test içerir"),
         ("27/27 birim testi", f"{test_ratio} birim testi"),
         ("1,42 s daha uzundur", f"{fmt(v['runtime']['mean_difference'])} s daha uzundur"),
         ("1,42 s daha yavaş", f"{fmt(v['runtime']['mean_difference'])} s daha yavaş"),
@@ -831,8 +833,11 @@ def update_pptx(stats, summary):
     if f"{test_ratio} birim testi" not in complete_text:
         raise RuntimeError(f"PPTX test count is not {test_ratio}.")
     obsolete_counts = ("31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "51/51 birim testi", "31 test içerir", "33 test içerir", "38 test içerir", "51 test içerir")
-    if any(marker in complete_text for marker in obsolete_counts):
-        raise RuntimeError("PPTX still contains an obsolete unit-test count.")
+    remaining_obsolete_counts = [marker for marker in obsolete_counts if marker in complete_text]
+    if remaining_obsolete_counts:
+        raise RuntimeError(
+            f"PPTX still contains obsolete unit-test counts: {remaining_obsolete_counts}"
+        )
     stale_runtime_values = (
         "1,42 s daha uzundur", "1,42 s daha yavaş", "+1,42", "1,41 s daha uzundur",
         "1,41 s daha yavaş", "+1,41", "[0,25; 2,58] s", "[0,26; 2,43] s",
