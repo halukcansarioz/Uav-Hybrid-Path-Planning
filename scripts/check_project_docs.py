@@ -25,6 +25,8 @@ def read(path: str) -> str:
 def notebook_source(cell: dict) -> str:
     source = cell.get("source", "")
     return "".join(source) if isinstance(source, list) else source
+
+
 def count_unittest_methods() -> int:
     """Count discoverable test methods defined on unittest.TestCase subclasses."""
     count = 0
@@ -52,7 +54,7 @@ def main() -> int:
 
     readme = read("README.md")
     test_count = count_unittest_methods()
-    expected_ci_line = f"Ran {test_count} tests — OK ({test_count}/{test_count})"
+    expected_ci_line = f"`Ran {test_count} tests — OK` (`{test_count}/{test_count}`)"
     if f"altındaki {test_count} birim testinin" not in readme:
         errors.append("README.md unit-test total does not match unittest.TestCase discovery.")
     if f"{test_count}/{test_count} OK — CI doğrulaması" not in readme:
