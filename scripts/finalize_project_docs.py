@@ -614,14 +614,19 @@ def update_docx(stats, summary):
         ("51/51", test_ratio),
         ("27/27 birim testi", f"{test_ratio} birim testi"),
         ("44/44 birim testi", f"{test_ratio} birim testi"),
+        ("51/51 birim testi", "59/59 birim testi", "59 birim testi", "59 test içerir", f"{test_ratio} birim testi"),
         ("51/51 birim testi", f"{test_ratio} birim testi"),
-        ("51/51 birim testi", f"{test_ratio} birim testi"),
+        ("59/59 birim testi", f"{count}/{count} birim testi"),
+        ("59 birim testi", f"{count} birim testi"),
+        ("59/59 birim testi", f"{test_ratio} birim testi"),
+        ("59/59", test_ratio),
         ("31 test", f"{test_count} test"),
         ("33 test", f"{test_count} test"),
         ("38 test", f"{test_count} test"),
         ("44 test", f"{test_count} test"),
         ("51 test", f"{test_count} test"),
         ("51 test", f"{test_count} test"),
+        ("59 test", f"{test_count} test"),
     )
     for paragraph in iter_doc_paragraphs(doc):
         for old, new in count_replacements:
@@ -634,12 +639,14 @@ def update_docx(stats, summary):
 
     # Validate that paired-result stale values are no longer present in relevant report text.
     all_text = "\n".join(p.text for p in iter_doc_paragraphs(doc))
+    if ENERGY_SCOPE_NOTE[:45] not in all_text:
+        raise RuntimeError("DOCX is missing the energy-comparison fairness caveat.")
     stale = (
         "21,06 m (~%12,1)", "152,60 ± 3,83 m", "5,6 kat daha", "153,55 ± 5,12 m",
         "3,3624 ± 0,2956 m", "6,6080 ± 4,7706 s", "6,6217 ± 4,7774 s",
         "7,9896 ± 4,9966 s", "8,0284 ± 5,0150 s",
         "sonsuz eğrilik (κ → ∞)", "sonsuz ivme talebiyle", "uçuş dinamiğine uygunluğu hedefleyen",
-        "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "51/51 birim testi",
+        "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "51/51 birim testi", "59/59 birim testi", "59 test içerir",
         "2,3944 ± 0,0639 s", "6,6638 ± 4,8094 s", "6,6778 ± 4,8162 s",
         "8,0555 ± 5,0212 s", "8,0928 ± 5,0384 s",
     )
@@ -809,6 +816,7 @@ def update_pptx(stats, summary):
         ("38 test içerir", f"{test_count} test içerir"),
         ("44 test içerir", f"{test_count} test içerir"),
         ("51 test içerir", f"{test_count} test içerir"),
+        ("59 test içerir", f"{count} test içerir"),
         ("27/27 birim testi", f"{test_ratio} birim testi"),
         ("1,42 s daha uzundur", f"{fmt(v['runtime']['mean_difference'])} s daha uzundur"),
         ("1,42 s daha yavaş", f"{fmt(v['runtime']['mean_difference'])} s daha yavaş"),
@@ -899,6 +907,8 @@ def update_pptx(stats, summary):
         if slide.has_notes_slide
     )
     complete_text = visible_text + "\n" + notes_text
+    if "Önceki Enerji Koşusu: Eşit Hedef Değil" not in visible_text or ENERGY_SCOPE_NOTE[:45] not in notes_text:
+        raise RuntimeError("PPTX is missing the energy-comparison fairness caveat.")
     if f"{test_ratio} birim testi" not in complete_text:
         raise RuntimeError(f"PPTX test count is not {test_ratio}.")
     obsolete_counts = ("27/27 birim testi", "31/31 birim testi", "33/33 birim testi", "38/38 birim testi", "44/44 birim testi", "51/51 birim testi", "59/59 birim testi", "59 birim testi", "31 test içerir", "33 test içerir", "38 test içerir", "44 test içerir", "51 test içerir", "59 test içerir")
@@ -984,10 +994,10 @@ def update_speaker_script(stats):
         heading_start = text.find(marker)
         if heading_start < 0:
             raise RuntimeError("Speaker script is missing the energy-comparison slide heading.")
-        heading_end = text.find("\\n", heading_start)
+        heading_end = text.find("\n", heading_start)
         if heading_end < 0:
             raise RuntimeError("Speaker script energy heading is not newline-terminated.")
-        text = text[:heading_end + 1] + "\\n" + note_line + "\\n" + text[heading_end + 1:]
+        text = text[:heading_end + 1] + "\n" + note_line + "\n" + text[heading_end + 1:]
     if "## Slayt 23 — Kapak" in text or "## Slayt 26 — Kapak" in text:
         raise RuntimeError("Speech script still has placeholder slide headings.")
     stale_speech = (
