@@ -202,6 +202,16 @@ def update_trajectory_scope_prose(document):
         "Temel Hipotez: Bu çalışmada PSO ile engelleri dikkate alan bir taslak rota aranır; ardından bu taslak kübik B-spline kontrol noktalarına aktarılır ve L-BFGS-B ile yerel geometrik iyileştirme yapılır [21, 31]. Bu ardışık yapı, yerel minimuma takılma riskini azaltmayı ve geometrik açıdan düzgün bir 3B rota üretmeyi amaçlar; yerel yöntemin global optimum bulduğu veya her yerel minimumu aştığı garanti edilmez. Ayrıca bu çalışmada B-spline türevleri normalize eğri parametresi u'ya göredir; fiziksel zamanla parametrelenmiş kinodinamik uygulanabilirlik ayrıca doğrulanmamıştır.",
         bold_prefix="Temel Hipotez:"
     )
+    replace_paragraph_by_marker(
+        document,
+        "İki Aşamalı Yaklaşımın Gerekçesi:",
+        "İki Aşamalı Yaklaşımın Gerekçesi: Önerilen hibrit yöntem, PSO ile engellerin etrafından geçen aday bir koridor belirler; ardından gradyan tabanlı optimizasyon bu koridoru geometrik açıdan C² sürekli ve daha düzgün bir B-spline eğrisine dönüştürür. Buradaki süreklilik geometrik eğri özelliğidir; fiziksel zaman-parametreli kinematik uygulanabilirlik anlamına gelmez. Kodun türevleri normalize u parametresine göredir; hız profili, zaman parametrizasyonu ve araç dinamiği limitleri ayrıca doğrulanmamıştır."
+    )
+    replace_paragraph_by_marker(
+        document,
+        "Burada v(t) hız vektörünü",
+        "Burada v(t), a(t) ve j(t), genel zaman-parametreli uçuş modelindeki hız, ivme ve jerk büyüklüklerini; κ(t) ise geometrik eğriliği gösterir. Bu büyüklüklerin fiziksel limitleri gerçek uçuşta zaman parametrizasyonu ve araç dinamiğiyle birlikte denetlenmelidir. Bu projenin optimizasyon kodunda kullanılan V, A ve J ise normalize eğri parametresi u∈[0,1]'e göre türevlerdir; fiziksel m/s, m/s² veya m/s³ değerleri değildir. Çalışmada hız profili ve sert hız/ivme/jerk kısıtları uygulanmamıştır."
+    )
 
 
 def ensure_table_caption(document, table_index, text):
@@ -393,6 +403,31 @@ def update_report_sections(document, v):
         )
 
 
+def replace_paragraph_span_by_markers(document, start_marker, end_marker, replacement, label):
+    """Replace a changing numeric phrase between stable text markers within one paragraph."""
+    matches = [
+        paragraph
+        for paragraph in iter_doc_paragraphs(document)
+        if start_marker in paragraph.text and end_marker in paragraph.text
+    ]
+    if len(matches) != 1:
+        raise RuntimeError(
+            f"Expected one paragraph for {label!r}; found {len(matches)}."
+        )
+    paragraph = matches[0]
+    paragraph_text = paragraph.text
+    start = paragraph_text.index(start_marker)
+    end = paragraph_text.rfind(end_marker, start) + len(end_marker)
+    if end <= start:
+        raise RuntimeError(f"Could not locate the end marker for {label!r}.")
+    old_fragment = paragraph_text[start:end]
+    if old_fragment == replacement:
+        return 0
+    if not replace_phrase_across_runs(paragraph, old_fragment, replacement):
+        raise RuntimeError(f"Could not replace the marked DOCX fragment for {label!r}.")
+    return 1
+
+
 def update_docx(stats, summary):
     doc = Document(REPORT)
     update_trajectory_scope_prose(doc)
@@ -409,11 +444,6 @@ def update_docx(stats, summary):
     ):
         ensure_table_caption(doc, table_index, caption)
 
-    old_abstract = (
-        "Eşit 3,72 m optimizasyon payıyla yürütülen 30 tohumlu Monte Carlo deneylerinde hibrit yöntem, "
-        "dört denemelik kurtarma ile %100,00 (30/30) başarıya ulaşan Sadece PSO'ya kıyasla ortalama "
-        "21,06 m (~%12,1) daha kısa (152,60 m vs. 173,66 m) ve 5,6 kat daha tutarlı rotalar üretmiştir."
-    )
     new_abstract = (
         f"Eşit 3,72 m optimizasyon payıyla yürütülen {n} tohumlu Monte Carlo deneylerinde iki yöntem de "
         f"dört denemelik kurtarma ile %100 (30/30) güvenlik başarısına ulaşmıştır. Hibrit yöntem PSO + "
@@ -423,13 +453,14 @@ def update_docx(stats, summary):
         f"daha tutarlı rotalar üretmiştir. Hibrit L-BFGS-B yakınsaması "
         f"{v['success']['hybrid_lbfgs_converged']['passed']}/{n} olmuştur."
     )
-    replace_in_doc(doc, old_abstract, new_abstract, min_count=1, label="abstract paired result")
-
-    old_p147 = (
-        "aynı görevi ortalama 21,06 m (~%12,1) daha kısa (152,60 ± 3,83 m vs. 173,66 ± 21,58 m), "
-        "5,6 kat daha düşük standart sapmayla ve C² sürekli pürüzsüz yörüngeyle (maks. eğrilik "
-        "0,0373 ± 0,0161 m⁻¹) tamamlamasıdır."
+    replace_paragraph_span_by_markers(
+        doc,
+        "Eşit 3,72 m optimizasyon payıyla yürütülen",
+        "olmuştur.",
+        new_abstract,
+        "abstract paired result",
     )
+
     new_p147 = (
         f"aynı görevi ortalama {fmt(v['length']['mean_difference'] * -1)} m "
         f"(~%{fmt(v['reduction_pct'], 1)}) daha kısa "
@@ -439,14 +470,10 @@ def update_docx(stats, summary):
         f"yörüngeyle (maks. eğrilik {fmt(v['hybrid']['max_curvature']['mean'], 4)} ± "
         f"{fmt(v['hybrid']['max_curvature']['std'], 4)} m⁻¹) tamamlamasıdır."
     )
-    replace_in_doc(doc, old_p147, new_p147, min_count=1, label="30-seed report paragraph")
-
-    old_cis = (
-        "Hibrit + Güvenlik Kurtarma: rota uzunluğu [151,16; 154,03] m, minimum açıklık [3,2461; 3,4661] m; "
-        "Sadece PSO + 4-Deneme Kurtarma: rota uzunluğu [165,60; 181,71] m, minimum açıklık "
-        "[3,6981; 3,9447] m (Tek deneme Sadece PSO: rota uzunluğu [232,79; 316,32] m, minimum açıklık "
-        "[2,1589; 3,1470] m)."
+    replace_paragraph_span_by_markers(
+        doc, "aynı görevi ortalama", "tamamlamasıdır.", new_p147, "30-seed report paragraph"
     )
+
     new_cis = (
         f"Hibrit + Güvenlik Kurtarma: rota uzunluğu "
         f"[{fmt(v['hybrid_length_ci'][0])}; {fmt(v['hybrid_length_ci'][1])}] m, minimum açıklık "
@@ -458,13 +485,14 @@ def update_docx(stats, summary):
         f"[{fmt(v['pso_one_length_ci'][0])}; {fmt(v['pso_one_length_ci'][1])}] m, minimum açıklık "
         f"[{fmt(v['pso_one_clearance_ci'][0], 4)}; {fmt(v['pso_one_clearance_ci'][1], 4)}] m)."
     )
-    replace_in_doc(doc, old_cis, new_cis, min_count=1, label="per-method t confidence intervals")
-
-    old_conclusion = (
-        "Bu örneklemde hibrit yaklaşım ortalama 21,06 m (~%12,1) daha kısa, 5,6 kat daha tutarlı ve "
-        "C² sürekli geometrik yörüngeler üretmiştir (30 tohumda ortalama maks. eğrilik "
-        "0,0373 ± 0,0161 m⁻¹;"
+    replace_paragraph_span_by_markers(
+        doc,
+        "Hibrit + Güvenlik Kurtarma: rota uzunluğu",
+        "m).",
+        new_cis,
+        "per-method t confidence intervals",
     )
+
     new_conclusion = (
         f"Bu örneklemde hibrit yaklaşım ortalama {fmt(v['length']['mean_difference'] * -1)} m "
         f"(~%{fmt(v['reduction_pct'], 1)}) daha kısa, {fmt(v['consistency_ratio'], 1)} kat daha tutarlı "
@@ -472,10 +500,24 @@ def update_docx(stats, summary):
         f"{fmt(v['hybrid']['max_curvature']['mean'], 4)} ± "
         f"{fmt(v['hybrid']['max_curvature']['std'], 4)} m⁻¹;"
     )
-    replace_in_doc(doc, old_conclusion, new_conclusion, min_count=1, label="report conclusion metrics")
+    replace_paragraph_span_by_markers(
+        doc,
+        "Bu örneklemde hibrit yaklaşım ortalama",
+        "m⁻¹;",
+        new_conclusion,
+        "report conclusion metrics",
+    )
 
     # Update the existing paired-stats section in place, never leave stale values behind.
     update_report_sections(doc, v)
+    convergence = stats["safety_success"]["hybrid_lbfgs_converged"]
+    replace_paragraph_span_by_markers(
+        doc,
+        "L-BFGS-B tam yakınsama: ",
+        "; hem de Sadece PSO",
+        f"L-BFGS-B tam yakınsama: {convergence['passed']}/{convergence['total']} = %{fmt(convergence['passed'] / convergence['total'] * 100)}",
+        "detailed L-BFGS convergence count",
+    )
 
     # The primary robustness table is DOCX table 12 (1-based): update only its numeric cells.
     if len(doc.tables) < 12:
@@ -485,6 +527,12 @@ def update_docx(stats, summary):
         ("5,5259 ± 4,0078 s", f"{fmt(v['pso_fb']['optimization_time_s']['mean'], 4)} ± {fmt(v['pso_fb']['optimization_time_s']['std'], 4)} s"),
         ("5,5388 ± 4,0143 s", f"{fmt(v['pso_fb']['total_pipeline_time_s']['mean'], 4)} ± {fmt(v['pso_fb']['total_pipeline_time_s']['std'], 4)} s"),
         ("152,60 ± 3,83 m", f"{fmt(v['hybrid']['length_m']['mean'])} ± {fmt(v['hybrid']['length_m']['std'])} m"),
+        ("153,55 ± 5,12 m", f"{fmt(v['hybrid']['length_m']['mean'])} ± {fmt(v['hybrid']['length_m']['std'])} m"),
+        ("3,3624 ± 0,2956 m", f"{fmt(v['hybrid']['min_clearance_m']['mean'], 4)} ± {fmt(v['hybrid']['min_clearance_m']['std'], 4)} m"),
+        ("6,6080 ± 4,7706 s", f"{fmt(v['pso_fb']['optimization_time_s']['mean'], 4)} ± {fmt(v['pso_fb']['optimization_time_s']['std'], 4)} s"),
+        ("6,6217 ± 4,7774 s", f"{fmt(v['pso_fb']['total_pipeline_time_s']['mean'], 4)} ± {fmt(v['pso_fb']['total_pipeline_time_s']['std'], 4)} s"),
+        ("7,9896 ± 4,9966 s", f"{fmt(v['hybrid']['optimization_time_s']['mean'], 4)} ± {fmt(v['hybrid']['optimization_time_s']['std'], 4)} s"),
+        ("8,0284 ± 5,0150 s", f"{fmt(v['hybrid']['total_pipeline_time_s']['mean'], 4)} ± {fmt(v['hybrid']['total_pipeline_time_s']['std'], 4)} s"),
         ("3,3561 ± 0,2946 m", f"{fmt(v['hybrid']['min_clearance_m']['mean'], 4)} ± {fmt(v['hybrid']['min_clearance_m']['std'], 4)} m"),
         ("6,2461 ± 4,1878 s", f"{fmt(v['hybrid']['optimization_time_s']['mean'], 4)} ± {fmt(v['hybrid']['optimization_time_s']['std'], 4)} s"),
         ("6,2722 ± 4,2013 s", f"{fmt(v['hybrid']['total_pipeline_time_s']['mean'], 4)} ± {fmt(v['hybrid']['total_pipeline_time_s']['std'], 4)} s"),
@@ -525,7 +573,9 @@ def update_docx(stats, summary):
     # Validate that paired-result stale values are no longer present in relevant report text.
     all_text = "\n".join(p.text for p in iter_doc_paragraphs(doc))
     stale = (
-        "21,06 m (~%12,1)", "152,60 ± 3,83 m", "5,6 kat daha",
+        "21,06 m (~%12,1)", "152,60 ± 3,83 m", "5,6 kat daha", "153,55 ± 5,12 m",
+        "3,3624 ± 0,2956 m", "6,6080 ± 4,7706 s", "6,6217 ± 4,7774 s",
+        "7,9896 ± 4,9966 s", "8,0284 ± 5,0150 s",
         "sonsuz eğrilik (κ → ∞)", "sonsuz ivme talebiyle", "uçuş dinamiğine uygunluğu hedefleyen",
         "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi",
         "2,3944 ± 0,0639 s", "6,6638 ± 4,8094 s", "6,6778 ± 4,8162 s",
@@ -696,6 +746,34 @@ def update_pptx(stats, summary):
         ("[0,26 ; 2,43]", f"[{fmt(v['runtime']['paired_bootstrap_percentile_ci95'][0])} ; {fmt(v['runtime']['paired_bootstrap_percentile_ci95'][1])}]"),
         ("[0,25; 2,58] s", f"[{fmt(v['runtime']['paired_t_ci95'][0])}; {fmt(v['runtime']['paired_t_ci95'][1])}] s"),
         ("[0,26; 2,43] s", f"[{fmt(v['runtime']['paired_bootstrap_percentile_ci95'][0])}; {fmt(v['runtime']['paired_bootstrap_percentile_ci95'][1])}] s"),
+        # Previous paired-stat refresh (20.11 m / 153.55 m / +1.41 s).
+        ("20,11 m (%11,6)", f"{fmt(v['length']['mean_difference'] * -1)} m (%{fmt(v['reduction_pct'], 1)})"),
+        ("20,11 m", f"{fmt(v['length']['mean_difference'] * -1)} m"),
+        ("−20,11", f"−{fmt(v['length']['mean_difference'] * -1)}"),
+        ("−20,1 m", f"−{fmt(v['length']['mean_difference'] * -1, 1)} m"),
+        ("153,55 ± 5,12 m", f"{fmt(hybrid['length_m']['mean'])} ± {fmt(hybrid['length_m']['std'])} m"),
+        ("153,55 m", f"{fmt(hybrid['length_m']['mean'])} m"),
+        ("153,55", fmt(hybrid['length_m']['mean'])),
+        ("173,66 → 153,55 m (%11,6 kısa)", f"{fmt(pso['length_m']['mean'])} → {fmt(hybrid['length_m']['mean'])} m (%{fmt(v['reduction_pct'], 1)} kısa)"),
+        ("3,3624 m", f"{fmt(hybrid['min_clearance_m']['mean'], 4)} m"),
+        ("3,3624", fmt(hybrid['min_clearance_m']['mean'], 4)),
+        ("6,68 s", f"{fmt(pso['total_pipeline_time_s']['mean'], 2)} s"),
+        ("8,03 s", f"{fmt(hybrid['total_pipeline_time_s']['mean'], 2)} s"),
+        ("1,41 s", f"{fmt(v['runtime']['mean_difference'])} s"),
+        ("1,42 s", f"{fmt(v['runtime']['mean_difference'])} s"),
+        ("1,41", fmt(v['runtime']['mean_difference'])),
+        ("1,42", fmt(v['runtime']['mean_difference'])),
+        ("28/30 = %93,33", f"{stats['safety_success']['hybrid_lbfgs_converged']['passed']}/{n} = %{fmt(stats['safety_success']['hybrid_lbfgs_converged']['passed'] / n * 100)}"),
+        ("28/30", f"{stats['safety_success']['hybrid_lbfgs_converged']['passed']}/{n}"),
+        ("93,33", fmt(stats['safety_success']['hybrid_lbfgs_converged']['passed'] / n * 100)),
+        ("[-28,46 ; -11,75]", f"[{fmt(v['length']['paired_t_ci95'][0])} ; {fmt(v['length']['paired_t_ci95'][1])}]"),
+        ("[-28,54 ; -12,89]", f"[{fmt(v['length']['paired_bootstrap_percentile_ci95'][0])} ; {fmt(v['length']['paired_bootstrap_percentile_ci95'][1])}]"),
+        ("[0,25 ; 2,56]", f"[{fmt(v['runtime']['paired_t_ci95'][0])} ; {fmt(v['runtime']['paired_t_ci95'][1])}]"),
+        ("[0,25 ; 2,41]", f"[{fmt(v['runtime']['paired_bootstrap_percentile_ci95'][0])} ; {fmt(v['runtime']['paired_bootstrap_percentile_ci95'][1])}]"),
+        ("[-28,46; -11,75] m", f"[{fmt(v['length']['paired_t_ci95'][0])}; {fmt(v['length']['paired_t_ci95'][1])}] m"),
+        ("[-28,54; -12,89] m", f"[{fmt(v['length']['paired_bootstrap_percentile_ci95'][0])}; {fmt(v['length']['paired_bootstrap_percentile_ci95'][1])}] m"),
+        ("[0,25; 2,56] s", f"[{fmt(v['runtime']['paired_t_ci95'][0])}; {fmt(v['runtime']['paired_t_ci95'][1])}] s"),
+        ("[0,25; 2,41] s", f"[{fmt(v['runtime']['paired_bootstrap_percentile_ci95'][0])}; {fmt(v['runtime']['paired_bootstrap_percentile_ci95'][1])}] s"),
     ]
 
     # The current deck has 30 slides. Apply corrections across all visible shapes
@@ -720,8 +798,9 @@ def update_pptx(stats, summary):
         for shape in slide.shapes
         if getattr(shape, "has_text_frame", False)
     )
-    if "152,60" in visible_text or "21,06" in visible_text or "5,6 kat" in visible_text:
-        raise RuntimeError("PPTX still contains stale paired multi-seed values.")
+    stale_route_values = ("152,60", "21,06", "20,11", "153,55", "5,6 kat")
+    if any(marker in visible_text for marker in stale_route_values):
+        raise RuntimeError("PPTX still contains stale paired multi-seed route values.")
     notes_text = "\n".join(
         slide.notes_slide.notes_text_frame.text
         for slide in check.slides
@@ -733,8 +812,18 @@ def update_pptx(stats, summary):
     obsolete_counts = ("31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "31 test içerir", "33 test içerir", "38 test içerir")
     if any(marker in complete_text for marker in obsolete_counts):
         raise RuntimeError("PPTX still contains an obsolete unit-test count.")
-    if any(token in complete_text for token in ("1,42 s daha uzundur", "1,42 s daha yavaş", "+1,42", "[0,25; 2,58] s", "[0,26; 2,43] s", "[0,25 ; 2,58]", "[0,26 ; 2,43]", "6,68 s", "8,09 s")):
-        raise RuntimeError("PPTX still contains superseded paired-runtime values.")
+    stale_runtime_values = (
+        "1,42 s daha uzundur", "1,42 s daha yavaş", "+1,42", "1,41 s daha uzundur",
+        "1,41 s daha yavaş", "+1,41", "[0,25; 2,58] s", "[0,26; 2,43] s",
+        "[0,25 ; 2,58]", "[0,26 ; 2,43]", "[0,25; 2,56] s", "[0,25; 2,41] s",
+        "6,68 s", "8,09 s", "28/30 = %93,33", "28/30", "93,33",
+    )
+    if any(token in complete_text for token in stale_runtime_values):
+        raise RuntimeError("PPTX still contains superseded paired-runtime or convergence values.")
+    expected_route = fmt(v["length"]["mean_difference"] * -1) + " m"
+    expected_hybrid = fmt(hybrid["length_m"]["mean"]) + " m"
+    if expected_route not in complete_text or expected_hybrid not in complete_text:
+        raise RuntimeError("PPTX does not contain the current paired route metrics.")
     print(f"PPTX: updated paired metrics and {test_ratio} unit-test count across 30 slides.")
 
 
@@ -743,22 +832,59 @@ def update_speaker_script(stats):
     text = SPEECH.read_text(encoding="utf-8")
     count = count_unittest_methods()
     runtime = stats["paired_differences"]["total_pipeline_time_s"]
+    summary = json.loads(SUMMARY.read_text(encoding="utf-8"))
+    v = stats_values(stats, summary)
+    convergence = stats["safety_success"]["hybrid_lbfgs_converged"]
+    convergence_pct = fmt(convergence["passed"] / convergence["total"] * 100)
+    route_abs = fmt(stats["paired_differences"]["length_m"]["mean_difference"] * -1)
+    route_t = stats["paired_differences"]["length_m"]["paired_t_ci95"]
+    route_boot = stats["paired_differences"]["length_m"]["paired_bootstrap_percentile_ci95"]
     replacements = (
         ("## Slayt 23 — Kapak", "## Slayt 23 — USGS DEM Üzerinde Arazi Simülasyonu"),
         ("## Slayt 26 — Kapak", "## Slayt 26 — Türkiye Koridorlarında CBS Simülasyon Senaryoları"),
         ("38/38 birim testi", f"{count}/{count} birim testi"),
         ("38 test içerir", f"{count} test içerir"),
         ("1,42 s daha uzundur", f"{fmt(runtime['mean_difference'])} s daha uzundur"),
+        ("1,41 s daha uzundur", f"{fmt(runtime['mean_difference'])} s daha uzundur"),
+        ("1,42 saniye daha yavaş", f"{fmt(runtime['mean_difference'])} saniye daha yavaş"),
+        ("1,42 saniye", f"{fmt(runtime['mean_difference'])} saniye"),
+        ("1,42 saniyede", f"{fmt(runtime['mean_difference'])} saniyede"),
+        ("1,42 s", f"{fmt(runtime['mean_difference'])} s"),
+        ("1,41 s", f"{fmt(runtime['mean_difference'])} s"),
+        ("28/30 = %93,33", f"{convergence['passed']}/{convergence['total']} = %{convergence_pct}"),
+        ("28/30", f"{convergence['passed']}/{convergence['total']}"),
+        ("yüzde 93,33", f"yüzde {convergence_pct}"),
+        ("93,33", convergence_pct),
+        ("20,11 m (%11,6)", f"{route_abs} m (%{fmt(v['reduction_pct'], 1)})"),
+        ("20,11 m", f"{route_abs} m"),
+        ("20,11 metre", f"{route_abs} metre"),
+        ("153,55 ± 5,12 m", f"{fmt(v['hybrid']['length_m']['mean'])} ± {fmt(v['hybrid']['length_m']['std'])} m"),
+        ("153,55 m", f"{fmt(v['hybrid']['length_m']['mean'])} m"),
+        ("153,55 metre", f"{fmt(v['hybrid']['length_m']['mean'])} metre"),
+        ("173,66 → 153,55 m", f"{fmt(v['pso_fb']['length_m']['mean'])} → {fmt(v['hybrid']['length_m']['mean'])} m"),
+        ("eksi 20,11 metre", f"eksi {route_abs} metre"),
+        ("eksi 28,46 ile eksi 11,75", f"eksi {fmt(route_t[0] * -1)} ile eksi {fmt(route_t[1] * -1)}"),
+        ("eksi 28,54 ile eksi 12,89", f"eksi {fmt(route_boot[0] * -1)} ile eksi {fmt(route_boot[1] * -1)}"),
+        ("[0,25; 2,56] s", f"[{fmt(runtime['paired_t_ci95'][0])}; {fmt(runtime['paired_t_ci95'][1])}] s"),
+        ("[0,25; 2,41] s", f"[{fmt(runtime['paired_bootstrap_percentile_ci95'][0])}; {fmt(runtime['paired_bootstrap_percentile_ci95'][1])}] s"),
         ("[0,25; 2,58] s", f"[{fmt(runtime['paired_t_ci95'][0])}; {fmt(runtime['paired_t_ci95'][1])}] s"),
         ("[0,26; 2,43] s", f"[{fmt(runtime['paired_bootstrap_percentile_ci95'][0])}; {fmt(runtime['paired_bootstrap_percentile_ci95'][1])}] s"),
+        ("Parametrik Jerk²", "u-parametresine göre jerk² düzgünlük göstergesi"),
         ("Toplam yaklaşık 3968 kelime (≈ 30 dakika konuşma).", "Toplam yaklaşık 4.287 kelime (≈ 30 dakika konuşma)."),
+        ("Şimdi matematiksel modele geçiyorum. Önce üstteki kinematik büyüklükler. İHA'nın konumu p(t), üç boyutlu bir vektör. Bunun birinci türevi hız, ikinci türevi ivme, üçüncü türevi jerk yani sarsıntı. Rotanın ne kadar keskin döndüğünü eğrilik kappa ölçüyor: hız ile ivmenin vektörel çarpımının normunu hızın küpüne bölüyoruz. Eğriliğin tersi dönüş yarıçapı. Mesela sonuçlarda eğrilik 0,0209 çıkıyor, yani dönüş yarıçapı yaklaşık 47,8 metre.",
+         "Şimdi matematiksel modele geçiyorum. Genel uçuş kinematiğinde konum p(t)'nin zamana göre birinci, ikinci ve üçüncü türevleri sırasıyla hız, ivme ve jerk'tür; eğrilik ise uzaydaki geometrik dönüş miktarını verir. Ancak bu projedeki B-spline optimizasyonu gerçek zaman t üzerinden değil, normalize eğri parametresi u∈[0,1] üzerinden yapılır. Kodda kullanılan V, A ve J terimleri bu parametreye göre türev tabanlı düzgünlük göstergeleridir; fiziksel hız/ivme/jerk veya sert uçuş limitleri değildir. Fiziksel dinamik yorum için ayrıca zaman-parametrizasyonu gerekir. Seed 42 sonuçlarında maksimum eğrilik 0,0209 m⁻¹, dönüş yarıçapı yaklaşık 47,8 metredir."),
     )
     for old, new in replacements:
         text = text.replace(old, new)
     if "## Slayt 23 — Kapak" in text or "## Slayt 26 — Kapak" in text:
         raise RuntimeError("Speech script still has placeholder slide headings.")
-    if "1,42 s daha uzundur" in text or "[0,25; 2,58] s" in text or "[0,26; 2,43] s" in text:
-        raise RuntimeError("Speech script still contains superseded paired-runtime values.")
+    stale_speech = (
+        "1,42 s", "1,41 s", "20,11 m", "153,55", "28/30", "93,33",
+        "eksi 28,46 ile eksi 11,75", "eksi 28,54 ile eksi 12,89",
+        "[0,25; 2,56] s", "[0,25; 2,41] s",
+    )
+    if any(marker in text for marker in stale_speech):
+        raise RuntimeError("Speech script still contains superseded paired results.")
     SPEECH.write_text(text, encoding="utf-8")
     print("Speech script: slide headings, paired runtime statistics and test counts synchronized.")
 
