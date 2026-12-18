@@ -402,6 +402,8 @@ class TestHybridUAVPlanner(unittest.TestCase):
         self.assertEqual(html.count("<script"), html.count("</script>"))
         self.assertIn("Sentetik Bölgesel Arazi", html)
         self.assertIn("BB-Momentum", html)
+        self.assertIn('option value="lbfgs"', html)
+        self.assertIn("lbfgsYon", html)
 
     # TEST: guvenlik_kabul_kontrolu geçersiz parametrelerde ValueError fırlatıyor mu?
     def test_hybrid_propagates_pso_safety_target(self):

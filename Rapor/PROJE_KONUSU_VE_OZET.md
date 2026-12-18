@@ -18,7 +18,7 @@ Ayrıca, farklı rotaların tahmini enerji gereksinimlerini karşılaştırmak a
 
 ## Web demosu ile ana deney uygulamasının farkı
 
-Depodaki tarayıcı tabanlı CBS demo uygulaması, etkileşimli harita ve hızlı görselleştirme amacıyla geliştirilmiş ayrı bir uygulamadır. Bu uygulamanın ikinci aşamasında Barzilai–Borwein (BB) adım boyu ve momentum kullanan hafif bir yerel iyileştirme yaklaşımı çalışır. Ana araştırma deneylerinde ve Colab defterinde ise SciPy `L-BFGS-B` kullanılır. Bu nedenle web demosundaki BB sonuçları, ana Python/Colab uygulamasındaki L-BFGS-B deneyleriyle aynı algoritmanın sonuçları olarak raporlanmamalıdır.
+Depodaki tarayıcı tabanlı CBS demo uygulaması, etkileşimli harita ve hızlı görselleştirme amacıyla geliştirilmiş ayrı bir uygulamadır. Bu uygulamanın ikinci aşamasında varsayılan olarak sınırlı bellekli L-BFGS (iki döngülü özyineleme + Armijo geri izleme) çalışır; karşılaştırma için Barzilai–Borwein (BB) adım boyu ve momentum kullanan hafif bir yerel iyileştirme seçeneği de vardır. Ana araştırma deneylerinde ve Colab defterinde ise SciPy `L-BFGS-B` kullanılır. Bu nedenle web demosundaki sonuçlar (BB ve web L-BFGS), ana Python/Colab uygulamasındaki L-BFGS-B deneyleriyle aynı algoritmanın sonuçları olarak raporlanmamalıdır.
 
 ## Çalışmanın amacı
 
