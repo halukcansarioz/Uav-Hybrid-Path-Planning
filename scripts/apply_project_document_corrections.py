@@ -11,6 +11,8 @@ import re
 from pathlib import Path
 
 from docx import Document
+from docx.oxml import OxmlElement
+from docx.text.paragraph import Paragraph
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN
@@ -90,6 +92,64 @@ def replace_docx_text(document, old: str, new: str, *, required: bool = True) ->
             raise RuntimeError(f"Required report text was not found: {old[:120]}")
     return count
 
+
+
+ENERGY_SCOPE_NOTE = (
+    "Önemli karşılaştırma notu: Önceki kayıtlı enerji deneyinde PSO araması 3,72 m, "
+    "hibrit arama ise 3,0 m optimizasyon güvenlik hedefi kullanmıştır. Bu nedenle "
+    "%23,5 enerji farkı ve %15,6–29,2 duyarlılık aralığı eşit koşullarda yapılmış "
+    "adil bir yöntem karşılaştırması değildir. Güncel deney kodu her iki yöntemde de "
+    "3,72 m hedef ve bağımsız 3,0 m son güvenlik kapısı kullanır; yeni deney "
+    "yeniden üretilmeden eski yüzdeler yöntem üstünlüğü olarak sunulmamalıdır. "
+    "Enerji değerleri gerçek uçuş ölçümü değil, basitleştirilmiş model tahminidir."
+)
+
+
+def ensure_docx_energy_scope_note(document) -> None:
+    """Make the unequal-target caveat present even when legacy paragraph text varies."""
+    if any(ENERGY_SCOPE_NOTE[:45] in paragraph.text for paragraph in iter_docx_paragraphs(document)):
+        return
+    replaced = False
+    for paragraph in document.paragraphs:
+        text = paragraph.text
+        lowered = text.lower()
+        if ("23,5" in text or "%23.5" in text) and "enerji" in lowered and "hibrit" in lowered:
+            set_paragraph_text(paragraph, ENERGY_SCOPE_NOTE)
+            replaced = True
+        elif "%15,6" in text and "%29,2" in text:
+            set_paragraph_text(paragraph,
+                "Önceki koşunun %15,6–29,2 duyarlılık aralığı da aynı eşit-hedef sorunu nedeniyle "
+                "geçerli bir yöntem üstünlüğü kanıtı değildir; düzeltilmiş deney yeniden üretilmelidir.")
+    if replaced:
+        return
+    heading = next((
+        paragraph for paragraph in iter_docx_paragraphs(document)
+        if "Basitleştirilmiş Model ile Tahmini Enerji Tüketimi Karşılaştırması" in paragraph.text
+    ), None)
+    if heading is None:
+        raise RuntimeError("Energy section heading was not found; cannot attach the comparison-scope note.")
+    xml_paragraph = OxmlElement("w:p")
+    heading._p.addnext(xml_paragraph)
+    note_paragraph = Paragraph(xml_paragraph, heading._parent)
+    note_paragraph.style = "Normal"
+    note_paragraph.add_run(ENERGY_SCOPE_NOTE)
+
+
+def ensure_pptx_energy_scope_note(presentation) -> None:
+    """Add the comparison caveat to slide 22 notes even if old narration wording changed."""
+    target = None
+    for slide in presentation.slides:
+        for shape in slide.shapes:
+            if getattr(shape, "has_text_frame", False) and "Önceki Koşu: %23,5 (Eşit Hedef Değil)" in shape.text:
+                target = slide
+                break
+        if target is not None:
+            break
+    if target is None:
+        raise RuntimeError("Energy-comparison slide title was not found in the presentation.")
+    notes = target.notes_slide.notes_text_frame
+    if not any(ENERGY_SCOPE_NOTE[:45] in paragraph.text for paragraph in notes.paragraphs):
+        notes.add_paragraph().text = ENERGY_SCOPE_NOTE
 
 def replace_docx_paragraph(document, old: str, new: str) -> None:
     for paragraph in iter_docx_paragraphs(document):
@@ -251,11 +311,8 @@ def edit_report(path: Path) -> None:
         document,
         "Hibrit rota, 30 tohumun 30’unda PSO rotasından daha az enerji harcamış ve ortalama "
         "tüketim %23,5 azalmıştır.",
-        "Önceki kayıtlı koşuda model, hibrit rota için ortalama %23,5 daha düşük enerji tahmin etmiştir; "
-        "ancak PSO araması 3,72 m, hibrit arama 3,0 m optimizasyon güvenlik hedefi kullandığından "
-        "bu sonuç eşit koşullarda yapılmış adil bir yöntem karşılaştırması değildir. Düzeltilen "
-        "kod iki yöntemde de 3,72 m hedef ve bağımsız 3,0 m son güvenlik kapısı kullanır; eski "
-        "yüzde yalnızca tarihsel kayıt olarak tutulmalı, yeni deneyle doğrulanmadan sonuç olarak sunulmamalıdır."
+        ENERGY_SCOPE_NOTE,
+        required=False,
     )
     replace_docx_text(
         document,
@@ -263,8 +320,11 @@ def edit_report(path: Path) -> None:
         "30/30 tohumda daha az enerji harcamıştır.",
         "Önceki koşunun duyarlılık aralığı %15,6–29,2 olarak kaydedilmiştir; aynı eşit-hedef sorunu "
         "bu deneyi de etkilediğinden aralık geçerli bir yöntem üstünlüğü kanıtı değildir. Düzeltilmiş "
-        "deneyin yeniden üretilmesi gerekir."
+        "deneyin yeniden üretilmesi gerekir.",
+        required=False,
     )
+
+    ensure_docx_energy_scope_note(document)
 
     replace_docx_paragraph(
         document,
@@ -555,8 +615,10 @@ def edit_presentation(path: Path) -> None:
     replace_pptx_text(
         presentation,
         "Hibrit rota daha kısa, daha az tırmanıyor ve keskin köşesi yok; bu yüzden ortalama yüzde 23,5 daha az harcıyor.",
-        "Önceki deneydeki yüzde 23,5 enerji farkı eşit optimizasyon hedefleriyle ölçülmemiştir; bu nedenle adil bir yöntem karşılaştırması değildir ve düzeltilmiş deneyle yeniden hesaplanmalıdır. Model gerçek uçuş ölçümü değildir; aerodinamik sürükleme, rüzgâr ve batarya davranışını içermez."
+        ENERGY_SCOPE_NOTE,
+        required=False,
     )
+    ensure_pptx_energy_scope_note(presentation)
     replace_pptx_text(
         presentation,
         "Sonuç olarak; önerilen PSO + L-BFGS-B hibrit yaklaşımı",
