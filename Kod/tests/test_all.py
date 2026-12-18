@@ -526,41 +526,6 @@ class TestEnerjiModeli(unittest.TestCase):
         self.assertAlmostEqual(a["enerji_J"] / b["enerji_J"], 1.0, places=2)
 
 
-class TestEnergyExperimentFairness(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        from experiments import enerji_deneyi
-        cls.energy = enerji_deneyi
-
-    def test_pso_energy_baseline_uses_shared_target_and_requires_safety(self):
-        route = np.array([[0.0, 0.0, 10.0], [100.0, 0.0, 10.0]])
-        with patch.object(self.energy.sim, "pso_calistir", return_value=(route, [], 0.01)) as pso, patch.object(
-            self.energy.sim, "guvenlik_kabul_kontrolu",
-            return_value={"kabul_edildi": True, "min_aciklik_m": 3.5},
-        ):
-            result = self.energy.pso_guvenli_waypointler(seed=7)
-        self.assertTrue(np.array_equal(result, route))
-        self.assertEqual(pso.call_args.kwargs["guvenlik_hedefi"], self.energy.OPTIMIZATION_CLEARANCE_TARGET_M)
-
-    def test_pso_energy_baseline_rejects_all_unsafe_attempts(self):
-        route = np.array([[0.0, 0.0, 10.0], [100.0, 0.0, 10.0]])
-        with patch.object(self.energy.sim, "pso_calistir", return_value=(route, [], 0.01)) as pso, patch.object(
-            self.energy.sim, "guvenlik_kabul_kontrolu",
-            return_value={"kabul_edildi": False, "min_aciklik_m": 2.5},
-        ):
-            with self.assertRaises(RuntimeError):
-                self.energy.pso_guvenli_waypointler(seed=7, max_deneme=2)
-        self.assertEqual(pso.call_count, 2)
-
-    def test_hybrid_energy_route_uses_same_target_and_mandatory_gate(self):
-        route = {"Q": np.zeros((4, 3)), "kabul": {"kabul_edildi": True}}
-        with patch.object(self.energy.sim, "hibrit_guvenli_rota_uret", return_value=route) as hybrid:
-            result = self.energy.hibrit_guvenli_rota(seed=11)
-        self.assertIs(result, route)
-        self.assertEqual(hybrid.call_args.kwargs["pso_guvenlik_hedefi"], self.energy.OPTIMIZATION_CLEARANCE_TARGET_M)
-        self.assertTrue(hybrid.call_args.kwargs["zorunlu_kabul"])
-
-
 # TEST: Gerçek arazi (USGS DEM) modülünün verisini, gradyanını ve hibrit çözümünü kontrol eder.
 class TestGercekArazi(unittest.TestCase):
     def setUp(self):

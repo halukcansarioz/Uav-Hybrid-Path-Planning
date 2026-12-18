@@ -140,16 +140,18 @@ Tekil başlangıç değerine bağlı yanlılığı ortadan kaldırmak için `Kod
 
 > **Simülasyon Sınırı:** Bu çalışmadaki tüm metrikler ve `%100,00 (30/30)` başarı oranı, rüzgâr bozuntusu, sensör/GPS gürültüsü, dinamik engeller ve fiziksel donanım uçuş testlerini içermeyen **idealize edilmiş 3B silindirik engel bilgisayar simülasyonuna** aittir; gerçek uçuş başarısı olarak yorumlanmamalıdır.
 
-### Basitleştirilmiş Model ile Tahmini Enerji Tüketimi Karşılaştırması (`n = 30`)
+### Basitleştirilmiş Model ile Tahmini Enerji Tüketimi Karşılaştırması (önceki koşu, `n = 30`)
 
-Rotalar, 1,5 kg çok rotorlu bir İHA için karşılaştırma amacıyla oluşturulmuş basitleştirilmiş bir modelle (seyir süresi + tırmanış + virajdan sonra yeniden hızlanma) değerlendirilmiştir. Bu değerler gerçek uçuşta ölçülmüş enerji değildir; model tahminidir ve ana rota optimizasyon amaç fonksiyonuna doğrudan enerji terimi eklenmemiştir.
+Rotalar, 1,5 kg çok rotorlu bir İHA varsayımıyla basitleştirilmiş bir modelde (seyir süresi + tırmanış + virajdan sonra yeniden hızlanma) değerlendirilmiştir. Bu değerler gerçek uçuşta ölçülmüş enerji değildir; model tahminidir ve ana rota optimizasyon amaç fonksiyonuna doğrudan enerji terimi eklenmemiştir.
+
+> **Önemli karşılaştırma notu:** Aşağıdaki kayıtlı enerji çıktıları, düzeltmeden önce üretilmiştir: PSO araması 3,72 m hedefi kullanırken hibrit aramanın varsayılan hedefi 3,0 m idi. Dolayısıyla 5,28 kJ, 4,04 kJ ve %23,5 farkı eşit optimizasyon koşullarında elde edilmiş adil bir yöntem karşılaştırması değildir. Kaynak kodu artık iki yöntemde de 3,72 m hedefi kullanıyor ve 3,0 m bağımsız güvenlik kapısını geçmeyen rotaları reddediyor. Tablodaki eski değerler yalnızca geçmiş kayıt olarak tutulmuştur; düzeltilmiş deney yeniden çalıştırılmadan performans sonucu olarak alıntılanmamalıdır.
 
 | Yöntem | Rota (m) | Süre (s) | Enerji (kJ, Ort ± SS) |
 | ----- | ----- | ----- | ----- |
 | Sadece PSO + Kurtarma | 174,1 | 22,3 | 5,28 ± 1,01 |
 | **Hibrit + Kurtarma** | **152,5** | **17,8** | **4,04 ± 0,08** (−%23,5) |
 
-Hız (6–14 m/s), ivme sınırı (2–6 m/s²) ve köşe payı (0,25–1,0 m) değiştirildiğinde modelin tahmin ettiği enerji farkı hibrit rota lehine %15,6–29,2 aralığındadır. Aynı PSO taslağının yumuşatıldığı tekil senaryoda (`seed = 42`) tahmini fark yalnızca %2,3'tür. Model aerodinamik sürükleme, rüzgâr, motor-pervane performans haritası veya gerçek batarya davranışını içermez; bu yüzdeler gerçek uçuşta sağlanacak enerji tasarrufu olarak sunulmamalıdır.
+Önceki koşuya ait duyarlılık kaydında hız (6–14 m/s), ivme sınırı (2–6 m/s²) ve köşe payı (0,25–1,0 m) değiştirildiğinde %15,6–29,2 aralığı raporlanmıştır; ancak aynı eşit-hedef sorunu bu duyarlılık deneylerini de etkilediğinden bu aralık geçerli bir yöntem üstünlüğü kanıtı değildir. Aynı PSO taslağının yumuşatıldığı tekil senaryoda (`seed = 42`) kayıtlı fark %2,3'tür. Model aerodinamik sürükleme, rüzgâr, motor-pervane performans haritası veya gerçek batarya davranışını içermez.
 
 Yeniden üretmek için: `python Kod/experiments/enerji_deneyi.py` (yaklaşık 6 dakika; çıktılar `Kod/results/enerji_*`).
 
