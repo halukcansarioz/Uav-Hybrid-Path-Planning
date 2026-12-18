@@ -58,6 +58,13 @@ jobs:
       - name: Validate canonical bibliography numbering
         run: python Kaynaklar/check_bibliography_mapping.py
 
+      - name: Synchronize paired-result documentation and inspect deliverables
+        run: |
+          python -m pip install python-docx python-pptx
+          python scripts/sync_multiseed_docs.py
+          python scripts/finalize_project_docs.py
+          python scripts/inspect_project_documents.py
+
       - name: Validate report, slides and README numbers against result files
         run: |
           python -m pip install python-docx python-pptx
