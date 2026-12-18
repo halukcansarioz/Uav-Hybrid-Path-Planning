@@ -64,7 +64,7 @@ def update_test_count_text(text: str, test_count: int) -> str:
     text = re.sub(r"(?<=altındaki )\d+(?= birim testinin)", count, text)
     text = re.sub(r"\b\d+/\d+(?= OK — CI doğrulaması)", ratio, text)
     text = re.sub(
-        r"`Ran \\d+ tests — OK` \\(`\\d+/\\d+`\\)",
+        r"`Ran [0-9]+ tests — OK` [(]`[0-9]+/[0-9]+`[)]",
         f"`Ran {count} tests — OK` (`{ratio}`)",
         text,
     )
