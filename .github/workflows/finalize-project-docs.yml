@@ -137,6 +137,18 @@ jobs:
             exit 1
           fi
           git commit -m "Align report and slides with current tests and simulation scope"
-          git fetch origin main
-          git rebase origin/main
-          git push origin HEAD:main
+          # Rebase and retry if another maintainer updates main during document export.
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              echo "Published finalized documents to main."
+              exit 0
+            fi
+            echo "Document push attempt ${attempt} raced with another main update."
+            if [ "${attempt}" -eq 5 ]; then
+              echo "Could not publish finalized documents after five attempts." >&2
+              exit 1
+            fi
+            sleep "${attempt}"
+          done
