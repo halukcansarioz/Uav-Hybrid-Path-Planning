@@ -8,6 +8,7 @@ source-citation revisions to confirm the rendered artifacts match repository met
 from __future__ import annotations
 
 import ast
+import json
 from pathlib import Path
 from docx import Document
 from pptx import Presentation
@@ -136,10 +137,24 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
 
     test_count = count_unittest_methods()
     test_ratio = f"{test_count}/{test_count}"
+    summary = json.loads((ROOT / "Kod/results/multi_seed_summary.json").read_text(encoding="utf-8"))
+    paired = json.loads((ROOT / "Kod/results/paired_stats_summary.json").read_text(encoding="utf-8"))
+    n_seeds = int(summary["n_seeds"])
+    pso_fb = summary["pso_with_fallback"]
+    hybrid = summary["hybrid_with_fallback"]
+    saved_m = pso_fb["length_m"]["mean"] - hybrid["length_m"]["mean"]
+    saved_text = f"{saved_m:.2f}".replace(".", ",")
+    hybrid_mean_text = f"{hybrid['length_m']['mean']:.2f}".replace(".", ",")
+    hybrid_sd_text = f"{hybrid['length_m']['std']:.2f}".replace(".", ",")
+    pso_mean_text = f"{pso_fb['length_m']['mean']:.2f}".replace(".", ",")
+    pso_sd_text = f"{pso_fb['length_m']['std']:.2f}".replace(".", ",")
+    converged = int(paired["safety_success"]["hybrid_lbfgs_converged"]["passed"])
+    convergence_text = f"{converged}/{n_seeds}"
     if len(prs.slides) != 30:
         raise RuntimeError(f"Expected the current 30-slide deck; found {len(prs.slides)}.")
     obsolete = (
-        "21,06", "152,60", "5,6 kat",
+        "21,06", "152,60", "5,6 kat", "20,11 m", "153,55", "28/30", "%93,33",
+        "1,41 s daha uzundur", "1,41 s daha yavaş", "1,42 s daha uzundur",
         "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi",
         "31 test içerir", "33 test içerir", "38 test içerir",
         "1,42 s daha uzundur", "1,42 s daha yavaş", "+1,42",
@@ -155,7 +170,7 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
         found = [marker for marker in obsolete if marker in text]
         if found:
             raise RuntimeError(f"{label} still contains obsolete paired-result/test-count markers: {found}")
-        required = ("20,11 m", "153,55")
+        required = (f"{saved_text} m", f"{hybrid_mean_text} m", convergence_text)
         missing = [marker for marker in required if marker not in text]
         if missing:
             raise RuntimeError(f"{label} is missing current fair 30-seed markers: {missing}")
@@ -223,8 +238,9 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
     if found_stale_guide:
         raise RuntimeError(f"Explanatory guide contains stale paired-result metrics: {found_stale_guide}")
     required_guide_markers = (
-        "153,55 ± 5,12 m",
-        "173,66 ± 21,58 m",
+        f"{hybrid_mean_text} ± {hybrid_sd_text} m",
+        f"{pso_mean_text} ± {pso_sd_text} m",
+        convergence_text,
         r"u\in[0,1]",
         "fiziksel hız/ivme/jerk limitleri",
     )
