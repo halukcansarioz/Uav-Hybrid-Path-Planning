@@ -202,7 +202,58 @@ def main() -> int:
         )
     future_path.write_text(future, encoding="utf-8")
 
-    print(f"Synchronized README and report statistics from {n} paired seeds.")
+    # Keep the reference-use guide tied to the same CSV-derived paired analysis.
+    nonparam_path = results / "paired_nonparametric_summary.json"
+    nonparam = json.loads(nonparam_path.read_text(encoding="utf-8"))
+    metrics = nonparam["metrics"]
+    length_np = metrics["length_m"]
+    runtime_np = metrics["total_pipeline_time_s"]
+    clearance_np = metrics["minimum_clearance_m"]
+    guide_path = ROOT / "Kaynaklar" / "02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md"
+    guide = guide_path.read_text(encoding="utf-8")
+    guide_body = (
+        "`Kod/results/multi_seed_trials.csv` içindeki aynı 30 seed için PSO + kurtarma "
+        "ve Hibrit + kurtarma sonuçları eşleştirilmiştir. Hibrit − PSO + kurtarma rota "
+        f"uzunluğu farkı **{number(paired['paired_differences']['length_m']['mean_difference'])} m**; "
+        f"eşleştirilmiş t %95 aralığı **[{number(paired['paired_differences']['length_m']['paired_t_ci95'][0])}; "
+        f"{number(paired['paired_differences']['length_m']['paired_t_ci95'][1])}] m**, "
+        f"30.000 tekrarlı bootstrap %95 aralığı "
+        f"**[{number(paired['paired_differences']['length_m']['paired_bootstrap_percentile_ci95'][0])}; "
+        f"{number(paired['paired_differences']['length_m']['paired_bootstrap_percentile_ci95'][1])}] m**'dir. "
+        f"Toplam işlem süresi farkı **{number(paired['paired_differences']['total_pipeline_time_s']['mean_difference'])} s**; "
+        f"eşleştirilmiş t aralığı **[{number(paired['paired_differences']['total_pipeline_time_s']['paired_t_ci95'][0])}; "
+        f"{number(paired['paired_differences']['total_pipeline_time_s']['paired_t_ci95'][1])}] s**, "
+        f"bootstrap aralığı **[{number(paired['paired_differences']['total_pipeline_time_s']['paired_bootstrap_percentile_ci95'][0])}; "
+        f"{number(paired['paired_differences']['total_pipeline_time_s']['paired_bootstrap_percentile_ci95'][1])}] s**'dir. "
+        f"Minimum açıklık farkı **{number(paired['paired_differences']['minimum_clearance_m']['mean_difference'])} m** "
+        f"(bootstrap %95 aralığı "
+        f"**[{number(paired['paired_differences']['minimum_clearance_m']['paired_bootstrap_percentile_ci95'][0])}; "
+        f"{number(paired['paired_differences']['minimum_clearance_m']['paired_bootstrap_percentile_ci95'][1])}] m**). "
+        f"Wilcoxon işaretli sıra testi: rota uzunluğu W={length_np['wilcoxon_statistic']:.1f}, "
+        f"p={length_np['wilcoxon_p_value']:.3g}, eşleştirilmiş Cohen d={length_np['cohens_d_paired']:.4f}; "
+        f"toplam süre W={runtime_np['wilcoxon_statistic']:.1f}, p={runtime_np['wilcoxon_p_value']:.3g}, "
+        f"d={runtime_np['cohens_d_paired']:.4f}; minimum açıklık W={clearance_np['wilcoxon_statistic']:.1f}, "
+        f"p={clearance_np['wilcoxon_p_value']:.3g}, d={clearance_np['cohens_d_paired']:.4f}. "
+        "Her iki yöntem de 30/30 simülasyonda 3,0 m güvenlik kabulünü sağlamış, L-BFGS-B yakınsaması "
+        "28/30 olmuştur. Sonuçlar keşifsel olup yalnızca mevcut idealize simülasyon örneklemi için geçerlidir."
+    )
+    guide = replace_section(
+        guide,
+        "## 5. 30 tohumlu eşleştirilmiş istatistik",
+        "## 6. Gelecek çalışma ve doğrulama",
+        guide_body,
+    )
+    guide = guide.replace(
+        "DOCX rapor PDF'ye aktarıldı; güncel çıktının 29 sayfasının tamamı render edilip temas sayfası üzerinden görsel kontrol edildi.",
+        "DOCX rapor PDF'ye aktarıldı; finalizasyon iş akışında üretilen tüm sayfalar render edilip görsel QA temas sayfasına eklendi.",
+    )
+    guide = guide.replace(
+        "PPTX'in 16 slaydının tamamı PDF'ye dönüştürülüp render edildi ve temas sayfası üzerinden görsel olarak kontrol edildi.",
+        "PPTX'in 30 slaydının tamamı PDF'ye dönüştürülüp render edildi ve görsel QA temas sayfasına eklendi.",
+    )
+    guide_path.write_text(guide, encoding="utf-8")
+
+    print(f"Synchronized README, report and source-guide statistics from {n} paired seeds.")
     return 0
 
 

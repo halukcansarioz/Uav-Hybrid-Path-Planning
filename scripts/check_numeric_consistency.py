@@ -54,6 +54,8 @@ def pptx_text(path):
 
     for s in Presentation(path).slides:
         walk(s.shapes)
+        if s.has_notes_slide:
+            out.append(s.notes_slide.notes_text_frame.text)
     return norm("\n".join(out))
 
 
@@ -61,7 +63,8 @@ def main():
     rep = docx_text(ROOT / "Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx")
     sld = pptx_text(ROOT / "Sunum/Sunum_Haluk_Can_Sarioz.pptx")
     rdm = norm((ROOT / "README.md").read_text(encoding="utf-8"))
-    docs = {"rapor": rep, "sunum": sld, "README": rdm}
+    speech = norm((ROOT / "Sunum/KONUSMA_METNI.md").read_text(encoding="utf-8"))
+    docs = {"rapor": rep, "sunum": sld, "README": rdm, "speech": speech}
     errors = []
 
     def need(token, where, why):
@@ -119,7 +122,7 @@ def main():
 
     # Eşleştirilmiş istatistik
     ps = jl("paired_stats_summary.json")["paired_differences"]
-    need(tr(ps["length_m"]["mean_difference"]), ["rapor", "README"], "eşleştirilmiş fark")
+    need(tr(ps["length_m"]["mean_difference"]), ["rapor", "README"], "eşleştirilmiş rota farkı")
     need(tr(ps["minimum_clearance_m"]["mean_difference"]).lstrip("-"), ["rapor", "README"], "açıklık farkı")
 
     # Türkiye koridorları (BB ile kayıtlı sonuçlar): rapor tablosu

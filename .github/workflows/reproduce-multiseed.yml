@@ -5,7 +5,6 @@ on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/reproduce-multiseed.yml"
       - "Kod/iha_hibrit_rota_planlama.py"
       - "Kod/experiments/multi_seed_eval.py"
       - "Kod/tests/test_all.py"
@@ -52,7 +51,10 @@ jobs:
       - name: Recompute paired confidence intervals
         run: python scripts/analyze_multiseed_stats.py --write
 
-      - name: Synchronize README and report values
+      - name: Recompute paired nonparametric statistics
+        run: python Kod/experiments/paired_nonparametric_stats.py
+
+      - name: Synchronize README, reports and source guide
         run: python scripts/sync_multiseed_docs.py
 
       - name: Archive regenerated 30-seed evidence
@@ -66,6 +68,7 @@ jobs:
             Kod/results/multi_seed_trials.csv
             Kod/results/multi_seed_summary.json
             Kod/results/paired_stats_summary.json
+            Kod/results/paired_nonparametric_summary.json
             README.md
             Rapor/PROJE_KONUSU_VE_OZET.md
             Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md
@@ -81,7 +84,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Kod/results/multi_seed_trials.csv Kod/results/multi_seed_summary.json Kod/results/paired_stats_summary.json README.md Rapor/PROJE_KONUSU_VE_OZET.md Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md
+          git add Kod/results/multi_seed_trials.csv Kod/results/multi_seed_summary.json Kod/results/paired_stats_summary.json Kod/results/paired_nonparametric_summary.json README.md Rapor/PROJE_KONUSU_VE_OZET.md Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md
           if ! git diff --cached --quiet; then
             git commit -m "results: reproduce fair paired 30-seed comparison"
             # Another workflow or maintainer may update main while the

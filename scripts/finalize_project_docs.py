@@ -17,6 +17,7 @@ from pptx import Presentation
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx"
 DECK = ROOT / "Sunum/Sunum_Haluk_Can_Sarioz.pptx"
+SPEECH = ROOT / "Sunum/KONUSMA_METNI.md"
 STATS = ROOT / "Kod/results/paired_stats_summary.json"
 SUMMARY = ROOT / "Kod/results/multi_seed_summary.json"
 T_CRITICAL_DF29 = 2.04523
@@ -431,9 +432,11 @@ def update_docx(stats, summary):
     count_replacements = (
         ("31/31", test_ratio),
         ("33/33", test_ratio),
+        ("38/38", test_ratio),
         ("27/27 birim testi", f"{test_ratio} birim testi"),
         ("31 test", f"{test_count} test"),
         ("33 test", f"{test_count} test"),
+        ("38 test", f"{test_count} test"),
     )
     for paragraph in iter_doc_paragraphs(doc):
         for old, new in count_replacements:
@@ -447,7 +450,7 @@ def update_docx(stats, summary):
     all_text = "\n".join(p.text for p in iter_doc_paragraphs(doc))
     stale = (
         "21,06 m (~%12,1)", "152,60 ± 3,83 m", "5,6 kat daha",
-        "31/31 birim testi", "33/33 birim testi", "27/27 birim testi",
+        "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi",
     )
     found = [token for token in stale if token in all_text]
     if found:
@@ -568,8 +571,8 @@ def update_pptx(stats, summary):
     test_count = count_unittest_methods()
     test_ratio = f"{test_count}/{test_count}"
     prs = Presentation(DECK)
-    if len(prs.slides) != 16:
-        raise RuntimeError(f"Expected the latest 16-slide deck; found {len(prs.slides)}.")
+    if len(prs.slides) != 30:
+        raise RuntimeError(f"Expected the current 30-slide deck; found {len(prs.slides)}.")
     v = stats_values(stats, summary)
     pso = v["pso_fb"]
     hybrid = v["hybrid"]
@@ -590,43 +593,37 @@ def update_pptx(stats, summary):
         ("5,6 kat", f"{fmt(v['consistency_ratio'], 1)} kat"),
         ("5,54 s", f"{fmt(pso['total_pipeline_time_s']['mean'], 2)} s"),
         ("6,27 s", f"{fmt(hybrid['total_pipeline_time_s']['mean'], 2)} s"),
+        ("6,68 s", f"{fmt(pso['total_pipeline_time_s']['mean'], 2)} s"),
+        ("8,09 s", f"{fmt(hybrid['total_pipeline_time_s']['mean'], 2)} s"),
         ("173,66 → 152,60 m (%12,1 kısa)", f"{fmt(pso['length_m']['mean'])} → {fmt(hybrid['length_m']['mean'])} m (%{fmt(v['reduction_pct'], 1)} kısa)"),
         ("%12,1 kısa", f"%{fmt(v['reduction_pct'], 1)} kısa"),
         ("31/31 birim testi", f"{test_ratio} birim testi"),
         ("33/33 birim testi", f"{test_ratio} birim testi"),
+        ("38/38 birim testi", f"{test_ratio} birim testi"),
         ("31 test içerir", f"{test_count} test içerir"),
         ("33 test içerir", f"{test_count} test içerir"),
+        ("38 test içerir", f"{test_count} test içerir"),
         ("27/27 birim testi", f"{test_ratio} birim testi"),
+        ("1,42 s daha uzundur", f"{fmt(v['runtime']['mean_difference'])} s daha uzundur"),
+        ("1,42 s daha yavaş", f"{fmt(v['runtime']['mean_difference'])} s daha yavaş"),
+        ("+1,42", f"+{fmt(v['runtime']['mean_difference'])}"),
+        ("[0,25 ; 2,58]", f"[{fmt(v['runtime']['paired_t_ci95'][0])} ; {fmt(v['runtime']['paired_t_ci95'][1])}]"),
+        ("[0,26 ; 2,43]", f"[{fmt(v['runtime']['paired_bootstrap_percentile_ci95'][0])} ; {fmt(v['runtime']['paired_bootstrap_percentile_ci95'][1])}]"),
+        ("[0,25; 2,58] s", f"[{fmt(v['runtime']['paired_t_ci95'][0])}; {fmt(v['runtime']['paired_t_ci95'][1])}] s"),
+        ("[0,26; 2,43] s", f"[{fmt(v['runtime']['paired_bootstrap_percentile_ci95'][0])}; {fmt(v['runtime']['paired_bootstrap_percentile_ci95'][1])}] s"),
     ]
 
-    # Slides 10, 12 and 16 carry the multi-seed claims.
-    for slide_index in (9, 11, 15):
-        walk_shapes_replace(prs.slides[slide_index].shapes, fmt_pairs)
-
-    # Add the paired runtime caveat to the slide 12 notes and update the existing notes paragraph.
-    runtime_note = (
-        f"Yeni eşleştirilmiş sonuç: hibrit işlem hattı ortalama {fmt(stats['paired_differences']['total_pipeline_time_s']['mean_difference'])} s "
-        f"daha uzundur; eşleştirilmiş t %95 aralığı "
-        f"[{fmt(stats['paired_differences']['total_pipeline_time_s']['paired_t_ci95'][0])}; "
-        f"{fmt(stats['paired_differences']['total_pipeline_time_s']['paired_t_ci95'][1])}] s, bootstrap %95 aralığı "
-        f"[{fmt(stats['paired_differences']['total_pipeline_time_s']['paired_bootstrap_percentile_ci95'][0])}; "
-        f"{fmt(stats['paired_differences']['total_pipeline_time_s']['paired_bootstrap_percentile_ci95'][1])}] s'dir; "
-        "her iki aralık da sıfırın üzerindedir."
-    )
-    slide10 = prs.slides[9]
-    slide12 = prs.slides[11]
-    slide16 = prs.slides[15]
-
-    for slide in (slide10, slide12, slide16):
+    # The current deck has 30 slides. Apply corrections across all visible shapes
+    # and notes so obsolete values cannot remain hidden in speaker notes.
+    for slide in prs.slides:
+        walk_shapes_replace(slide.shapes, fmt_pairs)
         replace_notes(slide, fmt_pairs)
-    append_note(slide12, runtime_note)
-    append_note(slide16, runtime_note)
 
-    # Keep the deck's labels and browser-method scope corrections intact.
-    set_slide_title(prs.slides[13], "USGS DEM Üzerinde Arazi Simülasyonu", "Gerçek Dağlarda Test")
-    set_slide_title(prs.slides[14], "Türkiye Koridorlarında CBS Simülasyon Senaryoları", "Türkiye")
-    replace_slide_label(prs.slides[13], "GERÇEK ARAZİ VERİSİ", "USGS DEM VERİSİYLE SİMÜLASYON")
-    replace_slide_label(prs.slides[14], "TÜRKİYE KORİDOR DOĞRULAMASI", "TÜRKİYE CBS SENARYOLARI")
+    # Slide 23 is the USGS terrain simulation; slide 26 is the Türkiye CBS scenarios.
+    set_slide_title(prs.slides[22], "USGS DEM Üzerinde Arazi Simülasyonu", "USGS DEM")
+    set_slide_title(prs.slides[25], "Türkiye Koridorlarında CBS Simülasyon Senaryoları", "Türkiye Koridorlarında")
+    replace_slide_label(prs.slides[22], "GERÇEK ARAZİ VERİSİ", "USGS DEM VERİSİYLE SİMÜLASYON")
+    replace_slide_label(prs.slides[25], "TÜRKİYE KORİDOR DOĞRULAMASI", "TÜRKİYE CBS SENARYOLARI")
 
     prs.save(DECK)
 
@@ -648,10 +645,37 @@ def update_pptx(stats, summary):
     complete_text = visible_text + "\n" + notes_text
     if f"{test_ratio} birim testi" not in complete_text:
         raise RuntimeError(f"PPTX test count is not {test_ratio}.")
-    obsolete_counts = ("31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "31 test içerir", "33 test içerir")
+    obsolete_counts = ("31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "31 test içerir", "33 test içerir", "38 test içerir")
     if any(marker in complete_text for marker in obsolete_counts):
         raise RuntimeError("PPTX still contains an obsolete unit-test count.")
-    print(f"PPTX: updated slide 10/12/16 paired metrics and {test_ratio} unit-test count.")
+    if any(token in complete_text for token in ("1,42 s daha uzundur", "1,42 s daha yavaş", "+1,42", "[0,25; 2,58] s", "[0,26; 2,43] s", "[0,25 ; 2,58]", "[0,26 ; 2,43]", "6,68 s", "8,09 s")):
+        raise RuntimeError("PPTX still contains superseded paired-runtime values.")
+    print(f"PPTX: updated paired metrics and {test_ratio} unit-test count across 30 slides.")
+
+
+def update_speaker_script(stats):
+    """Keep the Markdown speech script aligned with slide titles and paired statistics."""
+    text = SPEECH.read_text(encoding="utf-8")
+    count = count_unittest_methods()
+    runtime = stats["paired_differences"]["total_pipeline_time_s"]
+    replacements = (
+        ("## Slayt 23 — Kapak", "## Slayt 23 — USGS DEM Üzerinde Arazi Simülasyonu"),
+        ("## Slayt 26 — Kapak", "## Slayt 26 — Türkiye Koridorlarında CBS Simülasyon Senaryoları"),
+        ("38/38 birim testi", f"{count}/{count} birim testi"),
+        ("38 test içerir", f"{count} test içerir"),
+        ("1,42 s daha uzundur", f"{fmt(runtime['mean_difference'])} s daha uzundur"),
+        ("[0,25; 2,58] s", f"[{fmt(runtime['paired_t_ci95'][0])}; {fmt(runtime['paired_t_ci95'][1])}] s"),
+        ("[0,26; 2,43] s", f"[{fmt(runtime['paired_bootstrap_percentile_ci95'][0])}; {fmt(runtime['paired_bootstrap_percentile_ci95'][1])}] s"),
+        ("Toplam yaklaşık 3968 kelime (≈ 30 dakika konuşma).", "Toplam yaklaşık 4.287 kelime (≈ 30 dakika konuşma)."),
+    )
+    for old, new in replacements:
+        text = text.replace(old, new)
+    if "## Slayt 23 — Kapak" in text or "## Slayt 26 — Kapak" in text:
+        raise RuntimeError("Speech script still has placeholder slide headings.")
+    if "1,42 s daha uzundur" in text or "[0,25; 2,58] s" in text or "[0,26; 2,43] s" in text:
+        raise RuntimeError("Speech script still contains superseded paired-runtime values.")
+    SPEECH.write_text(text, encoding="utf-8")
+    print("Speech script: slide headings, paired runtime statistics and test counts synchronized.")
 
 
 def main():
@@ -659,6 +683,7 @@ def main():
     summary = json.loads(SUMMARY.read_text(encoding="utf-8"))
     update_docx(stats, summary)
     update_pptx(stats, summary)
+    update_speaker_script(stats)
 
 
 if __name__ == "__main__":
