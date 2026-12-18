@@ -389,7 +389,7 @@ Not: Köşeli bir çizginin köşesinde eğrilik teorik olarak tanımsızdır. T
 | 7 | Hesap tablosu | Tek bir sayının bir turda nasıl değiştiği: 37,55 m → 31,84 m. Atalet −0,40, bilişsel 0, sosyal −5,31 |
 | 8 | L-BFGS-B formülleri + tablo | Tek bir kontrol noktasının ilk adımda nasıl oynadığı. Gradyan negatif olduğu için x, y, z artırılmış; maliyet %33 düşmüş (bkz. 3.9) |
 | 9 | İki grafik + tablo | Rotanın iterasyonlarla değişimi ve maliyetin düşüşü (yukarıdaki "L-BFGS-B iterasyonları" şekli). Tabloda açıklığın 2,50 m'den 3,33 m'ye çıkışı |
-| 10 | Dört sonuç kartı | C² sürekli (köşe yok), 30 deneyde ortalama 21,1 m daha kısa, 3,33 m açıklık, 3,6 s süre |
+| 10 | Dört sonuç kartı | C² sürekli (köşe yok), 30 deneyde ortalama 20,11 m daha kısa, 3,33 m açıklık, 3,6 s süre |
 | 11 | 3B rota grafiği | Şekil 1 ile aynı sahne: gradyan engele giriyor, PSO köşeli, hibrit yumuşak |
 | 12 | Metrik tablosu + kutu | Üstte tek deney (seed 42) için üç yöntemin sayıları, altta 30 farklı başlangıçla tekrar |
 | 13 | Enerji tablosu | Basitleştirilmiş modelde PSO 5,28 kJ, hibrit 4,04 kJ (−%23,5). Ölçüm değil, tahmindir |
@@ -469,4 +469,4 @@ Arazi deneyinde USGS'in gerçek yükseklik verisini kullandım. Uçuş ise simü
 Hayır. PSO garanti vermez, L-BFGS-B yereldir. Güvenli ve iyi bir rota buluyoruz.
 
 **Hibrit her açıdan daha mı iyi?**
-Hayır. Daha kısa ve daha pürüzsüz, ama 30 deneyde ortalama açıklık payı PSO'dan 0,47 m daha dar ve süre bakımından net bir üstünlüğü yok.
+Hayır. Daha kısa ve daha pürüzsüz, ama 30 deneyde ortalama açıklık payı PSO'dan 0,46 m daha dar ve süre bakımından net bir üstünlüğü yok.
