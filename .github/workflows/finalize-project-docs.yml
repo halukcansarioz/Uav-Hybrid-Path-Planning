@@ -6,6 +6,8 @@ on:
     paths:
       - "scripts/finalize_project_docs.py"
       - ".github/workflows/finalize-project-docs.yml"
+      - "Kod/results/multi_seed_summary.json"
+      - "Kod/results/multi_seed_trials.csv"
 
 permissions:
   contents: write
