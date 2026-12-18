@@ -5,7 +5,6 @@ on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/reproduce-multiseed.yml"
       - "Kod/iha_hibrit_rota_planlama.py"
       - "Kod/experiments/multi_seed_eval.py"
       - "Kod/tests/test_all.py"
