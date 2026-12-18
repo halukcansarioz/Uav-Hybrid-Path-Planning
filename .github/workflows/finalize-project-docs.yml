@@ -13,6 +13,11 @@ on:
       - "Kod/results/paired_nonparametric_summary.json"
       - "Kod/experiments/paired_nonparametric_stats.py"
       - "scripts/sync_multiseed_docs.py"
+      - "Kod/zaman_parametreleme.py"
+      - "Kod/tests/test_zaman_parametreleme.py"
+      - "Kod/experiments/zaman_parametreleme_ornegi.py"
+      - "Rapor/GRAFIKLER_VE_FORMULLER.md"
+      - "Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md"
       - "Sunum/KONUSMA_METNI.md"
       - "Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md"
 

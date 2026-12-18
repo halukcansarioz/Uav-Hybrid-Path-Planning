@@ -44,7 +44,7 @@ Amaç fonksiyonunda rota uzunluğu, normalize eğri parametresi u'ya göre hesap
 Her `main` dalı gönderiminde ve pull request'te Python 3.10, 3.11, 3.12 ve 3.13 üzerinde aşağıdaki kontroller otomatik çalışır:
 
 - Python dosyalarının derlenebilirlik kontrolü (`compileall`).
-- `Kod/tests` altındaki 44 birim testinin çalıştırılması.
+- `Kod/tests` altındaki 51 birim testinin çalıştırılması.
 - Depoya eklenmiş JSON ve CSV deney çıktılarının okunabilirlik/yapı kontrolü.
 - Kaynakça BibTeX kayıtlarının benzersiz anahtar, dengeli parantez ve zorunlu alan kontrolü.
 - Proje başlığı, kapsam metni, Colab sürüm seçimi ve CBS arayüzü terminoloji tutarlılığı.
@@ -95,7 +95,7 @@ Canlı Open-Meteo hava/rüzgâr verisiyle (ağ gerekir, `--offline` ağsız çal
 python Kod/experiments/canli_hava_ve_iterasyon.py
 ```
 
-### Birim Testleri Çalıştırma (`44/44 OK — CI doğrulaması`)
+### Birim Testleri Çalıştırma (`51/51 OK — CI doğrulaması`)
 
 ```
 python -m unittest discover -s Kod/tests -p "test_*.py" -v
@@ -103,7 +103,7 @@ python -m unittest discover -s Kod/tests -p "test_*.py" -v
 
 ```
 
-> **Son CI doğrulaması:** Python 3.10, 3.11, 3.12 ve 3.13 matrisinin her birinde `Ran 44 tests — OK` (`44/44`). Test paketi iki ayrı doğrulama katmanından oluşur: **(1) Canlı algoritma yürütme testleri** (`PSO`, `GA`, `Sadece L-BFGS-B`, `PSO + L-BFGS-B`, `PSO + Armijo GD`, `PSO + Nesterov`, `PSO + Adam`, `GA + L-BFGS-B` ve `lbfgs_b_sifirdan`; analitik gradyan sonlu fark doğrulaması, `B-spline` $d_1/d_2$ türev tutarlılığı, 10.000 noktalı + adaptif güvenlik kapısı, otomatik kurtarma [`zorunlu_kabul=True` → `RuntimeError`, `zorunlu_kabul=False` başarısız kurtarmada tüm denemelerin birikimli `optimization_time_s` ve `total_pipeline_time_s` toplamı, katı `max_deneme >= 1` doğrulaması], `L-BFGS-B` yakınsama meta verisi [`nit`, `status`, `success`, `zorunlu_yakinsama=True`], CBS HTML çözücü/etiket kontrolleri ve CBS 8 senaryo değişmezlik kontrolleri) ve **(2) Önceden üretilmiş JSON/CSV çıktı tutarlılık testleri** (`test_all_eight_optimizers_safety_classification_and_csv_consistency` ve `test_results_artifacts_exist_and_consistent`; `CBS/cbs_corridor_results.*` önceden hesaplanmış koridor doğrulama çıktılarıdır).
+> **Son CI doğrulaması:** Python 3.10, 3.11, 3.12 ve 3.13 matrisinin her birinde `Ran 51 tests — OK` (`51/51`). Test paketi iki ayrı doğrulama katmanından oluşur: **(1) Canlı algoritma yürütme testleri** (`PSO`, `GA`, `Sadece L-BFGS-B`, `PSO + L-BFGS-B`, `PSO + Armijo GD`, `PSO + Nesterov`, `PSO + Adam`, `GA + L-BFGS-B` ve `lbfgs_b_sifirdan`; analitik gradyan sonlu fark doğrulaması, `B-spline` $d_1/d_2$ türev tutarlılığı, 10.000 noktalı + adaptif güvenlik kapısı, otomatik kurtarma [`zorunlu_kabul=True` → `RuntimeError`, `zorunlu_kabul=False` başarısız kurtarmada tüm denemelerin birikimli `optimization_time_s` ve `total_pipeline_time_s` toplamı, katı `max_deneme >= 1` doğrulaması], `L-BFGS-B` yakınsama meta verisi [`nit`, `status`, `success`, `zorunlu_yakinsama=True`], CBS HTML çözücü/etiket kontrolleri ve CBS 8 senaryo değişmezlik kontrolleri) ve **(2) Önceden üretilmiş JSON/CSV çıktı tutarlılık testleri** (`test_all_eight_optimizers_safety_classification_and_csv_consistency` ve `test_results_artifacts_exist_and_consistent`; `CBS/cbs_corridor_results.*` önceden hesaplanmış koridor doğrulama çıktılarıdır).
 
 ## Deney Sonuçları (`100 × 100 × 50 m`, 8 Engel, `d_güv = 3,0 m`, `w_obs = 28,0`)
 
@@ -168,6 +168,34 @@ Aynı yaklaşım, USGS'in Jacksboro fayı (Tennessee) sayısal yükselti modeli 
 USGS DEM gerçek topoğrafik yükseklik verisi sağlar; rota üretimi, güvenlik kontrolü ve başarı oranları bilgisayar simülasyonudur. Bu deney gerçek bir İHA uçuş testi veya uçuş emniyeti sertifikasyonu değildir.
 
 Yeniden üretmek için: `python Kod/experiments/gercek_arazi_deneyi.py` (yaklaşık 3 dakika).
+
+### Zaman Parametreleme: Translasyonel Kinematik Katmanı
+
+Geometrik B-spline rota üretildikten ve mevcut bağımsız güvenlik kapısından geçtikten sonra, örneklenmiş rota `Kod/zaman_parametreleme.py` ile zamana bağlanabilir. Katman; toplam hız, dikey hız, toplam ivme, jerk ve eğrilikten türetilen yanal ivme limitlerini uygular. Başlangıç ve bitiş hızı sıfırdır; keskin dönüşlerde hız üst sınırı düşer. Rota geometrisini değiştirmez.
+
+Çalıştırma:
+
+```bash
+python Kod/experiments/zaman_parametreleme_ornegi.py
+```
+
+Kendi rotana uygulamak için:
+
+```python
+from zaman_parametreleme import KinematikSinirlar, zaman_parametrele
+
+limits = KinematikSinirlar(
+    maks_hiz_mps=10.0,
+    maks_dikey_hiz_mps=3.0,
+    maks_ivme_mps2=4.0,
+    maks_jerk_mps3=8.0,
+    maks_yanal_ivme_mps2=3.0,
+)
+timed_route = zaman_parametrele(route["P"], limits)
+print(timed_route.sure_s, timed_route.metrikler)
+```
+
+**Kapsam sınırı:** Varsayılan sayılar yalnızca örnek limitlerdir; gerçek İHA'nın üretici verisi veya ölçülmüş performansıyla değiştirilmelidir. Bu katman örneklenmiş translasyonel kinematik kontrolüdür; 6-DoF dinamik, yönelim/itki, motor-pervane, aerodinamik sürükleme, batarya, rüzgâr veya uçuş kontrolcüsü modeli değildir. Gerçek uçuşa uygunluk veya emniyet sertifikasyonu sağlamaz.
 
 ### Eşleştirilmiş 30-tohum istatistiksel değerlendirmesi
 Aynı 30 seed üzerinden PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B + kurtarma) yöntemleri eşleştirilmiştir. Her iki yöntemin küresel PSO arama aşamasında aynı 3,72 m optimizasyon güvenlik hedefi kullanılmış; nihai kabul kapısında iki yöntem de en az 3,0 m açıklık şartına tabi tutulmuştur. Hibrit rota uzunluğu farkı (hibrit − PSO + kurtarma) **-20,20 m**; %95 eşleştirilmiş t güven aralığı **[-28,54; -11,86] m**, 30.000 tekrarlı eşleştirilmiş bootstrap %95 aralığı **[-28,64; -12,99] m** olarak hesaplanmıştır. Toplam işlem süresi farkı **1,06 s**; eşleştirilmiş t güven aralığı **[0,21; 1,91] s**, 30.000 tekrarlı bootstrap %95 aralığı **[0,21; 1,79] s** olarak hesaplanmıştır. Her iki %95 güven aralığı da sıfırın üzerindedir; bu 30 eşleştirilmiş denemede hibrit işlem hattı daha uzun sürmüştür. Hibrit minimum açıklık farkı **-0,46 m** olup bootstrap %95 aralığı **[-0,60; -0,34] m**'dir. PSO + kurtarma güvenlik başarısı 30/30, hibrit başarı 30/30; L-BFGS-B yakınsaması 27/30 olmuştur. Sonuçlar yalnızca mevcut 30 simülasyon seed'i için keşifsel karşılaştırmadır.

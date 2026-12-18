@@ -170,10 +170,13 @@ def update_xu_bibliography(document):
     print("DOCX: verified Xu thesis metadata is current.")
 
 
-def replace_paragraph_by_marker(document, marker, replacement, bold_prefix=None):
-    """Replace one paragraph by a stable text marker, independent of Word run splitting."""
+def replace_paragraph_by_marker(document, marker, replacement, bold_prefix=None, required=True):
+    """Replace one paragraph by a stable marker; optional markers support revised report wording."""
     matches = [p for p in iter_doc_paragraphs(document) if marker in p.text]
     if len(matches) != 1:
+        if not required and not matches:
+            print(f"DOCX paragraph marker already changed or removed; skipped optional update: {marker!r}")
+            return False
         raise RuntimeError(
             f"Expected one paragraph containing {marker!r}; found {len(matches)}."
         )
@@ -211,7 +214,8 @@ def update_trajectory_scope_prose(document):
     replace_paragraph_by_marker(
         document,
         "Burada v(t) hız vektörünü",
-        "Burada v(t), a(t) ve j(t), genel zaman-parametreli uçuş modelindeki hız, ivme ve jerk büyüklüklerini; κ(t) ise geometrik eğriliği gösterir. Bu büyüklüklerin fiziksel limitleri gerçek uçuşta zaman parametrizasyonu ve araç dinamiğiyle birlikte denetlenmelidir. Bu projenin optimizasyon kodunda kullanılan V, A ve J ise normalize eğri parametresi u∈[0,1]'e göre türevlerdir; fiziksel m/s, m/s² veya m/s³ değerleri değildir. Çalışmada hız profili ve sert hız/ivme/jerk kısıtları uygulanmamıştır."
+        "Burada v(t), a(t) ve j(t), genel zaman-parametreli uçuş modelindeki hız, ivme ve jerk büyüklüklerini; κ(t) ise geometrik eğriliği gösterir. Bu büyüklüklerin fiziksel limitleri gerçek uçuşta zaman parametrizasyonu ve araç dinamiğiyle birlikte denetlenmelidir. Bu projenin optimizasyon kodunda kullanılan V, A ve J ise normalize eğri parametresi u∈[0,1]'e göre türevlerdir; fiziksel m/s, m/s² veya m/s³ değerleri değildir. Çalışmada hız profili ve sert hız/ivme/jerk kısıtları uygulanmamıştır.",
+        required=False,
     )
 
 
@@ -558,10 +562,13 @@ def update_docx(stats, summary):
         ("31/31", test_ratio),
         ("33/33", test_ratio),
         ("38/38", test_ratio),
+        ("44/44", test_ratio),
         ("27/27 birim testi", f"{test_ratio} birim testi"),
+        ("44/44 birim testi", f"{test_ratio} birim testi"),
         ("31 test", f"{test_count} test"),
         ("33 test", f"{test_count} test"),
         ("38 test", f"{test_count} test"),
+        ("44 test", f"{test_count} test"),
     )
     for paragraph in iter_doc_paragraphs(doc):
         for old, new in count_replacements:
@@ -736,9 +743,11 @@ def update_pptx(stats, summary):
         ("31/31 birim testi", f"{test_ratio} birim testi"),
         ("33/33 birim testi", f"{test_ratio} birim testi"),
         ("38/38 birim testi", f"{test_ratio} birim testi"),
+        ("44/44 birim testi", f"{test_ratio} birim testi"),
         ("31 test içerir", f"{test_count} test içerir"),
         ("33 test içerir", f"{test_count} test içerir"),
         ("38 test içerir", f"{test_count} test içerir"),
+        ("44 test içerir", f"{test_count} test içerir"),
         ("27/27 birim testi", f"{test_ratio} birim testi"),
         ("1,42 s daha uzundur", f"{fmt(v['runtime']['mean_difference'])} s daha uzundur"),
         ("1,42 s daha yavaş", f"{fmt(v['runtime']['mean_difference'])} s daha yavaş"),
@@ -848,7 +857,9 @@ def update_speaker_script(stats):
         ("## Slayt 23 — Kapak", "## Slayt 23 — USGS DEM Üzerinde Arazi Simülasyonu"),
         ("## Slayt 26 — Kapak", "## Slayt 26 — Türkiye Koridorlarında CBS Simülasyon Senaryoları"),
         ("38/38 birim testi", f"{count}/{count} birim testi"),
+        ("44/44 birim testi", f"{count}/{count} birim testi"),
         ("38 test içerir", f"{count} test içerir"),
+        ("44 test içerir", f"{count} test içerir"),
         ("1,42 s daha uzundur", f"{fmt(runtime['mean_difference'])} s daha uzundur"),
         ("1,41 s daha uzundur", f"{fmt(runtime['mean_difference'])} s daha uzundur"),
         ("1,42 saniye daha yavaş", f"{fmt(runtime['mean_difference'])} saniye daha yavaş"),

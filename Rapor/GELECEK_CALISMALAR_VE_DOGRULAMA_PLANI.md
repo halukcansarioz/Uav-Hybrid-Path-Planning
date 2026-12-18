@@ -15,7 +15,7 @@ Aynı 30 seed üzerinden PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B 
 
 ## Gelecek çalışma öncelikleri
 
-1. **Kinodinamik model:** Zaman parametreleştirme, hız/ivme/jerk sınırları, minimum dönüş yarıçapı ve araç dinamiği/6-DoF kısıtları.
+1. **Kinematik prototipin sınırlarının genişletilmesi:** `Kod/zaman_parametreleme.py` artık örneklenmiş translasyonel hız profili ile hız, dikey hız, ivme, jerk ve yanal ivme limit kontrollerini sağlar. Sonraki adım bunu gerçek araç limitleriyle kalibre etmek, minimum dönüş yarıçapı ve zaman-bağımlı engel kısıtlarını eklemektir. Bu prototip tam 6-DoF model değildir.
 2. **Belirsizlik ve dayanıklılık:** Rüzgâr, GPS/sensör hatası ve dinamik engeller altında daha geniş çoklu tohumlu Monte Carlo analizleri.
 3. **Hava sahası doğrulaması:** Güncel/resmî hava sahası, NOTAM, geofence ve yasaklı alan veri kaynaklarının izlenebilir şekilde eklenmesi.
 4. **Enerji modeli:** Motor-pervane performans haritası, aerodinamik sürükleme, rüzgâr ve batarya modeli; mümkün olduğunda kalibre edilmiş ölçümler.

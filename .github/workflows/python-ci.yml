@@ -46,6 +46,9 @@ jobs:
       - name: Validate embedded CBS JavaScript syntax
         run: python scripts/check_cbs_javascript.py
 
+      - name: Synchronize experiment metrics and test count before documentation lint
+        run: python scripts/sync_multiseed_docs.py
+
       - name: Validate project documentation and demo terminology
         run: python scripts/check_project_docs.py
 
