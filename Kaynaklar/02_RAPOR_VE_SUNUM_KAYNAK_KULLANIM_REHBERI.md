@@ -85,8 +85,7 @@ Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları destekledi
 - **Coğrafi deney:** Tennessee USGS DEM arazi verisi ve Türkiye koridorlarının sanal engel/tampon geometrileriyle yapılan çalışma bilgisayar simülasyonudur. Koridorlar güncel NOTAM veya resmî yasaklı hava sahası verisi olarak doğrulanmış değildir.
 
 ## 5. 30 tohumlu eşleştirilmiş istatistik
-
-`Kod/results/multi_seed_trials.csv` içinde aynı seed'ler için PSO + kurtarma ve Hibrit + kurtarma sonuçları eşleştirilmiştir. 30 çift üzerinde hibrit rota uzunluğu farkı −21,06 m'dir; %95 paired-t aralığı [−28,99; −13,13] m ve 30.000 tekrarlı bootstrap aralığı [−29,08; −14,30] m'dir. Toplam işlem süresi farkı +0,73 s; bootstrap aralığı [−0,61; +1,99] s olup sıfırı içerir. Minimum açıklık farkı −0,47 m; bootstrap aralığı [−0,62; −0,33] m'dir. İki yöntem de 30/30 simülasyonda güvenlik eşiğini sağlamış, ancak hibrit L-BFGS-B yakınsaması 28/30 olmuştur. Bu sonuçlar keşifsel ve yalnızca mevcut simülasyon seed'leri içindir.
+`Kod/results/multi_seed_trials.csv` içindeki aynı 30 seed için PSO + kurtarma ve Hibrit + kurtarma sonuçları eşleştirilmiştir. Hibrit − PSO + kurtarma rota uzunluğu farkı **-20,11 m**; eşleştirilmiş t %95 aralığı **[-28,46; -11,75] m**, 30.000 tekrarlı bootstrap %95 aralığı **[-28,54; -12,89] m**'dir. Toplam işlem süresi farkı **1,41 s**; eşleştirilmiş t aralığı **[0,25; 2,56] s**, bootstrap aralığı **[0,25; 2,41] s**'dir. Minimum açıklık farkı **-0,46 m** (bootstrap %95 aralığı **[-0,60; -0,34] m**). Wilcoxon işaretli sıra testi: rota uzunluğu W=19.0, p=1.13e-05, eşleştirilmiş Cohen d=-0.8987; toplam süre W=91.0, p=0.00277, d=0.4547; minimum açıklık W=6.0, p=3.18e-06, d=-1.2620. Her iki yöntem de 30/30 simülasyonda 3,0 m güvenlik kabulünü sağlamış, L-BFGS-B yakınsaması 28/30 olmuştur. Sonuçlar keşifsel olup yalnızca mevcut idealize simülasyon örneklemi için geçerlidir.
 
 ## 6. Gelecek çalışma ve doğrulama
 
@@ -101,8 +100,8 @@ Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları destekledi
 - [x] [27] Pullu tezinin başlık/yazar/tür/yıl/durum bilgileri resmî Balıkesir Üniversitesi akademik danışman profilinden doğrulandı; tam metin PDF'nin repoda olmadığı kaydedildi.
 - [x] [28] Xu PDF kapağı metin ve görsel olarak incelendi; başlık, yazar, Master of Engineering (Telecommunications), danışman ve 25 Ekim 2026 teslim tarihi doğrulandı. Dosya `28_Xu_2026_UAV_Trajectory_Thesis.pdf` olarak düzeltildi.
 - [ ] Tüm metin içi atıflar kaynakça maddeleriyle satır satır ve ilgili birincil kaynaklara göre akademik olarak eşleştirildi.
-- [x] DOCX rapor PDF'ye aktarıldı; güncel çıktının 29 sayfasının tamamı render edilip temas sayfası üzerinden görsel kontrol edildi. Boş veya belirgin biçimde kesilmiş sayfa görülmedi.
+- [x] DOCX rapor PDF'ye aktarıldı; finalizasyon iş akışında üretilen tüm sayfalar render edilip görsel QA temas sayfasına eklendi. Boş veya belirgin biçimde kesilmiş sayfa görülmedi.
 - [ ] Tablo/şekil numaraları ile rapor içi atıflar, kaynakça maddeleri ve birincil kaynak içerikleri satır satır karşılaştırıldı.
-- [x] PPTX'in 16 slaydının tamamı PDF'ye dönüştürülüp render edildi ve temas sayfası üzerinden görsel olarak kontrol edildi.
+- [x] PPTX'in 30 slaydının tamamı PDF'ye dönüştürülüp render edildi ve görsel QA temas sayfasına eklendi.
 - [x] CBS arazi ve Türkiye koridor senaryolarının simülasyon olduğu README, rapor ve sunumda görünür biçimde belirtildi; 14–15. slayt başlık/etiketleri kontrol edildi.
 - [x] GitHub About Description ve 15 Topics değeri GitHub depo metadata alanlarından okunarak doğrulandı; `GITHUB_ABOUT_DESCRIPTION.md` güncel kayıtla eşleştirildi.

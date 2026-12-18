@@ -136,7 +136,7 @@ Kırmızı kesikli çizgi ile gösterilen Sadece Gradyan yöntemi yerel en küç
 Üst tabloda sekiz çözücünün tekil senaryo sonuçları, alt kutuda ise eşit 3,72 m optimizasyon payıyla yürütülen 30 tohumlu Monte Carlo sağlamlık testi yer almaktadır.
 Her iki yöntem de 4 denemelik kurtarma ile 30/30 (%100,00) güvenlik başarısına ulaşmaktadır (ilk denemede PSO 15/30 = %50,00, Hibrit 17/30 = %56,67; L-BFGS-B yakınsama 28/30 = %93,33).
 Dolayısıyla hibrit yaklaşımın temel üstünlüğü başarı oranı değil, ortalama 20,11 m (%11,6) daha kısa (153,55 ± 5,12 m vs. 173,66 ± 21,58 m), 4,2 kat daha tutarlı ve C² sürekli pürüzsüz rota üretmesidir.
-Yeni eşleştirilmiş sonuç: hibrit işlem hattı ortalama 1,42 s daha uzundur; eşleştirilmiş t %95 aralığı [0,25; 2,58] s, bootstrap %95 aralığı [0,26; 2,43] s'dir; her iki aralık da sıfırın üzerindedir.
+Yeni eşleştirilmiş sonuç: hibrit işlem hattı ortalama 1,41 s daha uzundur; eşleştirilmiş t %95 aralığı [0,25; 2,56] s, bootstrap %95 aralığı [0,25; 2,41] s'dir; her iki aralık da sıfırın üzerindedir.
 
 ## Slayt 20 — Tüm Optimizasyon Yöntemleri (seed = 42)
 
@@ -157,7 +157,7 @@ Burada kapsam sınırını vurgulamak istiyorum: 30 tohum yalnızca bu benzetim 
 
 Hibrit rotanın enerji etkisini basit bir modelle hesapladım. Üç kalem var: havada kaldığı süre, tırmanış ve virajda yavaşlayıp tekrar hızlanma. Basitleştirilmiş modelde hibrit rotanın tahmini enerji değeri ortalama yüzde 23,5 daha düşüktür. Bu gerçek uçuşta ölçülmüş tüketim değildir; model aerodinamik sürükleme, rüzgâr ve batarya davranışını içermez. Aynı PSO taslağını sadece yumuşattığımızda fark yüzde 2,3; yani kazancın büyük kısmı daha kısa rotadan geliyor. Aerodinamik model yok, o gelecek çalışma.
 
-## Slayt 23 — Kapak
+## Slayt 23 — USGS DEM Üzerinde Arazi Simülasyonu
 
 Yöntemi gerçek bir arazide de denedim. Veri USGS’in Tennessee yükselti haritası. İHA 900 metrenin üstüne çıkamıyor, bu yüzden dağların arasından geçmek zorunda. Sadece gradyan düz gittiği için dağa çarpıyor. PSO 30 denemenin 22’sinde güvenli rota buluyor ama çok dolanıyor. Hibrit 30’unda da güvenli ve ortalama 25 kilometre.
 Kapsam notu: USGS Jacksboro (Tennessee) DEM gerçek topoğrafik yükseklik verisidir; rota üretimi ve 30 seed sonuçları bilgisayar simülasyonudur. Bu slayt gerçek İHA uçuşu, saha testi veya uçuş emniyeti sertifikasyonu göstermez. 900 m tavan ve 50 m arazi açıklığı simülasyon parametreleridir.
@@ -178,7 +178,7 @@ Gerçek veri kullanan kısım arazi yüksekliği: Open-Meteo yükseklik servisin
 Çözücü olarak PSO ya da genetik algoritma ve ardından, projeyle uyumlu olması için, web için yazdığım sınırlı bellekli L-BFGS var. Bu iki döngülü özyineleme ve Armijo geri izleme kullanıyor. SciPy'ın L-BFGS-B'siyle birebir aynı değil, bunu raporda da açıkça belirttim. Karşılaştırma için Barzilai-Borwein momentum seçeneği de duruyor.
 Mühendislik tarafında tekrarlanabilirlik için Mulberry32 üreteci ve sabit tohum, hız için koridor çevresinde AABB ön eleme, kararlılık için Haversine mesafe ve enlem düzeltmeli projeksiyon kullandım. Sonuçlar: beş Türkiye koridoru ve kısa, kıtalararası ve tarih değiştirme çizgisi senaryolarıyla toplam sekiz senaryoda sayısal hata yok; engelli yedi senaryonun tamamı 6 kilometre güvenlik şartını sağlıyor.
 
-## Slayt 26 — Kapak
+## Slayt 26 — Türkiye Koridorlarında CBS Simülasyon Senaryoları
 
 Bu tabloda beş Türkiye uçuş koridoru ile üç sınır senaryosunun sonuçları sunulmaktadır.
 Kocaeli–Ankara, İstanbul–Bursa, Ankara–Konya, İzmir–Antalya ve Erzurum–Trabzon dâhil engel içeren yedi senaryonun tamamında 6 km güvenlik şartı sağlanmış ve 0,09°–1,28° aralığında düşük tırmanış eğimleri elde edilmiştir. 180° tarih çizgisi senaryosunda ise engel bulunmadığından açıklık metriği hesaplanmamıştır.
@@ -202,7 +202,7 @@ Bu sınırlılıklar gelecek çalışmaları da belirliyor: kinodinamik kısıtl
 
 Sonuç olarak, bu çalışmada PSO ile oluşturulan taslak rota L-BFGS-B ile iyileştirilmiş ve incelenen simülasyon senaryosunda 3,3276 m minimum açıklık ile C² sürekli geometrik yörünge elde edilmiştir. Eşit 3,72 m payla 30 tohumda her iki yaklaşım da dört denemelik kurtarma ile %100 simülasyon başarısına ulaşırken hibrit rotalar ortalama 20,11 m (%11,6) daha kısa ve 4,2 kat daha tutarlıdır. Bu bulgular gerçek uçuş veya global optimum garantisi değildir; 44/44 birim testi yazılım doğrulamasını, fiziksel uçuş doğrulamasını değil, ifade eder.
 Güncel Kod/tests paketi 44 test içerir. GitHub Actions matrisi Python 3.10, 3.11, 3.12 ve 3.13 sürümlerini kapsar. 30 seed ifadesi ayrı simülasyon örneklem boyutudur; birim test sayısıyla karıştırılmamalıdır.
-Yeni eşleştirilmiş sonuç: hibrit işlem hattı ortalama 1,42 s daha uzundur; eşleştirilmiş t %95 aralığı [0,25; 2,58] s, bootstrap %95 aralığı [0,26; 2,43] s'dir; her iki aralık da sıfırın üzerindedir.
+Yeni eşleştirilmiş sonuç: hibrit işlem hattı ortalama 1,41 s daha uzundur; eşleştirilmiş t %95 aralığı [0,25; 2,56] s, bootstrap %95 aralığı [0,25; 2,41] s'dir; her iki aralık da sıfırın üzerindedir.
 
 ## Slayt 30 — Seçilmiş Kaynaklar ve Proje Deposu
 
@@ -211,4 +211,4 @@ Dayandığım ana kaynaklar: Nocedal ve Wright'ın Numerical Optimization kitab�
 Projenin tüm kodu, Colab defteri, CBS uygulaması, raporu ve bu sunumun kendisi GitHub deposunda herkese açık. Dinlediğiniz için teşekkür ederim, sorularınızı alabilirim.
 
 ---
-Toplam yaklaşık 3968 kelime (≈ 30 dakika konuşma).
+Toplam yaklaşık 4.287 kelime (≈ 30 dakika konuşma).
