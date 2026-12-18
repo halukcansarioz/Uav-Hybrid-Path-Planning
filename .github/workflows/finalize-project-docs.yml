@@ -65,11 +65,11 @@ jobs:
       - name: Verify bibliography mapping
         run: python Kaynaklar/check_bibliography_mapping.py
 
-      - name: Finalize DOCX/PPTX metrics and slide content
-        run: python scripts/finalize_project_docs.py
-
       - name: Apply the corrected energy-comparison scope to DOCX and PPTX
         run: python scripts/apply_project_document_corrections.py
+
+      - name: Finalize DOCX/PPTX metrics and slide content
+        run: python scripts/finalize_project_docs.py
 
       - name: Validate editable deliverables and numeric consistency
         run: |
