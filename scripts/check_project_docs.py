@@ -58,8 +58,8 @@ def main() -> int:
     html = read("CBS/iha_turkiye_harita_rota_planlama.html")
     if 'option value="bb"' not in html:
         errors.append("The web demo solver option must use the explicit 'bb' key.")
-    if 'option value="lbfgs"' in html:
-        errors.append("The web demo must not label its BB solver with an L-BFGS key.")
+    if 'option value="lbfgs"' in html and "lbfgsYon" not in html:
+        errors.append("The web demo's lbfgs option must be backed by the L-BFGS two-loop implementation.")
     if "C² Optimum" in html or "yapay zekâ yöntemi." in html:
         errors.append("The web demo contains outdated or overstated terminology.")
     if "C² Sürekli" not in html or "Barzilai–Borwein (BB)" not in html:

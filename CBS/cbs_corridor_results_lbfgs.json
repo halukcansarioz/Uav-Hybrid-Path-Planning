@@ -1,0 +1,47 @@
+[
+  {
+    "scenario": "kocaeli_ankara",
+    "solver": "lbfgs_web",
+    "hybrid_length_km": 281.32,
+    "min_clearance_km": 6.05,
+    "safety_6km_met": true,
+    "max_curvature": 0.0193,
+    "max_slope_deg": 0.76
+  },
+  {
+    "scenario": "istanbul_bursa",
+    "solver": "lbfgs_web",
+    "hybrid_length_km": 106.28,
+    "min_clearance_km": 7.32,
+    "safety_6km_met": true,
+    "max_curvature": 0.072,
+    "max_slope_deg": 2.48
+  },
+  {
+    "scenario": "ankara_konya",
+    "solver": "lbfgs_web",
+    "hybrid_length_km": 241.27,
+    "min_clearance_km": 6.18,
+    "safety_6km_met": true,
+    "max_curvature": 0.0228,
+    "max_slope_deg": 0.87
+  },
+  {
+    "scenario": "izmir_antalya",
+    "solver": "lbfgs_web",
+    "hybrid_length_km": 370.79,
+    "min_clearance_km": 7.37,
+    "safety_6km_met": true,
+    "max_curvature": 0.0126,
+    "max_slope_deg": 0.32
+  },
+  {
+    "scenario": "erzurum_trabzon",
+    "solver": "lbfgs_web",
+    "hybrid_length_km": 180.3,
+    "min_clearance_km": 6.2,
+    "safety_6km_met": true,
+    "max_curvature": 0.0438,
+    "max_slope_deg": 3.92
+  }
+]

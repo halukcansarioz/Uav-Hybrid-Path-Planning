@@ -401,7 +401,7 @@ Not: Köşeli bir çizginin köşesinde eğrilik teorik olarak tanımsızdır. T
 
 ## 6. Uygulamadaki grafikler
 
-Uygulama: [Türkiye CBS simülatörü](https://halukcansarioz.github.io/Uav-Hybrid-Path-Planning/CBS/iha_turkiye_harita_rota_planlama.html). Tarayıcıda çalışır. **İkinci aşaması SciPy L-BFGS-B değil, daha hafif bir BB-Momentum yöntemidir**, bu yüzden sayıları rapordaki Python sonuçlarıyla aynı değildir.
+Uygulama: [Türkiye CBS simülatörü](https://halukcansarioz.github.io/Uav-Hybrid-Path-Planning/CBS/iha_turkiye_harita_rota_planlama.html). Tarayıcıda çalışır. **İkinci aşamasında varsayılan çözücü web için yazılmış L-BFGS'tir** (iki döngülü özyineleme, Armijo geri izleme); SciPy L-BFGS-B ile birebir aynı değildir (Wolfe ve Cauchy noktası yok), bu yüzden sayıları rapordaki Python sonuçlarıyla aynı değildir. BB-Momentum karşılaştırma seçeneği olarak durur.
 
 ### 6.1 Harita
 
