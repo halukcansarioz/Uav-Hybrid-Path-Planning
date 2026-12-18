@@ -1,8 +1,11 @@
 """Tests for the time-parameterized kinematic trajectory postprocessor."""
+import sys
 import unittest
+from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from zaman_parametreleme import KinematikSinirlar, zaman_parametrele
 
 
