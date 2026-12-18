@@ -9,7 +9,11 @@ on:
       - ".github/workflows/finalize-project-docs.yml"
       - "Kod/results/multi_seed_summary.json"
       - "Kod/results/multi_seed_trials.csv"
+      - "Kod/results/paired_stats_summary.json"
+      - "Kod/results/paired_nonparametric_summary.json"
       - "Kod/experiments/paired_nonparametric_stats.py"
+      - "scripts/analyze_multiseed_stats.py"
+      - "Rapor/GRAFIKLER_VE_FORMULLER.md"
       - "scripts/sync_multiseed_docs.py"
       - "Sunum/KONUSMA_METNI.md"
       - "Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md"
@@ -131,10 +135,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md Rapor/PROJE_KONUSU_VE_OZET.md Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md Sunum/KONUSMA_METNI.md Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf Rapor/IHAHibritRotaPlanlamaRaporu.pdf Sunum/Sunum_Haluk_Can_Sarioz.pptx Kod/results/paired_stats_summary.json Kod/results/paired_nonparametric_summary.json
+          git add README.md Rapor/PROJE_KONUSU_VE_OZET.md Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md Rapor/GRAFIKLER_VE_FORMULLER.md Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md Sunum/KONUSMA_METNI.md Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf Rapor/IHAHibritRotaPlanlamaRaporu.pdf Sunum/Sunum_Haluk_Can_Sarioz.pptx Kod/results/paired_stats_summary.json Kod/results/paired_nonparametric_summary.json
           if git diff --cached --quiet; then
-            echo "No document changes produced."
-            exit 1
+            echo "No document changes produced; outputs are already current."
+            exit 0
           fi
           git commit -m "Align report and slides with current tests and simulation scope"
           # Rebase and retry if another maintainer updates main during document export.
