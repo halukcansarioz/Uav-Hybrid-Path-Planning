@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
     paths:
-      - "scripts/inspect_project_documents.py"
       - "Rapor/**"
       - "Sunum/**"
   workflow_dispatch:
