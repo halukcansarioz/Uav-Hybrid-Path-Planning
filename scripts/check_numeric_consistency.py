@@ -130,12 +130,13 @@ def main():
     for r, rc in zip(cb, csv_rows):
         if abs(float(rc["hybrid_length_km"]) - r["hybrid_length_km"]) > 1e-9:
             errors.append(f"CBS JSON/CSV uyuşmuyor: {r['scenario']}")
-    for r in cb[:5]:
-        need(tr(r["hybrid_length_km"], 1) + " km", ["rapor"], f"koridor {r['scenario']} uzunluk")
-        need(tr(r["max_curvature"], 4), ["rapor"], f"koridor {r['scenario']} eğrilik")
     lb = json.loads((ROOT / "CBS/cbs_corridor_results_lbfgs.json").read_text(encoding="utf-8"))
     mins = [r["min_clearance_km"] for r in lb]
-    need(f"{tr(min(mins))}–{tr(max(mins))} km", ["rapor"], "web L-BFGS açıklık aralığı")
+    for r in lb:
+        need(tr(r["hybrid_length_km"], 1) + " km", ["rapor"], f"Tablo 5 {r['scenario']} uzunluk")
+        need(tr(r["max_curvature"], 4), ["rapor", "sunum"], f"Tablo 5 {r['scenario']} eğrilik")
+        need(tr(r["hybrid_length_km"]) + " km", ["sunum"], f"slayt 15 {r['scenario']} uzunluk")
+        need(tr(r["min_clearance_km"]) + " km (6 km", ["rapor"], f"Tablo 5 {r['scenario']} açıklık")
     sl = [r["max_slope_deg"] for r in lb]
     need(f"{tr(min(sl))}°–{tr(max(sl))}°", ["sunum"], "web L-BFGS eğim aralığı")
     if not all(r["safety_6km_met"] for r in lb):
