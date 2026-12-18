@@ -121,9 +121,17 @@ def main():
     need(tr(ga["hibrit"]["uzunluk_km_ort"]), ["rapor", "README"], "arazi hibrit uzunluk")
 
     # Eşleştirilmiş istatistik
-    ps = jl("paired_stats_summary.json")["paired_differences"]
+    paired_summary = jl("paired_stats_summary.json")
+    ps = paired_summary["paired_differences"]
     need(tr(ps["length_m"]["mean_difference"]), ["rapor", "README"], "eşleştirilmiş rota farkı")
+    need(tr(ps["total_pipeline_time_s"]["mean_difference"]), ["rapor", "sunum", "README", "speech"], "eşleştirilmiş süre farkı")
     need(tr(ps["minimum_clearance_m"]["mean_difference"]).lstrip("-"), ["rapor", "README"], "açıklık farkı")
+    convergence = paired_summary["safety_success"]["hybrid_lbfgs_converged"]
+    convergence_ratio = f"{convergence['passed']}/{convergence['total']}"
+    need(convergence_ratio, ["rapor", "sunum", "README", "speech"], "L-BFGS-B yakınsama sayısı")
+    paired_np = jl("paired_nonparametric_summary.json")
+    if int(paired_np["n_pairs"]) != int(ms["n_seeds"]):
+        errors.append("Eşleştirilmiş parametrik olmayan analiz örneklem sayısı 30 seed ile uyuşmuyor")
 
     # Türkiye koridorları (BB ile kayıtlı sonuçlar): rapor tablosu
     cb = json.loads((ROOT / "CBS/cbs_corridor_results.json").read_text(encoding="utf-8"))
