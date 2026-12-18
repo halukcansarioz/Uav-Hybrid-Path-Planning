@@ -524,10 +524,13 @@ def update_docx(stats, summary):
         ("31/31", test_ratio),
         ("33/33", test_ratio),
         ("38/38", test_ratio),
+        ("44/44", test_ratio),
         ("27/27 birim testi", f"{test_ratio} birim testi"),
+        ("44/44 birim testi", f"{test_ratio} birim testi"),
         ("31 test", f"{test_count} test"),
         ("33 test", f"{test_count} test"),
         ("38 test", f"{test_count} test"),
+        ("44 test", f"{test_count} test"),
     )
     for paragraph in iter_doc_paragraphs(doc):
         for old, new in count_replacements:
@@ -742,9 +745,11 @@ def update_pptx(stats, summary):
         ("31/31 birim testi", f"{test_ratio} birim testi"),
         ("33/33 birim testi", f"{test_ratio} birim testi"),
         ("38/38 birim testi", f"{test_ratio} birim testi"),
+        ("44/44 birim testi", f"{test_ratio} birim testi"),
         ("31 test içerir", f"{test_count} test içerir"),
         ("33 test içerir", f"{test_count} test içerir"),
         ("38 test içerir", f"{test_count} test içerir"),
+        ("44 test içerir", f"{test_count} test içerir"),
         ("27/27 birim testi", f"{test_ratio} birim testi"),
         ("1,42 s daha uzundur", f"{fmt(v['runtime']['mean_difference'])} s daha uzundur"),
         ("1,42 s daha yavaş", f"{fmt(v['runtime']['mean_difference'])} s daha yavaş"),
@@ -787,7 +792,7 @@ def update_pptx(stats, summary):
     complete_text = visible_text + "\n" + notes_text
     if f"{test_ratio} birim testi" not in complete_text:
         raise RuntimeError(f"PPTX test count is not {test_ratio}.")
-    obsolete_counts = ("31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "31 test içerir", "33 test içerir", "38 test içerir")
+    obsolete_counts = ("31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "44/44 birim testi", "31 test içerir", "33 test içerir", "38 test içerir", "44 test içerir")
     if any(marker in complete_text for marker in obsolete_counts):
         raise RuntimeError("PPTX still contains an obsolete unit-test count.")
     if any(token in complete_text for token in ("1,42 s daha uzundur", "1,42 s daha yavaş", "+1,42", "[0,25; 2,58] s", "[0,26; 2,43] s", "[0,25 ; 2,58]", "[0,26 ; 2,43]", "6,68 s", "8,09 s")):
@@ -824,7 +829,9 @@ def update_speaker_script(stats, summary):
         ("## Slayt 23 — Kapak", "## Slayt 23 — USGS DEM Üzerinde Arazi Simülasyonu"),
         ("## Slayt 26 — Kapak", "## Slayt 26 — Türkiye Koridorlarında CBS Simülasyon Senaryoları"),
         ("38/38 birim testi", f"{count}/{count} birim testi"),
+        ("44/44 birim testi", f"{count}/{count} birim testi"),
         ("38 test içerir", f"{count} test içerir"),
+        ("44 test içerir", f"{count} test içerir"),
         ("1,42 s daha uzundur", f"{fmt(runtime['mean_difference'])} s daha uzundur"),
         ("[0,25; 2,58] s", f"[{fmt(runtime['paired_t_ci95'][0])}; {fmt(runtime['paired_t_ci95'][1])}] s"),
         ("[0,26; 2,43] s", f"[{fmt(runtime['paired_bootstrap_percentile_ci95'][0])}; {fmt(runtime['paired_bootstrap_percentile_ci95'][1])}] s"),
