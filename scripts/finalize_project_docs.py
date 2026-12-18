@@ -172,16 +172,28 @@ def update_xu_bibliography(document):
 
 def ensure_table_caption(document, table_index, text):
     """Add a numbered caption immediately before a referenced table, idempotently."""
-    if any(paragraph.text.strip() == text for paragraph in document.paragraphs):
-        return
     if table_index < 1 or table_index > len(document.tables):
         raise RuntimeError(f"Table {table_index} is unavailable for caption {text!r}.")
-    table = document.tables[table_index - 1]
-    element = OxmlElement("w:p")
-    table._tbl.addprevious(element)
-    paragraph = Paragraph(element, table._parent)
-    paragraph.style = "Caption"
-    paragraph.add_run(text)
+    existing = next(
+        (paragraph for paragraph in document.paragraphs if paragraph.text.strip() == text),
+        None,
+    )
+    if existing is not None:
+        paragraph = existing
+    else:
+        table = document.tables[table_index - 1]
+        element = OxmlElement("w:p")
+        table._tbl.addprevious(element)
+        paragraph = Paragraph(element, table._parent)
+        paragraph.style = "Caption"
+        paragraph.add_run(text)
+
+    paragraph.paragraph_format.keep_with_next = True
+    paragraph.paragraph_format.keep_together = True
+    # The parameter table is split by a page boundary in the current report.
+    # Keep its caption at the top of the page with the table instead of orphaning it.
+    if table_index == 9:
+        paragraph.paragraph_format.page_break_before = True
 
 
 def insert_before(anchor, text, style):

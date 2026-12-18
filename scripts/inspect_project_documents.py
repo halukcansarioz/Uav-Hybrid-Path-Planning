@@ -186,6 +186,13 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
     for caption in required_captions:
         if caption not in docx_text:
             raise RuntimeError(f"DOCX is missing a required numbered caption: {caption}")
+    parameter_caption = "Tablo 2: Benzetim senaryosu ve optimizasyon hiperparametreleri."
+    parameter_paragraph = next(
+        (p for p in Document(report).paragraphs if p.text.strip() == parameter_caption),
+        None,
+    )
+    if parameter_paragraph is None or not parameter_paragraph.paragraph_format.page_break_before:
+        raise RuntimeError("Tablo 2 caption must start on the same page as its table.")
     if "## Slayt 23 — Kapak" in speech_text or "## Slayt 26 — Kapak" in speech_text:
         raise RuntimeError("Speech script still contains placeholder slide headings.")
     if test_ratio not in speech_text:
