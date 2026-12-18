@@ -62,6 +62,26 @@ class TestEdgeCases(unittest.TestCase):
         self.assertTrue(sonuc_3m["kabul_edildi"])
         self.assertFalse(sonuc_5m["kabul_edildi"])
 
+    def test_safety_gate_rejects_collision_between_sparse_samples(self):
+        # The only two dense samples are clear, but the segment crosses the cylinder.
+        obstacle = (5.0, 0.0, 1.0, 10.0)
+        route = np.array([[0.0, 0.0, 5.0], [10.0, 0.0, 5.0]])
+        with patch.object(planner, "ENGELLER", [obstacle]):
+            result = planner.guvenlik_kabul_kontrolu(
+                route,
+                bspline=False,
+                guvenlik_payi=0.5,
+                n_yogun=2,
+                adaptif_alt_bolum=0,
+            )
+        self.assertFalse(result["kabul_edildi"])
+        self.assertFalse(result["surekli_guvenlik_saglandi"])
+        self.assertEqual(
+            result["surekli_dogrulama"]["status"],
+            "collision_or_margin_violation",
+        )
+        self.assertEqual(result["degerlendirilen_nokta"], 2)
+
     def test_bspline_enerji_pozitif_ve_sonlu(self):
         t = np.linspace(0.0, 1.0, 20)
         Q = np.column_stack([5.0 + 90.0 * t, 5.0 + 90.0 * t, 8.0 + 24.0 * t])
