@@ -234,8 +234,10 @@ def main() -> int:
         f"toplam süre W={runtime_np['wilcoxon_statistic']:.1f}, p={runtime_np['wilcoxon_p_value']:.3g}, "
         f"d={runtime_np['cohens_d_paired']:.4f}; minimum açıklık W={clearance_np['wilcoxon_statistic']:.1f}, "
         f"p={clearance_np['wilcoxon_p_value']:.3g}, d={clearance_np['cohens_d_paired']:.4f}. "
-        "Her iki yöntem de 30/30 simülasyonda 3,0 m güvenlik kabulünü sağlamış, L-BFGS-B yakınsaması "
-        "28/30 olmuştur. Sonuçlar keşifsel olup yalnızca mevcut idealize simülasyon örneklemi için geçerlidir."
+        f"Her iki yöntem de {round(pso_fb['pass_rate_pct'] * n / 100)}/{n} ve "
+        f"{round(hybrid['pass_rate_pct'] * n / 100)}/{n} simülasyonda 3,0 m güvenlik kabulünü sağlamış, "
+        f"L-BFGS-B yakınsaması {converged}/{n} olmuştur. Sonuçlar keşifsel olup yalnızca mevcut "
+        "idealize simülasyon örneklemi için geçerlidir."
     )
     guide = replace_section(
         guide,
@@ -253,7 +255,27 @@ def main() -> int:
     )
     guide_path.write_text(guide, encoding="utf-8")
 
-    print(f"Synchronized README, report and source-guide statistics from {n} paired seeds.")
+    # Keep the explanatory guide's figure captions and spoken comparison aligned with the same results.
+    explainer_path = ROOT / "Rapor" / "GRAFIKLER_VE_FORMULLER.md"
+    explainer = explainer_path.read_text(encoding="utf-8")
+    route_saving = -length_diff
+    explainer = replace_line(
+        explainer,
+        "| 21 | 30 Tohumda Eşleştirilmiş Karşılaştırma |",
+        f"| 21 | 30 Tohumda Eşleştirilmiş Karşılaştırma | 30 rastgele tohumla eşleştirilmiş karşılaştırma: "
+        f"hibrit rota uzunlukta ortalama {number(route_saving)} m daha kısa "
+        f"(fark {number(length_diff)} m); hibrit işlem hattı {number(runtime['mean_difference'])} s daha uzun |",
+    )
+    explainer = replace_line(
+        explainer,
+        "PSO rotası köşeli (41°)",
+        f"PSO rotası köşeli (41°) ve farklı başlangıçlarda daha uzun ve tutarsızdır "
+        f"(30 deneyde {number(pso_fb['length_m']['mean'])} ± {number(pso_fb['length_m']['std'])} m; "
+        f"hibrit {number(hybrid['length_m']['mean'])} ± {number(hybrid['length_m']['std'])} m).",
+    )
+    explainer_path.write_text(explainer, encoding="utf-8")
+
+    print(f"Synchronized README, report, source guides and explanatory guide from {n} paired seeds.")
     return 0
 
 
