@@ -516,7 +516,7 @@ def update_docx(stats, summary):
         doc,
         "L-BFGS-B tam yakınsama: ",
         " hem de Sadece PSO",
-        f"L-BFGS-B tam yakınsama: {convergence['passed']}/{convergence['total']} = %{fmt(convergence['passed'] / convergence['total'] * 100)}",
+        f"L-BFGS-B tam yakınsama: {convergence['passed']}/{convergence['total']} = %{fmt(convergence['passed'] / convergence['total'] * 100)}) hem de Sadece PSO",
         "detailed L-BFGS convergence count",
     )
 
