@@ -514,7 +514,7 @@ def update_docx(stats, summary):
     replace_paragraph_span_by_markers(
         doc,
         "L-BFGS-B tam yakınsama: ",
-        "; hem de Sadece PSO",
+        " hem de Sadece PSO",
         f"L-BFGS-B tam yakınsama: {convergence['passed']}/{convergence['total']} = %{fmt(convergence['passed'] / convergence['total'] * 100)}",
         "detailed L-BFGS convergence count",
     )
