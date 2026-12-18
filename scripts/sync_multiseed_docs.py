@@ -171,6 +171,23 @@ def main() -> int:
     readme = readme.replace("Ran 33 tests — OK (" + TICK + "33/33" + TICK + ")", "Ran 44 tests — OK (" + TICK + "44/44" + TICK + ")")
     readme_path.write_text(readme, encoding="utf-8")
 
+    # Keep the explanatory guide's 30-seed comparison tied to the same result files.
+    figure_guide_path = ROOT / "Rapor" / "GRAFIKLER_VE_FORMULLER.md"
+    figure_guide = figure_guide_path.read_text(encoding="utf-8")
+    saving = baseline_length - hybrid["length_m"]["mean"]
+    converged_count = int(paired["safety_success"]["hybrid_lbfgs_converged"]["passed"])
+    figure_guide = replace_line(
+        figure_guide,
+        "| 21 | 30 Tohumda Eşleştirilmiş Karşılaştırma |",
+        f"| 21 | 30 Tohumda Eşleştirilmiş Karşılaştırma | {n} tohumda hibrit rota ortalama "
+        f"{number(saving)} m daha kısa (fark -{number(saving)} m; "
+        f"{number(hybrid['length_m']['mean'])} ± {number(hybrid['length_m']['std'])} m vs. "
+        f"{number(pso_fb['length_m']['mean'])} ± {number(pso_fb['length_m']['std'])} m); "
+        f"standart sapma {number(ratio, 1)}× daha düşük; L-BFGS-B yakınsaması "
+        f"{converged_count}/{n}. |",
+    )
+    figure_guide_path.write_text(figure_guide, encoding="utf-8")
+
     project_path = ROOT / "Rapor" / "PROJE_KONUSU_VE_OZET.md"
     project = project_path.read_text(encoding="utf-8")
     project = replace_section(
@@ -234,8 +251,13 @@ def main() -> int:
         f"toplam süre W={runtime_np['wilcoxon_statistic']:.1f}, p={runtime_np['wilcoxon_p_value']:.3g}, "
         f"d={runtime_np['cohens_d_paired']:.4f}; minimum açıklık W={clearance_np['wilcoxon_statistic']:.1f}, "
         f"p={clearance_np['wilcoxon_p_value']:.3g}, d={clearance_np['cohens_d_paired']:.4f}. "
-        "Her iki yöntem de 30/30 simülasyonda 3,0 m güvenlik kabulünü sağlamış, L-BFGS-B yakınsaması "
-        "28/30 olmuştur. Sonuçlar keşifsel olup yalnızca mevcut idealize simülasyon örneklemi için geçerlidir."
+        f"Her iki yöntem de {paired['safety_success']['pso_with_fallback']['passed']}/"
+        f"{paired['safety_success']['pso_with_fallback']['total']} ve "
+        f"{paired['safety_success']['hybrid_with_fallback']['passed']}/"
+        f"{paired['safety_success']['hybrid_with_fallback']['total']} simülasyonda 3,0 m güvenlik kabulünü sağlamış, "
+        f"L-BFGS-B yakınsaması {paired['safety_success']['hybrid_lbfgs_converged']['passed']}/"
+        f"{paired['safety_success']['hybrid_lbfgs_converged']['total']} olmuştur. "
+        "Sonuçlar keşifsel olup yalnızca mevcut idealize simülasyon örneklemi için geçerlidir."
     )
     guide = replace_section(
         guide,
