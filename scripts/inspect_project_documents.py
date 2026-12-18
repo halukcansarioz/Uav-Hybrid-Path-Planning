@@ -161,7 +161,8 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
         "31 test içerir", "33 test içerir", "38 test içerir",
         "1,42 s daha uzundur", "1,42 s daha yavaş", "+1,42",
         "1,41 s daha uzundur", "1,41 s daha yavaş", "+1,41",
-        "20,11 m", "153,55", "28/30", "93,33",
+        "20,11 m", "20,1 m", "153,55", "28/30", "93,33",
+        "~1,4 s yavaş", "1,4 saniye yavaş",
         "2,3944 ± 0,0639 s", "6,6638 ± 4,8094 s", "6,6778 ± 4,8162 s",
         "8,0555 ± 5,0212 s", "8,0928 ± 5,0384 s",
         "[0,25; 2,58] s", "[0,26; 2,43] s", "[0,25 ; 2,58]", "[0,26 ; 2,43]",
@@ -247,7 +248,7 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
     required_guide_markers = (
         f"{hybrid_length} ± {hybrid_std} m",
         f"{pso_length} ± {pso_std} m",
-        r"u\\in[0,1]",
+        r"u\in[0,1]",
         "fiziksel hız/ivme/jerk limitleri",
     )
     missing_guide = [marker for marker in required_guide_markers if marker not in guide_text]
