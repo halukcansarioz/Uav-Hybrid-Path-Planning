@@ -9,7 +9,9 @@ Hız, virajlarda yanal ivme sınırına (a_max) göre düşer:
   kırık köşe   : R = δ sin(φ/2) / (1 - sin(φ/2)),  v <= sqrt(a_max R)
                  (φ: iki parça arasındaki iç açı, δ: izin verilen köşe kesme payı)
 
-Model karşılaştırma amaçlıdır. Rüzgar, batarya davranışı ve aerodinamik sürükleme yoktur.
+Model karşılaştırma amaçlıdır. Varsayılan ayarlarda rüzgar, batarya davranışı ve
+aerodinamik sürükleme yoktur; duyarlılık analizleri için opsiyonel `ruzgar_vektoru`,
+`surukleme_katsayisi` ve `v_z_max` parametreleri sağlanmıştır.
 """
 from dataclasses import dataclass
 
@@ -20,19 +22,32 @@ from scipy.interpolate import BSpline
 # GÖREV: Modelin bütün varsayımları tek yerde; duyarlılık analizinde değiştirilir.
 @dataclass(frozen=True)
 class EnerjiParametreleri:
-    kutle: float = 1.5        # İHA kütlesi (kg)
-    g: float = 9.81           # Yerçekimi ivmesi (m/s²)
-    p0: float = 180.0         # Havada kalma + seyir gücü (W)
-    verim: float = 0.70       # Motor + pervane verimi (η)
-    v_seyir: float = 10.0     # Seyir hızı (m/s)
-    a_max: float = 4.0        # En büyük yanal ve boyuna ivme (m/s²)
-    kose_payi: float = 0.50   # Köşede izin verilen sapma δ (m)
+    kutle: float = 1.5                                  # İHA kütlesi (kg)
+    g: float = 9.81                                     # Yerçekimi ivmesi (m/s²)
+    p0: float = 180.0                                   # Havada kalma + seyir gücü (W)
+    verim: float = 0.70                                 # Motor + pervane verimi (η)
+    v_seyir: float = 10.0                               # Seyir hızı (m/s)
+    a_max: float = 4.0                                  # En büyük yanal ve boyuna ivme (m/s²)
+    kose_payi: float = 0.50                             # Köşede izin verilen sapma δ (m)
+    ruzgar_vektoru: tuple[float, float, float] = (0.0, 0.0, 0.0)  # (wx, wy, wz) m/s
+    surukleme_katsayisi: float = 0.0                    # 0.5 * rho * Cd * A eşdeğeri (kg/m)
+    v_z_max: float | None = None                        # Opsiyonel maks. dikey hız (m/s)
 
 
 # GÖREV: Verilen hız sınırlarına ve ivme sınırına uyan hız profilinden enerjiyi hesaplar.
 def _enerji(P, v_sinir, p):
-    ds = np.linalg.norm(np.diff(P, axis=0), axis=1)
-    v2 = np.minimum(v_sinir, p.v_seyir) ** 2
+    dP = np.diff(P, axis=0)
+    ds = np.linalg.norm(dP, axis=1)
+    v_ust = np.minimum(v_sinir, p.v_seyir)
+    if p.v_z_max is not None and len(ds) > 0:
+        tz = np.abs(dP[:, 2]) / np.maximum(ds, 1e-9)
+        vz_seg = p.v_z_max / np.maximum(tz, 1e-9)
+        vz_pt = np.full(len(P), np.inf)
+        vz_pt[:-1] = np.minimum(vz_pt[:-1], vz_seg)
+        vz_pt[1:] = np.minimum(vz_pt[1:], vz_seg)
+        v_ust = np.minimum(v_ust, vz_pt)
+
+    v2 = v_ust ** 2
     v2[0] = v2[-1] = 0.0  # Kalkışta ve varışta İHA durur
     # İleri geçiş: hızlanma a_max'i aşamaz. Geri geçiş: frenleme a_max'i aşamaz.
     for i in range(len(ds)):
@@ -41,18 +56,32 @@ def _enerji(P, v_sinir, p):
         v2[i] = min(v2[i], v2[i + 1] + 2 * p.a_max * ds[i])
     v = np.sqrt(v2)
     # Sabit ivmeli parçada süre = yol / ortalama hız
-    sure = float(np.sum(2 * ds / np.maximum(v[:-1] + v[1:], 1e-9)))
+    v_ort = 0.5 * (v[:-1] + v[1:])
+    dt = ds / np.maximum(v_ort, 1e-9)
+    sure = float(np.sum(dt))
     e_sure = p.p0 * sure
-    e_tirmanis = p.kutle * p.g * float(np.sum(np.clip(np.diff(P[:, 2]), 0, None))) / p.verim
+    e_tirmanis = p.kutle * p.g * float(np.sum(np.clip(dP[:, 2], 0, None))) / p.verim
     e_hizlanma = 0.5 * p.kutle * float(np.sum(np.clip(np.diff(v2), 0, None))) / p.verim
-    return {
+
+    e_surukleme = 0.0
+    if p.surukleme_katsayisi > 0.0 and len(ds) > 0:
+        birim = dP / np.maximum(ds[:, None], 1e-9)
+        v_yer = birim * v_ort[:, None]
+        w = np.asarray(p.ruzgar_vektoru, dtype=float)
+        v_hava = np.linalg.norm(v_yer - w[None, :], axis=1)
+        e_surukleme = float(np.sum((p.surukleme_katsayisi * (v_hava ** 3) * dt) / p.verim))
+
+    sonuc = {
         "uzunluk_m": float(np.sum(ds)),
         "sure_s": sure,
         "e_sure_J": e_sure,
         "e_tirmanis_J": e_tirmanis,
         "e_hizlanma_J": e_hizlanma,
-        "enerji_J": e_sure + e_tirmanis + e_hizlanma,
+        "enerji_J": e_sure + e_tirmanis + e_hizlanma + e_surukleme,
     }
+    if p.surukleme_katsayisi > 0.0:
+        sonuc["e_surukleme_J"] = e_surukleme
+    return sonuc
 
 
 # GÖREV: Parçalı doğrusal (PSO/GA) rotanın enerjisi. Köşelerde hız, dönüş açısına göre düşer.
