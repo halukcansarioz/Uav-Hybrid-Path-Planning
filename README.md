@@ -192,3 +192,6 @@ CBS demosundaki Kocaeli–Ankara, İstanbul–Bursa, Ankara–Konya, İzmir–An
 
 > Nihai kaynakça 39 kayıttır ve BibTeX anahtarları [1]–[39] numaralarıyla hizalanmaktadır. [27] Pullu kaydının başlık/yazar/tür/yıl/durum bilgileri Balıkesir Üniversitesi resmi akademik profilinden doğrulanmıştır; tam metin PDF repoda yoktur. [28] Xu kaydı UNSW resmi öğrenci/tez sayfasında 2026 Master tezi olarak listelenmiştir; PDF'nin ilk sayfası da doğrudan incelenmiş ve 25 Ekim 2026 teslim tarihi ile Master of Engineering (Telecommunications) derecesini doğrulamıştır. Dosya `28_Xu_2026_UAV_Trajectory_Thesis.pdf` adıyla arşivlenmiştir. [29] Hohmann 2022 IEEE CEC bildirisi, [30] Fast-Planner yazılım deposudur; [31]–[39] optimizasyon, yazılım ve enerji modelinin kaynaklarıdır.
 
+
+
+<!-- paired-metrics-ci-contract -->
