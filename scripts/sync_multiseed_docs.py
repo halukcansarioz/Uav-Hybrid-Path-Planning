@@ -146,7 +146,17 @@ def main() -> int:
         f"PSO'ya göre rota uzunluğu standart sapması **{number(ratio, 1)}×** daha düşüktür. "
         "Sonuçlar sınırlı sayıdaki idealize edilmiş simülasyon seed'ine aittir."
     )
-    readme = replace_line(readme, r"\* *Adil Güvenlik Payı", footnote)
+    footnote_prefixes = (r"\* *Eşit güvenlik hedefi", r"\* *Adil Güvenlik Payı")
+    matching_prefixes = [
+        prefix for prefix in footnote_prefixes
+        if any(line.startswith(prefix) for line in readme.splitlines())
+    ]
+    if len(matching_prefixes) != 1:
+        raise ValueError(
+            "Expected exactly one supported paired-comparison footnote; "
+            f"found {len(matching_prefixes)}."
+        )
+    readme = replace_line(readme, matching_prefixes[0], footnote)
     readme = replace_section(
         readme,
         "### Eşleştirilmiş 30-tohum istatistiksel değerlendirmesi",
