@@ -9,6 +9,8 @@ on:
       - ".github/workflows/finalize-project-docs.yml"
       - "Kod/results/multi_seed_summary.json"
       - "Kod/results/multi_seed_trials.csv"
+      - "Kod/results/paired_stats_summary.json"
+      - "Kod/results/paired_nonparametric_summary.json"
       - "Kod/experiments/paired_nonparametric_stats.py"
       - "scripts/sync_multiseed_docs.py"
       - "Sunum/KONUSMA_METNI.md"
