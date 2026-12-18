@@ -109,16 +109,16 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
             pptx_parts.append(slide.notes_slide.notes_text_frame.text)
     pptx_text = "\\n".join(pptx_parts)
 
-    obsolete = ("21,06", "152,60", "5,6 kat", "31/31 birim testi", "27/27 birim testi")
+    obsolete = ("21,06", "152,60", "5,6 kat", "31/31 birim testi", "33/33 birim testi", "27/27 birim testi")
     for label, text in (("DOCX", docx_text), ("PPTX", pptx_text)):
         found = [marker for marker in obsolete if marker in text]
         if found:
             raise RuntimeError(f"{label} still contains obsolete paired-result/test-count markers: {found}")
-        required = ("20,11 m", "153,55", "33/33")
+        required = ("20,11 m", "153,55", "38/38")
         missing = [marker for marker in required if marker not in text]
         if missing:
             raise RuntimeError(f"{label} is missing current fair 30-seed markers: {missing}")
-    print("DOCX/PPTX paired 30-seed check: current results present; obsolete metrics absent.", flush=True)
+    print("DOCX/PPTX check: fair 30-seed results and 38/38 unit-test count present; obsolete markers absent.", flush=True)
 
 def main() -> None:
     report = ROOT / "Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx"
