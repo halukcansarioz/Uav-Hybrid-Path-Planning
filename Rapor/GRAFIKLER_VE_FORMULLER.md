@@ -345,6 +345,41 @@ Segment süresi trapezoidal hız yaklaşımıyla hesaplanır:
 
 Örneklenmiş hız, ivme, jerk ve yanal ivme limitlerinden biri aşılırsa zaman ekseni tek bir ölçekleme katsayısıyla genişletilir. Başlangıç ve bitiş hızı sıfır tutulur. Bu, seçilen limitler altında bir **kinematik zamanlama katmanıdır**; tam uçuş dinamiği, 6-DoF, yönelim/itki, aerodinamik, rüzgâr veya donanım doğrulaması değildir. Varsayılan sayılar örnektir ve gerçek araç verisiyle kalibre edilmelidir.
 
+### 3.14 Sürekli açıklık sertifikasyonu (örnekler arası güvenlik)
+
+Bir engel için işaretli uzaklık \(d(\mathbf p)\), Öklid uzaklığının işaretli silindir SDF'sidir ve 1-Lipschitz özelliğini sağlar:
+
+\[
+|d(\mathbf p_1)-d(\mathbf p_2)|\leq \|\mathbf p_1-\mathbf p_2\|
+\]
+
+\([a,b]\) parametre aralığında orta nokta \(m=(a+b)/2\) ve \(\|P'(u)\|\leq V_{\max}\) olduğunda:
+
+\[
+d(P(u))\geq d(P(m))-V_{\max}|u-m|
+\geq d(P(m))-V_{\max}\frac{b-a}{2}
+\]
+
+Bu nedenle aşağıdaki muhafazakâr alt sınır \(d_{\mathrm{alt}}\), tüm aralığın minimum açıklığını sınırlar:
+
+\[
+d_{\mathrm{alt}}=d(P(m))-V_{\max}\frac{b-a}{2}
+\]
+
+\(d_{\mathrm{alt}}\geq d_{\mathrm{güvenlik}}\) ise aralığın tamamı güvenlidir. Aksi hâlde aralık ikiye bölünür ve tekrar kontrol edilir.
+
+**B-spline hız üst sınırı:** Bir B-spline'in türevi, türev kontrol noktaları \(D_i\) olan bir derece-alt B-spline'dir. Her düğüm aralığında eğri türevi etkin \(D_i\) noktalarının konveks birleşimidir; dolayısıyla:
+
+\[
+V_{\max}=\max_{i\in\mathcal A}\|D_i\|,
+\qquad
+D_i=\frac{p(Q_{i+1}-Q_i)}{t_{i+p+1}-t_{i+1}}
+\]
+
+Burada \(p\) B-spline derecesi, \(Q_i\) kontrol noktaları, \(t_i\) düğüm vektörü ve \(\mathcal A\) ilgili düğüm aralığının etkin türev kontrol noktalarıdır. Poligon segmentinde \(V_{\max}\), segment parametresi \([0,1]\) üzerindeki sabit türev normu, yani segment uzunluğudur.
+
+Maksimum alt bölme derinliği veya aralık bütçesi dolarsa sonuç **belirsiz/güvensiz** olur; kod güvenlik sertifikası vermez. Bu, yalnızca mevcut dikey silindir engel modeli ve verilen geometrik eğri için matematiksel bir açıklık sertifikasyonudur; gerçek bina/terrain mesh'i, hareketli engel, hava sahası veya uçuş dinamiği sertifikasyonu değildir.
+
 ## 4. Rapordaki grafikler
 
 ### Şekil 1: Üç yöntemin 3B rotaları
