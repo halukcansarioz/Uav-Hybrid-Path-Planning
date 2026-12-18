@@ -549,7 +549,7 @@ def edit_presentation(path: Path) -> None:
     replace_pptx_text(
         presentation,
         "Sonuç olarak; önerilen PSO + L-BFGS-B hibrit yaklaşımı yerel minimum sorununu 3,3276 m güvenlik açıklığıyla aşmış, PSO rotalarındaki 41,25° kırıklar yerine 0,0209 m⁻¹ maksimum eğrilikli (R ≈ 47,8 m) C² sürekli yörünge üretmiştir. Eşit 3,72 m payla 30 tohumda her iki yöntem de %100 başarıya ulaşırken, hibrit rota ortalama 21,1 m (%12,1) daha kısa ve 5,6 kat daha tutarlıdır. Yöntem ayrıca beş Türkiye koridorunda doğrulanmış ve 23/23 birim testiyle güvence altına alınmıştır.",
-        "f"Sonuç olarak, bu çalışmada PSO ile oluşturulan taslak rota L-BFGS-B ile iyileştirilmiş ve incelenen simülasyon senaryosunda 3,3276 m minimum açıklık ile C² sürekli geometrik yörünge elde edilmiştir. Eşit 3,72 m payla 30 tohumda her iki yaklaşım da dört denemelik kurtarma ile %100 simülasyon başarısına ulaşırken hibrit rotalar ortalama 21,06 m (%12,1) daha kısa ve 5,6 kat daha tutarlıdır. Bu bulgular gerçek uçuş veya global optimum garantisi değildir; {test_ratio} birim testi yazılım doğrulamasını, fiziksel uçuş doğrulamasını değil, ifade eder.""
+        f"Sonuç olarak, bu çalışmada PSO ile oluşturulan taslak rota L-BFGS-B ile iyileştirilmiş ve incelenen simülasyon senaryosunda 3,3276 m minimum açıklık ile C² sürekli geometrik yörünge elde edilmiştir. Eşit 3,72 m payla 30 tohumda her iki yaklaşım da dört denemelik kurtarma ile %100 simülasyon başarısına ulaşırken hibrit rotalar ortalama 21,06 m (%12,1) daha kısa ve 5,6 kat daha tutarlıdır. Bu bulgular gerçek uçuş veya global optimum garantisi değildir; {test_ratio} birim testi yazılım doğrulamasını, fiziksel uçuş doğrulamasını değil, ifade eder.",
     )
 
     replace_pptx_text(
