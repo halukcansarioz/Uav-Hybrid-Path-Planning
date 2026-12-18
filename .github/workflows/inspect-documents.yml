@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "Rapor/**"
-      - "Sunum/**"
+      - "Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx"
+      - "Sunum/Sunum_Haluk_Can_Sarioz.pptx"
   workflow_dispatch:
 
 permissions:
