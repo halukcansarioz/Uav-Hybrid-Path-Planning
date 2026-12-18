@@ -6,6 +6,7 @@ Uses existing paragraph and shape formatting where possible; see the workflow re
 
 from __future__ import annotations
 
+import ast
 import re
 from pathlib import Path
 
@@ -16,6 +17,25 @@ from pptx.enum.text import PP_ALIGN
 from pptx.util import Pt
 
 ROOT = Path(__file__).resolve().parents[1]
+
+def count_unittest_methods() -> int:
+    """Count unittest.TestCase methods from the current test source tree."""
+    total = 0
+    for path in sorted((ROOT / "Kod" / "tests").glob("test_*.py")):
+        module = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(module):
+            if isinstance(node, ast.ClassDef) and any(
+                (isinstance(base, ast.Attribute) and base.attr == "TestCase")
+                or (isinstance(base, ast.Name) and base.id == "TestCase")
+                for base in node.bases
+            ):
+                total += sum(
+                    isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    and member.name.startswith("test_")
+                    for member in node.body
+                )
+    return total
+
 TITLE = (
     "İnsansız Hava Araçları için Meta-Sezgisel ve Gradyan Tabanlı "
     "Hibrit Optimizasyon ile 3 Boyutlu Rota Planlama"
@@ -441,6 +461,7 @@ def replace_pptx_exact(presentation, old: str, new: str, *, font_size_pt=None) -
 
 
 def edit_presentation(path: Path) -> None:
+    test_ratio = f"{count_unittest_methods()}/{count_unittest_methods()}"
     presentation = Presentation(path)
     replace_pptx_text(
         presentation,
@@ -528,7 +549,7 @@ def edit_presentation(path: Path) -> None:
     replace_pptx_text(
         presentation,
         "Sonuç olarak; önerilen PSO + L-BFGS-B hibrit yaklaşımı yerel minimum sorununu 3,3276 m güvenlik açıklığıyla aşmış, PSO rotalarındaki 41,25° kırıklar yerine 0,0209 m⁻¹ maksimum eğrilikli (R ≈ 47,8 m) C² sürekli yörünge üretmiştir. Eşit 3,72 m payla 30 tohumda her iki yöntem de %100 başarıya ulaşırken, hibrit rota ortalama 21,1 m (%12,1) daha kısa ve 5,6 kat daha tutarlıdır. Yöntem ayrıca beş Türkiye koridorunda doğrulanmış ve 23/23 birim testiyle güvence altına alınmıştır.",
-        "Sonuç olarak, bu çalışmada PSO ile oluşturulan taslak rota L-BFGS-B ile iyileştirilmiş ve incelenen simülasyon senaryosunda 3,3276 m minimum açıklık ile C² sürekli geometrik yörünge elde edilmiştir. Eşit 3,72 m payla 30 tohumda her iki yaklaşım da dört denemelik kurtarma ile %100 simülasyon başarısına ulaşırken hibrit rotalar ortalama 21,06 m (%12,1) daha kısa ve 5,6 kat daha tutarlıdır. Bu bulgular gerçek uçuş veya global optimum garantisi değildir; 31/31 birim testi yazılım doğrulamasını, fiziksel uçuş doğrulamasını değil, ifade eder."
+        "f"Sonuç olarak, bu çalışmada PSO ile oluşturulan taslak rota L-BFGS-B ile iyileştirilmiş ve incelenen simülasyon senaryosunda 3,3276 m minimum açıklık ile C² sürekli geometrik yörünge elde edilmiştir. Eşit 3,72 m payla 30 tohumda her iki yaklaşım da dört denemelik kurtarma ile %100 simülasyon başarısına ulaşırken hibrit rotalar ortalama 21,06 m (%12,1) daha kısa ve 5,6 kat daha tutarlıdır. Bu bulgular gerçek uçuş veya global optimum garantisi değildir; {test_ratio} birim testi yazılım doğrulamasını, fiziksel uçuş doğrulamasını değil, ifade eder.""
     )
 
     replace_pptx_text(

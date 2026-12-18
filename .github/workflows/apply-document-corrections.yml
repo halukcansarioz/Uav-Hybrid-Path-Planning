@@ -1,17 +1,14 @@
 name: Apply report and presentation corrections
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "scripts/apply_project_document_corrections.py"
+  # Manual recovery only; automatic publishing runs this correction inside finalize-project-docs.yml.
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: uav-project-main-writers
+  group: apply-document-corrections-manual
   cancel-in-progress: false
 
 jobs:

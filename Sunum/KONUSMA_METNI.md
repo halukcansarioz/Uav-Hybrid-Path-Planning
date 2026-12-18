@@ -16,7 +16,7 @@ Sayın hocam, değerli katılımcılar. Bu sunumda dönem projemi baştan sona a
 Önce neyi yaptığımı söyleyeyim. 100'e 100'e 50 metrelik bir alanda 8 silindirik engel var. İHA'yı başlangıç noktasından hedefe, engellere en az 3 metre mesafe bırakarak, mümkün olduğunca kısa ve yumuşak bir rotayla götürmek istiyorum. Bunu iki aşamada yapıyorum. Birinci aşamada parçacık sürü optimizasyonu, yani PSO, engellerin etrafından dolaşan kaba bir koridor buluyor. İkinci aşamada bu koridoru kübik B-spline eğrisine çeviriyor ve L-BFGS-B ile analitik gradyan kullanarak düzgün bir yörüngeye dönüştürüyorum.
 Dersle bağlantısı şu: Projenin çekirdeği gradyan tabanlı optimizasyon. KKT koşulları, quasi-Newton yöntemleri, Wolfe çizgi araması ve analitik gradyanın türetilmesi; hepsi dersin konusu ve ikinci aşamada bunları kullanıyorum.
 Sunum akışı sağdaki gibi: önce problem ve literatür, sonra matematiksel model ve teori, ardından hibrit mimari ve iterasyonların sayılarla gösterimi, sonra sonuçlar ve istatistik, enerji modeli ile gerçek arazi deneyi, yazılım ve Türkiye CBS uygulaması, en sonda da donanım entegrasyonu, sınırlılıklar ve sonuç.
-Altta katkılarımı özetledim: sekiz yöntemli karşılaştırma, otuz tohumlu eşleştirilmiş istatistik, basit bir enerji modeli, USGS gerçek arazi verisiyle deney, tarayıcıda çalışan Türkiye uygulaması ve kırk dört birim testi.
+Altta katkılarımı özetledim: sekiz yöntemli karşılaştırma, otuz tohumlu eşleştirilmiş istatistik, basit bir enerji modeli, USGS gerçek arazi verisiyle deney, tarayıcıda çalışan Türkiye uygulaması ve 62 birim testi.
 
 ## Slayt 3 — Literatür Taraması ve Kaynak Yapısı
 
