@@ -323,6 +323,28 @@ $$J=\underbrace{\sum_i\lVert p_{i+1}-p_i\rVert}_{uzunluk}+\underbrace{100\,w_{e}
 
 ---
 
+### 3.13 Zaman parametreleme: örneklenmiş translasyonel kinematik
+
+Mevcut B-spline geometrisi `Kod/zaman_parametreleme.py` ile değişmeden bırakılır; yay uzunluğu boyunca bir skaler hız profili ve zaman damgaları üretilir. Yerel hız üst sınırı şu koşullarla alınır:
+
+\[
+v_i \leq \min\left(v_{\max},\frac{v_{z,\max}}{|t_{z,i}|},\sqrt{\frac{a_{\mathrm{yanal},\max}}{\kappa_i}}\right)
+\]
+
+Burada \(t_{z,i}\) birim teğetin dikey bileşeni, \(\kappa_i\) örneklenmiş eğriliktir. Teğetsel ivme için ileri/geri erişilebilirlik geçişleri uygulanır:
+
+\[
+v_{i+1}^2 \leq v_i^2 + 2a_{t,\max}\Delta s_i
+\]
+
+Segment süresi trapezoidal hız yaklaşımıyla hesaplanır:
+
+\[
+\Delta t_i \approx \frac{2\Delta s_i}{v_i+v_{i+1}}
+\]
+
+Örneklenmiş hız, ivme, jerk ve yanal ivme limitlerinden biri aşılırsa zaman ekseni tek bir ölçekleme katsayısıyla genişletilir. Başlangıç ve bitiş hızı sıfır tutulur. Bu, seçilen limitler altında bir **kinematik zamanlama katmanıdır**; tam uçuş dinamiği, 6-DoF, yönelim/itki, aerodinamik, rüzgâr veya donanım doğrulaması değildir. Varsayılan sayılar örnektir ve gerçek araç verisiyle kalibre edilmelidir.
+
 ## 4. Rapordaki grafikler
 
 ### Şekil 1: Üç yöntemin 3B rotaları
