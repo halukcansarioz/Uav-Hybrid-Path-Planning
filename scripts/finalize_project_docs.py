@@ -170,20 +170,38 @@ def update_xu_bibliography(document):
     print("DOCX: verified Xu thesis metadata is current.")
 
 
+def replace_paragraph_by_marker(document, marker, replacement, bold_prefix=None):
+    """Replace one paragraph by a stable text marker, independent of Word run splitting."""
+    matches = [p for p in iter_doc_paragraphs(document) if marker in p.text]
+    if len(matches) != 1:
+        raise RuntimeError(
+            f"Expected one paragraph containing {marker!r}; found {len(matches)}."
+        )
+    paragraph = matches[0]
+    for run in list(paragraph.runs):
+        paragraph._p.remove(run._r)
+    if bold_prefix:
+        if not replacement.startswith(bold_prefix):
+            raise RuntimeError("Bold prefix must be the start of the replacement paragraph.")
+        paragraph.add_run(bold_prefix).bold = True
+        paragraph.add_run(replacement[len(bold_prefix):])
+    else:
+        paragraph.add_run(replacement)
+
+
 def update_trajectory_scope_prose(document):
     """Correct overstatements about waypoint corners and dynamic feasibility."""
-    replacements = (
-        (
-            "Öte yandan Parçacık Sürüsü Optimizasyonu (PSO) gibi sürü zekâsı algoritmaları, türev bilgisine ihtiyaç duymadan çok boyutlu arama uzayında engellerin etrafından dolaşan geçerli bir yol noktası (waypoint) dizisi bulabilir. Ne var ki PSO çıktısı, sonlu sayıda kırılma noktasını birleştiren doğru parçalarından oluşur. Bu kırılma noktalarında teğet vektörü süreksizdir; dolayısıyla araç her köşede sonsuz eğrilik (κ → ∞) ve sonsuz ivme talebiyle karşılaşır.",
-            "Öte yandan Parçacık Sürüsü Optimizasyonu (PSO) gibi sürü zekâsı algoritmaları, türev bilgisine ihtiyaç duymadan çok boyutlu arama uzayında aday waypoint dizileri arayabilir [21]. PSO çıktısı sonlu sayıda kırılma noktasını birleştiren doğru parçalarından oluşur. Bu köşelerde teğet yönü süreksizdir ve klasik diferansiyel geometri anlamında eğrilik köşede tanımlı değildir. Ham kırıklı rota, sıfır olmayan hızla doğrudan izlenebilir veya dinamik açıdan uygulanabilir kabul edilemez; uçuşa uygun hız profili, geometri yumuşatma ve araç sınırlarının ayrıca doğrulanması gerekir."
-        ),
-        (
-            "Temel Hipotez: Bu çalışmada, önce PSO ile engelleri dikkate alan bir taslak rota oluşturulması, ardından bu taslağın kübik B-spline kontrol noktalarına aktarılarak L-BFGS-B gradyan optimizasyonu ile pürüzsüzleştirilmesi önerilmektedir. Böylece yerel minimum tuzağı aşılırken uçuş dinamiğine uygunluğu hedefleyen geometrik açıdan düzgün ve yumuşak bir 3B uçuş yörüngesi elde edilmektedir.",
-            "Temel Hipotez: Bu çalışmada PSO ile engelleri dikkate alan bir taslak rota aranır; ardından bu taslak kübik B-spline kontrol noktalarına aktarılır ve L-BFGS-B ile yerel geometrik iyileştirme yapılır [21, 31]. Bu ardışık yapı, yerel minimuma takılma riskini azaltmayı ve geometrik açıdan düzgün bir 3B rota üretmeyi amaçlar; yerel yöntemin global optimum bulduğu veya her yerel minimumu aştığı garanti edilmez. Ayrıca bu çalışmada B-spline türevleri normalize eğri parametresi u'ya göredir; fiziksel zamanla parametrelenmiş kinodinamik uygulanabilirlik ayrıca doğrulanmamıştır."
-        ),
+    replace_paragraph_by_marker(
+        document,
+        "Öte yandan Parçacık Sürü Optimizasyonu (PSO)",
+        "Öte yandan Parçacık Sürü Optimizasyonu (PSO) gibi sürü zekâsı algoritmaları, türev bilgisine ihtiyaç duymadan çok boyutlu arama uzayında aday waypoint dizileri arayabilir [21]. PSO çıktısı sonlu sayıda kırılma noktasını birleştiren doğru parçalarından oluşur. Bu köşelerde teğet yönü süreksizdir ve klasik diferansiyel geometri anlamında eğrilik köşede tanımlı değildir. Ham kırıklı rota, sıfır olmayan hızla doğrudan izlenebilir veya dinamik açıdan uygulanabilir kabul edilemez; uçuşa uygun hız profili, geometri yumuşatma ve araç sınırlarının ayrıca doğrulanması gerekir."
     )
-    for old, new in replacements:
-        replace_in_doc(document, old, new, min_count=1, label="trajectory scope clarification")
+    replace_paragraph_by_marker(
+        document,
+        "Temel Hipotez:",
+        "Temel Hipotez: Bu çalışmada PSO ile engelleri dikkate alan bir taslak rota aranır; ardından bu taslak kübik B-spline kontrol noktalarına aktarılır ve L-BFGS-B ile yerel geometrik iyileştirme yapılır [21, 31]. Bu ardışık yapı, yerel minimuma takılma riskini azaltmayı ve geometrik açıdan düzgün bir 3B rota üretmeyi amaçlar; yerel yöntemin global optimum bulduğu veya her yerel minimumu aştığı garanti edilmez. Ayrıca bu çalışmada B-spline türevleri normalize eğri parametresi u'ya göredir; fiziksel zamanla parametrelenmiş kinodinamik uygulanabilirlik ayrıca doğrulanmamıştır.",
+        bold_prefix="Temel Hipotez:"
+    )
 
 
 def ensure_table_caption(document, table_index, text):
