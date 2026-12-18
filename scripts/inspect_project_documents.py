@@ -200,6 +200,22 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
     if any(token in speech_text for token in ("1,42 s daha uzundur", "[0,25; 2,58] s", "[0,26; 2,43] s")):
         raise RuntimeError("Speech script contains superseded paired-runtime statistics.")
 
+    guide_path = ROOT / "Rapor/GRAFIKLER_VE_FORMULLER.md"
+    guide_text = guide_path.read_text(encoding="utf-8")
+    stale_guide_markers = ("152,60 ± 3,83 m", "21,06 m (~%12,1)", "5,6 kat")
+    found_stale_guide = [marker for marker in stale_guide_markers if marker in guide_text]
+    if found_stale_guide:
+        raise RuntimeError(f"Explanatory guide contains stale paired-result metrics: {found_stale_guide}")
+    required_guide_markers = (
+        "153,55 ± 5,12 m",
+        "173,66 ± 21,58 m",
+        r"u\in[0,1]",
+        "fiziksel hız/ivme/jerk limitleri",
+    )
+    missing_guide = [marker for marker in required_guide_markers if marker not in guide_text]
+    if missing_guide:
+        raise RuntimeError(f"Explanatory guide is missing current metrics/parameter-time caveats: {missing_guide}")
+
     print(
         f"DOCX/PPTX check: 30 slides, fair 30-seed results and {test_ratio} test count present; "
         "speaker script headings/runtime synchronized; obsolete markers absent.",
