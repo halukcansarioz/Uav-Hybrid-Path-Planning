@@ -349,7 +349,7 @@ def main() -> int:
         if isinstance(source, list):
             updated_source = [
                 re.sub(
-                    r"\\b\\d+/\\d+ Birim Test Paketi\\b",
+                    r"\b\d+/\d+ Birim Test Paketi\b",
                     f"{test_count}/{test_count} Birim Test Paketi",
                     part,
                 )
@@ -368,7 +368,7 @@ def main() -> int:
             notebook_changed = True
     if notebook_changed:
         notebook_path.write_text(
-            json.dumps(notebook, ensure_ascii=False, indent=2) + "\\n",
+            json.dumps(notebook, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
 
