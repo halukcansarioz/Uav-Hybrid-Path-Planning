@@ -59,7 +59,7 @@ def count_unittest_methods() -> int:
 def update_test_count_text(text: str, test_count: int) -> str:
     """Replace maintained historical test counts with the discovered count."""
     ratio = f"{test_count}/{test_count}"
-    for old_count in (31, 33, 38, 44):
+    for old_count in (31, 33, 38, 44, 51):
         text = text.replace(f"{old_count}/{old_count}", ratio)
         text = text.replace(f"{old_count} birim testinin", f"{test_count} birim testinin")
         text = text.replace(f"{old_count} birim testi", f"{test_count} birim testi")
