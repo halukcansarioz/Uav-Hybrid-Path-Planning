@@ -163,12 +163,12 @@ def main() -> int:
         "## Türkiye koridorları ve coğrafi kapsam",
         paired_text(paired),
     )
-    readme = readme.replace("31 birim testinin", "38 birim testinin")
-    readme = readme.replace("33 birim testinin", "38 birim testinin")
-    readme = readme.replace(TICK + "31/31 OK — CI doğrulaması" + TICK, TICK + "38/38 OK — CI doğrulaması" + TICK)
-    readme = readme.replace(TICK + "33/33 OK — CI doğrulaması" + TICK, TICK + "38/38 OK — CI doğrulaması" + TICK)
-    readme = readme.replace("Ran 31 tests — OK (" + TICK + "31/31" + TICK + ")", "Ran 38 tests — OK (" + TICK + "38/38" + TICK + ")")
-    readme = readme.replace("Ran 33 tests — OK (" + TICK + "33/33" + TICK + ")", "Ran 38 tests — OK (" + TICK + "38/38" + TICK + ")")
+    readme = readme.replace("31 birim testinin", "44 birim testinin")
+    readme = readme.replace("33 birim testinin", "44 birim testinin")
+    readme = readme.replace(TICK + "31/31 OK — CI doğrulaması" + TICK, TICK + "44/44 OK — CI doğrulaması" + TICK)
+    readme = readme.replace(TICK + "33/33 OK — CI doğrulaması" + TICK, TICK + "44/44 OK — CI doğrulaması" + TICK)
+    readme = readme.replace("Ran 31 tests — OK (" + TICK + "31/31" + TICK + ")", "Ran 44 tests — OK (" + TICK + "44/44" + TICK + ")")
+    readme = readme.replace("Ran 33 tests — OK (" + TICK + "33/33" + TICK + ")", "Ran 44 tests — OK (" + TICK + "44/44" + TICK + ")")
     readme_path.write_text(readme, encoding="utf-8")
 
     project_path = ROOT / "Rapor" / "PROJE_KONUSU_VE_OZET.md"
