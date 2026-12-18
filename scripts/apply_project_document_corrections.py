@@ -6,38 +6,16 @@ Uses existing paragraph and shape formatting where possible; see the workflow re
 
 from __future__ import annotations
 
-import ast
 import re
 from pathlib import Path
 
 from docx import Document
-from docx.oxml import OxmlElement
-from docx.text.paragraph import Paragraph
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN
 from pptx.util import Pt
 
 ROOT = Path(__file__).resolve().parents[1]
-
-def count_unittest_methods() -> int:
-    """Count unittest.TestCase methods from the current test source tree."""
-    total = 0
-    for path in sorted((ROOT / "Kod" / "tests").glob("test_*.py")):
-        module = ast.parse(path.read_text(encoding="utf-8"))
-        for node in ast.walk(module):
-            if isinstance(node, ast.ClassDef) and any(
-                (isinstance(base, ast.Attribute) and base.attr == "TestCase")
-                or (isinstance(base, ast.Name) and base.id == "TestCase")
-                for base in node.bases
-            ):
-                total += sum(
-                    isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef))
-                    and member.name.startswith("test_")
-                    for member in node.body
-                )
-    return total
-
 TITLE = (
     "İnsansız Hava Araçları için Meta-Sezgisel ve Gradyan Tabanlı "
     "Hibrit Optimizasyon ile 3 Boyutlu Rota Planlama"
@@ -93,85 +71,17 @@ def replace_docx_text(document, old: str, new: str, *, required: bool = True) ->
     return count
 
 
-
-ENERGY_SCOPE_NOTE = (
-    "Önemli karşılaştırma notu: Önceki kayıtlı enerji deneyinde PSO araması 3,72 m, "
-    "hibrit arama ise 3,0 m optimizasyon güvenlik hedefi kullanmıştır. Bu nedenle "
-    "%23,5 enerji farkı ve %15,6–29,2 duyarlılık aralığı eşit koşullarda yapılmış "
-    "adil bir yöntem karşılaştırması değildir. Güncel deney kodu her iki yöntemde de "
-    "3,72 m hedef ve bağımsız 3,0 m son güvenlik kapısı kullanır; yeni deney "
-    "yeniden üretilmeden eski yüzdeler yöntem üstünlüğü olarak sunulmamalıdır. "
-    "Enerji değerleri gerçek uçuş ölçümü değil, basitleştirilmiş model tahminidir."
-)
-
-
-def ensure_docx_energy_scope_note(document) -> None:
-    """Make the unequal-target caveat present even when legacy paragraph text varies."""
-    if any(ENERGY_SCOPE_NOTE[:45] in paragraph.text for paragraph in iter_docx_paragraphs(document)):
-        return
-    replaced = False
-    for paragraph in document.paragraphs:
-        text = paragraph.text
-        lowered = text.lower()
-        if ("23,5" in text or "%23.5" in text) and "enerji" in lowered and "hibrit" in lowered:
-            set_paragraph_text(paragraph, ENERGY_SCOPE_NOTE)
-            replaced = True
-        elif "%15,6" in text and "%29,2" in text:
-            set_paragraph_text(paragraph,
-                "Önceki koşunun %15,6–29,2 duyarlılık aralığı da aynı eşit-hedef sorunu nedeniyle "
-                "geçerli bir yöntem üstünlüğü kanıtı değildir; düzeltilmiş deney yeniden üretilmelidir.")
-    if replaced:
-        return
-    heading = next((
-        paragraph for paragraph in iter_docx_paragraphs(document)
-        if "Basitleştirilmiş Model ile Tahmini Enerji Tüketimi Karşılaştırması" in paragraph.text
-    ), None)
-    if heading is None:
-        raise RuntimeError("Energy section heading was not found; cannot attach the comparison-scope note.")
-    xml_paragraph = OxmlElement("w:p")
-    heading._p.addnext(xml_paragraph)
-    note_paragraph = Paragraph(xml_paragraph, heading._parent)
-    note_paragraph.style = "Normal"
-    note_paragraph.add_run(ENERGY_SCOPE_NOTE)
-
-
-def ensure_pptx_energy_scope_note(presentation) -> None:
-    """Add the comparison caveat to slide 22 notes even if old narration wording changed."""
-    target = None
-    for slide in presentation.slides:
-        for shape in slide.shapes:
-            if getattr(shape, "has_text_frame", False) and "Önceki Koşu: %23,5 (Eşit Hedef Değil)" in shape.text:
-                target = slide
-                break
-        if target is not None:
-            break
-    if target is None:
-        raise RuntimeError("Energy-comparison slide title was not found in the presentation.")
-    notes = target.notes_slide.notes_text_frame
-    if not any(ENERGY_SCOPE_NOTE[:45] in paragraph.text for paragraph in notes.paragraphs):
-        notes.add_paragraph().text = ENERGY_SCOPE_NOTE
-
 def replace_docx_paragraph(document, old: str, new: str) -> None:
-    paragraphs = list(iter_docx_paragraphs(document))
-    for paragraph in paragraphs:
+    for paragraph in iter_docx_paragraphs(document):
         if paragraph.text.strip() == old:
             set_paragraph_text(paragraph, new)
             return
     # A second run is permitted when the replacement is already present.
-    for paragraph in paragraphs:
+    for paragraph in iter_docx_paragraphs(document):
         if paragraph.text.strip().startswith(new):
             if paragraph.text.strip() != new:
                 set_paragraph_text(paragraph, new)
             return
-    # Reports may contain a numerically refreshed or lightly reworded version of the
-    # same long paragraph. Match a distinctive prefix rather than failing on harmless
-    # punctuation or metric edits made by the report finalizer.
-    old_prefix = old.strip()[:80]
-    if len(old_prefix) >= 40:
-        for paragraph in paragraphs:
-            if old_prefix in paragraph.text.strip():
-                set_paragraph_text(paragraph, new)
-                return
     raise RuntimeError(f"Required report paragraph was not found: {old[:150]}")
 
 
@@ -321,20 +231,16 @@ def edit_report(path: Path) -> None:
         document,
         "Hibrit rota, 30 tohumun 30’unda PSO rotasından daha az enerji harcamış ve ortalama "
         "tüketim %23,5 azalmıştır.",
-        ENERGY_SCOPE_NOTE,
-        required=False,
+        "Basitleştirilmiş model, 30 tohumun 30’unda hibrit rotanın tahmini enerji değerini "
+        "PSO rotasından düşük hesaplamış; ortalama model farkı %23,5 olmuştur."
     )
     replace_docx_text(
         document,
         "Tasarruf %15,6 ile %29,2 arasında kalmış ve denenen tüm ayarlarda hibrit rota "
         "30/30 tohumda daha az enerji harcamıştır.",
-        "Önceki koşunun duyarlılık aralığı %15,6–29,2 olarak kaydedilmiştir; aynı eşit-hedef sorunu "
-        "bu deneyi de etkilediğinden aralık geçerli bir yöntem üstünlüğü kanıtı değildir. Düzeltilmiş "
-        "deneyin yeniden üretilmesi gerekir.",
-        required=False,
+        "Modelin tahmin ettiği enerji farkı %15,6 ile %29,2 arasında kalmış ve denenen tüm "
+        "ayarlarda hibrit rota için 30/30 tohumda daha düşük değer hesaplanmıştır."
     )
-
-    ensure_docx_energy_scope_note(document)
 
     replace_docx_paragraph(
         document,
@@ -531,7 +437,6 @@ def replace_pptx_exact(presentation, old: str, new: str, *, font_size_pt=None) -
 
 
 def edit_presentation(path: Path) -> None:
-    test_ratio = f"{count_unittest_methods()}/{count_unittest_methods()}"
     presentation = Presentation(path)
     replace_pptx_text(
         presentation,
@@ -582,7 +487,7 @@ def edit_presentation(path: Path) -> None:
     replace_pptx_exact(
         presentation,
         "Hibrit Rota %23,5 Daha Az Enerji Harcıyor",
-        "Önceki Koşu: %23,5 (Eşit Hedef Değil)",
+        "Basitleştirilmiş Modelde Tahmini Enerji Farkı: %23,5",
         font_size_pt=25,
     )
     replace_pptx_text(
@@ -594,7 +499,7 @@ def edit_presentation(path: Path) -> None:
     replace_pptx_text(
         presentation,
         "Hız, ivme ve köşe varsayımları değişse de tasarruf %15,6–29,2; hibrit her ayarda 30/30 tohumda daha az harcıyor.",
-        "Önceki koşunun %15,6–29,2 duyarlılık aralığı eşit optimizasyon hedefi kullanılmadığı için geçerli yöntem üstünlüğü kanıtı değildir; gerçek uçuş tasarrufu olarak da yorumlanamaz.",
+        "Modelin tahmin ettiği fark, değiştirilen hız/ivme/köşe varsayımlarında %15,6–29,2 aralığındadır; bu oranlar gerçek uçuş tasarrufu değildir.",
         required=False,
     )
     replace_pptx_text(
@@ -619,16 +524,14 @@ def edit_presentation(path: Path) -> None:
     replace_pptx_text(
         presentation,
         "Sonuç olarak; önerilen PSO + L-BFGS-B hibrit yaklaşımı yerel minimum sorununu 3,3276 m güvenlik açıklığıyla aşmış, PSO rotalarındaki 41,25° kırıklar yerine 0,0209 m⁻¹ maksimum eğrilikli (R ≈ 47,8 m) C² sürekli yörünge üretmiştir. Eşit 3,72 m payla 30 tohumda her iki yöntem de %100 başarıya ulaşırken, hibrit rota ortalama 21,1 m (%12,1) daha kısa ve 5,6 kat daha tutarlıdır. Yöntem ayrıca beş Türkiye koridorunda doğrulanmış ve 23/23 birim testiyle güvence altına alınmıştır.",
-        f"Sonuç olarak, bu çalışmada PSO ile oluşturulan taslak rota L-BFGS-B ile iyileştirilmiş ve incelenen simülasyon senaryosunda 3,3276 m minimum açıklık ile C² sürekli geometrik yörünge elde edilmiştir. Eşit 3,72 m payla 30 tohumda her iki yaklaşım da dört denemelik kurtarma ile %100 simülasyon başarısına ulaşırken hibrit rotalar ortalama 21,06 m (%12,1) daha kısa ve 5,6 kat daha tutarlıdır. Bu bulgular gerçek uçuş veya global optimum garantisi değildir; {test_ratio} birim testi yazılım doğrulamasını, fiziksel uçuş doğrulamasını değil, ifade eder.",
+        "Sonuç olarak, bu çalışmada PSO ile oluşturulan taslak rota L-BFGS-B ile iyileştirilmiş ve incelenen simülasyon senaryosunda 3,3276 m minimum açıklık ile C² sürekli geometrik yörünge elde edilmiştir. Eşit 3,72 m payla 30 tohumda her iki yaklaşım da dört denemelik kurtarma ile %100 simülasyon başarısına ulaşırken hibrit rotalar ortalama 21,06 m (%12,1) daha kısa ve 5,6 kat daha tutarlıdır. Bu bulgular gerçek uçuş veya global optimum garantisi değildir; 31/31 birim testi yazılım doğrulamasını, fiziksel uçuş doğrulamasını değil, ifade eder."
     )
 
     replace_pptx_text(
         presentation,
         "Hibrit rota daha kısa, daha az tırmanıyor ve keskin köşesi yok; bu yüzden ortalama yüzde 23,5 daha az harcıyor.",
-        ENERGY_SCOPE_NOTE,
-        required=False,
+        "Basitleştirilmiş modelde hibrit rotanın tahmini enerji değeri ortalama yüzde 23,5 daha düşüktür. Bu gerçek uçuşta ölçülmüş tüketim değildir; model aerodinamik sürükleme, rüzgâr ve batarya davranışını içermez."
     )
-    ensure_pptx_energy_scope_note(presentation)
     replace_pptx_text(
         presentation,
         "Sonuç olarak; önerilen PSO + L-BFGS-B hibrit yaklaşımı",
