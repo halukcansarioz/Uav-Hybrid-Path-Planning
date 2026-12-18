@@ -92,7 +92,7 @@ def main() -> int:
         "analysis": {
             "source": "Kod/results/multi_seed_trials.csv",
             "comparison": "hybrid_with_fallback minus pso_with_fallback",
-            "seed_ids": [0, 29],
+            "seed_range": [0, 29],
             "n_pairs": 30,
             "bootstrap_resamples": BOOTSTRAPS,
             "bootstrap_seed": SEED,
@@ -124,8 +124,16 @@ def main() -> int:
         print(f"Wrote {OUTPUT.relative_to(ROOT)}")
         return 0
     if args.check:
-        if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != encoded:
-            print("paired_stats_summary.json is missing or stale; run with --write.")
+        if not OUTPUT.exists():
+            print("paired_stats_summary.json is missing; run with --write.")
+            return 1
+        try:
+            stored = json.loads(OUTPUT.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"paired_stats_summary.json is unreadable: {exc}")
+            return 1
+        if stored != result:
+            print("paired_stats_summary.json is stale; run with --write.")
             return 1
         print("OK: paired 30-seed statistics reproduce exactly.")
         return 0

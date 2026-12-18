@@ -12,6 +12,8 @@ from pathlib import Path
 from docx import Document
 from docx.oxml import OxmlElement
 from docx.text.paragraph import Paragraph
+from docx.oxml import OxmlElement
+from docx.text.paragraph import Paragraph
 from pptx import Presentation
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +23,16 @@ SPEECH = ROOT / "Sunum/KONUSMA_METNI.md"
 STATS = ROOT / "Kod/results/paired_stats_summary.json"
 SUMMARY = ROOT / "Kod/results/multi_seed_summary.json"
 T_CRITICAL_DF29 = 2.04523
+
+ENERGY_SCOPE_NOTE = (
+    "Önemli karşılaştırma notu: Önceki kayıtlı enerji deneyinde PSO araması 3,72 m, "
+    "hibrit arama ise 3,0 m optimizasyon güvenlik hedefi kullanmıştır. Bu nedenle "
+    "%23,5 enerji farkı ve %15,6–29,2 duyarlılık aralığı eşit koşullarda yapılmış "
+    "adil bir yöntem karşılaştırması değildir. Güncel deney kodu her iki yöntemde de "
+    "3,72 m hedef ve bağımsız 3,0 m son güvenlik kapısı kullanır; yeni deney "
+    "yeniden üretilmeden eski yüzdeler yöntem üstünlüğü olarak sunulmamalıdır. "
+    "Enerji değerleri gerçek uçuş ölçümü değil, basitleştirilmiş model tahminidir."
+)
 
 
 def count_unittest_methods() -> int:
@@ -252,6 +264,30 @@ def insert_before(anchor, text, style):
     paragraph.style = style
     paragraph.add_run(text)
     return paragraph
+
+
+
+
+def ensure_energy_scope_note_docx(document):
+    """Add the equal-target caveat to the energy section, independent of wording variants."""
+    paragraphs = list(iter_doc_paragraphs(document))
+    if any(ENERGY_SCOPE_NOTE[:45] in paragraph.text for paragraph in paragraphs):
+        return
+    for paragraph in document.paragraphs:
+        lowered = paragraph.text.casefold()
+        if "23,5" in paragraph.text and "enerji" in lowered and "hibrit" in lowered:
+            set_paragraph_text(paragraph, ENERGY_SCOPE_NOTE)
+            return
+    heading = next((p for p in document.paragraphs if "Basitleştirilmiş Model ile Tahmini Enerji Tüketimi Karşılaştırması" in p.text), None)
+    if heading is None:
+        heading = next((p for p in document.paragraphs if "enerji" in p.text.casefold() and "karşılaştır" in p.text.casefold() and p.style.name.startswith("Heading")), None)
+    if heading is None:
+        raise RuntimeError("Could not find the energy comparison section in the DOCX report.")
+    xml_paragraph = OxmlElement("w:p")
+    heading._p.addprevious(xml_paragraph)
+    note = Paragraph(xml_paragraph, heading._parent)
+    note.style = "Normal"
+    note.add_run(ENERGY_SCOPE_NOTE)
 
 
 def stats_values(stats, summary):
@@ -564,34 +600,37 @@ def update_docx(stats, summary):
         ("38/38", test_ratio),
         ("44/44", test_ratio),
         ("51/51", test_ratio),
-        ("51/51", test_ratio),
+        ("59/59", test_ratio),
         ("27/27 birim testi", f"{test_ratio} birim testi"),
         ("44/44 birim testi", f"{test_ratio} birim testi"),
         ("51/51 birim testi", f"{test_ratio} birim testi"),
-        ("51/51 birim testi", f"{test_ratio} birim testi"),
+        ("59/59 birim testi", f"{test_ratio} birim testi"),
         ("31 test", f"{test_count} test"),
         ("33 test", f"{test_count} test"),
         ("38 test", f"{test_count} test"),
         ("44 test", f"{test_count} test"),
         ("51 test", f"{test_count} test"),
-        ("51 test", f"{test_count} test"),
+        ("59 test", f"{test_count} test"),
     )
     for paragraph in iter_doc_paragraphs(doc):
         for old, new in count_replacements:
             if old in paragraph.text and any(word in paragraph.text.casefold() for word in ("birim", "test")):
                 replace_phrase_across_runs(paragraph, old, new)
 
+    ensure_energy_scope_note_docx(doc)
     update_xu_bibliography(doc)
     doc.save(REPORT)
 
     # Validate that paired-result stale values are no longer present in relevant report text.
     all_text = "\n".join(p.text for p in iter_doc_paragraphs(doc))
+    if ENERGY_SCOPE_NOTE[:45] not in all_text:
+        raise RuntimeError("DOCX is missing the energy-comparison fairness caveat.")
     stale = (
         "21,06 m (~%12,1)", "152,60 ± 3,83 m", "5,6 kat daha", "153,55 ± 5,12 m",
         "3,3624 ± 0,2956 m", "6,6080 ± 4,7706 s", "6,6217 ± 4,7774 s",
         "7,9896 ± 4,9966 s", "8,0284 ± 5,0150 s",
         "sonsuz eğrilik (κ → ∞)", "sonsuz ivme talebiyle", "uçuş dinamiğine uygunluğu hedefleyen",
-        "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "51/51 birim testi",
+        "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "51/51 birim testi", "59/59 birim testi", "59 test içerir",
         "2,3944 ± 0,0639 s", "6,6638 ± 4,8094 s", "6,6778 ± 4,8162 s",
         "8,0555 ± 5,0212 s", "8,0928 ± 5,0384 s",
     )
@@ -751,12 +790,15 @@ def update_pptx(stats, summary):
         ("38/38 birim testi", f"{test_ratio} birim testi"),
         ("44/44 birim testi", f"{test_ratio} birim testi"),
         ("51/51 birim testi", f"{test_ratio} birim testi"),
+        ("59/59 birim testi", f"{test_ratio} birim testi"),
+        ("59/59", test_ratio),
         ("51/51", test_ratio),
         ("31 test içerir", f"{test_count} test içerir"),
         ("33 test içerir", f"{test_count} test içerir"),
         ("38 test içerir", f"{test_count} test içerir"),
         ("44 test içerir", f"{test_count} test içerir"),
         ("51 test içerir", f"{test_count} test içerir"),
+        ("59 test içerir", f"{test_count} test içerir"),
         ("27/27 birim testi", f"{test_ratio} birim testi"),
         ("1,42 s daha uzundur", f"{fmt(v['runtime']['mean_difference'])} s daha uzundur"),
         ("1,42 s daha yavaş", f"{fmt(v['runtime']['mean_difference'])} s daha yavaş"),
@@ -805,6 +847,20 @@ def update_pptx(stats, summary):
         walk_shapes_replace(slide.shapes, fmt_pairs)
         replace_notes(slide, fmt_pairs)
 
+    # Slide 22 contains the historical energy estimate; do not present it as a fair comparison.
+    set_slide_title(prs.slides[21], "Önceki Enerji Koşusu: Eşit Hedef Değil", "%23,5")
+    notes_frame = prs.slides[21].notes_slide.notes_text_frame
+    replaced_energy_note = False
+    for paragraph in notes_frame.paragraphs:
+        lowered = paragraph.text.casefold()
+        if "23,5" in paragraph.text and "enerji" in lowered and "hibrit" in lowered:
+            paragraph.text = ENERGY_SCOPE_NOTE
+            replaced_energy_note = True
+        elif "%15,6" in paragraph.text and "%29,2" in paragraph.text:
+            paragraph.text = "Önceki %15,6–29,2 duyarlılık aralığı eşit optimizasyon hedefi kullanılmadığından geçerli bir yöntem üstünlüğü kanıtı değildir."
+    if not replaced_energy_note and ENERGY_SCOPE_NOTE[:45] not in notes_frame.text:
+        append_note(prs.slides[21], ENERGY_SCOPE_NOTE)
+
     # Slide 23 is the USGS terrain simulation; slide 26 is the Türkiye CBS scenarios.
     set_slide_title(prs.slides[22], "USGS DEM Üzerinde Arazi Simülasyonu", "USGS DEM")
     set_slide_title(prs.slides[25], "Türkiye Koridorlarında CBS Simülasyon Senaryoları", "Türkiye Koridorlarında")
@@ -830,9 +886,11 @@ def update_pptx(stats, summary):
         if slide.has_notes_slide
     )
     complete_text = visible_text + "\n" + notes_text
+    if "Önceki Enerji Koşusu: Eşit Hedef Değil" not in visible_text or ENERGY_SCOPE_NOTE[:45] not in notes_text:
+        raise RuntimeError("PPTX is missing the energy-comparison fairness caveat.")
     if f"{test_ratio} birim testi" not in complete_text:
         raise RuntimeError(f"PPTX test count is not {test_ratio}.")
-    obsolete_counts = ("31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "51/51 birim testi", "31 test içerir", "33 test içerir", "38 test içerir", "51 test içerir")
+    obsolete_counts = ("31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "44/44 birim testi", "51/51 birim testi", "59/59 birim testi", "59 test içerir", "31 test içerir", "33 test içerir", "38 test içerir", "44 test içerir", "51 test içerir")
     remaining_obsolete_counts = [marker for marker in obsolete_counts if marker in complete_text]
     if remaining_obsolete_counts:
         raise RuntimeError(
@@ -871,9 +929,11 @@ def update_speaker_script(stats):
         ("38/38 birim testi", f"{count}/{count} birim testi"),
         ("44/44 birim testi", f"{count}/{count} birim testi"),
         ("51/51 birim testi", f"{count}/{count} birim testi"),
+        ("59/59 birim testi", f"{count}/{count} birim testi"),
         ("38 test içerir", f"{count} test içerir"),
         ("44 test içerir", f"{count} test içerir"),
         ("51 test içerir", f"{count} test içerir"),
+        ("59 test içerir", f"{count} test içerir"),
         ("1,42 s daha uzundur", f"{fmt(runtime['mean_difference'])} s daha uzundur"),
         ("1,41 s daha uzundur", f"{fmt(runtime['mean_difference'])} s daha uzundur"),
         ("1,42 saniye daha yavaş", f"{fmt(runtime['mean_difference'])} saniye daha yavaş"),
@@ -909,16 +969,27 @@ def update_speaker_script(stats):
     )
     for old, new in replacements:
         text = text.replace(old, new)
+    if "eşit koşullarda yapılmış adil bir yöntem karşılaştırması değildir" not in text:
+        marker = "## Slayt 22 —"
+        heading_start = text.find(marker)
+        if heading_start < 0:
+            raise RuntimeError("Speaker script is missing the energy-comparison slide heading.")
+        heading_end = text.find("\n", heading_start)
+        if heading_end < 0:
+            raise RuntimeError("Speaker script energy heading is not newline-terminated.")
+        text = text[:heading_end + 1] + "\n" + ENERGY_SCOPE_NOTE + "\n" + text[heading_end + 1:]
     if "## Slayt 23 — Kapak" in text or "## Slayt 26 — Kapak" in text:
         raise RuntimeError("Speech script still has placeholder slide headings.")
     stale_speech = (
         "1,42 s", "1,41 s", "20,11 m", "153,55", "28/30", "93,33",
         "eksi 28,46 ile eksi 11,75", "eksi 28,54 ile eksi 12,89",
         "[0,25; 2,56] s", "[0,25; 2,41] s",
-        "51/51 birim testi", "51 test içerir",
+        "51/51 birim testi", "59/59 birim testi", "51 test içerir", "59 test içerir",
     )
     if any(marker in text for marker in stale_speech):
         raise RuntimeError("Speech script still contains superseded paired results.")
+    if f"{count}/{count} birim testi" not in text:
+        raise RuntimeError(f"Speech script test count is not {count}/{count}.")
     SPEECH.write_text(text, encoding="utf-8")
     print("Speech script: slide headings, paired runtime statistics and test counts synchronized.")
 

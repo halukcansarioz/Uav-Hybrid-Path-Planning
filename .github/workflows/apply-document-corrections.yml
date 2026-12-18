@@ -1,14 +1,15 @@
 name: Apply report and presentation corrections
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "scripts/apply_project_document_corrections.py"
+  # Manual recovery only; automatic publishing runs this correction inside finalize-project-docs.yml.
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: apply-document-corrections-manual
+  cancel-in-progress: false
 
 jobs:
   update-documents:
@@ -35,7 +36,7 @@ jobs:
           sudo apt-get install -y libreoffice poppler-utils
 
       - name: Apply report and slide corrections
-        run: python scripts/apply_project_document_corrections.py
+        run: python scripts/finalize_project_docs.py
 
       - name: Export corrected report PDF
         run: |
@@ -78,12 +79,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf Rapor/IHAHibritRotaPlanlamaRaporu.pdf Sunum/Sunum_Haluk_Can_Sarioz.pptx
+          git add -A
           if git diff --cached --quiet; then
             echo "No document changes were produced."
             exit 1
           fi
           git commit -m "Align report and presentation with verified project scope"
           git fetch origin main
-          git rebase origin/main
+          git rebase --autostash origin/main
           git push origin HEAD:main

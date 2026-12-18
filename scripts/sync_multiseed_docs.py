@@ -6,6 +6,7 @@ from __future__ import annotations
 import ast
 import csv
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,14 +58,19 @@ def count_unittest_methods() -> int:
 
 
 def update_test_count_text(text: str, test_count: int) -> str:
-    """Replace maintained historical test counts with the discovered count."""
+    """Update only unit-test count phrases, regardless of their previous value."""
     ratio = f"{test_count}/{test_count}"
-    for old_count in (31, 33, 38, 44, 51):
-        text = text.replace(f"{old_count}/{old_count}", ratio)
-        text = text.replace(f"{old_count} birim testinin", f"{test_count} birim testinin")
-        text = text.replace(f"{old_count} birim testi", f"{test_count} birim testi")
-        text = text.replace(f"{old_count} test içerir", f"{test_count} test içerir")
-        text = text.replace(f"Ran {old_count} tests", f"Ran {test_count} tests")
+    count = str(test_count)
+    text = re.sub(r"(?<=altındaki )\d+(?= birim testinin)", count, text)
+    text = re.sub(r"\b\d+/\d+(?= OK — CI doğrulaması)", ratio, text)
+    text = re.sub(
+        r"`Ran [0-9]+ tests — OK` [(]`[0-9]+/[0-9]+`[)]",
+        f"`Ran {count} tests — OK` (`{ratio}`)",
+        text,
+    )
+    text = re.sub(r"\b\d+/\d+(?= birim testi)", ratio, text)
+    text = re.sub(r"\b\d+(?= birim testi)", count, text)
+    text = re.sub(r"\b\d+(?= test içerir)", count, text)
     return text
 
 
@@ -330,6 +336,46 @@ def main() -> int:
             updated = update_test_count_text(original, test_count)
             if updated != original:
                 path.write_text(updated, encoding="utf-8")
+
+    # Colab outputs are cached execution snapshots and can silently describe an older HEAD.
+    # Keep the notebook source-only and derive its test label from the current unittest suite.
+    notebook_path = ROOT / "Colab" / "IHA_Hibrit_Rota_Planlama_Colab.ipynb"
+    notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
+    notebook_changed = False
+    for cell in notebook.get("cells", []):
+        if cell.get("cell_type") == "code":
+            if cell.get("outputs"):
+                cell["outputs"] = []
+                notebook_changed = True
+            if cell.get("execution_count") is not None:
+                cell["execution_count"] = None
+                notebook_changed = True
+        source = cell.get("source", [])
+        if isinstance(source, list):
+            updated_source = [
+                re.sub(
+                    r"\b\d+/\d+ Birim Test Paketi\b",
+                    f"{test_count}/{test_count} Birim Test Paketi",
+                    part,
+                )
+                for part in source
+            ]
+        elif isinstance(source, str):
+            updated_source = re.sub(
+                r"\b\d+/\d+ Birim Test Paketi\b",
+                f"{test_count}/{test_count} Birim Test Paketi",
+                source,
+            )
+        else:
+            updated_source = source
+        if updated_source != source:
+            cell["source"] = updated_source
+            notebook_changed = True
+    if notebook_changed:
+        notebook_path.write_text(
+            json.dumps(notebook, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
 
     print(
         f"Synchronized README, report and supporting guides from {n} paired seeds; "

@@ -2,15 +2,15 @@
   "analysis": {
     "source": "Kod/results/multi_seed_trials.csv",
     "comparison": "hybrid_with_fallback minus pso_with_fallback",
-    "seed_ids": [
-      0,
-      29
-    ],
     "n_pairs": 30,
     "bootstrap_resamples": 30000,
     "bootstrap_seed": 20261217,
     "paired_t_critical_df29_95": 2.04523,
-    "scope": "Exploratory paired simulation analysis; not real-flight validation."
+    "scope": "Exploratory paired simulation analysis; not real-flight validation.",
+    "seed_range": [
+      0,
+      29
+    ]
   },
   "safety_success": {
     "pso_with_fallback": {

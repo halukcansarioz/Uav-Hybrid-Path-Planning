@@ -16,7 +16,7 @@ Sayın hocam, değerli katılımcılar. Bu sunumda dönem projemi baştan sona a
 Önce neyi yaptığımı söyleyeyim. 100'e 100'e 50 metrelik bir alanda 8 silindirik engel var. İHA'yı başlangıç noktasından hedefe, engellere en az 3 metre mesafe bırakarak, mümkün olduğunca kısa ve yumuşak bir rotayla götürmek istiyorum. Bunu iki aşamada yapıyorum. Birinci aşamada parçacık sürü optimizasyonu, yani PSO, engellerin etrafından dolaşan kaba bir koridor buluyor. İkinci aşamada bu koridoru kübik B-spline eğrisine çeviriyor ve L-BFGS-B ile analitik gradyan kullanarak düzgün bir yörüngeye dönüştürüyorum.
 Dersle bağlantısı şu: Projenin çekirdeği gradyan tabanlı optimizasyon. KKT koşulları, quasi-Newton yöntemleri, Wolfe çizgi araması ve analitik gradyanın türetilmesi; hepsi dersin konusu ve ikinci aşamada bunları kullanıyorum.
 Sunum akışı sağdaki gibi: önce problem ve literatür, sonra matematiksel model ve teori, ardından hibrit mimari ve iterasyonların sayılarla gösterimi, sonra sonuçlar ve istatistik, enerji modeli ile gerçek arazi deneyi, yazılım ve Türkiye CBS uygulaması, en sonda da donanım entegrasyonu, sınırlılıklar ve sonuç.
-Altta katkılarımı özetledim: sekiz yöntemli karşılaştırma, otuz tohumlu eşleştirilmiş istatistik, basit bir enerji modeli, USGS gerçek arazi verisiyle deney, tarayıcıda çalışan Türkiye uygulaması ve kırk dört birim testi.
+Altta katkılarımı özetledim: sekiz yöntemli karşılaştırma, otuz tohumlu eşleştirilmiş istatistik, basit bir enerji modeli, USGS gerçek arazi verisiyle deney, tarayıcıda çalışan Türkiye uygulaması ve 62 birim testi.
 
 ## Slayt 3 — Literatür Taraması ve Kaynak Yapısı
 
@@ -153,9 +153,9 @@ Rota uzunluğunda ortalama fark eksi 20,20 metre: sadece PSO ortalaması 173,66,
 Maliyeti de dürüstçe söyleyeyim: Hibrit toplam sürede ortalama 1,06 saniye daha yavaş; çünkü ikinci aşama ek iş. Ayrıca minimum açıklıkta hibrit ortalama 0,46 metre daha az pay bırakıyor, yani PSO daha temkinli geçiyor; ama her iki yöntemde de bütün rotalar 3 metre şartını sağlıyor.
 Burada kapsam sınırını vurgulamak istiyorum: 30 tohum yalnızca bu benzetim ortamı için bir keşifsel analiz. Gerçek uçuşta aynı sonucun çıkacağını göstermez. Analiz betiği depoda var, çalıştırılınca aynı sayıları birebir üretiyor; bunu CI'da otomatik denetliyorum.
 
-## Slayt 22 — Basitleştirilmiş Modelde Tahmini Enerji Farkı: %23,5
+## Slayt 22 — Önceki Enerji Koşusu: Eşit Olmayan Hedefler
 
-Hibrit rotanın enerji etkisini basit bir modelle hesapladım. Üç kalem var: havada kaldığı süre, tırmanış ve virajda yavaşlayıp tekrar hızlanma. Basitleştirilmiş modelde hibrit rotanın tahmini enerji değeri ortalama yüzde 23,5 daha düşüktür. Bu gerçek uçuşta ölçülmüş tüketim değildir; model aerodinamik sürükleme, rüzgâr ve batarya davranışını içermez. Aynı PSO taslağını sadece yumuşattığımızda fark yüzde 2,3; yani kazancın büyük kısmı daha kısa rotadan geliyor. Aerodinamik model yok, o gelecek çalışma.
+Enerji tahmini üç kalemi kapsıyor: havada kalma süresi, tırmanış ve virajdan sonra yeniden hızlanma. Ancak depodaki eski enerji koşusunda PSO aramasının hedef açıklığı 3,72 metre, hibrit aramanın hedefi ise 3 metreydi. Bu nedenle raporlanmış yüzde 23,5 farkı eşit koşullarda yapılmış bir yöntem karşılaştırması değil. Kaynak kodunu iki yöntemde de 3,72 metre hedef kullanacak ve nihai 3 metre güvenlik kapısından geçmeyen rotaları dışarıda bırakacak şekilde düzelttim. Eski yüzde 23,5 değeri geçerli sonuç olarak sunulmamalı; deney düzeltilmiş kodla yeniden çalıştırılmalı. Model ayrıca gerçek uçuşta ölçüm değil; aerodinamik sürükleme, rüzgâr ve batarya davranışını kapsamıyor. Aynı PSO taslağının yumuşatıldığı eski seed 42 örneğinde fark yüzde 2,3 idi.
 
 ## Slayt 23 — USGS DEM Üzerinde Arazi Simülasyonu
 
@@ -167,7 +167,7 @@ Kapsam notu: USGS Jacksboro (Tennessee) DEM gerçek topoğrafik yükseklik veris
 Yazılım tarafını kısaca anlatayım, çünkü sonuçların güvenilirliği buna dayanıyor.
 Çekirdek tek bir Python modülü, yaklaşık 1100 satır: engel mesafe alanı ve gradyanı, PSO, genetik algoritma, B-spline matrisleri, dört terimli amaç fonksiyonu ve analitik gradyanı, L-BFGS-B, bunun yanında sıfırdan yazdığım L-BFGS, Armijo, Nesterov ve Adam çözücüleri, güvenlik kapısı ve hibrit akış. Her fonksiyonun başında görevini anlatan Türkçe açıklamalar var; Colab defterinde de aynı yorumlar bulunuyor.
 Bunun yanında enerji modeli, USGS gerçek arazi deneyi ve deneylerin kendisi ayrı dosyalarda. Deneyler sonuçları JSON ve CSV olarak Kod results klasörüne yazıyor; rapor ve sunumdaki tüm sayılar bu dosyalardan geliyor. Rapordaki bir sayının sonuç dosyasından farklı olup olmadığını denetleyen otomatik bir betik de yazdım; ilk çalıştırmada üç tutarsızlık yakaladı ve düzelttim.
-Kalite güvencesi için 59 birim testi var. Bunlar analitik gradyanı sonlu farklarla doğruluyor, güvenlik kapısı ve kurtarma mantığını, L-BFGS-B yakınsama bilgilerini, enerji modelinin uç durumlarını ve CBS uygulamasının çözücü ve etiketlerini denetliyor. GitHub Actions bunları Python 3.10'dan 3.13'e dört sürümde her değişiklikte çalıştırıyor.
+Kalite güvencesi için 62 birim testi var. Bunlar analitik gradyanı sonlu farklarla doğruluyor, güvenlik kapısı ve kurtarma mantığını, L-BFGS-B yakınsama bilgilerini, enerji modelinin uç durumlarını ve CBS uygulamasının çözücü ve etiketlerini denetliyor. GitHub Actions bunları Python 3.10'dan 3.13'e dört sürümde her değişiklikte çalıştırıyor.
 Tekrarlanabilirlik için sabit tohum, yani 42 kullanıyorum; iterasyon_goster betiği de rapordaki iterasyon örneklerini yeniden üretiyor.
 
 ## Slayt 25 — Türkiye CBS Simülasyon Uygulaması
@@ -200,8 +200,8 @@ Bu sınırlılıklar gelecek çalışmaları da belirliyor: kinodinamik kısıtl
 
 ## Slayt 29 — Özet ve Sonraki Adımlar
 
-Sonuç olarak, bu çalışmada PSO ile oluşturulan taslak rota L-BFGS-B ile iyileştirilmiş ve incelenen simülasyon senaryosunda 3,3276 m minimum açıklık ile C² sürekli geometrik yörünge elde edilmiştir. Eşit 3,72 m payla 30 tohumda her iki yaklaşım da dört denemelik kurtarma ile %100 simülasyon başarısına ulaşırken hibrit rotalar ortalama 20,20 m (%11,6) daha kısa ve 4,2 kat daha tutarlıdır. Bu bulgular gerçek uçuş veya global optimum garantisi değildir; 59/59 birim testi yazılım doğrulamasını, fiziksel uçuş doğrulamasını değil, ifade eder.
-Güncel Kod/tests paketi 59 test içerir. GitHub Actions matrisi Python 3.10, 3.11, 3.12 ve 3.13 sürümlerini kapsar. 30 seed ifadesi ayrı simülasyon örneklem boyutudur; birim test sayısıyla karıştırılmamalıdır.
+Sonuç olarak, bu çalışmada PSO ile oluşturulan taslak rota L-BFGS-B ile iyileştirilmiş ve incelenen simülasyon senaryosunda 3,3276 m minimum açıklık ile C² sürekli geometrik yörünge elde edilmiştir. Eşit 3,72 m payla 30 tohumda her iki yaklaşım da dört denemelik kurtarma ile %100 simülasyon başarısına ulaşırken hibrit rotalar ortalama 20,20 m (%11,6) daha kısa ve 4,2 kat daha tutarlıdır. Bu bulgular gerçek uçuş veya global optimum garantisi değildir; 62/62 birim testi yazılım doğrulamasını, fiziksel uçuş doğrulamasını değil, ifade eder.
+Güncel Kod/tests paketi 62 test içerir. GitHub Actions matrisi Python 3.10, 3.11, 3.12 ve 3.13 sürümlerini kapsar. 30 seed ifadesi ayrı simülasyon örneklem boyutudur; birim test sayısıyla karıştırılmamalıdır.
 Yeni eşleştirilmiş sonuç: hibrit işlem hattı ortalama 1,06 s daha uzundur; eşleştirilmiş t %95 aralığı [0,21; 1,91] s, bootstrap %95 aralığı [0,21; 1,79] s'dir; her iki aralık da sıfırın üzerindedir.
 
 ## Slayt 30 — Seçilmiş Kaynaklar ve Proje Deposu
