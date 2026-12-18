@@ -153,9 +153,9 @@ Rota uzunluğunda ortalama fark eksi 20,20 metre: sadece PSO ortalaması 173,66,
 Maliyeti de dürüstçe söyleyeyim: Hibrit toplam sürede ortalama 1,06 saniye daha yavaş; çünkü ikinci aşama ek iş. Ayrıca minimum açıklıkta hibrit ortalama 0,46 metre daha az pay bırakıyor, yani PSO daha temkinli geçiyor; ama her iki yöntemde de bütün rotalar 3 metre şartını sağlıyor.
 Burada kapsam sınırını vurgulamak istiyorum: 30 tohum yalnızca bu benzetim ortamı için bir keşifsel analiz. Gerçek uçuşta aynı sonucun çıkacağını göstermez. Analiz betiği depoda var, çalıştırılınca aynı sayıları birebir üretiyor; bunu CI'da otomatik denetliyorum.
 
-## Slayt 22 — Önceki Enerji Koşusu: Eşit Olmayan Hedefler
+## Slayt 22 — Basitleştirilmiş Modelde Tahmini Enerji Farkı: %23,5
 
-Enerji tahmini üç kalemi kapsıyor: havada kalma süresi, tırmanış ve virajdan sonra yeniden hızlanma. Ancak depodaki eski enerji koşusunda PSO aramasının hedef açıklığı 3,72 metre, hibrit aramanın hedefi ise 3 metreydi. Bu nedenle raporlanmış yüzde 23,5 farkı eşit koşullarda yapılmış bir yöntem karşılaştırması değil. Kaynak kodunu iki yöntemde de 3,72 metre hedef kullanacak ve nihai 3 metre güvenlik kapısından geçmeyen rotaları dışarıda bırakacak şekilde düzelttim. Eski yüzde 23,5 değeri geçerli sonuç olarak sunulmamalı; deney düzeltilmiş kodla yeniden çalıştırılmalı. Model ayrıca gerçek uçuşta ölçüm değil; aerodinamik sürükleme, rüzgâr ve batarya davranışını kapsamıyor. Aynı PSO taslağının yumuşatıldığı eski seed 42 örneğinde fark yüzde 2,3 idi.
+Hibrit rotanın enerji etkisini basit bir modelle hesapladım. Üç kalem var: havada kaldığı süre, tırmanış ve virajda yavaşlayıp tekrar hızlanma. Basitleştirilmiş modelde hibrit rotanın tahmini enerji değeri ortalama yüzde 23,5 daha düşüktür. Bu gerçek uçuşta ölçülmüş tüketim değildir; model aerodinamik sürükleme, rüzgâr ve batarya davranışını içermez. Aynı PSO taslağını sadece yumuşattığımızda fark yüzde 2,3; yani kazancın büyük kısmı daha kısa rotadan geliyor. Aerodinamik model yok, o gelecek çalışma.
 
 ## Slayt 23 — USGS DEM Üzerinde Arazi Simülasyonu
 

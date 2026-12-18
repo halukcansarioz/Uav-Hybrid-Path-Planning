@@ -6,6 +6,7 @@ from __future__ import annotations
 import ast
 import csv
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -330,6 +331,46 @@ def main() -> int:
             updated = update_test_count_text(original, test_count)
             if updated != original:
                 path.write_text(updated, encoding="utf-8")
+
+    # Colab outputs are cached execution snapshots and can silently describe an older HEAD.
+    # Keep the notebook source-only and derive its test label from the current unittest suite.
+    notebook_path = ROOT / "Colab" / "IHA_Hibrit_Rota_Planlama_Colab.ipynb"
+    notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
+    notebook_changed = False
+    for cell in notebook.get("cells", []):
+        if cell.get("cell_type") == "code":
+            if cell.get("outputs"):
+                cell["outputs"] = []
+                notebook_changed = True
+            if cell.get("execution_count") is not None:
+                cell["execution_count"] = None
+                notebook_changed = True
+        source = cell.get("source", [])
+        if isinstance(source, list):
+            updated_source = [
+                re.sub(
+                    r"\\b\\d+/\\d+ Birim Test Paketi\\b",
+                    f"{test_count}/{test_count} Birim Test Paketi",
+                    part,
+                )
+                for part in source
+            ]
+        elif isinstance(source, str):
+            updated_source = re.sub(
+                r"\\b\\d+/\\d+ Birim Test Paketi\\b",
+                f"{test_count}/{test_count} Birim Test Paketi",
+                source,
+            )
+        else:
+            updated_source = source
+        if updated_source != source:
+            cell["source"] = updated_source
+            notebook_changed = True
+    if notebook_changed:
+        notebook_path.write_text(
+            json.dumps(notebook, ensure_ascii=False, indent=2) + "\\n",
+            encoding="utf-8",
+        )
 
     print(
         f"Synchronized README, report and supporting guides from {n} paired seeds; "

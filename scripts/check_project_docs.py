@@ -110,6 +110,18 @@ def main() -> int:
             errors.append("The Colab notebook must download the current CBS HTML as fallback.")
         if "zlib.decompress" in all_source:
             errors.append("The Colab notebook still contains the stale compressed HTML fallback.")
+        if f"{test_count}/{test_count} Birim Test Paketi" not in all_source:
+            errors.append("The Colab notebook test-count label does not match the current test suite.")
+        stale_output_cells = [
+            index for index, cell in enumerate(cells)
+            if cell.get("cell_type") == "code"
+            and (cell.get("outputs") or cell.get("execution_count") is not None)
+        ]
+        if stale_output_cells:
+            errors.append(
+                "The Colab notebook contains cached outputs; clear them before publishing "
+                f"(cells: {stale_output_cells})."
+            )
     except (json.JSONDecodeError, OSError) as exc:
         errors.append(f"The Colab notebook is not valid readable JSON: {exc}")
 

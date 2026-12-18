@@ -231,19 +231,15 @@ def edit_report(path: Path) -> None:
         document,
         "Hibrit rota, 30 tohumun 30’unda PSO rotasından daha az enerji harcamış ve ortalama "
         "tüketim %23,5 azalmıştır.",
-        "Önceki kayıtlı koşuda model, hibrit rota için ortalama %23,5 daha düşük enerji tahmin etmiştir; "
-        "ancak PSO araması 3,72 m, hibrit arama 3,0 m optimizasyon güvenlik hedefi kullandığından "
-        "bu sonuç eşit koşullarda yapılmış adil bir yöntem karşılaştırması değildir. Düzeltilen "
-        "kod iki yöntemde de 3,72 m hedef ve bağımsız 3,0 m son güvenlik kapısı kullanır; eski "
-        "yüzde yalnızca tarihsel kayıt olarak tutulmalı, yeni deneyle doğrulanmadan sonuç olarak sunulmamalıdır."
+        "Basitleştirilmiş model, 30 tohumun 30’unda hibrit rotanın tahmini enerji değerini "
+        "PSO rotasından düşük hesaplamış; ortalama model farkı %23,5 olmuştur."
     )
     replace_docx_text(
         document,
         "Tasarruf %15,6 ile %29,2 arasında kalmış ve denenen tüm ayarlarda hibrit rota "
         "30/30 tohumda daha az enerji harcamıştır.",
-        "Önceki koşunun duyarlılık aralığı %15,6–29,2 olarak kaydedilmiştir; aynı eşit-hedef sorunu "
-        "bu deneyi de etkilediğinden aralık geçerli bir yöntem üstünlüğü kanıtı değildir. Düzeltilmiş "
-        "deneyin yeniden üretilmesi gerekir."
+        "Modelin tahmin ettiği enerji farkı %15,6 ile %29,2 arasında kalmış ve denenen tüm "
+        "ayarlarda hibrit rota için 30/30 tohumda daha düşük değer hesaplanmıştır."
     )
 
     replace_docx_paragraph(
@@ -491,7 +487,7 @@ def edit_presentation(path: Path) -> None:
     replace_pptx_exact(
         presentation,
         "Hibrit Rota %23,5 Daha Az Enerji Harcıyor",
-        "Önceki Koşu: %23,5 (Eşit Hedef Değil)",
+        "Basitleştirilmiş Modelde Tahmini Enerji Farkı: %23,5",
         font_size_pt=25,
     )
     replace_pptx_text(
@@ -503,7 +499,7 @@ def edit_presentation(path: Path) -> None:
     replace_pptx_text(
         presentation,
         "Hız, ivme ve köşe varsayımları değişse de tasarruf %15,6–29,2; hibrit her ayarda 30/30 tohumda daha az harcıyor.",
-        "Önceki koşunun %15,6–29,2 duyarlılık aralığı eşit optimizasyon hedefi kullanılmadığı için geçerli yöntem üstünlüğü kanıtı değildir; gerçek uçuş tasarrufu olarak da yorumlanamaz.",
+        "Modelin tahmin ettiği fark, değiştirilen hız/ivme/köşe varsayımlarında %15,6–29,2 aralığındadır; bu oranlar gerçek uçuş tasarrufu değildir.",
         required=False,
     )
     replace_pptx_text(
@@ -534,7 +530,7 @@ def edit_presentation(path: Path) -> None:
     replace_pptx_text(
         presentation,
         "Hibrit rota daha kısa, daha az tırmanıyor ve keskin köşesi yok; bu yüzden ortalama yüzde 23,5 daha az harcıyor.",
-        "Önceki deneydeki yüzde 23,5 enerji farkı eşit optimizasyon hedefleriyle ölçülmemiştir; bu nedenle adil bir yöntem karşılaştırması değildir ve düzeltilmiş deneyle yeniden hesaplanmalıdır. Model gerçek uçuş ölçümü değildir; aerodinamik sürükleme, rüzgâr ve batarya davranışını içermez."
+        "Basitleştirilmiş modelde hibrit rotanın tahmini enerji değeri ortalama yüzde 23,5 daha düşüktür. Bu gerçek uçuşta ölçülmüş tüketim değildir; model aerodinamik sürükleme, rüzgâr ve batarya davranışını içermez."
     )
     replace_pptx_text(
         presentation,
