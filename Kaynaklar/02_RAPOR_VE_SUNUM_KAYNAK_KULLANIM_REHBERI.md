@@ -99,9 +99,11 @@ Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları destekledi
 
 - [x] [27] Pullu tezinin başlık/yazar/tür/yıl/durum bilgileri resmî Balıkesir Üniversitesi akademik danışman profilinden doğrulandı; tam metin PDF'nin repoda olmadığı kaydedildi.
 - [x] [28] Xu PDF kapağı metin ve görsel olarak incelendi; başlık, yazar, Master of Engineering (Telecommunications), danışman ve 25 Ekim 2026 teslim tarihi doğrulandı. Dosya `28_Xu_2026_UAV_Trajectory_Thesis.pdf` olarak düzeltildi.
-- [ ] Tüm metin içi atıflar kaynakça maddeleriyle satır satır ve ilgili birincil kaynaklara göre akademik olarak eşleştirildi.
+- [x] Raporun metin içi numaralı atıfları [1]–[39] aralığındaki 39 kaynağın tamamını kapsıyor; kaynak dizini ve BibTeX anahtar sırası kanonik kontrolle eşleşiyor.
+- [ ] Her atıfın desteklediği teknik iddia, özgün birincil kaynak içeriğiyle akademik olarak satır satır karşılaştırıldı.
 - [x] DOCX rapor PDF'ye aktarıldı; finalizasyon iş akışında üretilen tüm sayfalar render edilip görsel QA temas sayfasına eklendi. Boş veya belirgin biçimde kesilmiş sayfa görülmedi.
-- [ ] Tablo/şekil numaraları ile rapor içi atıflar, kaynakça maddeleri ve birincil kaynak içerikleri satır satır karşılaştırıldı.
+- [x] Tablo 1–5 ve Şekil 1–4 için açık başlıklar/numaralar ve metin içi atıflar kontrol edildi.
+- [ ] Tablo/şekil içeriklerindeki teknik iddiaların birincil kaynaklar ve deney verileriyle satır satır akademik doğrulaması tamamlandı.
 - [x] PPTX'in 30 slaydının tamamı PDF'ye dönüştürülüp render edildi ve görsel QA temas sayfasına eklendi.
-- [x] CBS arazi ve Türkiye koridor senaryolarının simülasyon olduğu README, rapor ve sunumda görünür biçimde belirtildi; 14–15. slayt başlık/etiketleri kontrol edildi.
+- [x] CBS arazi ve Türkiye koridor senaryolarının simülasyon olduğu README, rapor ve sunumda görünür biçimde belirtildi; 23., 25. ve 26. slaytların başlık ve kapsam notları kontrol edildi.
 - [x] GitHub About Description ve 15 Topics değeri GitHub depo metadata alanlarından okunarak doğrulandı; `GITHUB_ABOUT_DESCRIPTION.md` güncel kayıtla eşleştirildi.
