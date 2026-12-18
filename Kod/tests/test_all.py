@@ -409,40 +409,39 @@ class TestHybridUAVPlanner(unittest.TestCase):
         # İlk option selected olmadığı için select'in varsayılanı L-BFGS olmalıdır.
         self.assertLess(html.index('<option value="lbfgs">'), html.index('<option value="bb">'))
 
-        def test_cbs_lbfgs_corridor_results_invariants(self):
-            cbs_dir = os.path.join(os.path.dirname(ROOT), "CBS")
-            result_path = os.path.join(cbs_dir, "cbs_corridor_results_lbfgs.json")
-            self.assertTrue(os.path.isfile(result_path), f"Missing {result_path}")
-            with open(result_path, encoding="utf-8") as f:
-                rows = json.load(f)
+        cbs_dir = os.path.join(os.path.dirname(ROOT), "CBS")
+        result_path = os.path.join(cbs_dir, "cbs_corridor_results_lbfgs.json")
+        self.assertTrue(os.path.isfile(result_path), f"Missing {result_path}")
+        with open(result_path, encoding="utf-8") as f:
+            rows = json.load(f)
 
-            expected_scenarios = [
-                "kocaeli_ankara",
-                "istanbul_bursa",
-                "ankara_konya",
-                "izmir_antalya",
-                "erzurum_trabzon",
-            ]
-            self.assertEqual([row["scenario"] for row in rows], expected_scenarios)
-            self.assertEqual(len(rows), 5)
+        expected_scenarios = [
+            "kocaeli_ankara",
+            "istanbul_bursa",
+            "ankara_konya",
+            "izmir_antalya",
+            "erzurum_trabzon",
+        ]
+        self.assertEqual([row["scenario"] for row in rows], expected_scenarios)
+        self.assertEqual(len(rows), 5)
 
-            numeric_fields = (
-                "hybrid_length_km",
-                "min_clearance_km",
-                "max_curvature",
-                "max_slope_deg",
-            )
-            for row in rows:
-                self.assertEqual(row["solver"], "lbfgs_web")
-                self.assertIs(row["safety_6km_met"], True, f"{row['scenario']} failed 6 km safety gate")
-                for field in numeric_fields:
-                    value = row[field]
-                    self.assertIsInstance(value, (int, float), f"{row['scenario']} missing {field}")
-                    self.assertTrue(np.isfinite(value), f"{row['scenario']} has non-finite {field}")
-                self.assertGreater(row["hybrid_length_km"], 0.0)
-                self.assertGreaterEqual(row["min_clearance_km"], 6.0)
-                self.assertGreaterEqual(row["max_curvature"], 0.0)
-                self.assertGreaterEqual(row["max_slope_deg"], 0.0)
+        numeric_fields = (
+            "hybrid_length_km",
+            "min_clearance_km",
+            "max_curvature",
+            "max_slope_deg",
+        )
+        for row in rows:
+            self.assertEqual(row["solver"], "lbfgs_web")
+            self.assertIs(row["safety_6km_met"], True, f"{row['scenario']} failed 6 km safety gate")
+            for field in numeric_fields:
+                value = row[field]
+                self.assertIsInstance(value, (int, float), f"{row['scenario']} missing {field}")
+                self.assertTrue(np.isfinite(value), f"{row['scenario']} has non-finite {field}")
+            self.assertGreater(row["hybrid_length_km"], 0.0)
+            self.assertGreaterEqual(row["min_clearance_km"], 6.0)
+            self.assertGreaterEqual(row["max_curvature"], 0.0)
+            self.assertGreaterEqual(row["max_slope_deg"], 0.0)
 
 
     # TEST: guvenlik_kabul_kontrolu geçersiz parametrelerde ValueError fırlatıyor mu?
