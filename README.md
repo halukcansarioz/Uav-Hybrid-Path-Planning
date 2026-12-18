@@ -11,7 +11,7 @@ Kocaeli Üniversitesi, Fen Bilimleri Enstitüsü, Bilgisayar Mühendisliği — 
 
 Bu çalışmada, insansız hava araçlarının (İHA) engellerle dolu üç boyutlu ortamlarda güvenli ve geometrik açıdan düzgün rotalar oluşturabilmesi için meta-sezgisel ve gradyan tabanlı optimizasyon yöntemleri birleştirilmektedir. İlk aşamada PSO ile engelleri dikkate alan bir taslak rota oluşturulur; ikinci aşamada bu taslak kübik B-spline ile temsil edilir ve analitik gradyan hesabına dayalı L-BFGS-B ile iyileştirilir. GA, alternatif bir meta-sezgisel yöntem olarak karşılaştırmalara dâhildir.
 
-Amaç fonksiyonunda rota uzunluğu, normalize eğri parametresi u'ya göre hesaplanan düzgünlük terimleri, engel cezası ve geometrik eğrilik birlikte değerlendirilir. Bu türev terimleri fiziksel zaman-parametreli hız/ivme/jerk veya sert uçuş dinamiği sınırları değildir. Elde edilen rota ayrıca yoğun ve adaptif örnekleme ile en az 3 m engel açıklığı şartına göre denetlenir. Performans, geometrik ölçütler, işlem süresi ve ayrı bir basitleştirilmiş enerji tüketimi tahmini üzerinden karşılaştırılır.
+Amaç fonksiyonunda rota uzunluğu, normalize eğri parametresi u'ya göre hesaplanan düzgünlük terimleri, engel cezası ve geometrik eğrilik birlikte değerlendirilir. Bu türev terimleri fiziksel zaman-parametreli hız/ivme/jerk veya sert uçuş dinamiği sınırları değildir. Elde edilen rota 10.000 noktalı yoğun/adaptif örneklemeye ek olarak, her B-spline düğüm aralığı veya poligon segmenti için Lipschitz tabanlı sürekli açıklık sertifikasyonundan geçirilir. Sertifika üretilemeyen aralıklar güvenli kabul edilmez. Performans, geometrik ölçütler, işlem süresi ve ayrı bir basitleştirilmiş enerji tüketimi tahmini üzerinden karşılaştırılır.
 
 **Kapsam notu:** PSO global optimum garantisi vermez; L-BFGS-B yerel iyileştirme yapar. Enerji modeli ana optimizasyon amaç fonksiyonunun parçası değildir ve aerodinamik sürükleme, rüzgâr veya gerçek batarya davranışını içermez. Bu nedenle çalışma aerodinamik optimum veya gerçek uçuşta doğrulanmış enerji tasarrufu iddiasında bulunmaz.
 
@@ -197,6 +197,32 @@ print(timed_route.sure_s, timed_route.metrikler)
 
 **Kapsam sınırı:** Varsayılan sayılar yalnızca örnek limitlerdir; gerçek İHA'nın üretici verisi veya ölçülmüş performansıyla değiştirilmelidir. Bu katman örneklenmiş translasyonel kinematik kontrolüdür; 6-DoF dinamik, yönelim/itki, motor-pervane, aerodinamik sürükleme, batarya, rüzgâr veya uçuş kontrolcüsü modeli değildir. Gerçek uçuşa uygunluk veya emniyet sertifikasyonu sağlamaz.
 
+### Sürekli Çarpışma / Açıklık Sertifikasyonu
+
+`Kod/surekli_guvenlik.py`, yalnızca örnek noktaları değil, örnek noktaların arasındaki tüm eğri/segment parçalarını da muhafazakâr biçimde denetler. Dikey silindir engeller için işaretli mesafe fonksiyonu 1-Lipschitz'tir. Bir `[a,b]` parametre aralığının orta noktası `m` ve o aralıkta geçerli hız üst sınırı `V_max` ise:
+
+```text
+d(P(u)) >= d(P(m)) - V_max * (b-a)/2
+```
+
+Bu alt sınır istenen güvenlik payını karşılıyorsa aralığın tamamı sertifikalandırılır. Karşılamıyorsa aralık ikiye bölünür. B-spline hız üst sınırı, ilgili düğüm aralığında etkin türev kontrol noktalarının normlarının maksimumundan; poligonlarda ise doğru parçasının uzunluğundan elde edilir.
+
+**Fail-closed davranışı:** Bir örnek nokta güvenlik payını ihlal ederse veya maksimum alt bölme derinliği/işlem bütçesi içinde matematiksel alt sınır üretilemezse sonuç güvenli değildir. Böylece “örneklenen noktalar temiz” olması tek başına rotayı kabul ettirmez.
+
+```python
+from surekli_guvenlik import check_bspline_continuous_safety
+
+check = check_bspline_continuous_safety(
+    control_points,
+    obstacles,
+    safety_margin_m=3.0,
+)
+if not check["certified"]:
+    raise RuntimeError("Rota sürekli açıklık kontrolünü geçemedi.")
+```
+
+Bu sertifika, mevcut kodun dikey silindir engel geometrisi ve verilen B-spline/poligon eğrisi için geçerlidir. Gerçek dünyadaki bina/terrain mesh'leri, hareketli engeller, hava sahası, konum belirsizliği veya uçuş dinamiği için sertifika değildir.
+
 ### Eşleştirilmiş 30-tohum istatistiksel değerlendirmesi
 Aynı 30 seed üzerinden PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B + kurtarma) yöntemleri eşleştirilmiştir. Her iki yöntemin küresel PSO arama aşamasında aynı 3,72 m optimizasyon güvenlik hedefi kullanılmış; nihai kabul kapısında iki yöntem de en az 3,0 m açıklık şartına tabi tutulmuştur. Hibrit rota uzunluğu farkı (hibrit − PSO + kurtarma) **-20,20 m**; %95 eşleştirilmiş t güven aralığı **[-28,54; -11,86] m**, 30.000 tekrarlı eşleştirilmiş bootstrap %95 aralığı **[-28,64; -12,99] m** olarak hesaplanmıştır. Toplam işlem süresi farkı **1,06 s**; eşleştirilmiş t güven aralığı **[0,21; 1,91] s**, 30.000 tekrarlı bootstrap %95 aralığı **[0,21; 1,79] s** olarak hesaplanmıştır. Her iki %95 güven aralığı da sıfırın üzerindedir; bu 30 eşleştirilmiş denemede hibrit işlem hattı daha uzun sürmüştür. Hibrit minimum açıklık farkı **-0,46 m** olup bootstrap %95 aralığı **[-0,60; -0,34] m**'dir. PSO + kurtarma güvenlik başarısı 30/30, hibrit başarı 30/30; L-BFGS-B yakınsaması 27/30 olmuştur. Sonuçlar yalnızca mevcut 30 simülasyon seed'i için keşifsel karşılaştırmadır.
 
@@ -211,6 +237,7 @@ CBS demosundaki Kocaeli–Ankara, İstanbul–Bursa, Ankara–Konya, İzmir–An
 - **Proje konusu ve özeti:** [`Rapor/PROJE_KONUSU_VE_OZET.md`](Rapor/PROJE_KONUSU_VE_OZET.md)
 - **Sınırlılıklar ve gelecek çalışmalar:** [`Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md`](Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md)
 - **Eşleştirilmiş istatistikler:** [`Kod/results/paired_stats_summary.json`](Kod/results/paired_stats_summary.json)
+- **Sürekli açıklık doğrulaması:** [`Kod/surekli_guvenlik.py`](Kod/surekli_guvenlik.py) · [Testler](Kod/tests/test_surekli_guvenlik.py)
 - **Sunum:** [`Sunum/Sunum_Haluk_Can_Sarioz.pptx`](Sunum/Sunum_Haluk_Can_Sarioz.pptx) (30 slayt; her slaydın konuşmacı notunda konuşma metni var)
 - **Konuşma metni:** [`Sunum/KONUSMA_METNI.md`](Sunum/KONUSMA_METNI.md) (sunum notlarının düz metin hâli)
 - **GitHub About açıklaması ve Topics:** [`GITHUB_ABOUT_DESCRIPTION.md`](GITHUB_ABOUT_DESCRIPTION.md)

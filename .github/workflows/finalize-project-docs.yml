@@ -15,6 +15,8 @@ on:
       - "scripts/sync_multiseed_docs.py"
       - "Kod/zaman_parametreleme.py"
       - "Kod/tests/test_zaman_parametreleme.py"
+      - "Kod/surekli_guvenlik.py"
+      - "Kod/tests/test_surekli_guvenlik.py"
       - "Kod/experiments/zaman_parametreleme_ornegi.py"
       - "Rapor/GRAFIKLER_VE_FORMULLER.md"
       - "Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md"
