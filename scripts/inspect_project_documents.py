@@ -157,8 +157,8 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
         raise RuntimeError(f"Expected the current 30-slide deck; found {len(prs.slides)}.")
     obsolete = (
         "21,06", "152,60", "5,6 kat",
-        "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi",
-        "31 test içerir", "33 test içerir", "38 test içerir",
+        "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "44/44 birim testi",
+        "31 test içerir", "33 test içerir", "38 test içerir", "44 test içerir",
         "1,42 s daha uzundur", "1,42 s daha yavaş", "+1,42",
         "1,41 s daha uzundur", "1,41 s daha yavaş", "+1,41",
         "20,11 m", "20,1 m", "153,55", "28/30", "93,33",
