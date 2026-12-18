@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import math
 import re
@@ -19,6 +20,30 @@ DECK = ROOT / "Sunum/Sunum_Haluk_Can_Sarioz.pptx"
 STATS = ROOT / "Kod/results/paired_stats_summary.json"
 SUMMARY = ROOT / "Kod/results/multi_seed_summary.json"
 T_CRITICAL_DF29 = 2.04523
+
+
+def count_unittest_methods() -> int:
+    """Count discoverable test methods defined on unittest.TestCase subclasses."""
+    count = 0
+    for path in sorted((ROOT / "Kod/tests").glob("test_*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.ClassDef):
+                continue
+            is_test_case = any(
+                (isinstance(base, ast.Attribute) and base.attr == "TestCase")
+                or (isinstance(base, ast.Name) and base.id == "TestCase")
+                for base in node.bases
+            )
+            if is_test_case:
+                count += sum(
+                    isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    and member.name.startswith("test_")
+                    for member in node.body
+                )
+    if count < 1:
+        raise RuntimeError("No unittest.TestCase methods were discovered.")
+    return count
 
 
 def iter_cell_paragraphs(cell):
@@ -396,21 +421,30 @@ def update_docx(stats, summary):
                         if not replace_phrase_across_runs(paragraph, old, new):
                             break
 
-    # Update outdated unit-test counts, including prose and speaker notes copied into the DOCX.
+    # Update old unit-test counts in the DOCX using the current discovered test total.
+    test_count = count_unittest_methods()
+    test_ratio = f"{test_count}/{test_count}"
+    count_replacements = (
+        ("31/31", test_ratio),
+        ("33/33", test_ratio),
+        ("27/27 birim testi", f"{test_ratio} birim testi"),
+        ("31 test", f"{test_count} test"),
+        ("33 test", f"{test_count} test"),
+    )
     for paragraph in iter_doc_paragraphs(doc):
-        if "31/31" in paragraph.text and any(word in paragraph.text.casefold() for word in ("birim", "test")):
-            replace_phrase_across_runs(paragraph, "31/31", "33/33")
-        if "31 test" in paragraph.text.casefold():
-            replace_phrase_across_runs(paragraph, "31 test", "33 test")
-        if "27/27 birim testi" in paragraph.text:
-            replace_phrase_across_runs(paragraph, "27/27 birim testi", "33/33 birim testi")
+        for old, new in count_replacements:
+            if old in paragraph.text and any(word in paragraph.text.casefold() for word in ("birim", "test")):
+                replace_phrase_across_runs(paragraph, old, new)
 
     update_xu_bibliography(doc)
     doc.save(REPORT)
 
     # Validate that paired-result stale values are no longer present in relevant report text.
     all_text = "\n".join(p.text for p in iter_doc_paragraphs(doc))
-    stale = ("21,06 m (~%12,1)", "152,60 ± 3,83 m", "5,6 kat daha", "31/31 birim testi")
+    stale = (
+        "21,06 m (~%12,1)", "152,60 ± 3,83 m", "5,6 kat daha",
+        "31/31 birim testi", "33/33 birim testi", "27/27 birim testi",
+    )
     found = [token for token in stale if token in all_text]
     if found:
         raise RuntimeError(f"DOCX still contains stale paired-result text: {found}")
@@ -527,6 +561,8 @@ def replace_slide_label(slide, old_text, new_text):
 
 
 def update_pptx(stats, summary):
+    test_count = count_unittest_methods()
+    test_ratio = f"{test_count}/{test_count}"
     prs = Presentation(DECK)
     if len(prs.slides) != 16:
         raise RuntimeError(f"Expected the latest 16-slide deck; found {len(prs.slides)}.")
@@ -552,9 +588,11 @@ def update_pptx(stats, summary):
         ("6,27 s", f"{fmt(hybrid['total_pipeline_time_s']['mean'], 2)} s"),
         ("173,66 → 152,60 m (%12,1 kısa)", f"{fmt(pso['length_m']['mean'])} → {fmt(hybrid['length_m']['mean'])} m (%{fmt(v['reduction_pct'], 1)} kısa)"),
         ("%12,1 kısa", f"%{fmt(v['reduction_pct'], 1)} kısa"),
-        ("31/31 birim testi", "33/33 birim testi"),
-        ("31 test içerir", "33 test içerir"),
-        ("27/27 birim testi", "33/33 birim testi"),
+        ("31/31 birim testi", f"{test_ratio} birim testi"),
+        ("33/33 birim testi", f"{test_ratio} birim testi"),
+        ("31 test içerir", f"{test_count} test içerir"),
+        ("33 test içerir", f"{test_count} test içerir"),
+        ("27/27 birim testi", f"{test_ratio} birim testi"),
     ]
 
     # Slides 10, 12 and 16 carry the multi-seed claims.
@@ -580,9 +618,6 @@ def update_pptx(stats, summary):
     append_note(slide12, runtime_note)
     append_note(slide16, runtime_note)
 
-    # Ensure the unit-test count is current in the visible final slide and its notes.
-    replace_notes(slide16, [("31 test içerir", "33 test içerir"), ("27/27 birim testi", "33/33 birim testi")])
-
     # Keep the deck's labels and browser-method scope corrections intact.
     set_slide_title(prs.slides[13], "USGS DEM Üzerinde Arazi Simülasyonu", "Gerçek Dağlarda Test")
     set_slide_title(prs.slides[14], "Türkiye Koridorlarında CBS Simülasyon Senaryoları", "Türkiye")
@@ -601,9 +636,18 @@ def update_pptx(stats, summary):
     )
     if "152,60" in visible_text or "21,06" in visible_text or "5,6 kat" in visible_text:
         raise RuntimeError("PPTX still contains stale paired multi-seed values.")
-    if "33/33 birim testi" not in visible_text:
-        raise RuntimeError("PPTX visible test count is not 33/33.")
-    print("PPTX: updated slide 10/12/16 paired metrics, speaker notes and test count.")
+    notes_text = "\n".join(
+        slide.notes_slide.notes_text_frame.text
+        for slide in check.slides
+        if slide.has_notes_slide
+    )
+    complete_text = visible_text + "\n" + notes_text
+    if f"{test_ratio} birim testi" not in complete_text:
+        raise RuntimeError(f"PPTX test count is not {test_ratio}.")
+    obsolete_counts = ("31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "31 test içerir", "33 test içerir")
+    if any(marker in complete_text for marker in obsolete_counts):
+        raise RuntimeError("PPTX still contains an obsolete unit-test count.")
+    print(f"PPTX: updated slide 10/12/16 paired metrics and {test_ratio} unit-test count.")
 
 
 def main():
