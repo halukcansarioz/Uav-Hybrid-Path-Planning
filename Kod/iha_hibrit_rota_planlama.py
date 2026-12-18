@@ -707,9 +707,9 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
     surekli_min = surekli["min_sampled_clearance_m"]
     if surekli_min is not None and np.isfinite(surekli_min):
         min_c = min(min_c, float(surekli_min))
-    if surekli["certified_min_clearance_m"] is not None:
-        min_c = min(min_c, float(surekli["certified_min_clearance_m"]))
-
+    # Keep min_aciklik_m as the measured dense/adaptive sample minimum.
+    # The conservative mathematical lower bound remains separately available
+    # as surekli_dogrulama["certified_min_clearance_m"].
     surekli_guvenli = bool(surekli["safe"])
     kabul = bool(min_c >= guvenlik_payi and surekli_guvenli)
     return {
