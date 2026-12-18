@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 from pathlib import Path
 
@@ -26,10 +27,40 @@ def notebook_source(cell: dict) -> str:
     return "".join(source) if isinstance(source, list) else source
 
 
+def count_unittest_methods() -> int:
+    """Count discoverable test methods defined on unittest.TestCase subclasses."""
+    count = 0
+    for path in sorted((ROOT / "Kod/tests").glob("test_*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.ClassDef):
+                continue
+            is_test_case = any(
+                (isinstance(base, ast.Attribute) and base.attr == "TestCase")
+                or (isinstance(base, ast.Name) and base.id == "TestCase")
+                for base in node.bases
+            )
+            if is_test_case:
+                count += sum(
+                    isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    and member.name.startswith("test_")
+                    for member in node.body
+                )
+    return count
+
+
 def main() -> int:
     errors: list[str] = []
 
     readme = read("README.md")
+    test_count = count_unittest_methods()
+    expected_ci_line = f"`Ran {test_count} tests — OK` (`{test_count}/{test_count}`)"
+    if f"altındaki {test_count} birim testinin" not in readme:
+        errors.append("README.md unit-test total does not match unittest.TestCase discovery.")
+    if f"{test_count}/{test_count} OK — CI doğrulaması" not in readme:
+        errors.append("README.md unit-test heading does not match unittest.TestCase discovery.")
+    if expected_ci_line not in readme:
+        errors.append("README.md latest CI test summary does not match unittest.TestCase discovery.")
     if not readme.startswith(f"# {TITLE}"):
         errors.append("README.md does not start with the approved project title.")
     if "PSO global optimum garantisi vermez" not in readme:
@@ -87,7 +118,7 @@ def main() -> int:
             print(f"ERROR: {error}")
         return 1
 
-    print("OK: Project title, scope, Colab and CBS terminology are consistent.")
+    print(f"OK: Project title, scope, {test_count}/{test_count} unit tests, Colab and CBS terminology are consistent.")
     return 0
 
 
