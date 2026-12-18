@@ -5,6 +5,7 @@ on:
   push:
     branches: [main]
     paths:
+      - ".github/workflows/reproduce-multiseed.yml"
       - "Kod/iha_hibrit_rota_planlama.py"
       - "Kod/experiments/multi_seed_eval.py"
       - "Kod/tests/test_all.py"
@@ -83,7 +84,23 @@ jobs:
           git add Kod/results/multi_seed_trials.csv Kod/results/multi_seed_summary.json Kod/results/paired_stats_summary.json README.md Rapor/PROJE_KONUSU_VE_OZET.md Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md
           if ! git diff --cached --quiet; then
             git commit -m "results: reproduce fair paired 30-seed comparison"
-            git push origin HEAD:main
+            # Another workflow or maintainer may update main while the
+            # experiment is running. Rebase onto the newest main and retry
+            # rather than losing otherwise valid regenerated results.
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                echo "Published regenerated results to main."
+                exit 0
+              fi
+              echo "Push attempt ${attempt} raced with another main update."
+              if [ "${attempt}" -eq 5 ]; then
+                echo "Could not publish regenerated results after five attempts." >&2
+                exit 1
+              fi
+              sleep "${attempt}"
+            done
           else
             echo "No regenerated result or documentation changes to commit."
           fi
