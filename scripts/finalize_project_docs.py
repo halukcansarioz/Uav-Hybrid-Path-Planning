@@ -323,7 +323,10 @@ def update_report_sections(document, v):
         f"[{fmt(route['paired_t_ci95'][0])}; {fmt(route['paired_t_ci95'][1])}] m ve "
         f"30.000 tekrarlı bootstrap %95 aralığı "
         f"[{fmt(route['paired_bootstrap_percentile_ci95'][0])}; "
-        f"{fmt(route['paired_bootstrap_percentile_ci95'][1])}] m'dir."
+        f"{fmt(route['paired_bootstrap_percentile_ci95'][1])}] m'dir. "
+        f"Hibrit rotanın ortalama maksimum eğriliği "
+        f"{fmt(v['hybrid']['max_curvature']['mean'], 4)} ± "
+        f"{fmt(v['hybrid']['max_curvature']['std'], 4)} m⁻¹ olarak ölçülmüştür."
     )
     runtime_text = (
         f"Toplam işlem süresi farkı {fmt(runtime['mean_difference'])} s; eşleştirilmiş t "
