@@ -125,6 +125,17 @@ class TestEdgeCases(unittest.TestCase):
                   - planner.amac_ve_analitik_gradyan(x - e, *M, **kw)[0]) / 2e-6
             self.assertAlmostEqual(g[i], fd, delta=1e-4 * (1.0 + abs(fd)))
 
+    def test_karsi_ruzgar_kesme_gradyani_sonlu_farkla_uyumludur(self):
+        x, M = self._ornek_x()
+        kw = dict(ruzgar=[-2.0, 0.0, 0.0], ruzgar_kesme=0.3)
+        _, g = planner.amac_ve_analitik_gradyan(x, *M, **kw)
+        for i in (0, 7, 20, 41, 53):
+            e = np.zeros_like(x)
+            e[i] = 1e-6
+            fd = (planner.amac_ve_analitik_gradyan(x + e, *M, **kw)[0]
+                  - planner.amac_ve_analitik_gradyan(x - e, *M, **kw)[0]) / 2e-6
+            self.assertAlmostEqual(g[i], fd, delta=1e-4 * (1.0 + abs(fd)))
+
     def test_ruzgar_hizi_hava_hizindan_buyukse_hata(self):
         x, M = self._ornek_x()
         with self.assertRaises(ValueError):
