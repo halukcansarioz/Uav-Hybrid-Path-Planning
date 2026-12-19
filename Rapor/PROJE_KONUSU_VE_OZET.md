@@ -4,6 +4,16 @@
 
 İnsansız Hava Araçları için Meta-Sezgisel ve Gradyan Tabanlı Hibrit Optimizasyon ile 3 Boyutlu Rota Planlama
 
+
+
+## Akademik özet
+
+Bu projede, engellerle dolu üç boyutlu bir ortamda başlangıç ve hedef noktaları arasında güvenli, kısa ve geometrik açıdan düzgün İHA rotaları üretmek için iki aşamalı hibrit optimizasyon yaklaşımı incelenmektedir. Rota, bu deney kurulumunda 20 kontrol noktalı kübik B-spline ile temsil edilmekte; kalkış ve hedef noktaları sabit tutulurken 18 ara kontrol noktasının üç boyutlu koordinatları karar değişkeni olarak ele alınmaktadır. İlk aşamada Parçacık Sürü Optimizasyonu (PSO) farklı rota taslaklarını araştırır; Genetik Algoritma (GA) alternatif meta-sezgisel karşılaştırma yöntemi olarak kullanılır. İkinci aşamada PSO tarafından üretilen taslak, analitik gradyanı hesaplanan bileşik amaç fonksiyonu üzerinden kutu kısıtlı L-BFGS-B ile yerel olarak iyileştirilir.
+
+Amaç fonksiyonu; örneklenmiş rota uzunluğunu, normalize eğri parametresine göre ikinci ve üçüncü türevlerin karelerini, yumuşak engel cezasını ve geometrik eğrilik cezasını bir araya getirir. Böylece problem, doğrusal olmayan ve konveks olmayan, sınırlandırılmış bir karar değişkeni uzayında çok bileşenli amaç fonksiyonunu en küçükleme problemi olarak ele alınır. Engelden en az 3 m açıklık şartı, çözücünün içinde sert bir kısıt olarak değil, optimizasyon sırasında yumuşak ceza ve optimizasyon sonrasında bağımsız sürekli güvenlik kabul kapısı olarak uygulanır. Son kabul kapısı, B-spline düğüm aralıklarını Lipschitz tabanlı alt sınırlarla sertifikalandırır; kullanıcı tarafından sağlanan belirsizlik payı da nominal açıklıktan düşülebilir.
+
+Yöntemlerin davranışı 30 eşleştirilmiş rastgele tohum üzerinde incelenmiştir. Mevcut simülasyon sonuçlarında hibrit yaklaşım, PSO ve güvenlik kurtarmasına göre ortalama rota uzunluğunu yaklaşık 20,20 m azaltırken toplam işlem hattı süresini yaklaşık 0,80 s artırmıştır; iki yöntem de 30/30 denemede güvenlik kabulünü sağlamıştır. Bu bulgular, rota uzunluğu ile hesaplama süresi ve minimum engel açıklığı arasındaki ödünleşimi görünür kılar. Sonuçlar idealize edilmiş bilgisayar simülasyonuna aittir; gerçek uçuş, tam aerodinamik optimizasyon veya doğrulanmış enerji tasarrufu kanıtı olarak yorumlanmamalıdır.
+
 ## Proje konusu
 
 Bu çalışmada, insansız hava araçlarının (İHA) engellerle dolu üç boyutlu ortamlarda güvenli ve geometrik açıdan düzgün rotalar oluşturabilmesi amacıyla meta-sezgisel ve gradyan tabanlı optimizasyon yöntemlerini birleştiren hibrit bir rota planlama modeli geliştirilmektedir.
@@ -45,6 +55,86 @@ Depodaki tarayıcı tabanlı CBS demo uygulaması, etkileşimli harita ve hızl�
 3. **Yerel iyileştirme:** Analitik gradyan ve L-BFGS-B ile rota uzunluğu, pürüzsüzlük, engel cezası ve eğrilik birlikte iyileştirilir.
 4. **Güvenlik doğrulaması:** Yoğun ve adaptif örnekleme ile minimum 3 metre engel açıklığı şartı ayrıca denetlenir.
 5. **Karşılaştırmalı değerlendirme:** PSO, GA, farklı gradyan çözücüleri ve hibrit yöntemler; geometrik metrikler, işlem süresi ve tahmini enerji modeli üzerinden kıyaslanır.
+
+
+## Optimizasyon Teorisi açısından matematiksel model
+
+### Karar değişkenleri ve eğri temsili
+
+Bu deney kurulumunda rota, 20 kontrol noktalı üçüncü derece (kübik) B-spline ile gösterilir:
+
+\[
+P(u;Q)=\sum_{j=0}^{19}N_{j,3}(u)Q_j,\qquad 0\leq u\leq 1.
+\]
+
+Burada \(Q_j\in\mathbb{R}^3\) kontrol noktaları, \(N_{j,3}\) kübik B-spline baz fonksiyonlarıdır. Kalkış ve hedef sabitlenir: \(Q_0=p_{başlangıç}\), \(Q_{19}=p_{hedef}\). Dolayısıyla karar vektörü yalnızca 18 iç kontrol noktasını içerir:
+
+\[
+x=\left[Q_1^T,Q_2^T,\ldots,Q_{18}^T\right]^T\in\mathbb{R}^{54}.
+\]
+
+L-BFGS-B yerel iyileştirmesinde iç kontrol noktalarının koordinatları kutu sınırları içindedir:
+
+\[
+2\leq x_j\leq 98,\quad 2\leq y_j\leq 98,\quad 3\leq z_j\leq 48.
+\]
+
+### Amaç fonksiyonu
+
+Eğri, \(u_i\in[0,1]\) örneklerinde değerlendirilir ve \(P_i=P(u_i;Q)\) olarak gösterilir. Rüzgârsız temel deneyde en küçüklenen bileşik amaç fonksiyonu:
+
+\[
+\min_{x\in\Omega} J(x)
+=J_{uzunluk}+J_{ivme\ göstergesi}+J_{jerk\ göstergesi}
++J_{engel}+J_{eğrilik}.
+\]
+
+Terimler uygulamada aşağıdaki anlamlara gelir:
+
+\[
+J_{uzunluk}=\sum_{i=1}^{N-1}\lVert P_{i+1}-P_i\rVert,
+\]
+
+\[
+J_{ivme\ göstergesi}=w_a\sum_{i=1}^{N}\left\lVert P_{uu}(u_i)\right\rVert^2,
+\qquad
+J_{jerk\ göstergesi}=w_j\sum_{i=1}^{N}\left\lVert P_{uuu}(u_i)\right\rVert^2,
+\]
+
+\[
+J_{engel}=w_{obs}\sum_{i=1}^{N}
+\left[
+\operatorname{softplus}\!\left(k_s\bigl(d_{etkin}-d(P_i)\bigr)\right)/k_s
+\right]^2,
+\]
+
+\[
+J_{eğrilik}=w_\kappa\sum_{i=1}^{N}\kappa(u_i)^2,
+\qquad
+\kappa(u)=\frac{\lVert P_u(u)\times P_{uu}(u)\rVert}
+{\lVert P_u(u)\rVert^3}.
+\]
+
+Burada \(d(P_i)\), örnek noktanın en yakın silindirik engele işaretli açıklığı; temel deneyde \(d_{etkin}=3{,}72\,\mathrm{m}\), \(k_s=3{,}5\) ve \(w_{obs}=28\)'dir. \(w_a\), \(w_j\) ve \(w_\kappa\) kodda örnek sayısına göre ölçeklenir. İkinci ve üçüncü türevler gerçek zamana göre fiziksel ivme ve jerk değil, normalize \(u\) parametresine göre düzgünlük göstergeleridir.
+
+### Kısıtlar ile güvenlik kabulünün ayrılması
+
+Bu ayrım ders açısından özellikle önemlidir:
+
+1. **Çözücü içindeki kutu kısıtları:** L-BFGS-B, iç B-spline kontrol noktalarının koordinat sınırlarını doğrudan uygular. Kalkış ve hedef noktaları karar değişkeni değildir; sabittir.
+2. **Optimizasyon içindeki engel terimi:** Engel açıklığı, gradyan hesaplanabilen yumuşak bir ceza fonksiyonuyla amaç fonksiyonuna katılır. Bu nedenle yalnızca ceza teriminin kullanılması, her ara noktada güvenliğin matematiksel olarak garanti edildiği anlamına gelmez.
+3. **Optimizasyon sonrası kabul koşulu:** Üretilen rota bağımsız güvenlik denetiminden geçirilir. Temel kabul koşulu, sürekli açıklık sertifikasının en az 3,0 m olmasıdır. Belirsizlik payı kullanıldığında bu pay nominal açıklıktan çıkarılır. Sertifika üretilemeyen aralık güvenli kabul edilmez.
+
+Dolayısıyla yöntem, kutu kısıtlı yerel optimizasyonu yumuşak engel cezasıyla birleştirir; kesin güvenlik şartını ise ayrı bir doğrulama/kabul katmanında denetler. Bu yaklaşım, optimizasyonun bulduğu düşük maliyetli çözüm ile uygulanabilirlik/güvenlik doğrulamasını kavramsal olarak birbirinden ayırır.
+
+### Kullanılan optimizasyon yöntemlerinin teorik rolü
+
+- **PSO:** Türev gerektirmeyen, popülasyon tabanlı meta-sezgisel arama ile farklı rota bölgelerini araştırır. Global keşif amacı taşır; global optimum garantisi vermez.
+- **GA:** Farklı bir popülasyon tabanlı meta-sezgisel yöntem olarak karşılaştırma için kullanılır.
+- **L-BFGS-B:** Analitik gradyanı kullanarak kutu kısıtları altında yerel iyileştirme yapar. Sınırlı sayıda geçmiş gradyan/fark vektörüyle yaklaşık ikinci derece bilgi kullanır; konveks olmayan problemde global optimum garantisi vermez.
+- **Hibrit akış:** PSO'nun ürettiği başlangıç çözümü L-BFGS-B'ye aktarılır. Böylece keşif ve yerel iyileştirme aşamaları ardışık kullanılır.
+
+Bu çerçeve, dersin karar değişkenleri, amaç fonksiyonu, kısıtlar, konveks olmayan optimizasyon, gradyan hesabı, kutu kısıtlı çözücüler, ceza fonksiyonları, yakınsama ve algoritma performansının istatistiksel karşılaştırılması konularıyla doğrudan ilişkilidir.
 
 ## Kapsam ve yorumlama sınırları
 
