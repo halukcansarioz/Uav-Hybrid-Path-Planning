@@ -70,7 +70,9 @@ def ruzgarli_degerlendir(Q, w, alfa=0.0, p=em.EnerjiParametreleri(), n=6000, der
         W = w[None, :] * ((zm / z_ref) ** shear)[:, None]
     if not np.all(np.isfinite(W)):
         raise ValueError("Rüzgâr profili sonlu değerler üretmelidir.")
-    K = v_air ** 2 - np.sum(W ** 2, axis=1)
+    wind_speed = np.linalg.norm(W, axis=1)
+    # (Va-|W|)(Va+|W|), Va²-|W|² ifadesinden daha kararlıdır.
+    K = (v_air - wind_speed) * (v_air + wind_speed)
     if not np.all(np.isfinite(K)) or np.any(K <= 0.0):
         raise ValueError("Her örnekte rüzgâr hızı hava hızından küçük olmalıdır (V_hava² − |W|² > 0).")
     q = np.sum(dP * W, axis=1)
