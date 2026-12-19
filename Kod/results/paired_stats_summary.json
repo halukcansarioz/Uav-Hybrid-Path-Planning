@@ -2,7 +2,7 @@
   "analysis": {
     "source": "Kod/results/multi_seed_trials.csv",
     "comparison": "hybrid_with_fallback minus pso_with_fallback",
-    "seed_ids": [
+    "seed_range_inclusive": [
       0,
       29
     ],
