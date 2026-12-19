@@ -104,8 +104,6 @@ def _certify(
             "certified": True,
             "safe": True,
             "uncertainty_margin_m": float(uncertainty_margin_m),
-            "uncertainty_margin_m": float(uncertainty_margin_m),
-
             "status": "no_obstacles",
             "certified_min_clearance_m": float("inf"),
             "min_sampled_clearance_m": float("inf"),
@@ -131,11 +129,9 @@ def _certify(
                 "certified": False,
                 "safe": False,
                 "uncertainty_margin_m": float(uncertainty_margin_m),
-
                 "status": "uncertain_not_certified",
                 "certified_min_clearance_m": None,
                 "min_sampled_clearance_m": float(min_sampled),
-
                 "uncertainty_adjusted_min_sampled_clearance_m": float(min_sampled - uncertainty_margin_m),
                 "evaluated_points": evaluated_points,
                 "evaluated_intervals": evaluated_intervals,
@@ -153,11 +149,9 @@ def _certify(
                 "certified": False,
                 "safe": False,
                 "uncertainty_margin_m": float(uncertainty_margin_m),
-
                 "status": "invalid_curve_evaluation",
                 "certified_min_clearance_m": None,
                 "min_sampled_clearance_m": float(min_sampled),
-
                 "uncertainty_adjusted_min_sampled_clearance_m": float(min_sampled - uncertainty_margin_m),
                 "evaluated_points": evaluated_points,
                 "evaluated_intervals": evaluated_intervals,
@@ -182,11 +176,9 @@ def _certify(
                 "certified": False,
                 "safe": False,
                 "uncertainty_margin_m": float(uncertainty_margin_m),
-
                 "status": "collision_or_margin_violation",
                 "certified_min_clearance_m": None,
                 "min_sampled_clearance_m": float(min_sampled),
-
                 "uncertainty_adjusted_min_sampled_clearance_m": float(min_sampled - uncertainty_margin_m),
                 "evaluated_points": evaluated_points,
                 "evaluated_intervals": evaluated_intervals,
@@ -204,11 +196,9 @@ def _certify(
                 "certified": False,
                 "safe": False,
                 "uncertainty_margin_m": float(uncertainty_margin_m),
-
                 "status": "uncertain_not_certified",
                 "certified_min_clearance_m": None,
                 "min_sampled_clearance_m": float(min_sampled),
-
                 "uncertainty_adjusted_min_sampled_clearance_m": float(min_sampled - uncertainty_margin_m),
                 "evaluated_points": evaluated_points,
                 "evaluated_intervals": evaluated_intervals,
@@ -224,11 +214,9 @@ def _certify(
         "certified": True,
         "safe": True,
         "uncertainty_margin_m": float(uncertainty_margin_m),
-
         "status": "safe_certified",
         "certified_min_clearance_m": float(min(certified_lower_bounds)),
         "min_sampled_clearance_m": float(min_sampled),
-
         "uncertainty_adjusted_min_sampled_clearance_m": float(min_sampled - uncertainty_margin_m),
         "evaluated_points": evaluated_points,
         "evaluated_intervals": evaluated_intervals,
@@ -368,11 +356,9 @@ def check_polyline_continuous_safety(
         "certified": safe,
         "safe": safe,
         "uncertainty_margin_m": float(uncertainty_margin_m),
-
         "status": "safe_certified" if safe else str(results[-1]["status"]),
         "certified_min_clearance_m": min(certified_bounds) if safe else None,
         "min_sampled_clearance_m": min_sampled,
-
         "uncertainty_adjusted_min_sampled_clearance_m": min_sampled - uncertainty_margin_m,
         "evaluated_points": evaluated_points,
         "evaluated_intervals": evaluated_intervals,
