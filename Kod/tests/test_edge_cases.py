@@ -63,6 +63,39 @@ class TestEdgeCases(unittest.TestCase):
         self.assertTrue(sonuc_3m["kabul_edildi"])
         self.assertFalse(sonuc_5m["kabul_edildi"])
 
+    def test_safety_gate_accounts_for_bounded_geometry_uncertainty(self):
+        obstacle = (25.0, 25.0, 10.0, 42.0)
+        route = np.array([[5.0, 39.0, 10.0], [45.0, 39.0, 10.0]])
+        with patch.object(planner, "ENGELLER", [obstacle]):
+            accepted = planner.guvenlik_kabul_kontrolu(
+                route,
+                bspline=False,
+                guvenlik_payi=3.0,
+                n_yogun=2,
+                adaptif_alt_bolum=0,
+                belirsizlik_payi_m=0.5,
+            )
+            rejected = planner.guvenlik_kabul_kontrolu(
+                route,
+                bspline=False,
+                guvenlik_payi=3.0,
+                n_yogun=2,
+                adaptif_alt_bolum=0,
+                belirsizlik_payi_m=1.1,
+            )
+        self.assertTrue(accepted["kabul_edildi"])
+        self.assertAlmostEqual(
+            accepted["belirsizlik_duzeltilmis_min_aciklik_m"], 3.5, places=3
+        )
+        self.assertFalse(rejected["kabul_edildi"])
+        self.assertLess(
+            rejected["belirsizlik_duzeltilmis_min_aciklik_m"], 3.0
+        )
+        self.assertEqual(
+            rejected["surekli_dogrulama"]["status"],
+            "collision_or_margin_violation",
+        )
+
     def test_safety_gate_rejects_collision_between_sparse_samples(self):
         # The only two dense samples are clear, but the segment crosses the cylinder.
         obstacle = (5.0, 0.0, 1.0, 10.0)

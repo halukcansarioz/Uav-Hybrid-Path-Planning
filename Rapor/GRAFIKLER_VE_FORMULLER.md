@@ -578,3 +578,14 @@ Hayır. PSO garanti vermez, L-BFGS-B yereldir. Güvenli ve iyi bir rota buluyoru
 
 **Hibrit her açıdan daha mı iyi?**
 Hayır. Daha kısa ve daha pürüzsüz, ama 30 deneyde ortalama açıklık payı PSO'dan 0,46 m daha dar ve süre bakımından net bir üstünlüğü yok.
+
+
+### Sürekli güvenlikte sınırlı geometri belirsizliği
+
+Kullanıcı tarafından verilen toplam konum ve engel-haritası geometri belirsizliği üst sınırı η için nominal işaretli açıklık muhafazakâr biçimde azaltılır:
+
+$$
+d_{robust}(P(u)) \ge d_{nominal}(P(m)) - \eta - V_{max}\frac{b-a}{2}.
+$$
+
+Uygulamada bu değer `uncertainty_margin_m=η` argümanıdır. η, sensör/konum ve harita geometri belirsizliklerinin toplam deterministik üst sınırı olmalıdır. Standart sapma veya olasılıksal güven aralığı, uygun bir kapsama katsayısıyla deterministik üst sınıra dönüştürülmeden doğrudan kullanılamaz. Varsayılan değer 0 m'dir; mevcut sonuçlar bu nedenle değişmez.
