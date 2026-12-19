@@ -720,8 +720,8 @@ def replace_slide_label(slide, old_text, new_text):
         raise RuntimeError(f"Could not update slide label: {old_text}")
 
 
-# Sunum: 18 slaytlık ana akış + 14 yedek slayt (rüzgâr slaydı dahil).
-EXPECTED_SLIDES = 32
+# Sunum: 18 slaytlık ana akış + 15 yedek slayt (rüzgâr ve iterasyon bütçesi slaydı dahil).
+EXPECTED_SLIDES = 33
 
 
 def slide_containing(prs, text):

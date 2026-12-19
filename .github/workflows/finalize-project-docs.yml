@@ -96,7 +96,7 @@ jobs:
           import math
 
           root = Path("/tmp/qa")
-          expected = {"report": ("page-*.png", 1), "slides": ("slide-*.png", 32)}
+          expected = {"report": ("page-*.png", 1), "slides": ("slide-*.png", 33)}
           for label, (pattern, expected_count) in expected.items():
               folder = root / label
               paths = sorted(folder.glob(pattern))

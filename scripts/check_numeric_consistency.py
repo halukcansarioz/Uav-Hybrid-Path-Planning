@@ -129,6 +129,13 @@ def main():
         if v["B_guvenli"] != 30:
             errors.append(f"rüzgâr {k}: B rotaları 30/30 güvenli değil")
 
+    # L-BFGS-B iterasyon bütçesi deneyi
+    ib = jl("iterasyon_butcesi_summary.json")
+    for b, v in ib["butceler"].items():
+        need(tr(v["uzunluk_m_ort"]), ["rapor", "README"], f"iterasyon bütçesi {b} uzunluk")
+        need(tr(v["min_aciklik_m_ort"], 3), ["rapor", "README"], f"iterasyon bütçesi {b} açıklık")
+    need(tr(ib["pso_s_ort"]), ["rapor", "sunum", "README"], "iterasyon bütçesi PSO süresi")
+
     # Eşleştirilmiş istatistik
     ps = jl("paired_stats_summary.json")["paired_differences"]
     need(tr(ps["length_m"]["mean_difference"]), ["rapor", "README"], "eşleştirilmiş rota farkı")
