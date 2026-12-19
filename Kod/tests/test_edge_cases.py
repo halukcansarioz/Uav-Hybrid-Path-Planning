@@ -130,6 +130,18 @@ class TestEdgeCases(unittest.TestCase):
         result = ruzgarli_degerlendir(Q, [0.0, 0.0, 0.0], n=512)
         self.assertAlmostEqual(result["sure_s"], result["uzunluk_m"] / 10.0, places=9)
 
+    def test_sifir_uzunluklu_spline_araliklari_sifir_sure_olarak_islenir(self):
+        Q = np.array([
+            [5.0, 5.0, 10.0],
+            [5.0, 5.0, 10.0],
+            [5.0, 5.0, 10.0],
+            [5.0, 5.0, 10.0],
+            [95.0, 5.0, 10.0],
+        ])
+        result = ruzgarli_degerlendir(Q, [0.0, 0.0, 0.0], n=512)
+        self.assertTrue(np.isfinite(result["sure_s"]))
+        self.assertAlmostEqual(result["sure_s"], result["uzunluk_m"] / 10.0, places=9)
+
     def test_kuyruk_ruzgari_yuksek_hizda_sayisal_olarak_stabildir(self):
         Q = np.array([
             [5.0, 5.0, 10.0],
