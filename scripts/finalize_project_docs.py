@@ -568,6 +568,7 @@ def update_docx(stats, summary):
         ("62/62", test_ratio),
         ("67/67", test_ratio),
         ("70/70", test_ratio),
+        ("71/71", test_ratio),
         ("47/47", test_ratio),
         ("27/27 birim testi", f"{test_ratio} birim testi"),
         ("44/44 birim testi", f"{test_ratio} birim testi"),
@@ -582,6 +583,7 @@ def update_docx(stats, summary):
         ("62 test", f"{test_count} test"),
         ("67 test", f"{test_count} test"),
         ("70 test", f"{test_count} test"),
+        ("71 test", f"{test_count} test"),
         ("47 test", f"{test_count} test"),
     )
     for paragraph in iter_doc_paragraphs(doc):
@@ -599,7 +601,7 @@ def update_docx(stats, summary):
         "3,3624 ± 0,2956 m", "6,6080 ± 4,7706 s", "6,6217 ± 4,7774 s",
         "7,9896 ± 4,9966 s", "8,0284 ± 5,0150 s",
         "sonsuz eğrilik (κ → ∞)", "sonsuz ivme talebiyle", "uçuş dinamiğine uygunluğu hedefleyen",
-        "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "51/51 birim testi", "59/59 birim testi", "62/62 birim testi", "67/67 birim testi", "70/70 birim testi",
+        "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "51/51 birim testi", "59/59 birim testi", "62/62 birim testi", "67/67 birim testi", "70/70 birim testi", "71/71 birim testi",
         "2,3944 ± 0,0639 s", "6,6638 ± 4,8094 s", "6,6778 ± 4,8162 s",
         "8,0555 ± 5,0212 s", "8,0928 ± 5,0384 s",
     )
@@ -821,7 +823,7 @@ def update_pptx(stats, summary):
         ("[0,25; 2,41] s", f"[{fmt(v['runtime']['paired_bootstrap_percentile_ci95'][0])}; {fmt(v['runtime']['paired_bootstrap_percentile_ci95'][1])}] s"),
     ]
 
-    # Önceki test sayıları ne olursa olsun (örn. 70/70 → 71/71) güncelle: metinde geçen sayılar taranır.
+    # Önceki test sayıları ne olursa olsun (örn. 71/71 → 72/72) güncelle: metinde geçen sayılar taranır.
     import re as _re
     _deck_text = "\n".join(
         sh.text_frame.text for sl in prs.slides for sh in sl.shapes if getattr(sh, "has_text_frame", False)
@@ -874,7 +876,7 @@ def update_pptx(stats, summary):
         "38/38 birim testi", "51/51 birim testi", "59/59 birim testi",
         "62/62 birim testi", "67/67 birim testi", "70/70 birim testi",
         "31 test içerir", "33 test içerir", "38 test içerir",
-        "51 test içerir", "59 test içerir", "62 test içerir", "67 test içerir", "70 test içerir",
+        "51 test içerir", "59 test içerir", "62 test içerir", "67 test içerir", "70 test içerir", "71 test içerir",
     )
     remaining_obsolete_counts = [marker for marker in obsolete_counts if marker in complete_text]
     if remaining_obsolete_counts:
@@ -918,6 +920,7 @@ def update_speaker_script(stats):
         ("62/62 birim testi", f"{count}/{count} birim testi"),
         ("67/67 birim testi", f"{count}/{count} birim testi"),
         ("70/70 birim testi", f"{count}/{count} birim testi"),
+        ("71/71 birim testi", f"{count}/{count} birim testi"),
         ("38 test içerir", f"{count} test içerir"),
         ("44 test içerir", f"{count} test içerir"),
         ("51 test içerir", f"{count} test içerir"),
@@ -925,6 +928,7 @@ def update_speaker_script(stats):
         ("62 test içerir", f"{count} test içerir"),
         ("67 test içerir", f"{count} test içerir"),
         ("70 test içerir", f"{count} test içerir"),
+        ("71 test içerir", f"{count} test içerir"),
         ("1,42 s daha uzundur", f"{fmt(runtime['mean_difference'])} s daha uzundur"),
         ("1,41 s daha uzundur", f"{fmt(runtime['mean_difference'])} s daha uzundur"),
         ("1,42 saniye daha yavaş", f"{fmt(runtime['mean_difference'])} saniye daha yavaş"),
@@ -966,8 +970,8 @@ def update_speaker_script(stats):
         "1,42 s", "1,41 s", "20,11 m", "153,55", "28/30", "93,33",
         "eksi 28,46 ile eksi 11,75", "eksi 28,54 ile eksi 12,89",
         "[0,25; 2,56] s", "[0,25; 2,41] s",
-        "51/51 birim testi", "59/59 birim testi", "62/62 birim testi", "67/67 birim testi", "70/70 birim testi",
-        "51 test içerir", "59 test içerir", "62 test içerir", "67 test içerir", "70 test içerir",
+        "51/51 birim testi", "59/59 birim testi", "62/62 birim testi", "67/67 birim testi", "70/70 birim testi", "71/71 birim testi",
+        "51 test içerir", "59 test içerir", "62 test içerir", "67 test içerir", "70 test içerir", "71 test içerir",
     )
     if any(marker in text for marker in stale_speech):
         raise RuntimeError("Speech script still contains superseded paired results.")
