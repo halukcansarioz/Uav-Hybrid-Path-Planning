@@ -170,6 +170,21 @@ Tüm koşullarda B rotaları güvenlik kapısını geçmiştir (30/30). Kazanç 
 
 Yeniden üretmek için: `python Kod/experiments/ruzgar_deneyi.py` (yaklaşık 5 dakika; çıktılar `Kod/results/ruzgar_*`).
 
+### L-BFGS-B İterasyon Bütçesi ve Çalışma Süresi (`n = 30`)
+
+Soru: Hibritin PSO'ya göre ek süresi, L-BFGS-B iterasyon üst sınırı düşürülerek azaltılabilir mi? Aynı PSO taslağı (deneme 0, `w_obs = 28`, kurtarma yok) farklı `maxiter` değerleriyle rafine edildi.
+
+| maxiter | L-BFGS-B süresi (s) | Ort. uzunluk (m) | Ort. min. açıklık (m) | İlk denemede güvenli |
+|---:|---:|---:|---:|---:|
+| 5 | 0,01 | 230,18 | 1,778 | 12/30 |
+| 10 | 0,01 | 216,90 | 0,854 | 7/30 |
+| 20 | 0,02 | 199,81 | −0,018 | 6/30 |
+| 40 | 0,04 | 181,27 | 0,138 | 1/30 |
+| 80 | 0,08 | 167,50 | 1,085 | 4/30 |
+| 2000 (varsayılan) | 0,86 | 152,87 | 2,091 | 17/30 |
+
+Bulgu (olumsuz sonuç): PSO taslağı ortalama 2,40 s, L-BFGS-B yalnızca 0,86 s sürüyor. İterasyon sayısını kesmek süreyi kazandırmıyor, rota kalitesini ve güvenliği bozuyor (kısa bütçede rota hâlâ taslağa yakın ve engel cezası tam çalışmamış). Hibritin ek süresinin asıl kaynağı, ilk denemede güvenlik kapısını geçemeyen seed'ler için çalışan PSO yeniden deneme (kurtarma) döngüsüdür; varsayılan ayarlar korunmuştur. Tekrar üretmek için: `python Kod/experiments/iterasyon_butcesi_deneyi.py`.
+
 ### USGS DEM Üzerinde Arazi Simülasyonu (`n = 30`)
 
 Aynı yaklaşım, USGS'in Jacksboro fayı (Tennessee) sayısal yükselti modeli üzerinde denenmiştir (~30 × 32 km, ~90 m çözünürlük; Matplotlib örnek verisi, internet gerekmez). Uçuş tavanı 900 m, araziye en az mesafe 50 m.
