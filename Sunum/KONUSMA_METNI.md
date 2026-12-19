@@ -1,6 +1,6 @@
 # Sunum Konuşma Metni — Haluk Can Sarıöz (255112046)
 İHA için Hibrit PSO + L-BFGS-B ile 3B Rota Planlama · BLM 599 Optimizasyon Teorisi
-Bu metin, sunum dosyasındaki konuşmacı notlarının (slaytın kenarındaki not bölümü) aynısıdır; slayt sırasına göredir. Slayt 1–18 ana sunum, 19–32 yedek slaytlardır.
+Bu metin, sunum dosyasındaki konuşmacı notlarının (slaytın kenarındaki not bölümü) aynısıdır; slayt sırasına göredir. Slayt 1–18 ana sunum, 19–33 yedek slaytlardır.
 
 ## Slayt 1 — Kapak
 
@@ -129,7 +129,7 @@ Literatür iki ekole ayrılıyor. Birincisi gradyan tabanlı yöntemler: CHOMP, 
 
 ## Slayt 21 — Kinematik Büyüklükler ve Engel Mesafe Alanı
 
-Şimdi matematiksel modele geçiyorum. Genel uçuş kinematiğinde konum p(t)'nin zamana göre birinci, ikinci ve üçüncü türevleri sırasıyla hız, ivme ve jerk'tür; eğrilik ise uzaydaki geometrik dönüş miktarını verir. Ancak bu projedeki B-spline optimizasyonu gerçek zaman t üzerinden değil, normalize eğri parametresi u∈[0,1] üzerinden yapılır. Kodda kullanılan V, A ve J terimleri bu parametreye göre türev tabanlı düzgünlük göstergeleridir; fiziksel hız/ivme/jerk veya sert uçuş limitleri değildir. Fiziksel dinamik yorum için ayrıca zaman-parametrizasyonu gerekir. Seed 42 sonuçlarında maksimum eğrilik 0,0209 m⁻¹, dönüş yarıçapı yaklaşık 47,8 metredir.
+Şimdi matematiksel modele geçiyorum. Önce üstteki kinematik büyüklükler. İHA'nın konumu p(t), üç boyutlu bir vektör. Bunun birinci türevi hız, ikinci türevi ivme, üçüncü türevi jerk yani sarsıntı. Rotanın ne kadar keskin döndüğünü eğrilik kappa ölçüyor: hız ile ivmenin vektörel çarpımının normunu hızın küpüne bölüyoruz. Eğriliğin tersi dönüş yarıçapı. Mesela sonuçlarda eğrilik 0,0209 çıkıyor, yani dönüş yarıçapı yaklaşık 47,8 metre.
 Neden ivme ve jerk önemli? Kuadrotorlar diferansiyel düz sistemler. Yani yalnızca konumu ve yönü zamanın pürüzsüz bir fonksiyonu olarak planlarsak, itki yönü ivmeden, açısal hız jerkten, motor momentleri de dördüncü türevden, yani snap'ten hesaplanabiliyor. Bu yüzden yörüngenin en az ikinci türeve kadar sürekli olması gerekiyor. Ancak şunu açıkça söyleyeyim: bu çalışmada ivme ve jerk, eğri parametresine bağlı düzgünlük göstergeleridir; gerçek zamanlı uçuş dinamiği doğrulanmış değildir.
 Engel modeli: her engel merkezi, yarıçapı ve yüksekliği olan bir silindir. Bir noktanın silindire işaretli mesafesi, yatay düzlemdeki uzaklıktan yarıçapı çıkararak bulunuyor. Silindirin üstündeyse yükseklik farkı da hesaba katılıyor. Birden çok engel için en küçük mesafeyi alıyoruz. Bu fonksiyon min operatörü yüzünden her yerde türevlenebilir değil, parçalı türevlenebilir; kodda en yakın engelin aktif dalının alt gradyanını kullanıyorum.
 Soft-plus cezası: mesafe güvenlik eşiğinin altına düştükçe ceza düzgün biçimde büyüyor, böylece L-BFGS-B'ye bir itme gradyanı veriyor. Eşik olarak 3,0 metreye 0,72 metre ekleyip 3,72 metre kullanıyorum, çünkü kübik B-spline kontrol noktaları arasında köşeleri biraz kesiyor. Bu payla sürekli eğri üzerinde 10 bin noktada 3 metre şartı sağlanıyor. Sağdaki kutuda her değişkenin anlamı var.
@@ -186,7 +186,7 @@ PSO artı L-BFGS-B hibriti ise 151,26 metre uzunluk, 3,33 metre açıklık, 1,04
 ## Slayt 28 — 30 Tohumda Eşleştirilmiş Karşılaştırma
 
 Tek bir tohumun sonucuna güvenmek yanıltıcı olabilir. Bu yüzden aynı ortamda 30 farklı rastgele tohumla hem hibrit yöntemi hem de sadece PSO'yu çalıştırdım ve sonuçları tohum tohum eşleştirerek karşılaştırdım.
-Rota uzunluğunda ortalama fark eksi 20,20 metre: sadece PSO ortalaması 173,66, hibrit 153,46 metre; yani yaklaşık yüzde 11,6 kısalma. Eşleştirilmiş t-testine göre yüzde 95 güven aralığı eksi 28,54 ile eksi 11,86 arasında; 30 bin yeniden örneklemeli bootstrap da eksi 28,64 ile eksi 12,99 aralığını veriyor. İki aralık da sıfırı içermiyor.
+Rota uzunluğunda ortalama fark eksi 20,20 metre: sadece PSO ortalaması 173,66, hibrit 153,46 metre; yani yaklaşık yüzde 11,6 kısalma. Eşleştirilmiş t-testine göre yüzde 95 güven aralığı eksi 28,46 ile eksi 11,75 arasında; 30 bin yeniden örneklemeli bootstrap da eksi 28,54 ile eksi 12,89 aralığını veriyor. İki aralık da sıfırı içermiyor.
 Maliyeti de dürüstçe söyleyeyim: Hibrit toplam sürede ortalama 1,06 saniye daha yavaş; çünkü ikinci aşama ek iş. Ayrıca minimum açıklıkta hibrit ortalama 0,46 metre daha az pay bırakıyor, yani PSO daha temkinli geçiyor; ama her iki yöntemde de bütün rotalar 3 metre şartını sağlıyor.
 Burada kapsam sınırını vurgulamak istiyorum: 30 tohum yalnızca bu benzetim ortamı için bir keşifsel analiz. Gerçek uçuşta aynı sonucun çıkacağını göstermez. Analiz betiği depoda var, çalıştırılınca aynı sayıları birebir üretiyor; bunu CI'da otomatik denetliyorum.
 
@@ -197,7 +197,14 @@ Yaptığım şey şu: amaç fonksiyonundaki uzunluk terimini, rüzgârlı uçuş
 Deneyde aynı PSO taslağından iki hibrit rota ürettim: rüzgârsız olan A ve rüzgârı bilen B. İkisini de aynı rüzgârda değerlendirdim. Altı rüzgâr koşulu ve 30 tohum var. Sonuç dürüst bir şekilde sönük: B'nin kazancı sabit rüzgârda binde birler düzeyinde, yükseklikle artan karşı rüzgârda ise en fazla yüzde 0,22. Sebebi basit: başlangıç ve hedef sabit olduğu için düzgün bir rüzgârda en hızlı rota zaten düz çizgiye çok yakın, engelleri hangi yandan geçeceğimizi de rüzgâr değil engel yerleşimi belirliyor.
 Yani bunu bir üstünlük olarak sunmuyorum; yöntemin rüzgârı amaç fonksiyonuna katabildiğini ve güvenliği bozmadığını gösteren bir genişletme olarak sunuyorum. Gerçek rüzgâr verisi, türbülans ve zamanla değişim modelde yok.
 
-## Slayt 30 — Yazılım Yapısı, Testler ve Tekrarlanabilirlik
+## Slayt 30 — L-BFGS-B İterasyon Bütçesi
+
+Bu yedek slayt, hibritin neden PSO'dan yaklaşık bir buçuk saniye uzun sürdüğü sorusuna cevap veriyor.
+Akla ilk gelen çözüm L-BFGS-B'nin iterasyon sayısını kısmak. Bunu denedim: aynı PSO taslağını beş, on, yirmi, kırk, seksen ve iki bin iterasyon sınırıyla rafine ettim, otuz tohum üzerinde.
+Sonuç: PSO taslağı ortalama 2,40 saniye sürüyor, L-BFGS-B ise tam bütçeyle bile yalnızca 0,86 saniye. İterasyonu kısınca süre sadece saniyenin onda birleri kadar azalıyor, ama rota belirgin biçimde uzuyor: seksen iterasyonda ortalama 167,50 metre, tam bütçede 152,87 metre. Güvenlik payı da bozuluyor; kısa bütçelerde rota hâlâ taslağa yakın ve engel cezası tam çalışmamış oluyor.
+Dolayısıyla ek sürenin kaynağı L-BFGS-B değil. Asıl neden, ilk denemede güvenlik kapısını geçemeyen tohumlarda çalışan PSO yeniden deneme yani kurtarma döngüsü; her yeniden denemede yeni bir PSO koşuyor. Bu yüzden varsayılan ayarları değiştirmedim ve bunu olumsuz bir sonuç olarak raporluyorum.
+
+## Slayt 31 — Yazılım Yapısı, Testler ve Tekrarlanabilirlik
 
 Yazılım tarafını kısaca anlatayım, çünkü sonuçların güvenilirliği buna dayanıyor.
 Çekirdek tek bir Python modülü, yaklaşık 1100 satır: engel mesafe alanı ve gradyanı, PSO, genetik algoritma, B-spline matrisleri, dört terimli amaç fonksiyonu ve analitik gradyanı, L-BFGS-B, bunun yanında sıfırdan yazdığım L-BFGS, Armijo, Nesterov ve Adam çözücüleri, güvenlik kapısı ve hibrit akış. Her fonksiyonun başında görevini anlatan Türkçe açıklamalar var; Colab defterinde de aynı yorumlar bulunuyor.
@@ -205,7 +212,7 @@ Bunun yanında enerji modeli, USGS gerçek arazi deneyi ve deneylerin kendisi ay
 Kalite güvencesi için 67 birim testi var. Bunlar analitik gradyanı sonlu farklarla doğruluyor, güvenlik kapısı ve kurtarma mantığını, L-BFGS-B yakınsama bilgilerini, enerji modelinin uç durumlarını ve CBS uygulamasının çözücü ve etiketlerini denetliyor. GitHub Actions bunları Python 3.10'dan 3.13'e dört sürümde her değişiklikte çalıştırıyor.
 Tekrarlanabilirlik için sabit tohum, yani 42 kullanıyorum; iterasyon_goster betiği de rapordaki iterasyon örneklerini yeniden üretiyor.
 
-## Slayt 31 — Türkiye CBS Simülasyon Uygulaması
+## Slayt 32 — Türkiye CBS Simülasyon Uygulaması
 
 Teorik modeli gerçek coğrafya üzerinde denemek için tarayıcıda çalışan bir CBS uygulaması geliştirdim. Tek bir HTML dosyası; Leaflet haritası, üç boyutlu uçuş penceresi ve çözücüler tamamen istemci tarafında çalışıyor.
 Uygulamada sekiz harita katmanı var, ülke sınırları geojson'dan geliyor. Engeller dört kategoride: dağ ve yüksek arazi, radar veya yasak saha, havalimanı çevresi ve kule. Toplam 184 temel engel var. Önemli bir not: Radar, yasak saha ve havalimanı engelleri gerçek NOTAM ya da resmi hava sahası verisi değil; simülasyon amaçlı temsili engeller. FIR etiketleri de ülke poligonlarına verilmiş temsili adlar.
@@ -213,7 +220,7 @@ Gerçek veri kullanan kısım arazi yüksekliği: Open-Meteo yükseklik servisin
 Çözücü olarak PSO ya da genetik algoritma ve ardından, projeyle uyumlu olması için, web için yazdığım sınırlı bellekli L-BFGS var. Bu iki döngülü özyineleme ve Armijo geri izleme kullanıyor. SciPy'ın L-BFGS-B'siyle birebir aynı değil, bunu raporda da açıkça belirttim. Karşılaştırma için Barzilai-Borwein momentum seçeneği de duruyor.
 Mühendislik tarafında tekrarlanabilirlik için Mulberry32 üreteci ve sabit tohum, hız için koridor çevresinde AABB ön eleme, kararlılık için Haversine mesafe ve enlem düzeltmeli projeksiyon kullandım. Sonuçlar: beş Türkiye koridoru ve kısa, kıtalararası ve tarih değiştirme çizgisi senaryolarıyla toplam sekiz senaryoda sayısal hata yok; engelli yedi senaryonun tamamı 6 kilometre güvenlik şartını sağlıyor.
 
-## Slayt 32 — Gerçek İHA Entegrasyon Mimarisi
+## Slayt 33 — Gerçek İHA Entegrasyon Mimarisi
 
 Dersin istediği uygulama kısmında donanım boyutu da yer alıyor. Burada önerdiğim mimari, gerçek bir kuadrotor için standart iki katmanlı yapı: bir eşlik bilgisayarı ve bir uçuş kontrolcüsü.
 Algılama için stereo derinlik kamerası ya da 3 boyutlu LiDAR, 30 ile 60 Hz'de nokta bulutu veriyor. Eşlik bilgisayarı olarak NVIDIA Jetson Orin Nano üzerinde ROS 2 düğümleri çalışıyor: nokta bulutundan yerel uzaklık alanı üretiyor ve PSO artı L-BFGS-B planlayıcısını çalıştırıyor; gerçek zamanlı için C++ ve NLopt öneriyorum. Uçuş kontrolcüsü Pixhawk 6X üzerinde PX4: durum kestirimini EKF2 yapıyor ve yüz hertzlik kaskad kontrolcüsüyle yörüngeyi takip ediyor. İkisi arasında uXRCE-DDS ya da MAVLink 2 üzerinden konum, hız ve ivme set noktaları gidiyor. İtki için fırçasız motorlar ve DShot hız kontrolcüleri var.
