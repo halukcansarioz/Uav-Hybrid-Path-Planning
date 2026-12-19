@@ -500,7 +500,7 @@ Not: Köşeli bir çizginin köşesinde eğrilik teorik olarak tanımsızdır. T
 | 25 | Türkiye CBS Simülasyon Uygulaması | İstemci tarafında çalışan tek HTML dosyası, Leaflet haritası, 8 harita katmanı ve 3B uçuş penceresi |
 | 26 | Kapak (Türkiye uçuş koridorları ve sınır senaryoları) | Beş Türkiye koridoru ve üç sınır senaryosu; engel içeren yedi senaryoda 6 km güvenlik şartı ve 0,09°–1,28° eğim sonuçları |
 | 27 | Gerçek İHA Entegrasyon Mimarisi | Eşlik bilgisayarı + uçuş kontrolcüsü iki katmanlı donanım mimarisi, stereo derinlik kamerası / 3B LiDAR algılama |
-| 28 | Kapsam, Sınırlılıklar ve Dürüst Okuma | Model kapsamı dışı unsurlar: gerçek uçuş yok, 6-DoF dinamik, aerodinamik sürükleme, rüzgâr ve sensör gürültüsü yok |
+| 28 | Kapsam, Sınırlılıklar ve Dürüst Okuma | Model kapsamı dışı unsurlar: gerçek uçuş, 6-DoF dinamik, aerodinamik sürükleme, türbülans/zamana bağlı gerçek rüzgâr ve sensör gürültüsü yok; yalnızca basitleştirilmiş sabit/irtifaya bağlı rüzgâr süresi prototipi var |
 | 29 | Özet ve Sonraki Adımlar | 3,3276 m minimum açıklıklı C² sürekli yörünge, eşit 3,72 m payla 30/30 güvenlik başarısı özeti ve sonraki adımlar |
 | 30 | Seçilmiş Kaynaklar ve Proje Deposu | 39 kaynaklı tam kaynakça özeti, `Kaynaklar/` klasör yapısı ve proje deposu bağlantıları |
 
