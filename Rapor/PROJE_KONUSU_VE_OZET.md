@@ -51,7 +51,8 @@ Depodaki tarayıcı tabanlı CBS demo uygulaması, etkileşimli harita ve hızl�
 - PSO bir meta-sezgisel küresel arama yöntemidir; matematiksel anlamda global optimum garantisi vermez.
 - L-BFGS-B, verilen başlangıç taslağını iyileştiren gradyan tabanlı yerel bir çözücüdür; global optimum garantisi vermez.
 - Enerji hesabı karşılaştırmalı ve basitleştirilmiş bir tahmindir; ana rota optimizasyon amaç fonksiyonuna doğrudan enerji terimi eklenmiş değildir.
-- Çalışmadaki sonuçlar bilgisayar simülasyonuna aittir. Gerçek uçuş, rüzgâr, sensör/GPS gürültüsü, dinamik engeller ve aerodinamik doğrulama kapsam dışındadır.
+- Çalışmadaki sonuçlar bilgisayar simülasyonuna aittir. Gerçek uçuş, gerçek meteorolojik rüzgâr ölçümleri, türbülans ve zamana göre değişen rüzgâr bozuntuları, sensör/GPS gürültüsü, dinamik engeller ve aerodinamik doğrulama kapsam dışındadır.
+- Ayrı bir deneysel amaç fonksiyonu sabit veya irtifaya bağlı segment rüzgârıyla uçuş süresini hesaba katabilir; bu prototip gerçek hava tahmini, türbülans veya 6-DoF aerodinamik model değildir.
 
 
 ## Coğrafi senaryoların kapsamı
@@ -63,4 +64,4 @@ Aynı 30 seed üzerinden PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B 
 
 ## Sınırlılıklar ve gelecek çalışmalar
 
-Mevcut modelde gerçek araç dinamiği/6-DoF uçuş kontrolü, aerodinamik sürükleme, rüzgâr bozuntusu, GPS/sensör belirsizliği, dinamik engeller ve donanım uçuşu yer almaz. Gelecek çalışmalar zaman parametreleştirme ve hız/ivme/jerk/minimum dönüş yarıçapı kısıtları içeren kinodinamik model, rüzgâr ve sensör belirsizliği altında Monte Carlo deneyleri, doğrulanmış resmî hava sahası verileri, SIL/HIL ve izinli saha testlerine odaklanmalıdır.
+Mevcut modelde gerçek araç dinamiği/6-DoF uçuş kontrolü, aerodinamik sürükleme, türbülans ve gerçek/zamana göre değişen rüzgâr bozuntusu, GPS/sensör belirsizliği, dinamik engeller ve donanım uçuşu yer almaz. Ayrı rüzgâr farkındalıklı süre deneyi yalnızca sabit veya irtifaya bağlı segment rüzgârını ele alan basitleştirilmiş kinematik bir prototiptir. Gelecek çalışmalar zaman parametreleştirme ve hız/ivme/jerk/minimum dönüş yarıçapı kısıtları içeren kinodinamik model, rüzgâr ve sensör belirsizliği altında Monte Carlo deneyleri, doğrulanmış resmî hava sahası verileri, SIL/HIL ve izinli saha testlerine odaklanmalıdır.
