@@ -42,8 +42,8 @@ KOSULLAR = {
 def ruzgarli_degerlendir(Q, w, alfa=0.0, p=em.EnerjiParametreleri(), n=6000, derece=3):
     """Sabit hava hızı ve yükseklik profilli rüzgâr altında rota süresi/enerjisini hesaplar."""
     Q = np.asarray(Q, dtype=float)
-    if Q.ndim != 2 or Q.shape[1] != 3 or Q.shape[0] < 4 or not np.all(np.isfinite(Q)):
-        raise ValueError("Q en az dört adet sonlu 3B kontrol noktası içermelidir.")
+    if Q.ndim != 2 or Q.shape[1] != 3 or Q.shape[0] < 2 or not np.all(np.isfinite(Q)):
+        raise ValueError("Q en az iki adet sonlu 3B kontrol noktası içermelidir.")
     if isinstance(n, (bool, np.bool_)) or not isinstance(n, (int, np.integer)) or n < 2:
         raise ValueError("n en az 2 olan bir tam sayı olmalıdır.")
     if isinstance(derece, (bool, np.bool_)) or not isinstance(derece, (int, np.integer)) or derece < 1 or Q.shape[0] < derece + 1:
