@@ -70,15 +70,26 @@ def ruzgarli_degerlendir(Q, w, alfa=0.0, p=em.EnerjiParametreleri(), n=6000, der
         W = w[None, :] * ((zm / z_ref) ** shear)[:, None]
     if not np.all(np.isfinite(W)):
         raise ValueError("Rüzgâr profili sonlu değerler üretmelidir.")
-    K = v_air ** 2 - np.sum(W ** 2, axis=1)
+    wind_speed = np.linalg.norm(W, axis=1)
+    # (Va-|W|)(Va+|W|), Va²-|W|² ifadesinden daha kararlıdır.
+    K = (v_air - wind_speed) * (v_air + wind_speed)
     if not np.all(np.isfinite(K)) or np.any(K <= 0.0):
         raise ValueError("Her örnekte rüzgâr hızı hava hızından küçük olmalıdır (V_hava² − |W|² > 0).")
     q = np.sum(dP * W, axis=1)
     ds2 = np.sum(dP ** 2, axis=1)
     S = np.sqrt(q ** 2 + K * ds2)
-    # ds²/(S+q), kuyruk rüzgârında S-q çıkarımındaki iptal hatasını önler.
-    # Tam sıfır uzunluklu örnek aralıkları sıfır süre alır (0/0 üretmez).
-    t = np.divide(ds2, S + q, out=np.zeros_like(ds2), where=(S + q) > 0.0)
+    # İşaretli q = W·Δp yönüne göre kararlı eşdeğer ifadeyi seç:
+    # kuyruk rüzgârında ds²/(S+q), karşı rüzgârında (S-q)/K.
+    # Sıfır uzunluklu örnek aralıkları sıfır süre alır (0/0 üretmez).
+    t = np.zeros_like(ds2)
+    tailwind = q >= 0.0
+    tailwind_denominator = S + q
+    np.divide(
+        ds2, tailwind_denominator, out=t,
+        where=tailwind & (tailwind_denominator > 0.0),
+    )
+    headwind = ~tailwind
+    t[headwind] = (S[headwind] - q[headwind]) / K[headwind]
     sure = float(t.sum())
     tirmanis = float(np.sum(np.clip(np.diff(P[:, 2]), 0, None)))
     enerji = p.p0 * sure + p.kutle * p.g * tirmanis / p.verim

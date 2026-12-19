@@ -346,8 +346,10 @@ def amac_ve_analitik_gradyan(
 
     ruzgar=None (varsayılan): uzunluk terimi Σ‖Δp‖ (rüzgârsız, tüm önceki sonuçlar bu kipte).
     ruzgar=[wx, wy, wz] (m/s, sabit rüzgâr vektörü): uzunluk terimi yerine rüzgârlı uçuş süresi
-    V_hava · Σ t_i kullanılır (ruzgar_kesme=α>0 ise rüzgâr yükseklikle (z/z_ref)^α büyür); sabit hava hızında t_i = (sqrt(q² + K·|Δp|²) − q) / K,
-    q = w·Δp, K = V_hava² − |w|². Rüzgâr yokken bu terim Σ‖Δp‖'ye eşittir."""
+    V_hava · Σ t_i kullanılır (ruzgar_kesme=α>0 ise rüzgâr yükseklikle (z/z_ref)^α büyür).
+    q = W·Δp, K = (V_hava−|W|)(V_hava+|W|), S = sqrt(q² + K·|Δp|²);
+    t_i = |Δp|²/(S+q) (q>=0) veya (S−q)/K (q<0) seçilerek sayısal iptal azaltılır.
+    Rüzgâr yokken bu terim Σ‖Δp‖'ye eşittir."""
     n_ctrl = B.shape[1]
     n_ornek = B.shape[0]
     # Kalkış ve hedef sabittir; yalnızca aradaki noktalar (x) optimize edilir
@@ -389,24 +391,37 @@ def amac_ve_analitik_gradyan(
             W = w0[None, :] * f_z[:, None]
         if not np.all(np.isfinite(W)):
             raise ValueError("Rüzgâr profili sonlu değerler üretmelidir.")
-        K = v_air ** 2 - np.sum(W ** 2, axis=1)
+        wind_speed = np.linalg.norm(W, axis=1)
+        # (Va-|W|)(Va+|W|), Va²-|W|² ifadesinin yakın hızlarda
+        # daha az iptal hatası üreten eşdeğeridir.
+        K = (v_air - wind_speed) * (v_air + wind_speed)
         if not np.all(np.isfinite(K)) or np.any(K <= 0.0):
             raise ValueError("Her örnekte rüzgâr hızı hava hızından küçük olmalıdır (V_hava² − |W|² > 0).")
         q = np.sum(dP * W, axis=1)
         ds2 = np.sum(dP ** 2, axis=1) + 1e-12
         S = np.sqrt(q ** 2 + K * ds2)
-        # Eşdeğer ifade ds²/(S+q), kuyruk rüzgârında S-q çıkarımının
-        # birbirine yakın iki sayıyı çıkarmasından doğan hassasiyet kaybını önler.
-        t_seg = ds2 / (S + q)
+        # İşaretli q = W·Δp yönü seçer: q>=0 için ds²/(S+q),
+        # q<0 için (S-q)/K daha kararlı; böylece hem kuyruk hem karşı
+        # rüzgârında birbirine yakın sayıların çıkarılmasından kaçınılır.
+        t_seg = np.zeros_like(ds2)
+        tailwind = q >= 0.0
+        tailwind_denominator = S + q
+        np.divide(
+            ds2, tailwind_denominator, out=t_seg,
+            where=tailwind & (tailwind_denominator > 0.0),
+        )
+        headwind = ~tailwind
+        t_seg[headwind] = (S[headwind] - q[headwind]) / K[headwind]
         uzunluk = v_air * float(np.sum(t_seg))
-        # ∂t/∂Δp (rüzgâr sabit) ve ∂t/∂W (yükseklik bağımlılığı için)
-        g_dP = v_air * ((q[:, None] * W + K[:, None] * dP) / S[:, None] - W) / K[:, None]
+        # Kapalı form türevler, g = Δp − W·t ara vektörüyle kararlı yazılır:
+        # ∂(V_air t)/∂Δp = V_air·g/S ve ∂t/∂W = −t·g/S.
+        air_displacement = dP - W * t_seg[:, None]
+        g_dP = v_air * air_displacement / S[:, None]
         G_P_len = np.zeros_like(P)
         G_P_len[:-1] -= g_dP
         G_P_len[1:] += g_dP
         if shear != 0.0:
-            dt_dW = ((q[:, None] * dP - ds2[:, None] * W) / S[:, None] - dP) / K[:, None] \
-                + (2.0 * t_seg / K)[:, None] * W
+            dt_dW = -t_seg[:, None] * air_displacement / S[:, None]
             dt_dz = v_air * np.sum(dt_dW * W, axis=1) * shear / zm
             dt_dz = np.where(0.5 * (P[:-1, 2] + P[1:, 2]) >= 1.0, dt_dz, 0.0)
             G_P_len[:-1, 2] += 0.5 * dt_dz

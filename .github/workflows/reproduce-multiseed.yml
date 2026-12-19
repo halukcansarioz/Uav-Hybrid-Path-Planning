@@ -16,7 +16,9 @@ permissions:
 
 concurrency:
   group: reproduce-multiseed-main
-  cancel-in-progress: false
+  # Only the newest main revision should publish the paired evidence.
+  # Cancel stale long-running reproductions when a newer planner/workflow commit lands.
+  cancel-in-progress: true
 
 jobs:
   reproduce:

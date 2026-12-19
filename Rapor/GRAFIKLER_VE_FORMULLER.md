@@ -307,6 +307,37 @@ $$E=P_0\,t+\frac{m g\,\Delta h^+}{\eta}+\sum\frac{\Delta(\tfrac12mv^2)^+}{\eta}$
 | $a_{max}$ | İvme sınırı | 4 m/s² |
 | $\Delta(\cdot)^+$ | Yalnızca artışlar (yeniden hızlanmalar) sayılır | — |
 
+### 3.11.1 Rüzgâr farkındalıklı segment uçuş süresi
+
+Her rota segmentinde hava hızı $V_a$ sabit, rüzgâr $W_i$ ise segment orta irtifasında sabit kabul edilir. $\Delta p_i$ segment yer değiştirmesi olmak üzere:
+
+$
+q_i=W_i^\top\Delta p_i,\quad
+K_i=(V_a-\lVert W_i\rVert)(V_a+\lVert W_i\rVert),\quad
+S_i=\sqrt{q_i^2+K_i\lVert\Delta p_i\rVert^2}
+$
+
+$
+t_i=
+\begin{cases}
+\dfrac{\lVert\Delta p_i\rVert^2}{S_i+q_i}, & q_i\geq 0 \quad \text{(kuyruk/yandan rüzgâr yönü)}\\[6pt]
+\dfrac{S_i-q_i}{K_i}, & q_i<0 \quad \text{(karşı rüzgâr yönü)}
+\end{cases}
+$
+
+İki dal cebirsel olarak eşdeğerdir; işarete göre seçim, pay veya paydada birbirine çok yakın sayıların çıkarılmasını önler. $K_i>0$ şartı her segmentte $\lVert W_i\rVert<V_a$ olmasını gerektirir; koşul sağlanmazsa hesap reddedilir. Sıfır uzunluklu segmentin süresi sıfır kabul edilir.
+
+Analitik gradyan, hava göreli yer değiştirmesi $g_i=\Delta p_i-W_i t_i$ kullanılarak kararlı biçimde hesaplanır:
+
+$
+\frac{\partial(V_a t_i)}{\partial\Delta p_i}
+=\frac{V_a g_i}{S_i},\qquad
+\frac{\partial t_i}{\partial W_i}
+=-\frac{t_i g_i}{S_i}
+$
+
+Yükseklik kesmesi seçeneğinde $W_i=w_0(z_{orta,i}/z_{ref})^\alpha$ alınır. Bu, sabit hava hızı ve segment başına sabit/irtifaya bağlı rüzgâr kullanan **basitleştirilmiş kinematik modeldir**; türbülans, zamana bağlı hava akışı, aerodinamik kuvvetler veya 6-DoF uçuş dinamiği modeli değildir.
+
 ### 3.12 Gerçek arazi deneyinin amaç fonksiyonu
 
 $$J=\underbrace{\sum_i\lVert p_{i+1}-p_i\rVert}_{uzunluk}+\underbrace{100\,w_{e}\,\frac1N\sum_i\big[\max(0,\;h(x_i,y_i)+c-z_i)\big]^2}_{arazi\ cezası}+\underbrace{w_d\sum_i\lVert Q_{i+2}-2Q_{i+1}+Q_i\rVert^2}_{pürüzsüzlük}$$
@@ -469,7 +500,7 @@ Not: Köşeli bir çizginin köşesinde eğrilik teorik olarak tanımsızdır. T
 | 25 | Türkiye CBS Simülasyon Uygulaması | İstemci tarafında çalışan tek HTML dosyası, Leaflet haritası, 8 harita katmanı ve 3B uçuş penceresi |
 | 26 | Kapak (Türkiye uçuş koridorları ve sınır senaryoları) | Beş Türkiye koridoru ve üç sınır senaryosu; engel içeren yedi senaryoda 6 km güvenlik şartı ve 0,09°–1,28° eğim sonuçları |
 | 27 | Gerçek İHA Entegrasyon Mimarisi | Eşlik bilgisayarı + uçuş kontrolcüsü iki katmanlı donanım mimarisi, stereo derinlik kamerası / 3B LiDAR algılama |
-| 28 | Kapsam, Sınırlılıklar ve Dürüst Okuma | Model kapsamı dışı unsurlar: gerçek uçuş yok, 6-DoF dinamik, aerodinamik sürükleme, rüzgâr ve sensör gürültüsü yok |
+| 28 | Kapsam, Sınırlılıklar ve Dürüst Okuma | Model kapsamı dışı unsurlar: gerçek uçuş, 6-DoF dinamik, aerodinamik sürükleme, türbülans/zamana bağlı gerçek rüzgâr ve sensör gürültüsü yok; yalnızca basitleştirilmiş sabit/irtifaya bağlı rüzgâr süresi prototipi var |
 | 29 | Özet ve Sonraki Adımlar | 3,3276 m minimum açıklıklı C² sürekli yörünge, eşit 3,72 m payla 30/30 güvenlik başarısı özeti ve sonraki adımlar |
 | 30 | Seçilmiş Kaynaklar ve Proje Deposu | 39 kaynaklı tam kaynakça özeti, `Kaynaklar/` klasör yapısı ve proje deposu bağlantıları |
 
