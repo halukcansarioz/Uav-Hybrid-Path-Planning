@@ -77,7 +77,8 @@ def ruzgarli_degerlendir(Q, w, alfa=0.0, p=em.EnerjiParametreleri(), n=6000, der
     ds2 = np.sum(dP ** 2, axis=1)
     S = np.sqrt(q ** 2 + K * ds2)
     # ds²/(S+q), kuyruk rüzgârında S-q çıkarımındaki iptal hatasını önler.
-    t = ds2 / (S + q)
+    # Tam sıfır uzunluklu örnek aralıkları sıfır süre alır (0/0 üretmez).
+    t = np.divide(ds2, S + q, out=np.zeros_like(ds2), where=(S + q) > 0.0)
     sure = float(t.sum())
     tirmanis = float(np.sum(np.clip(np.diff(P[:, 2]), 0, None)))
     enerji = p.p0 * sure + p.kutle * p.g * tirmanis / p.verim
