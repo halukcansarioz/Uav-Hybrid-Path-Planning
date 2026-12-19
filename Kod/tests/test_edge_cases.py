@@ -155,6 +155,33 @@ class TestEdgeCases(unittest.TestCase):
         self.assertGreater(result["sure_s"], 0.0)
         self.assertAlmostEqual(result["sure_s"], 90.0 / 19.999, places=7)
 
+    def test_karsi_ruzgar_hava_hizina_yakinken_sayisal_olarak_stabildir(self):
+        Q = np.array([
+            [5.0, 5.0, 10.0],
+            [25.0, 5.0, 10.0],
+            [45.0, 5.0, 10.0],
+            [65.0, 5.0, 10.0],
+            [95.0, 5.0, 10.0],
+        ])
+        wind_speed = 9.99999999999
+        result = ruzgarli_degerlendir(Q, [-wind_speed, 0.0, 0.0], n=512)
+        expected = result["uzunluk_m"] / (10.0 - wind_speed)
+        self.assertTrue(np.isfinite(result["sure_s"]))
+        self.assertGreater(result["sure_s"], 0.0)
+        self.assertTrue(np.isclose(result["sure_s"], expected, rtol=1e-10, atol=0.0))
+
+    def test_sifir_uzunluklu_aralik_karsi_ruzgar_modelinde_sifir_sure_alir(self):
+        Q = np.array([
+            [5.0, 5.0, 10.0],
+            [5.0, 5.0, 10.0],
+            [5.0, 5.0, 10.0],
+            [5.0, 5.0, 10.0],
+            [95.0, 5.0, 10.0],
+        ])
+        result = ruzgarli_degerlendir(Q, [-2.0, 0.0, 0.0], n=512)
+        self.assertTrue(np.isfinite(result["sure_s"]))
+        self.assertAlmostEqual(result["sure_s"], result["uzunluk_m"] / 12.0, places=9)
+
     def test_ruzgarlı_degerlendir_gecersiz_ruzgar_girdilerini_reddeder(self):
         Q = np.array([[5.0, 5.0, 10.0], [25.0, 5.0, 10.0], [45.0, 5.0, 10.0], [65.0, 5.0, 10.0]])
         for wind, alpha in (([10.0, 0.0, 0.0], 0.0), ([np.nan, 0.0, 0.0], 0.0), ([1.0, 2.0], 0.0), ([1.0, 0.0, 0.0], np.nan)):
