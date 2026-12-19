@@ -252,6 +252,7 @@ check = check_bspline_continuous_safety(
     control_points,
     obstacles,
     safety_margin_m=3.0,
+    uncertainty_margin_m=0.75,  # örnek: ölçümle belirlenmiş toplam üst sınır
 )
 if not check["certified"]:
     raise RuntimeError("Rota sürekli açıklık kontrolünü geçemedi.")
