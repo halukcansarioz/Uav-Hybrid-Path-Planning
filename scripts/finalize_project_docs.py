@@ -820,7 +820,7 @@ def update_pptx(stats, summary):
         ("[0,25; 2,41] s", f"[{fmt(v['runtime']['paired_bootstrap_percentile_ci95'][0])}; {fmt(v['runtime']['paired_bootstrap_percentile_ci95'][1])}] s"),
     ]
 
-    # Önceki test sayıları ne olursa olsun (örn. 59/59 → 62/62) güncelle: metinde geçen sayılar taranır.
+    # Önceki test sayıları ne olursa olsun (örn. 67/67 → 70/70) güncelle: metinde geçen sayılar taranır.
     import re as _re
     _deck_text = "\n".join(
         sh.text_frame.text for sl in prs.slides for sh in sl.shapes if getattr(sh, "has_text_frame", False)
@@ -913,9 +913,15 @@ def update_speaker_script(stats):
         ("38/38 birim testi", f"{count}/{count} birim testi"),
         ("44/44 birim testi", f"{count}/{count} birim testi"),
         ("51/51 birim testi", f"{count}/{count} birim testi"),
+        ("59/59 birim testi", f"{count}/{count} birim testi"),
+        ("62/62 birim testi", f"{count}/{count} birim testi"),
+        ("67/67 birim testi", f"{count}/{count} birim testi"),
         ("38 test içerir", f"{count} test içerir"),
         ("44 test içerir", f"{count} test içerir"),
         ("51 test içerir", f"{count} test içerir"),
+        ("59 test içerir", f"{count} test içerir"),
+        ("62 test içerir", f"{count} test içerir"),
+        ("67 test içerir", f"{count} test içerir"),
         ("1,42 s daha uzundur", f"{fmt(runtime['mean_difference'])} s daha uzundur"),
         ("1,41 s daha uzundur", f"{fmt(runtime['mean_difference'])} s daha uzundur"),
         ("1,42 saniye daha yavaş", f"{fmt(runtime['mean_difference'])} saniye daha yavaş"),
@@ -957,7 +963,8 @@ def update_speaker_script(stats):
         "1,42 s", "1,41 s", "20,11 m", "153,55", "28/30", "93,33",
         "eksi 28,46 ile eksi 11,75", "eksi 28,54 ile eksi 12,89",
         "[0,25; 2,56] s", "[0,25; 2,41] s",
-        "51/51 birim testi", "51 test içerir",
+        "51/51 birim testi", "59/59 birim testi", "62/62 birim testi", "67/67 birim testi",
+        "51 test içerir", "59 test içerir", "62 test içerir", "67 test içerir",
     )
     if any(marker in text for marker in stale_speech):
         raise RuntimeError("Speech script still contains superseded paired results.")
