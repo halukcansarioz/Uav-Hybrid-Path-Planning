@@ -633,6 +633,12 @@ def gradyan_bspline_optimize_et(
     yontem: 'lbfgs' | 'armijo_gd' | 'nesterov' | 'adam'
     ruzgar: None (rüzgârsız) veya [wx, wy, wz] m/s; verilirse uzunluk yerine rüzgârlı uçuş süresi minimize edilir.
     """
+    if yontem == "lbfgs" and (
+        isinstance(maxiter_lbfgs, (bool, np.bool_))
+        or not isinstance(maxiter_lbfgs, (int, np.integer))
+        or maxiter_lbfgs <= 0
+    ):
+        raise ValueError("maxiter_lbfgs, L-BFGS-B için pozitif bir tam sayı olmalıdır.")
     t0 = time.perf_counter()
     n_ctrl = len(baslangic_ctrl)
     B, d1B, d2B, d3B = bspline_matrisleri_olustur(n_ctrl, derece=3, n_ornek=n_ornek)
