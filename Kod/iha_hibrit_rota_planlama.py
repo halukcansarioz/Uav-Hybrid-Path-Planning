@@ -346,8 +346,10 @@ def amac_ve_analitik_gradyan(
 
     ruzgar=None (varsayılan): uzunluk terimi Σ‖Δp‖ (rüzgârsız, tüm önceki sonuçlar bu kipte).
     ruzgar=[wx, wy, wz] (m/s, sabit rüzgâr vektörü): uzunluk terimi yerine rüzgârlı uçuş süresi
-    V_hava · Σ t_i kullanılır (ruzgar_kesme=α>0 ise rüzgâr yükseklikle (z/z_ref)^α büyür); sabit hava hızında t_i = (sqrt(q² + K·|Δp|²) − q) / K,
-    q = w·Δp, K = V_hava² − |w|². Rüzgâr yokken bu terim Σ‖Δp‖'ye eşittir."""
+    V_hava · Σ t_i kullanılır (ruzgar_kesme=α>0 ise rüzgâr yükseklikle (z/z_ref)^α büyür).
+    q = W·Δp, K = (V_hava−|W|)(V_hava+|W|), S = sqrt(q² + K·|Δp|²);
+    t_i = |Δp|²/(S+q) (q>=0) veya (S−q)/K (q<0) seçilerek sayısal iptal azaltılır.
+    Rüzgâr yokken bu terim Σ‖Δp‖'ye eşittir."""
     n_ctrl = B.shape[1]
     n_ornek = B.shape[0]
     # Kalkış ve hedef sabittir; yalnızca aradaki noktalar (x) optimize edilir
