@@ -50,15 +50,15 @@
     },
     "total_pipeline_time_s": {
       "n_pairs": 30,
-      "mean_difference": 1.0563,
-      "sample_sd": 2.2791,
+      "mean_difference": 0.8161,
+      "sample_sd": 1.5769,
       "paired_t_ci95": [
-        0.2052,
-        1.9073
+        0.2272,
+        1.4049
       ],
       "paired_bootstrap_percentile_ci95": [
-        0.2091,
-        1.7945
+        0.2321,
+        1.3274
       ]
     },
     "minimum_clearance_m": {
