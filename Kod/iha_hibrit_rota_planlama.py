@@ -595,6 +595,7 @@ def gradyan_bspline_optimize_et(
     ucus_hizi: float = 10.0,
     ruzgar_kesme: float = 0.0,
     ruzgar_z_ref: float = 10.0,
+    maxiter_lbfgs: int = 2000,
 ):
     """B-spline kontrol noktalarını seçilen analitik gradyan çözücüsüyle pürüzsüzleştirir.
     yontem: 'lbfgs' | 'armijo_gd' | 'nesterov' | 'adam'
@@ -622,7 +623,7 @@ def gradyan_bspline_optimize_et(
         # İterasyonları SciPy yürütür: her turda fn çağrılır, maliyet ve gradyan alınır
         res_opt = minimize(
             fn, x0, method="L-BFGS-B", jac=True, bounds=bounds, callback=_cb,
-            options={"maxiter": 2000, "ftol": 1e-9, "gtol": 1e-5, "maxcor": 10}
+            options={"maxiter": maxiter_lbfgs, "ftol": 1e-9, "gtol": 1e-5, "maxcor": 10}
         )
         lbfgs_meta = {
             "success": bool(res_opt.success),
