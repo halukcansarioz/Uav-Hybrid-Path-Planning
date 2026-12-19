@@ -337,8 +337,17 @@ def amac_ve_analitik_gradyan(
     d2B: np.ndarray,
     d3B: np.ndarray,
     engel_agirlik: float = 28.0,
+    ruzgar=None,
+    ucus_hizi: float = 10.0,
+    ruzgar_kesme: float = 0.0,
+    ruzgar_z_ref: float = 10.0,
 ):
-    """4 bileşenli amaç fonksiyonu J(Q) ve kapalı form analitik gradyanı ∇_Q J(Q) hesaplar."""
+    """4 bileşenli amaç fonksiyonu J(Q) ve kapalı form analitik gradyanı ∇_Q J(Q) hesaplar.
+
+    ruzgar=None (varsayılan): uzunluk terimi Σ‖Δp‖ (rüzgârsız, tüm önceki sonuçlar bu kipte).
+    ruzgar=[wx, wy, wz] (m/s, sabit rüzgâr vektörü): uzunluk terimi yerine rüzgârlı uçuş süresi
+    V_hava · Σ t_i kullanılır (ruzgar_kesme=α>0 ise rüzgâr yükseklikle (z/z_ref)^α büyür); sabit hava hızında t_i = (sqrt(q² + K·|Δp|²) − q) / K,
+    q = w·Δp, K = V_hava² − |w|². Rüzgâr yokken bu terim Σ‖Δp‖'ye eşittir."""
     n_ctrl = B.shape[1]
     n_ornek = B.shape[0]
     # Kalkış ve hedef sabittir; yalnızca aradaki noktalar (x) optimize edilir
@@ -358,6 +367,33 @@ def amac_ve_analitik_gradyan(
     G_P_len = np.zeros_like(P)
     G_P_len[:-1] -= g_seg
     G_P_len[1:] += g_seg
+    if ruzgar is not None:
+        # RÜZGÂRLI SÜRE: t_i = (sqrt(q² + K·ds²) − q)/K ; maliyet = V_hava · Σ t_i  [m cinsinden]
+        # Rüzgâr yüksekliğe göre değişebilir: W_i = w · (z_orta,i / z_ref)^α  (α = 0: sabit rüzgâr)
+        w0 = np.asarray(ruzgar, dtype=float)
+        zm = np.maximum(0.5 * (P[:-1, 2] + P[1:, 2]), 1.0)
+        f_z = (zm / ruzgar_z_ref) ** ruzgar_kesme
+        W = w0[None, :] * f_z[:, None]
+        K = ucus_hizi ** 2 - np.sum(W ** 2, axis=1)
+        if np.any(K <= 0.0):
+            raise ValueError("Rüzgâr hızı hava hızından küçük olmalıdır (V_hava² − |W|² > 0).")
+        q = np.sum(dP * W, axis=1)
+        ds2 = np.sum(dP ** 2, axis=1) + 1e-12
+        S = np.sqrt(q ** 2 + K * ds2)
+        t_seg = (S - q) / K
+        uzunluk = ucus_hizi * float(np.sum(t_seg))
+        # ∂t/∂Δp (rüzgâr sabit) ve ∂t/∂W (yükseklik bağımlılığı için)
+        g_dP = ucus_hizi * ((q[:, None] * W + K[:, None] * dP) / S[:, None] - W) / K[:, None]
+        G_P_len = np.zeros_like(P)
+        G_P_len[:-1] -= g_dP
+        G_P_len[1:] += g_dP
+        if ruzgar_kesme != 0.0:
+            dt_dW = ((q[:, None] * dP - ds2[:, None] * W) / S[:, None] - dP) / K[:, None] \
+                + ((S - q) * 2.0 / K ** 2)[:, None] * W
+            dt_dz = ucus_hizi * np.sum(dt_dW * W, axis=1) * ruzgar_kesme / zm
+            dt_dz = np.where(0.5 * (P[:-1, 2] + P[1:, 2]) >= 1.0, dt_dz, 0.0)
+            G_P_len[:-1, 2] += 0.5 * dt_dz
+            G_P_len[1:, 2] += 0.5 * dt_dz
 
     # (2) PÜRÜZSÜZLÜK terimi: büyük ivme ve jerk cezalandırılır
     w_a, w_j = 0.015 / n_ornek, 0.00022 / n_ornek
@@ -555,9 +591,14 @@ def gradyan_bspline_optimize_et(
     yontem: str = "lbfgs",
     zorunlu_yakinsama: bool = False,
     return_meta: bool = False,
+    ruzgar=None,
+    ucus_hizi: float = 10.0,
+    ruzgar_kesme: float = 0.0,
+    ruzgar_z_ref: float = 10.0,
 ):
     """B-spline kontrol noktalarını seçilen analitik gradyan çözücüsüyle pürüzsüzleştirir.
     yontem: 'lbfgs' | 'armijo_gd' | 'nesterov' | 'adam'
+    ruzgar: None (rüzgârsız) veya [wx, wy, wz] m/s; verilirse uzunluk yerine rüzgârlı uçuş süresi minimize edilir.
     """
     t0 = time.perf_counter()
     n_ctrl = len(baslangic_ctrl)
@@ -567,7 +608,7 @@ def gradyan_bspline_optimize_et(
     x0 = baslangic_ctrl[1:-1].flatten()
     lb = np.tile([2.0, 2.0, Z_MIN], n_ctrl - 2)
     ub = np.tile([98.0, 98.0, Z_MAX], n_ctrl - 2)
-    fn = lambda x: amac_ve_analitik_gradyan(x, B, d1B, d2B, d3B, engel_agirlik)
+    fn = lambda x: amac_ve_analitik_gradyan(x, B, d1B, d2B, d3B, engel_agirlik, ruzgar, ucus_hizi, ruzgar_kesme, ruzgar_z_ref)
     lbfgs_meta = None
 
     # Ana yöntem: SciPy'ın L-BFGS-B çözücüsü

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 from pathlib import Path
 from docx import Document
 from pptx import Presentation
@@ -153,8 +154,8 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
     hybrid_std = format_tr(hybrid["length_m"]["std"])
     pso_std = format_tr(pso["length_m"]["std"])
     convergence_ratio = f"{convergence['passed']}/{convergence['total']}"
-    if len(prs.slides) != 30:
-        raise RuntimeError(f"Expected the current 30-slide deck; found {len(prs.slides)}.")
+    if len(prs.slides) != 32:
+        raise RuntimeError(f"Expected the current 32-slide deck; found {len(prs.slides)}.")
     obsolete = (
         "21,06", "152,60", "5,6 kat",
         "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "44/44 birim testi", "51/51 birim testi",
@@ -193,11 +194,12 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
     speech_path = ROOT / "Sunum/KONUSMA_METNI.md"
     speech_text = speech_path.read_text(encoding="utf-8")
     required_headings = (
-        "## Slayt 23 — USGS DEM Üzerinde Arazi Simülasyonu",
-        "## Slayt 26 — Türkiye Koridorlarında CBS Simülasyon Senaryoları",
+        "USGS DEM Üzerinde Arazi Simülasyonu",
+        "Türkiye Koridorlarında CBS Simülasyon Senaryoları",
     )
     for heading in required_headings:
-        if heading not in speech_text:
+        # Slayt numarası sunum yeniden düzenlendiğinde değişebilir; yalnızca başlık eşleşmesi aranır.
+        if not re.search(rf"^## Slayt \d+ — {re.escape(heading)}$", speech_text, flags=re.MULTILINE):
             raise RuntimeError(f"Speech script is missing the matching slide heading: {heading}")
     obsolete_dynamic_claims = (
         "sonsuz eğrilik (κ → ∞)",
@@ -256,7 +258,7 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
         raise RuntimeError(f"Explanatory guide is missing current metrics/parameter-time caveats: {missing_guide}")
 
     print(
-        f"DOCX/PPTX check: 30 slides, fair 30-seed results and {test_ratio} test count present; "
+        f"DOCX/PPTX check: 32 slides, fair 30-seed results and {test_ratio} test count present; "
         "speaker script headings/runtime synchronized; obsolete markers absent.",
         flush=True,
     )
