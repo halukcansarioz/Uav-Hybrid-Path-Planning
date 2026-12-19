@@ -168,7 +168,7 @@ Amaç fonksiyonunun uzunluk terimi isteğe bağlı olarak rüzgârlı uçuş sü
 
 Tüm koşullarda B rotaları güvenlik kapısını geçmiştir (30/30). Kazanç çok küçüktür: başlangıç ve hedef sabit olduğundan düzgün rüzgârda en hızlı rota zaten neredeyse düz çizgidir. Sonuç, rüzgârın amaç fonksiyonuna katılabildiğini gösteren bir genişletme olarak okunmalıdır; gerçek rüzgâr verisi, türbülans ve zamanla değişim yoktur.
 
-Sayısal hesapta $q_i=W_i^\\top\\Delta p_i$ işaretine göre eşdeğer iki kararlı uçuş-süresi formu seçilir: kuyruk rüzgârında $\\lVert\\Delta p_i\\rVert^2/(S_i+q_i)$, karşı rüzgârında $(S_i-q_i)/K_i$. $K_i=(V_a-\\lVert W_i\\rVert)(V_a+\\lVert W_i\\rVert)>0$ koşulu her segmentte rüzgâr hızının hava hızından küçük olmasını gerektirir. Bu, sabit/irtifaya bağlı rüzgâr için kinematik bir prototiptir; gerçek meteoroloji, türbülans veya 6-DoF aerodinamik model değildir.
+Sayısal hesapta $q_i=W_i^\top\Delta p_i$ işaretine göre eşdeğer iki kararlı uçuş-süresi formu seçilir: kuyruk rüzgârında $\lVert\Delta p_i\rVert^2/(S_i+q_i)$, karşı rüzgârında $(S_i-q_i)/K_i$. $K_i=(V_a-\lVert W_i\rVert)(V_a+\lVert W_i\rVert)>0$ koşulu her segmentte rüzgâr hızının hava hızından küçük olmasını gerektirir. Bu, sabit/irtifaya bağlı rüzgâr için kinematik bir prototiptir; gerçek meteoroloji, türbülans veya 6-DoF aerodinamik model değildir.
 
 Yeniden üretmek için: `python Kod/experiments/ruzgar_deneyi.py` (yaklaşık 5 dakika; çıktılar `Kod/results/ruzgar_*`).
 
