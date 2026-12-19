@@ -1,6 +1,6 @@
 # Sunum Konuşma Metni — Haluk Can Sarıöz (255112046)
 İHA için Hibrit PSO + L-BFGS-B ile 3B Rota Planlama · BLM 599 Optimizasyon Teorisi
-Bu metin, sunum dosyasındaki konuşmacı notlarının (slaytın kenarındaki not bölümü) aynısıdır; slayt sırasına göredir. Slayt 1–18 ana sunum, 19–32 yedek slaytlardır.
+Bu metin, sunum dosyasındaki konuşmacı notlarının (slaytın kenarındaki not bölümü) aynısıdır; slayt sırasına göredir. Slayt 1–18 ana sunum, 19–33 yedek slaytlardır.
 
 ## Slayt 1 — Kapak
 
@@ -197,7 +197,14 @@ Yaptığım şey şu: amaç fonksiyonundaki uzunluk terimini, rüzgârlı uçuş
 Deneyde aynı PSO taslağından iki hibrit rota ürettim: rüzgârsız olan A ve rüzgârı bilen B. İkisini de aynı rüzgârda değerlendirdim. Altı rüzgâr koşulu ve 30 tohum var. Sonuç dürüst bir şekilde sönük: B'nin kazancı sabit rüzgârda binde birler düzeyinde, yükseklikle artan karşı rüzgârda ise en fazla yüzde 0,22. Sebebi basit: başlangıç ve hedef sabit olduğu için düzgün bir rüzgârda en hızlı rota zaten düz çizgiye çok yakın, engelleri hangi yandan geçeceğimizi de rüzgâr değil engel yerleşimi belirliyor.
 Yani bunu bir üstünlük olarak sunmuyorum; yöntemin rüzgârı amaç fonksiyonuna katabildiğini ve güvenliği bozmadığını gösteren bir genişletme olarak sunuyorum. Gerçek rüzgâr verisi, türbülans ve zamanla değişim modelde yok.
 
-## Slayt 30 — Yazılım Yapısı, Testler ve Tekrarlanabilirlik
+## Slayt 30 — L-BFGS-B İterasyon Bütçesi
+
+Bu yedek slayt, hibritin neden PSO'dan yaklaşık bir buçuk saniye uzun sürdüğü sorusuna cevap veriyor.
+Akla ilk gelen çözüm L-BFGS-B'nin iterasyon sayısını kısmak. Bunu denedim: aynı PSO taslağını beş, on, yirmi, kırk, seksen ve iki bin iterasyon sınırıyla rafine ettim, otuz tohum üzerinde.
+Sonuç: PSO taslağı ortalama 2,40 saniye sürüyor, L-BFGS-B ise tam bütçeyle bile yalnızca 0,86 saniye. İterasyonu kısınca süre sadece saniyenin onda birleri kadar azalıyor, ama rota belirgin biçimde uzuyor: seksen iterasyonda ortalama 167,50 metre, tam bütçede 152,87 metre. Güvenlik payı da bozuluyor; kısa bütçelerde rota hâlâ taslağa yakın ve engel cezası tam çalışmamış oluyor.
+Dolayısıyla ek sürenin kaynağı L-BFGS-B değil. Asıl neden, ilk denemede güvenlik kapısını geçemeyen tohumlarda çalışan PSO yeniden deneme yani kurtarma döngüsü; her yeniden denemede yeni bir PSO koşuyor. Bu yüzden varsayılan ayarları değiştirmedim ve bunu olumsuz bir sonuç olarak raporluyorum.
+
+## Slayt 31 — Yazılım Yapısı, Testler ve Tekrarlanabilirlik
 
 Yazılım tarafını kısaca anlatayım, çünkü sonuçların güvenilirliği buna dayanıyor.
 Çekirdek tek bir Python modülü, yaklaşık 1100 satır: engel mesafe alanı ve gradyanı, PSO, genetik algoritma, B-spline matrisleri, dört terimli amaç fonksiyonu ve analitik gradyanı, L-BFGS-B, bunun yanında sıfırdan yazdığım L-BFGS, Armijo, Nesterov ve Adam çözücüleri, güvenlik kapısı ve hibrit akış. Her fonksiyonun başında görevini anlatan Türkçe açıklamalar var; Colab defterinde de aynı yorumlar bulunuyor.
@@ -205,7 +212,7 @@ Bunun yanında enerji modeli, USGS gerçek arazi deneyi ve deneylerin kendisi ay
 Kalite güvencesi için 62 birim testi var. Bunlar analitik gradyanı sonlu farklarla doğruluyor, güvenlik kapısı ve kurtarma mantığını, L-BFGS-B yakınsama bilgilerini, enerji modelinin uç durumlarını ve CBS uygulamasının çözücü ve etiketlerini denetliyor. GitHub Actions bunları Python 3.10'dan 3.13'e dört sürümde her değişiklikte çalıştırıyor.
 Tekrarlanabilirlik için sabit tohum, yani 42 kullanıyorum; iterasyon_goster betiği de rapordaki iterasyon örneklerini yeniden üretiyor.
 
-## Slayt 31 — Türkiye CBS Simülasyon Uygulaması
+## Slayt 32 — Türkiye CBS Simülasyon Uygulaması
 
 Teorik modeli gerçek coğrafya üzerinde denemek için tarayıcıda çalışan bir CBS uygulaması geliştirdim. Tek bir HTML dosyası; Leaflet haritası, üç boyutlu uçuş penceresi ve çözücüler tamamen istemci tarafında çalışıyor.
 Uygulamada sekiz harita katmanı var, ülke sınırları geojson'dan geliyor. Engeller dört kategoride: dağ ve yüksek arazi, radar veya yasak saha, havalimanı çevresi ve kule. Toplam 184 temel engel var. Önemli bir not: Radar, yasak saha ve havalimanı engelleri gerçek NOTAM ya da resmi hava sahası verisi değil; simülasyon amaçlı temsili engeller. FIR etiketleri de ülke poligonlarına verilmiş temsili adlar.
@@ -213,7 +220,7 @@ Gerçek veri kullanan kısım arazi yüksekliği: Open-Meteo yükseklik servisin
 Çözücü olarak PSO ya da genetik algoritma ve ardından, projeyle uyumlu olması için, web için yazdığım sınırlı bellekli L-BFGS var. Bu iki döngülü özyineleme ve Armijo geri izleme kullanıyor. SciPy'ın L-BFGS-B'siyle birebir aynı değil, bunu raporda da açıkça belirttim. Karşılaştırma için Barzilai-Borwein momentum seçeneği de duruyor.
 Mühendislik tarafında tekrarlanabilirlik için Mulberry32 üreteci ve sabit tohum, hız için koridor çevresinde AABB ön eleme, kararlılık için Haversine mesafe ve enlem düzeltmeli projeksiyon kullandım. Sonuçlar: beş Türkiye koridoru ve kısa, kıtalararası ve tarih değiştirme çizgisi senaryolarıyla toplam sekiz senaryoda sayısal hata yok; engelli yedi senaryonun tamamı 6 kilometre güvenlik şartını sağlıyor.
 
-## Slayt 32 — Gerçek İHA Entegrasyon Mimarisi
+## Slayt 33 — Gerçek İHA Entegrasyon Mimarisi
 
 Dersin istediği uygulama kısmında donanım boyutu da yer alıyor. Burada önerdiğim mimari, gerçek bir kuadrotor için standart iki katmanlı yapı: bir eşlik bilgisayarı ve bir uçuş kontrolcüsü.
 Algılama için stereo derinlik kamerası ya da 3 boyutlu LiDAR, 30 ile 60 Hz'de nokta bulutu veriyor. Eşlik bilgisayarı olarak NVIDIA Jetson Orin Nano üzerinde ROS 2 düğümleri çalışıyor: nokta bulutundan yerel uzaklık alanı üretiyor ve PSO artı L-BFGS-B planlayıcısını çalıştırıyor; gerçek zamanlı için C++ ve NLopt öneriyorum. Uçuş kontrolcüsü Pixhawk 6X üzerinde PX4: durum kestirimini EKF2 yapıyor ve yüz hertzlik kaskad kontrolcüsüyle yörüngeyi takip ediyor. İkisi arasında uXRCE-DDS ya da MAVLink 2 üzerinden konum, hız ve ivme set noktaları gidiyor. İtki için fırçasız motorlar ve DShot hız kontrolcüleri var.
