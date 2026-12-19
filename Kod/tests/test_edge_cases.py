@@ -114,6 +114,17 @@ class TestEdgeCases(unittest.TestCase):
                   - planner.amac_ve_analitik_gradyan(x - e, *M, **kw)[0]) / 2e-6
             self.assertAlmostEqual(g[i], fd, delta=1e-4 * (1.0 + abs(fd)))
 
+    def test_karsi_ruzgarli_analitik_gradyan_sonlu_farkla_uyumludur(self):
+        x, M = self._ornek_x()
+        kw = dict(ruzgar=[-9.9, 0.0, 0.0], ruzgar_kesme=0.0)
+        _, g = planner.amac_ve_analitik_gradyan(x, *M, **kw)
+        for i in (0, 7, 20, 41, 53):
+            e = np.zeros_like(x)
+            e[i] = 1e-6
+            fd = (planner.amac_ve_analitik_gradyan(x + e, *M, **kw)[0]
+                  - planner.amac_ve_analitik_gradyan(x - e, *M, **kw)[0]) / 2e-6
+            self.assertAlmostEqual(g[i], fd, delta=1e-4 * (1.0 + abs(fd)))
+
     def test_ruzgar_hizi_hava_hizindan_buyukse_hata(self):
         x, M = self._ornek_x()
         with self.assertRaises(ValueError):
@@ -180,7 +191,7 @@ class TestEdgeCases(unittest.TestCase):
         ])
         result = ruzgarli_degerlendir(Q, [-2.0, 0.0, 0.0], n=512)
         self.assertTrue(np.isfinite(result["sure_s"]))
-        self.assertAlmostEqual(result["sure_s"], result["uzunluk_m"] / 12.0, places=9)
+        self.assertAlmostEqual(result["sure_s"], result["uzunluk_m"] / 8.0, places=9)
 
     def test_ruzgarlı_degerlendir_gecersiz_ruzgar_girdilerini_reddeder(self):
         Q = np.array([[5.0, 5.0, 10.0], [25.0, 5.0, 10.0], [45.0, 5.0, 10.0], [65.0, 5.0, 10.0]])
