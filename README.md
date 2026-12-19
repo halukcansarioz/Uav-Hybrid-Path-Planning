@@ -241,6 +241,8 @@ d(P(u)) >= d(P(m)) - V_max * (b-a)/2
 
 Bu alt sınır istenen güvenlik payını karşılıyorsa aralığın tamamı sertifikalandırılır. Karşılamıyorsa aralık ikiye bölünür. B-spline hız üst sınırı, ilgili düğüm aralığında etkin türev kontrol noktalarının normlarının maksimumundan; poligonlarda ise doğru parçasının uzunluğundan elde edilir.
 
+Bilinen toplam konum ve engel haritası geometri belirsizliği için kullanıcı muhafazakâr bir üst sınır verebilir. Bu değer nominal açıklıktan düşülür: `d_robust(P(u)) ≥ d_nominal(P(m)) − η − V_max (b−a)/2`. Kodda `uncertainty_margin_m=η` olarak iletilir. `η`, konum ve harita geometri belirsizliklerinin toplam deterministik üst sınırı olmalıdır; GPS standart sapması kendiliğinden bu sınır yerine geçmez. Varsayılan `0.0 m` mevcut davranışı korur.
+
 **Fail-closed davranışı:** Bir örnek nokta güvenlik payını ihlal ederse veya maksimum alt bölme derinliği/işlem bütçesi içinde matematiksel alt sınır üretilemezse sonuç güvenli değildir. Böylece “örneklenen noktalar temiz” olması tek başına rotayı kabul ettirmez.
 
 ```python
@@ -255,7 +257,7 @@ if not check["certified"]:
     raise RuntimeError("Rota sürekli açıklık kontrolünü geçemedi.")
 ```
 
-Bu sertifika, mevcut kodun dikey silindir engel geometrisi ve verilen B-spline/poligon eğrisi için geçerlidir. Gerçek dünyadaki bina/terrain mesh'leri, hareketli engeller, hava sahası, konum belirsizliği veya uçuş dinamiği için sertifika değildir.
+Bu sertifika, mevcut kodun dikey silindir engel geometrisi ve verilen B-spline/poligon eğrisi için geçerlidir. Konum/harita belirsizliği yalnızca kullanıcı tarafından sağlanan deterministik üst sınırla hesaba katılır; GPS/sensör verisinden otomatik kestirilmez. Gerçek bina/terrain mesh'leri, hareketli engeller, hava sahası veya uçuş dinamiği için sertifika değildir.
 
 ### Eşleştirilmiş 30-tohum istatistiksel değerlendirmesi
 Aynı 30 seed üzerinden PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B + kurtarma) yöntemleri eşleştirilmiştir. Her iki yöntemin küresel PSO arama aşamasında aynı 3,72 m optimizasyon güvenlik hedefi kullanılmış; nihai kabul kapısında iki yöntem de en az 3,0 m açıklık şartına tabi tutulmuştur. Hibrit rota uzunluğu farkı (hibrit − PSO + kurtarma) **-20,20 m**; %95 eşleştirilmiş t güven aralığı **[-28,54; -11,86] m**, 30.000 tekrarlı eşleştirilmiş bootstrap %95 aralığı **[-28,64; -12,99] m** olarak hesaplanmıştır. Toplam işlem süresi farkı **0,82 s**; eşleştirilmiş t güven aralığı **[0,23; 1,40] s**, 30.000 tekrarlı bootstrap %95 aralığı **[0,23; 1,33] s** olarak hesaplanmıştır. Her iki %95 güven aralığı da sıfırın üzerindedir; bu 30 eşleştirilmiş denemede hibrit işlem hattı daha uzun sürmüştür. Hibrit minimum açıklık farkı **-0,46 m** olup bootstrap %95 aralığı **[-0,60; -0,34] m**'dir. PSO + kurtarma güvenlik başarısı 30/30, hibrit başarı 30/30; L-BFGS-B yakınsaması 27/30 olmuştur. Sonuçlar yalnızca mevcut 30 simülasyon seed'i için keşifsel karşılaştırmadır.
