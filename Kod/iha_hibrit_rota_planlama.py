@@ -371,26 +371,43 @@ def amac_ve_analitik_gradyan(
         # RÜZGÂRLI SÜRE: t_i = (sqrt(q² + K·ds²) − q)/K ; maliyet = V_hava · Σ t_i  [m cinsinden]
         # Rüzgâr yüksekliğe göre değişebilir: W_i = w · (z_orta,i / z_ref)^α  (α = 0: sabit rüzgâr)
         w0 = np.asarray(ruzgar, dtype=float)
+        if w0.shape != (3,) or not np.all(np.isfinite(w0)):
+            raise ValueError("Rüzgâr [wx, wy, wz] biçiminde üç sonlu bileşen içermelidir.")
+        try:
+            v_air = float(ucus_hizi)
+            shear = float(ruzgar_kesme)
+            z_ref = float(ruzgar_z_ref)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("Hava hızı, rüzgâr kesmesi ve referans yüksekliği sayısal olmalıdır.") from exc
+        if (isinstance(ucus_hizi, (bool, np.bool_)) or not np.isfinite(v_air) or v_air <= 0.0
+                or isinstance(ruzgar_kesme, (bool, np.bool_)) or not np.isfinite(shear)
+                or isinstance(ruzgar_z_ref, (bool, np.bool_)) or not np.isfinite(z_ref) or z_ref <= 0.0):
+            raise ValueError("Hava hızı ve referans yüksekliği pozitif/sonlu; kesme üssü sonlu olmalıdır.")
         zm = np.maximum(0.5 * (P[:-1, 2] + P[1:, 2]), 1.0)
-        f_z = (zm / ruzgar_z_ref) ** ruzgar_kesme
-        W = w0[None, :] * f_z[:, None]
-        K = ucus_hizi ** 2 - np.sum(W ** 2, axis=1)
-        if np.any(K <= 0.0):
-            raise ValueError("Rüzgâr hızı hava hızından küçük olmalıdır (V_hava² − |W|² > 0).")
+        with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+            f_z = (zm / z_ref) ** shear
+            W = w0[None, :] * f_z[:, None]
+        if not np.all(np.isfinite(W)):
+            raise ValueError("Rüzgâr profili sonlu değerler üretmelidir.")
+        K = v_air ** 2 - np.sum(W ** 2, axis=1)
+        if not np.all(np.isfinite(K)) or np.any(K <= 0.0):
+            raise ValueError("Her örnekte rüzgâr hızı hava hızından küçük olmalıdır (V_hava² − |W|² > 0).")
         q = np.sum(dP * W, axis=1)
         ds2 = np.sum(dP ** 2, axis=1) + 1e-12
         S = np.sqrt(q ** 2 + K * ds2)
-        t_seg = (S - q) / K
-        uzunluk = ucus_hizi * float(np.sum(t_seg))
+        # Eşdeğer ifade ds²/(S+q), kuyruk rüzgârında S-q çıkarımının
+        # birbirine yakın iki sayıyı çıkarmasından doğan hassasiyet kaybını önler.
+        t_seg = ds2 / (S + q)
+        uzunluk = v_air * float(np.sum(t_seg))
         # ∂t/∂Δp (rüzgâr sabit) ve ∂t/∂W (yükseklik bağımlılığı için)
-        g_dP = ucus_hizi * ((q[:, None] * W + K[:, None] * dP) / S[:, None] - W) / K[:, None]
+        g_dP = v_air * ((q[:, None] * W + K[:, None] * dP) / S[:, None] - W) / K[:, None]
         G_P_len = np.zeros_like(P)
         G_P_len[:-1] -= g_dP
         G_P_len[1:] += g_dP
-        if ruzgar_kesme != 0.0:
+        if shear != 0.0:
             dt_dW = ((q[:, None] * dP - ds2[:, None] * W) / S[:, None] - dP) / K[:, None] \
-                + ((S - q) * 2.0 / K ** 2)[:, None] * W
-            dt_dz = ucus_hizi * np.sum(dt_dW * W, axis=1) * ruzgar_kesme / zm
+                + (2.0 * t_seg / K)[:, None] * W
+            dt_dz = v_air * np.sum(dt_dW * W, axis=1) * shear / zm
             dt_dz = np.where(0.5 * (P[:-1, 2] + P[1:, 2]) >= 1.0, dt_dz, 0.0)
             G_P_len[:-1, 2] += 0.5 * dt_dz
             G_P_len[1:, 2] += 0.5 * dt_dz

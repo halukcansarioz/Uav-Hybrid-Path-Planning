@@ -1,4 +1,4 @@
-"""Rüzgâr farkındalıklı hibrit optimizasyon deneyi (30 seed × 5 rüzgâr koşulu).
+"""Rüzgâr farkındalıklı hibrit optimizasyon deneyi (30 seed × 6 rüzgâr koşulu).
 
 Karşılaştırma (aynı PSO taslağı, aynı güvenlik kapısı ve kurtarma kuralı):
   (A) Rüzgârsız hibrit : L-BFGS-B amaç fonksiyonunda uzunluk terimi Σ‖Δp‖ (önceki tüm sonuçlar)
@@ -40,16 +40,45 @@ KOSULLAR = {
 
 # GÖREV: Verilen B-spline rotasının sabit hava hızı ve sabit rüzgârda uçuş süresi ve basit enerjisi.
 def ruzgarli_degerlendir(Q, w, alfa=0.0, p=em.EnerjiParametreleri(), n=6000, derece=3):
+    """Sabit hava hızı ve yükseklik profilli rüzgâr altında rota süresi/enerjisini hesaplar."""
     Q = np.asarray(Q, dtype=float)
+    if Q.ndim != 2 or Q.shape[1] != 3 or Q.shape[0] < 2 or not np.all(np.isfinite(Q)):
+        raise ValueError("Q en az iki adet sonlu 3B kontrol noktası içermelidir.")
+    if isinstance(n, (bool, np.bool_)) or not isinstance(n, (int, np.integer)) or n < 2:
+        raise ValueError("n en az 2 olan bir tam sayı olmalıdır.")
+    if isinstance(derece, (bool, np.bool_)) or not isinstance(derece, (int, np.integer)) or derece < 1 or Q.shape[0] < derece + 1:
+        raise ValueError("B-spline derecesi kontrol noktası sayısıyla uyumlu pozitif bir tam sayı olmalıdır.")
+    w = np.asarray(w, dtype=float)
+    if w.shape != (3,) or not np.all(np.isfinite(w)):
+        raise ValueError("Rüzgâr [wx, wy, wz] biçiminde üç sonlu bileşen içermelidir.")
+    try:
+        shear = float(alfa)
+        z_ref = float(Z_REF)
+        v_air = float(V_HAVA)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("Rüzgâr kesmesi, referans yüksekliği ve hava hızı sayısal olmalıdır.") from exc
+    if (isinstance(alfa, (bool, np.bool_)) or not np.isfinite(shear)
+            or not np.isfinite(z_ref) or z_ref <= 0.0
+            or not np.isfinite(v_air) or v_air <= 0.0):
+        raise ValueError("Rüzgâr kesmesi sonlu; referans yüksekliği ve hava hızı pozitif/sonlu olmalıdır.")
     k = len(Q)
     dugum = np.r_[np.zeros(derece), np.linspace(0, 1, k - derece + 1), np.ones(derece)]
     P = BSpline(dugum, Q, derece)(np.linspace(0, 1, n))
     dP = np.diff(P, axis=0)
     zm = np.maximum(0.5 * (P[:-1, 2] + P[1:, 2]), 1.0)
-    W = np.asarray(w, dtype=float)[None, :] * ((zm / Z_REF) ** alfa)[:, None]
-    K = V_HAVA ** 2 - np.sum(W ** 2, axis=1)
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+        W = w[None, :] * ((zm / z_ref) ** shear)[:, None]
+    if not np.all(np.isfinite(W)):
+        raise ValueError("Rüzgâr profili sonlu değerler üretmelidir.")
+    K = v_air ** 2 - np.sum(W ** 2, axis=1)
+    if not np.all(np.isfinite(K)) or np.any(K <= 0.0):
+        raise ValueError("Her örnekte rüzgâr hızı hava hızından küçük olmalıdır (V_hava² − |W|² > 0).")
     q = np.sum(dP * W, axis=1)
-    t = (np.sqrt(q ** 2 + K * np.sum(dP ** 2, axis=1)) - q) / K
+    ds2 = np.sum(dP ** 2, axis=1)
+    S = np.sqrt(q ** 2 + K * ds2)
+    # ds²/(S+q), kuyruk rüzgârında S-q çıkarımındaki iptal hatasını önler.
+    # Tam sıfır uzunluklu örnek aralıkları sıfır süre alır (0/0 üretmez).
+    t = np.divide(ds2, S + q, out=np.zeros_like(ds2), where=(S + q) > 0.0)
     sure = float(t.sum())
     tirmanis = float(np.sum(np.clip(np.diff(P[:, 2]), 0, None)))
     enerji = p.p0 * sure + p.kutle * p.g * tirmanis / p.verim

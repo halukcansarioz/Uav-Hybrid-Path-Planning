@@ -11,6 +11,7 @@ if str(ROOT) not in sys.path:
 
 import iha_hibrit_rota_planlama as planner
 from enerji_modeli import EnerjiParametreleri, bspline_enerjisi, cokgen_enerjisi
+from experiments.ruzgar_deneyi import ruzgarli_degerlendir
 
 
 class TestEdgeCases(unittest.TestCase):
@@ -117,6 +118,56 @@ class TestEdgeCases(unittest.TestCase):
         x, M = self._ornek_x()
         with self.assertRaises(ValueError):
             planner.amac_ve_analitik_gradyan(x, *M, ruzgar=[12.0, 0.0, 0.0], ucus_hizi=10.0)
+
+    def test_ruzgarsiz_degerlendirme_suresi_uzunluk_boluhiz_ile_tutarlidir(self):
+        Q = np.array([
+            [5.0, 5.0, 10.0],
+            [25.0, 5.0, 10.0],
+            [45.0, 5.0, 10.0],
+            [65.0, 5.0, 10.0],
+            [95.0, 5.0, 10.0],
+        ])
+        result = ruzgarli_degerlendir(Q, [0.0, 0.0, 0.0], n=512)
+        self.assertAlmostEqual(result["sure_s"], result["uzunluk_m"] / 10.0, places=9)
+
+    def test_sifir_uzunluklu_spline_araliklari_sifir_sure_olarak_islenir(self):
+        Q = np.array([
+            [5.0, 5.0, 10.0],
+            [5.0, 5.0, 10.0],
+            [5.0, 5.0, 10.0],
+            [5.0, 5.0, 10.0],
+            [95.0, 5.0, 10.0],
+        ])
+        result = ruzgarli_degerlendir(Q, [0.0, 0.0, 0.0], n=512)
+        self.assertTrue(np.isfinite(result["sure_s"]))
+        self.assertAlmostEqual(result["sure_s"], result["uzunluk_m"] / 10.0, places=9)
+
+    def test_kuyruk_ruzgari_yuksek_hizda_sayisal_olarak_stabildir(self):
+        Q = np.array([
+            [5.0, 5.0, 10.0],
+            [25.0, 5.0, 10.0],
+            [45.0, 5.0, 10.0],
+            [65.0, 5.0, 10.0],
+            [95.0, 5.0, 10.0],
+        ])
+        result = ruzgarli_degerlendir(Q, [9.999, 0.0, 0.0], n=512)
+        self.assertTrue(np.isfinite(result["sure_s"]))
+        self.assertGreater(result["sure_s"], 0.0)
+        self.assertAlmostEqual(result["sure_s"], 90.0 / 19.999, places=7)
+
+    def test_ruzgarlı_degerlendir_gecersiz_ruzgar_girdilerini_reddeder(self):
+        Q = np.array([[5.0, 5.0, 10.0], [25.0, 5.0, 10.0], [45.0, 5.0, 10.0], [65.0, 5.0, 10.0]])
+        for wind, alpha in (([10.0, 0.0, 0.0], 0.0), ([np.nan, 0.0, 0.0], 0.0), ([1.0, 2.0], 0.0), ([1.0, 0.0, 0.0], np.nan)):
+            with self.subTest(wind=wind, alpha=alpha):
+                with self.assertRaises(ValueError):
+                    ruzgarli_degerlendir(Q, wind, alfa=alpha, n=128)
+
+    def test_ruzgar_objektifi_gecersiz_referans_yuksekligini_reddeder(self):
+        x, M = self._ornek_x()
+        with self.assertRaises(ValueError):
+            planner.amac_ve_analitik_gradyan(
+                x, *M, ruzgar=[2.0, 1.0, 0.0], ruzgar_kesme=0.3, ruzgar_z_ref=0.0
+            )
 
 
 if __name__ == "__main__":
