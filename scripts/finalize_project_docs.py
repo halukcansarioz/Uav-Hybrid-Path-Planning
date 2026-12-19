@@ -565,6 +565,7 @@ def update_docx(stats, summary):
         ("44/44", test_ratio),
         ("51/51", test_ratio),
         ("59/59", test_ratio),
+        ("62/62", test_ratio),
         ("47/47", test_ratio),
         ("27/27 birim testi", f"{test_ratio} birim testi"),
         ("44/44 birim testi", f"{test_ratio} birim testi"),
@@ -576,6 +577,7 @@ def update_docx(stats, summary):
         ("44 test", f"{test_count} test"),
         ("51 test", f"{test_count} test"),
         ("59 test", f"{test_count} test"),
+        ("62 test", f"{test_count} test"),
         ("47 test", f"{test_count} test"),
     )
     for paragraph in iter_doc_paragraphs(doc):
