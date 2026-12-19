@@ -21,17 +21,29 @@ import iha_hibrit_rota_planlama as sim
 
 # GÖREV: multi_seed_eval'deki kurtarma kuralıyla güvenli PSO rotasının waypointlerini üretir.
 def pso_guvenli_waypointler(seed, max_deneme=4):
-    en_iyi, en_iyi_aciklik = None, -np.inf
+    """PSO taban çizgisini aynı 3,72 m hedef ve 60/80/100/120 parçacıkla dener.
+
+    Güvenli rota bulunamazsa güvensiz en-iyi adayı enerji karşılaştırmasına sokmaz.
+    """
+    if isinstance(max_deneme, bool) or not isinstance(max_deneme, int) or max_deneme < 1:
+        raise ValueError("max_deneme en az 1 olan bir tam sayı olmalıdır.")
+
     for deneme in range(max_deneme):
         np.random.seed(seed + deneme * 17)
-        wps, _, _ = sim.pso_calistir(n_wp=6, n_parcacik=60 + deneme * 20, n_iter=120,
-                                     guvenlik_hedefi=sim.GUVENLIK_PAYI + 0.72)
+        wps, _, _ = sim.pso_calistir(
+            n_wp=6,
+            n_parcacik=60 + deneme * 20,
+            n_iter=120,
+            guvenlik_hedefi=sim.GUVENLIK_PAYI + 0.72,
+        )
         kabul = sim.guvenlik_kabul_kontrolu(wps, bspline=False)
         if kabul["kabul_edildi"]:
             return wps
-        if kabul["min_aciklik_m"] > en_iyi_aciklik:
-            en_iyi, en_iyi_aciklik = wps, kabul["min_aciklik_m"]
-    return en_iyi
+
+    raise RuntimeError(
+        f"PSO seed={seed}: {max_deneme} denemede güvenli rota üretilemedi; "
+        "enerji karşılaştırması durduruldu."
+    )
 
 
 # GÖREV: Verilen rota çiftleri için iki yöntemin enerjisini ve farkını özetler.
@@ -58,7 +70,17 @@ def main(n_seeds=30):
     rotalar, satirlar = [], []
     for seed in range(n_seeds):
         wps = pso_guvenli_waypointler(seed)
-        Q = sim.hibrit_guvenli_rota_uret(tohum=seed, zorunlu_kabul=False)["Q"]
+        hibrit = sim.hibrit_guvenli_rota_uret(
+            tohum=seed,
+            max_deneme=4,
+            pso_guvenlik_hedefi=sim.GUVENLIK_PAYI + 0.72,
+            zorunlu_kabul=True,
+        )
+        if not hibrit["kabul"]["kabul_edildi"]:
+            raise RuntimeError(
+                f"Hibrit seed={seed}: güvenlik kabulü başarısız; enerji karşılaştırması durduruldu."
+            )
+        Q = hibrit["Q"]
         rotalar.append((wps, Q))
         a, b = em.cokgen_enerjisi(wps, p), em.bspline_enerjisi(Q, p)
         satirlar.append({"seed": seed,
