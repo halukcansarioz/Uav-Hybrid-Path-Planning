@@ -8,6 +8,7 @@ on:
       - "Kod/iha_hibrit_rota_planlama.py"
       - "Kod/experiments/multi_seed_eval.py"
       - "Kod/tests/test_all.py"
+      - ".github/workflows/reproduce-multiseed.yml"
   workflow_dispatch:
 
 permissions:
@@ -72,6 +73,10 @@ jobs:
             README.md
             Rapor/PROJE_KONUSU_VE_OZET.md
             Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md
+            Rapor/GRAFIKLER_VE_FORMULLER.md
+            Sunum/KONUSMA_METNI.md
+            Kaynaklar/01_KAYNAK_DOGRULAMA_RAPORU.md
+            Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md
 
       - name: Validate documentation and bibliography
         run: |
@@ -82,28 +87,58 @@ jobs:
 
       - name: Commit regenerated results and synchronized documents
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Kod/results/multi_seed_trials.csv Kod/results/multi_seed_summary.json Kod/results/paired_stats_summary.json Kod/results/paired_nonparametric_summary.json README.md Rapor/PROJE_KONUSU_VE_OZET.md Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md
+          # sync_multiseed_docs.py updates every file below when paired metrics
+          # or the discovered test count changes. Stage the complete allowlist,
+          # including the explanatory guide previously omitted (which left
+          # unstaged changes and made the subsequent rebase fail).
+          git add -A \
+            Kod/results/multi_seed_trials.csv \
+            Kod/results/multi_seed_summary.json \
+            Kod/results/paired_stats_summary.json \
+            Kod/results/paired_nonparametric_summary.json \
+            README.md \
+            Rapor/PROJE_KONUSU_VE_OZET.md \
+            Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md \
+            Rapor/GRAFIKLER_VE_FORMULLER.md \
+            Kaynaklar/01_KAYNAK_DOGRULAMA_RAPORU.md \
+            Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md \
+            Sunum/KONUSMA_METNI.md
+
           if ! git diff --cached --quiet; then
             git commit -m "results: reproduce fair paired 30-seed comparison"
-            # Another workflow or maintainer may update main while the
-            # experiment is running. Rebase onto the newest main and retry
-            # rather than losing otherwise valid regenerated results.
-            for attempt in 1 2 3 4 5; do
-              git fetch origin main
-              git rebase origin/main
-              if git push origin HEAD:main; then
-                echo "Published regenerated results to main."
-                exit 0
-              fi
-              echo "Push attempt ${attempt} raced with another main update."
-              if [ "${attempt}" -eq 5 ]; then
-                echo "Could not publish regenerated results after five attempts." >&2
-                exit 1
-              fi
-              sleep "${attempt}"
-            done
           else
             echo "No regenerated result or documentation changes to commit."
           fi
+
+          # Fail with a useful diagnostic rather than trying to rebase a dirty
+          # tree. Every generated file should be either in the allowlist above
+          # or explicitly ignored by the repository.
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "Unexpected generated/uncommitted files remain after staging:" >&2
+            git status --short >&2
+            exit 1
+          fi
+
+          # Another workflow or maintainer may update main while the experiment
+          # is running. Rebase the clean local commit before attempting to push.
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              echo "Could not rebase regenerated evidence onto current main." >&2
+              git rebase --abort || true
+              exit 1
+            fi
+            if git push origin HEAD:main; then
+              echo "Published regenerated results to main."
+              exit 0
+            fi
+            echo "Push attempt ${attempt} raced with another main update."
+            if [ "${attempt}" -eq 5 ]; then
+              echo "Could not publish regenerated results after five attempts." >&2
+              exit 1
+            fi
+            sleep "${attempt}"
+          done
