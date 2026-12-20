@@ -1,97 +1,134 @@
 #!/usr/bin/env python3
-"""Validate BibTeX entry structure and essential metadata without third-party packages."""
+"""Validate academic source years, types, count, and direct-document URL ratio."""
 
 from __future__ import annotations
 
+import csv
 import re
 import sys
 from pathlib import Path
 
-ENTRY_START = re.compile(r"@([A-Za-z]+)\s*\{")
-FIELD_NAME = re.compile(r"^\s*([A-Za-z][A-Za-z0-9_-]*)\s*=", re.MULTILINE)
-REQUIRED_FIELDS = {
-    "article": {"author", "title", "journal", "year"},
-    "book": {"author", "title", "year", "publisher"},
-    "inproceedings": {"author", "title", "booktitle", "year"},
-    "mastersthesis": {"author", "title", "school", "year"},
-    "misc": {"title", "url"},
-}
+ROOT = Path(__file__).resolve().parents[1]
+BIB = ROOT / "Kaynaklar" / "references.bib"
+MANIFEST = ROOT / "Kaynaklar" / "source_download_manifest.csv"
+MINIMUM_REFERENCES = 20
+MINIMUM_YEAR = 2021
+MAX_DIRECT_DOCUMENT_SHARE = 0.20
+ALLOWED_TYPES = {"book", "article", "inproceedings", "mastersthesis"}
 
 
-def matching_brace(text: str, opening: int) -> int:
-    """Return the matching closing brace, respecting escaped braces."""
-    depth = 0
-    backslashes = 0
-    for index in range(opening, len(text)):
-        char = text[index]
-        escaped = backslashes % 2 == 1
-        if char == "{" and not escaped:
-            depth += 1
-        elif char == "}" and not escaped:
-            depth -= 1
-            if depth == 0:
-                return index
-        backslashes = backslashes + 1 if char == "\\" else 0
-    return -1
-
-
-def validate(path: Path) -> list[str]:
-    text = path.read_text(encoding="utf-8")
-    errors: list[str] = []
-    seen: set[str] = set()
-    entries = 0
+def parse_entries(path: Path) -> list[dict]:
+    source = path.read_text(encoding="utf-8")
+    entries = []
+    start_pattern = re.compile(r"@([A-Za-z]+)\s*\{")
     position = 0
-
-    while match := ENTRY_START.search(text, position):
-        entries += 1
+    while match := start_pattern.search(source, position):
         entry_type = match.group(1).lower()
         opening = match.end() - 1
-        closing = matching_brace(text, opening)
-        if closing < 0:
-            errors.append(f"Entry starting at line {text.count(chr(10), 0, match.start()) + 1} has unbalanced braces.")
-            break
-
-        body = text[opening + 1 : closing]
-        key_part, separator, field_text = body.partition(",")
-        key = key_part.strip()
-        line = text.count("\n", 0, match.start()) + 1
-
-        if not separator or not key:
-            errors.append(f"Entry at line {line} is missing its citation key or field separator.")
-        else:
-            if key in seen:
-                errors.append(f"Duplicate BibTeX key: {key}")
-            seen.add(key)
-
-            if entry_type not in REQUIRED_FIELDS:
-                errors.append(f"{key}: unsupported entry type @{entry_type}.")
+        depth = 0
+        escaped = False
+        closing = None
+        for index in range(opening, len(source)):
+            char = source[index]
+            if char == "{" and not escaped:
+                depth += 1
+            elif char == "}" and not escaped:
+                depth -= 1
+                if depth == 0:
+                    closing = index
+                    break
+            if char == "\\" and not escaped:
+                escaped = True
             else:
-                fields = {name.lower() for name in FIELD_NAME.findall(field_text)}
-                missing = sorted(REQUIRED_FIELDS[entry_type] - fields)
-                if missing:
-                    errors.append(f"{key}: missing required field(s): {', '.join(missing)}.")
-
+                escaped = False
+        if closing is None:
+            raise ValueError(f"Unbalanced braces in entry at offset {match.start()}.")
+        body = source[opening + 1:closing]
+        key, comma, fields_text = body.partition(",")
+        if not comma or not key.strip():
+            raise ValueError(f"Missing citation key at offset {match.start()}.")
+        fields = {
+            name.lower()
+            for name in re.findall(r"(?m)^\s*([A-Za-z][A-Za-z0-9_-]*)\s*=", fields_text)
+        }
+        year_match = re.search(r"(?m)^\s*year\s*=\s*\{?(\d{4})", fields_text)
+        year = int(year_match.group(1)) if year_match else None
+        entries.append({
+            "type": entry_type,
+            "key": key.strip(),
+            "fields": fields,
+            "year": year,
+        })
         position = closing + 1
-
-    if entries == 0:
-        errors.append("No BibTeX entries were found.")
-    return errors
+    return entries
 
 
 def main() -> int:
-    path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).with_name("references.bib")
-    if not path.is_file():
-        print(f"ERROR: BibTeX file not found: {path}", file=sys.stderr)
-        return 2
+    errors = []
+    entries = parse_entries(BIB)
+    keys = [entry["key"] for entry in entries]
 
-    errors = validate(path)
+    if len(entries) < MINIMUM_REFERENCES:
+        errors.append(f"Found {len(entries)} references; at least {MINIMUM_REFERENCES} are required.")
+    if len(keys) != len(set(keys)):
+        errors.append("Duplicate BibTeX citation keys found.")
+
+    for entry in entries:
+        kind = entry["type"]
+        fields = entry["fields"]
+        key = entry["key"]
+        year = entry["year"]
+
+        if kind not in ALLOWED_TYPES:
+            errors.append(f"{key}: unsupported/non-academic BibTeX type @{kind}.")
+        if year is None or year < MINIMUM_YEAR:
+            errors.append(f"{key}: publication year must be {MINIMUM_YEAR} or later.")
+        if kind == "book" and not ({"author", "editor"} & fields):
+            errors.append(f"{key}: book needs an author or editor.")
+        if kind == "article" and not {"author", "title", "journal", "year"} <= fields:
+            errors.append(f"{key}: journal article metadata is incomplete.")
+        if kind == "inproceedings" and not {"author", "title", "booktitle", "year"} <= fields:
+            errors.append(f"{key}: conference paper metadata is incomplete.")
+        if kind == "mastersthesis" and not {"author", "title", "school", "year"} <= fields:
+            errors.append(f"{key}: thesis metadata is incomplete.")
+
+    if not MANIFEST.is_file():
+        errors.append("source_download_manifest.csv is missing.")
+        pdf_count = 0
+    else:
+        with MANIFEST.open(encoding="utf-8-sig", newline="") as handle:
+            manifest = list(csv.DictReader(handle))
+        pdf_count = len(manifest)
+        if any(not row.get("pdf_url", "").strip() for row in manifest):
+            errors.append("The download manifest has an empty PDF URL.")
+        seen_numbers = [row.get("reference_no", "").strip() for row in manifest]
+        if len(seen_numbers) != len(set(seen_numbers)):
+            errors.append("The download manifest contains duplicate reference numbers.")
+
+    share = pdf_count / max(len(entries), 1)
+    if share >= MAX_DIRECT_DOCUMENT_SHARE:
+        errors.append(
+            f"Direct-document links are {pdf_count}/{len(entries)} ({share:.1%}); "
+            "the share must be strictly below 20%."
+        )
+
+    counts = {}
+    for entry in entries:
+        counts[entry["type"]] = counts.get(entry["type"], 0) + 1
+
+    expected_counts = {"book": 5, "article": 15, "inproceedings": 6, "mastersthesis": 6}
+    if counts != expected_counts:
+        errors.append(f"Unexpected source-type distribution: {counts}; expected {expected_counts}.")
+
     if errors:
         for error in errors:
             print(f"ERROR: {error}", file=sys.stderr)
         return 1
 
-    entry_count = len(ENTRY_START.findall(path.read_text(encoding="utf-8")))
-    print(f"OK: BibTeX structure valid ({path}; {entry_count} entries).")
+    print(
+        f"OK: {len(entries)} academic sources, publication years {MINIMUM_YEAR}+; "
+        f"types={counts}; direct PDF links={pdf_count}/{len(entries)} ({share:.1%})."
+    )
     return 0
 
 
