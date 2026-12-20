@@ -1,78 +1,73 @@
 # Rapor ve sunum için kaynak kullanım rehberi
 
 **Depo:** `Uav-Hybrid-Path-Planning`  
-**Sürüm tarihi:** 17 Aralık 2026  
+**Sürüm tarihi:** 20 Aralık 2026  
 **Kanonik kaynak dizini:** [`00_KAYNAK_DIZINI.txt`](00_KAYNAK_DIZINI.txt)  
 **BibTeX:** [`references.bib`](references.bib)  
 **Kaynak denetimi:** [`01_KAYNAK_DOGRULAMA_RAPORU.md`](01_KAYNAK_DOGRULAMA_RAPORU.md)
 
 ## 1. Kapsam
 
-Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları desteklediğini ve [1]–[38] kaynak numaralarının BibTeX anahtarlarını gösterir. Tek geçerli numaralandırma `00_KAYNAK_DIZINI.txt` içindeki güncel 38 kaynaklı listedir.
-
-[26] Uçar ve İşleyen (2019) DergiPark'ta ücretsiz erişilebilen bir makaledir. [27] Xu için UNSW resmi öğrenci/tez sayfası ve PDF kapağı 2026 bilgisini doğrular; yerel dosya `28_Xu_2026_UAV_Trajectory_Thesis.pdf` adını taşır. Kapakta 25 Ekim 2026 teslim tarihi ve Master of Engineering (Telecommunications) derecesi görülür. [29] Fast-Planner bir yazılım deposudur; hakemli makale olarak sınıflandırılmamalıdır.
+Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları desteklediğini gösterir. Tek geçerli numaralandırma `00_KAYNAK_DIZINI.txt` içindeki 38 kaynaklı listedir; hepsi 2020 ve sonrasıdır.
 
 ## 2. Tematik kaynak eşleştirmesi
 
 | Konu | Kaynaklar | Kullanım |
 |---|---|---|
-| Optimizasyon matematiği ve kısıtlar | [1], [2], [5] | Amaç fonksiyonu ve kısıtlı optimizasyon |
-| L-BFGS / sınır kısıtlı yöntem | [1], [6], [30] | L-BFGS ailesi ve L-BFGS-B |
-| Armijo ve Nesterov | [31], [32] | Karşılaştırma çözücülerinde adım arama ve hızlandırılmış gradyan |
-| İHA modeli ve rota planlama | [3], [4], [15], [25] | Küçük İHA sistemleri ve planlama temelleri |
-| PSO ve değişkenleri | [12], [13], [16], [20], [33], [37] | Özgün/değiştirilmiş PSO ve güvenlik odaklı UAV-PSO |
-| Genetik algoritma | [14], [35] | GA uygulaması ve algoritma temeli |
-| Gradyan tabanlı hareket planlama / CHOMP | [7], [22], [23] | CHOMP ve sürekli-zamanlı yörünge optimizasyonu |
-| Quadrotor yörünge üretimi ve B-spline | [8], [9], [10], [18], [21], [29] | Hızlı yörünge üretimi, B-spline planlama ve yazılım örneği |
-| Çok amaçlı kentsel 3B planlama | [19], [28] | Karmaşık/kentsel 3B rota planlama |
-| Türkiye İHA literatürü | [11], [12], [13], [14], [15], [16], [26] | Yerel araştırma bağlamı; [26] açık erişimli Türkçe makale |
-| İHA haberleşmesi ve kaynak çizelgeleme | [27] | UNSW 2026 Master of Engineering tezi; kapak teslim tarihini 25 Ekim 2026 olarak doğrular |
-| Yazılım ve bilimsel hesaplama | [29], [36] | Fast-Planner ve SciPy altyapısı |
-| Enerji modeli | [3], [38] | Rotary-wing enerji literatürü; projenin çıktısı yine model tahminidir |
-| Adam karşılaştırması | [34] | Adam optimize edicisinin özgün çalışması |
+| Optimizasyon yöntemleri ve gradyan temelleri | [1], [2], [22] | Gradyan yöntemleri, adım arama, otomatik türev |
+| L-BFGS / sınır kısıtlı yöntem | [6], [30] | L-BFGS ailesi (SciPy L-BFGS-B için [36]) |
+| Armijo, Nesterov ve Adam | [31], [32], [34] | Karşılaştırma çözücüleri: adım arama, hızlandırılmış gradyan, Adam |
+| İHA genel bakışı ve rota planlama derlemeleri | [3], [4], [5], [11] | Uygulama alanları, meta-sezgisel ve biyo-esinli planlama derlemeleri |
+| Gradyan tabanlı yörünge optimizasyonu | [7], [8], [9], [17], [18], [19], [21], [23], [24] | B-spline ve gradyan tabanlı planlayıcılar |
+| Zaman-parametreli yörünge ve diferansiyel düzlük | [10], [21] | Fiziksel zaman parametrelemesi, kinodinamik uygulanabilirlik (kapsam dışı) |
+| PSO / meta-sezgisel / GA | [12], [13], [14], [15], [16], [20], [25], [26], [28], [29], [33], [35], [37] | Meta-sezgisel arama ve hibrit algoritmalar |
+| Çok amaçlı 3B planlama | [5], [28] | Amaç fonksiyonunun ağırlıklı toplamı |
+| Enerji | [38] | Dört rotorlu İHA enerji modeli (projedeki model basitleştirilmiştir) |
+| Yazılım ve bilimsel hesaplama | [36] | SciPy 1.0 (L-BFGS-B çözücüsü) |
+| Tez kaynakları | [25], [27] | Meta-sezgisel yol planlama tezi; İHA yörünge/kaynak çizelgeleme tezi |
 
 ## 3. Kaynak numarası → BibTeX anahtarı
 
-| Kaynak | BibTeX anahtarı |
+| No | BibTeX anahtarı |
 |---:|---|
-| [1] | `bottou2018optimization` |
-| [2] | `boyd2004convex` |
-| [3] | `mohsan2022uav` |
-| [4] | `lavalle2006planning` |
-| [5] | `kochenderfer2019algorithms` |
-| [6] | `nocedal1980updating` |
-| [7] | `zucker2013chomp` |
-| [8] | `zhou2019fast` |
-| [9] | `zhou2021egoplanner` |
-| [10] | `ding2019bspline` |
-| [11] | `aksungur2024bibliometric` |
-| [12] | `aydin2021hesapsal` |
-| [13] | `cavus2017bee` |
-| [14] | `pakkan2010genetic` |
-| [15] | `ercan2013dynamic` |
-| [16] | `acar2023tsp` |
-| [17] | `beskirli2021gradient` |
-| [18] | `sun2024bspline` |
-| [19] | `du2026fixedwing` |
-| [20] | `freitas2020pso` |
-| [21] | `richter2016polynomial` |
-| [22] | `ratliff2009chomp` |
-| [23] | `oleynikova2016continuous` |
-| [24] | `zhou2021egoswarm` |
-| [25] | `koyuncu2006uav` |
-| [26] | `ucar2019routing` |
-| [27] | `xu2026trajectory` |
-| [28] | `hohmann2022multiobjective` |
-| [29] | `zhou_fastplanner` |
-| [30] | `byrd1995lbfgsb` |
-| [31] | `armijo1966` |
-| [32] | `nesterov1983` |
-| [33] | `shami2022pso` |
-| [34] | `kingma2015adam` |
-| [35] | `katoch2021ga` |
-| [36] | `virtanen2020scipy` |
-| [37] | `phung2021spso` |
-| [38] | `zeng2019energy` |
+| 1 | `sun2020survey` |
+| 2 | `murphy2022probabilistic` |
+| 3 | `mohsan2022uav` |
+| 4 | `poudel2023bioinspired` |
+| 5 | `hooshyar2023metaheuristic` |
+| 6 | `berahas2022quasi` |
+| 7 | `tordesillas2022faster` |
+| 8 | `zhou2021raptor` |
+| 9 | `zhou2021egoplanner` |
+| 10 | `romero2022mpcc` |
+| 11 | `aksungur2024bibliometric` |
+| 12 | `aydin2021hesapsal` |
+| 13 | `altun2025pso_gwo` |
+| 14 | `gezer2024hucresel` |
+| 15 | `cosar2023swarm` |
+| 16 | `acar2023tsp` |
+| 17 | `beskirli2021gradient` |
+| 18 | `sun2024bspline` |
+| 19 | `du2026fixedwing` |
+| 20 | `freitas2020pso` |
+| 21 | `wang2022gcopter` |
+| 22 | `blondel2024elements` |
+| 23 | `ye2021tgk` |
+| 24 | `zhou2021egoswarm` |
+| 25 | `dogan2024metasezgisel` |
+| 26 | `lv2025sdpgwo` |
+| 27 | `xu2026trajectory` |
+| 28 | `hohmann2022multiobjective` |
+| 29 | `zheng2025hsbgwo` |
+| 30 | `berahas2020robust` |
+| 31 | `galli2023monotone` |
+| 32 | `daspremont2021acceleration` |
+| 33 | `shami2022pso` |
+| 34 | `defossez2022simple` |
+| 35 | `katoch2021ga` |
+| 36 | `virtanen2020scipy` |
+| 37 | `phung2021spso` |
+| 38 | `jacewicz2022quadrotor` |
 
 ## 4. Yöntem ve sonuçların doğru yorumlanması
 
@@ -96,9 +91,9 @@ Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları destekledi
 
 ## 7. Son teslim kontrolü
 
-- [x] [26] Uçar & İşleyen (2019) açık erişimli makale olarak kaynakçaya alındı (tez kaydı tam metne erişilemediği için çıkarıldı).
-- [x] [27] Xu PDF kapağı metin ve görsel olarak incelendi; başlık, yazar, Master of Engineering (Telecommunications), danışman ve 25 Ekim 2026 teslim tarihi doğrulandı. Dosya `28_Xu_2026_UAV_Trajectory_Thesis.pdf` olarak düzeltildi.
-- [x] Raporun metin içi numaralı atıfları [1]–[38] aralığındaki 39 kaynağın tamamını kapsıyor; kaynak dizini ve BibTeX anahtar sırası kanonik kontrolle eşleşiyor.
+- [x] Kaynakçadaki 38 kaynağın tamamı 2020 ve sonrasıdır; ders kuralı (en az 20 kaynak; kitap, dergi, bildiri, tez; internet adresi en çok %20) sağlanmıştır.
+- [x] [27] Xu PDF kapağı metin ve görsel olarak incelendi; başlık, yazar, Master of Engineering (Telecommunications), danışman ve 25 Ekim 2026 teslim tarihi doğrulandı. Dosya `27_Xu_2026_UAV_Trajectory_Thesis.pdf` adıyla arşivlendi.
+- [x] Raporun metin içi numaralı atıfları [1]–[38] aralığındaki 38 kaynağın tamamını kapsıyor; kaynak dizini ve BibTeX anahtar sırası kanonik kontrolle eşleşiyor.
 - [ ] Her atıfın desteklediği teknik iddia, özgün birincil kaynak içeriğiyle akademik olarak satır satır karşılaştırıldı.
 - [x] DOCX rapor PDF'ye aktarıldı; finalizasyon iş akışında üretilen tüm sayfalar render edilip görsel QA temas sayfasına eklendi. Boş veya belirgin biçimde kesilmiş sayfa görülmedi.
 - [x] Tablo 1–5 ve Şekil 1–4 için açık başlıklar/numaralar ve metin içi atıflar kontrol edildi.
@@ -113,5 +108,5 @@ Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları destekledi
 Seçilmiş birincil kaynaklarla içerik kontrolü ve düzeltilen yorumlar için [kaynak doğrulama raporunun 8. bölümüne](01_KAYNAK_DOGRULAMA_RAPORU.md#8-teknik-iddialar-için-birincil-kaynakla-sınırlı-içerik-denetimi-18-aralık-2026) bakınız. Özellikle:
 
 - Bu projedeki B-spline türevleri normalize eğri parametresi $u$'ya göredir; gerçek zamana göre fiziksel hız/ivme/jerk değildir. Dinamik uçuş uygulanabilirliği ayrıca kanıtlanmamıştır.
-- [38] Zeng et al. (2019) kaynağı kapalı biçimli rotorlu İHA itki gücü ve haberleşme/zaman tahsisi optimizasyonu sunar. Projedeki enerji hesabı bu modelin doğrudan uygulanması değil, ayrı ve basitleştirilmiş bir tahmindir.
+- [38] Jacewicz et al. (2022) dört rotorlu İHA için altı serbestlik dereceli, uçuş testleriyle doğrulanmış bir enerji tüketimi modeli sunar. Projedeki enerji hesabı bu modelin doğrudan uygulanması değil, ayrı ve basitleştirilmiş bir tahmindir.
 - 30/30 güvenlik kabulü, bu depodaki idealize simülasyon ve sayısal kabul kapısı için geçerlidir; gerçek uçuş emniyeti, sürekli çarpışmasızlık ispatı veya mevzuat onayı değildir.

@@ -8,16 +8,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = [
-    "bottou2018optimization", "boyd2004convex", "mohsan2022uav", "lavalle2006planning",
-    "kochenderfer2019algorithms", "nocedal1980updating", "zucker2013chomp", "zhou2019fast",
-    "zhou2021egoplanner", "ding2019bspline", "aksungur2024bibliometric",
-    "aydin2021hesapsal", "cavus2017bee", "pakkan2010genetic", "ercan2013dynamic",
-    "acar2023tsp", "beskirli2021gradient", "sun2024bspline", "du2026fixedwing", "freitas2020pso", "richter2016polynomial",
-    "ratliff2009chomp", "oleynikova2016continuous", "zhou2021egoswarm",
-    "koyuncu2006uav", "ucar2019routing", "xu2026trajectory",
-    "hohmann2022multiobjective", "zhou_fastplanner", "byrd1995lbfgsb",
-    "armijo1966", "nesterov1983", "shami2022pso", "kingma2015adam",
-    "katoch2021ga", "virtanen2020scipy", "phung2021spso", "zeng2019energy",
+    "sun2020survey", "murphy2022probabilistic", "mohsan2022uav", "poudel2023bioinspired",
+    "hooshyar2023metaheuristic", "berahas2022quasi", "tordesillas2022faster", "zhou2021raptor",
+    "zhou2021egoplanner", "romero2022mpcc", "aksungur2024bibliometric", "aydin2021hesapsal",
+    "altun2025pso_gwo", "gezer2024hucresel", "cosar2023swarm", "acar2023tsp",
+    "beskirli2021gradient", "sun2024bspline", "du2026fixedwing", "freitas2020pso",
+    "wang2022gcopter", "blondel2024elements", "ye2021tgk", "zhou2021egoswarm",
+    "dogan2024metasezgisel", "lv2025sdpgwo", "xu2026trajectory", "hohmann2022multiobjective",
+    "zheng2025hsbgwo", "berahas2020robust", "galli2023monotone", "daspremont2021acceleration",
+    "shami2022pso", "defossez2022simple", "katoch2021ga", "virtanen2020scipy",
+    "phung2021spso", "jacewicz2022quadrotor",
 ]
 
 

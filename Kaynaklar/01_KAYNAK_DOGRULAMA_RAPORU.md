@@ -1,154 +1,105 @@
 # Kaynak doğrulama ve arşiv denetim raporu
 
 **Depo:** [Uav-Hybrid-Path-Planning](https://github.com/halukcansarioz/Uav-Hybrid-Path-Planning)  
-**Kontrol tarihi:** 17 Aralık 2026  
+**Kontrol tarihi:** 20 Aralık 2026  
 **Kanonik kaynakça:** [`00_KAYNAK_DIZINI.txt`](00_KAYNAK_DIZINI.txt)  
-**Kapsam:** 38 kaynak kaydı, 39 benzersiz BibTeX anahtarı ve depodaki 10 PDF.
+**Kapsam:** 38 kaynak kaydı ve 38 benzersiz BibTeX anahtarı.
 
 ## 1. Yönetici özeti
 
-Geçerli numaralandırılmış kaynakça **38 kayıttan** oluşur. `references.bib` dosyası 39 benzersiz anahtara sahiptir ve anahtar sırası kaynak dizinindeki [1]–[38] sıralamasına hizalanmıştır. Önceki taslaklarda görülen [29] LaValle mükerrer kaydı, [30] Fast-Planner ve [31]–[32] eski yayın eşleştirmeleri artık geçerli değildir.
+Kaynakça ders kuralına göre yeniden kurulmuştur: **38 kaynak (en az 20)**, tamamı **2020 ve sonrası**, 1 kitap, 30 dergi makalesi, 4 bildiri, 2 tez ve 1 çevrimiçi ön baskı (internet adresi oranı %2.6 < %20). 2020 öncesi kaynaklar (Boyd 2004, LaValle 2006, Nocedal 1980, Byrd 1995, Armijo 1966, Nesterov 1983, Kingma & Ba 2015, CHOMP 2009/2013 vb.) çıkarılmış; atıf yapılan iddialar için aynı numaralı 2020+ muadiller konmuştur. Metin içi atıf numaraları değişmemiştir.
 
-Önemli bibliyografik notlar:
+`references.bib` 38 benzersiz anahtar içerir; sıra [1]–[38] ile `Kaynaklar/check_bibliography_mapping.py` tarafından denetlenir.
 
-- **[24] Ergezer & Leblebicioğlu (2014):** 2014 tarihli dergi makalesidir.
-- **[26] Uçar & İşleyen (2019):** Önceki tez kaydı (Pullu, 2023) tam metne erişilemediği için çıkarıldı; yerine açık erişimli Türkçe İHA rotalama makalesi alındı. Künye DOI ile doğrulanabilir; PDF DergiPark’tan ücretsiz indirilir.
-- **[27] Xu (2026):** UNSW akademik danışmanının resmî öğrenci/tez sayfası kaydı ve depodaki PDF kapağı birbiriyle uyumludur. İlk sayfa `Qianyu Xu`, tam tez başlığı, `Master of Engineering (Telecommunications)`, `Submitted: October 25, 2026`, `Course: ELEC9453 (Thesis Part C)` ve `Supervisor: Prof. Derrick Wing Kwan Ng` bilgilerini gösterir. Sayfa metin olarak çıkarılmış ve 180 dpi PNG render üzerinden görsel kontrol edilmiştir. Dosya `28_Xu_2026_UAV_Trajectory_Thesis.pdf` olarak adlandırılmıştır. ([resmî öğrenci sayfası](https://www2.ee.unsw.edu.au/~derrick/student.html))
-- **[28] Hohmann et al. (2022):** 2022 IEEE Congress on Evolutionary Computation bildirisi, DOI 10.1109/CEC55065.2022.9870265.
-- **[29] Fast-Planner:** Hakemli yayın değil, HKUST Aerial Robotics Group'un yazılım deposudur.
-- **[30]–[38]:** L-BFGS-B, Armijo, Nesterov, PSO, Adam, genetik algoritma, SciPy, güvenlik odaklı UAV-PSO ve rotary-wing enerji literatürünü kapsar.
+## 2. Kaynak numarası ve BibTeX eşleştirmesi
 
-**BibTeX kontrolü:** 38 kayıt ve 39 benzersiz anahtar. Sıralama, [1]–[38] numaralarıyla `Kaynaklar/check_bibliography_mapping.py` tarafından otomatik denetlenir.
+| No. | Kaynak | Tür | Yıl | BibTeX anahtarı |
+|---:|---|---|---:|---|
+| 1 | Sun vd. (2020) | Dergi makalesi | 2020 | `sun2020survey` |
+| 2 | Murphy (2022) | Kitap | 2022 | `murphy2022probabilistic` |
+| 3 | Mohsan ve ark. (2022) | Dergi makalesi | 2022 | `mohsan2022uav` |
+| 4 | Poudel vd. (2023) | Dergi makalesi | 2023 | `poudel2023bioinspired` |
+| 5 | Hooshyar & Huang (2023) | Dergi makalesi | 2023 | `hooshyar2023metaheuristic` |
+| 6 | Berahas vd. (2022) | Dergi makalesi | 2022 | `berahas2022quasi` |
+| 7 | Tordesillas vd. (2022) | Dergi makalesi | 2022 | `tordesillas2022faster` |
+| 8 | Zhou vd. (2021) | Dergi makalesi | 2021 | `zhou2021raptor` |
+| 9 | Zhou, X., Wang, Z., Ye, H., Xu, C., & Gao, F. | Dergi makalesi | 2021 | `zhou2021egoplanner` |
+| 10 | Romero vd. (2022) | Dergi makalesi | 2022 | `romero2022mpcc` |
+| 11 | Eren, T., Aksungur, B. N., Sever, H., & Güven, E. | Dergi makalesi | 2024 | `aksungur2024bibliometric` |
+| 12 | Aydın, İ., & Altun, G. | Dergi makalesi | 2021 | `aydin2021hesapsal` |
+| 13 | Altun & Aydın (2025) | Dergi makalesi | 2025 | `altun2025pso_gwo` |
+| 14 | Gezer vd. (2025) | Dergi makalesi | 2025 | `gezer2024hucresel` |
+| 15 | Cosar (2023) | Bildiri | 2023 | `cosar2023swarm` |
+| 16 | Acar, E. B., Karabey, C., & Köse, B. | Dergi makalesi | 2023 | `acar2023tsp` |
+| 17 | Beşkirli, M., & Tefek, M. F. | Dergi makalesi | 2021 | `beskirli2021gradient` |
+| 18 | Sun, W., Sun, P., Ding, W., Zhao, J., & Li, Y. | Dergi makalesi | 2024 | `sun2024bspline` |
+| 19 | Du, Z., Xu, G., Wang, Z., & Meng, Z. | Dergi makalesi | 2026 | `du2026fixedwing` |
+| 20 | Freitas, D., Lopes, L. G., & Morgado-Dias, F. | Dergi makalesi | 2020 | `freitas2020pso` |
+| 21 | Wang vd. (2022) | Dergi makalesi | 2022 | `wang2022gcopter` |
+| 22 | Blondel & Roulet (2024) | Çevrimiçi ön baskı | 2024 | `blondel2024elements` |
+| 23 | Ye vd. (2021) | Dergi makalesi | 2021 | `ye2021tgk` |
+| 24 | Zhou, X., Zhu, J., Zhou, H., Xu, C., & Gao, F. | Bildiri | 2021 | `zhou2021egoswarm` |
+| 25 | Doğan (2024) | Tez | 2024 | `dogan2024metasezgisel` |
+| 26 | Lv vd. (2025) | Dergi makalesi | 2025 | `lv2025sdpgwo` |
+| 27 | Xu, Q. | Tez | 2026 | `xu2026trajectory` |
+| 28 | Hohmann, N., Bujny, M., Adamy, J., & Olhofer, M. | Bildiri | 2022 | `hohmann2022multiobjective` |
+| 29 | Zheng vd. (2025) | Dergi makalesi | 2025 | `zheng2025hsbgwo` |
+| 30 | Berahas & Takáč (2020) | Dergi makalesi | 2020 | `berahas2020robust` |
+| 31 | Galli vd. (2023) | Bildiri | 2023 | `galli2023monotone` |
+| 32 | d'Aspremont vd. (2021) | Dergi makalesi | 2021 | `daspremont2021acceleration` |
+| 33 | Shami ve ark. (2022) | Dergi makalesi | 2022 | `shami2022pso` |
+| 34 | Défossez vd. (2022) | Dergi makalesi | 2022 | `defossez2022simple` |
+| 35 | Katoch, S., Chauhan, S. S., & Kumar, V. | Dergi makalesi | 2021 | `katoch2021ga` |
+| 36 | Virtanen, P., et al. | Dergi makalesi | 2020 | `virtanen2020scipy` |
+| 37 | Phung, M. D., & Ha, Q. P. | Dergi makalesi | 2021 | `phung2021spso` |
+| 38 | Jacewicz vd. (2022) | Dergi makalesi | 2022 | `jacewicz2022quadrotor` |
 
-**Yerel PDF sınırı:** Depoda 10 PDF vardır. Bir dosyanın depoda bulunması, kapağının/tam metninin veya rapordaki her iddianın ayrıca doğrulandığı anlamına gelmez.
+## 3. Doğrulama yöntemi
 
-## 2. Güncel kaynak numarası ve BibTeX eşleştirmesi
-
-| No. | Kaynak | BibTeX anahtarı | Not |
-|---:|---|---|---|
-| 1 | Nocedal & Wright (2006) | `bottou2018optimization` | Sayısal optimizasyon |
-| 2 | Boyd & Vandenberghe (2004) | `boyd2004convex` | Konveks optimizasyon |
-| 3 | Beard & McLain (2012) | `mohsan2022uav` | Küçük İHA sistemleri |
-| 4 | LaValle (2006) | `lavalle2006planning` | Planlama algoritmaları |
-| 5 | Rao (2019) | `kochenderfer2019algorithms` | Mühendislik optimizasyonu |
-| 6 | Liu & Nocedal (1989) | `nocedal1980updating` | L-BFGS |
-| 7 | Zucker et al. (2013) | `zucker2013chomp` | CHOMP |
-| 8 | Zhou et al. (2019) | `zhou2019fast` | Quadrotor yörünge üretimi |
-| 9 | Zhou et al. (2021) | `zhou2021egoplanner` | EGO-Planner |
-| 10 | Ding et al. (2019) | `ding2019bspline` | B-spline replanning |
-| 11 | Aksungur et al. (2024) | `aksungur2024bibliometric` | Türkiye İHA tez literatürü |
-| 12 | Aydın & Altun (2021) | `aydin2021hesapsal` | Hesapsal zekâ ve rota planlama |
-| 13 | Çavuş & Tuncer (2017) | `cavus2017bee` | Yapay arı kolonisi |
-| 14 | Pakkan & Ermiş (2010) | `pakkan2010genetic` | Genetik algoritma |
-| 15 | Ercan & Gencer (2013) | `ercan2013dynamic` | Dinamik rota planlama |
-| 16 | Acar et al. (2023) | `acar2023tsp` | GA/PSO uygulaması |
-| 17 | Beşkirli & Tefek (2021) | `beskirli2021gradient` | Gradyan optimize edici |
-| 18 | Sun et al. (2024) | `sun2024bspline` | B-spline UAV |
-| 20 | Du et al. (2026) | `du2026fixedwing` | Sabit kanatlı İHA |
-| 21 | Kennedy & Eberhart (1995) | `freitas2020pso` | Özgün PSO |
-| 22 | Mellinger & Kumar (2011) | `richter2016polynomial` | Minimum-snap |
-| 23 | Ratliff et al. (2009) | `ratliff2009chomp` | CHOMP bildirisi |
-| 24 | Oleynikova et al. (2016) | `oleynikova2016continuous` | Sürekli-zamanlı planlama |
-| 25 | Ergezer & Leblebicioğlu (2014) | `zhou2021egoswarm` | 3B çoklu UAV planlama |
-| 26 | Koyuncu (2006) | `koyuncu2006uav` | İTÜ yüksek lisans tezi |
-| 27 | Uçar & İşleyen (2019) | `ucar2019routing` | Açık erişimli Türkçe İHA rotalama makalesi (DergiPark) |
-| 28 | Xu (2026) | `xu2026trajectory` | UNSW sayfası ve PDF kapağı başlık/yazar/derece/yılı doğruladı; teslim tarihi 25 Ekim 2026 |
-| 29 | Hohmann et al. (2022) | `hohmann2022multiobjective` | IEEE CEC bildirisi |
-| 30 | Zhou, Gao & Shen — Fast-Planner | `zhou_fastplanner` | Yazılım deposu; hakemli yayın değil |
-| 31 | Byrd et al. (1995) | `byrd1995lbfgsb` | Sınır kısıtlı optimizasyon |
-| 32 | Armijo (1966) | `armijo1966` | Armijo adım araması |
-| 33 | Nesterov (1983) | `nesterov1983` | Hızlandırılmış gradyan |
-| 34 | Shi & Eberhart (1998) | `shami2022pso` | Değiştirilmiş PSO |
-| 35 | Kingma & Ba (2015) | `kingma2015adam` | Adam |
-| 36 | Holland (1992) | `katoch2021ga` | Genetik algoritma temeli |
-| 37 | Virtanen et al. (2020) | `virtanen2020scipy` | SciPy |
-| 38 | Phung & Ha (2021) | `phung2021spso` | Güvenlik odaklı UAV-PSO |
-| 39 | Zeng et al. (2019) | `zeng2019energy` | Rotary-wing enerji modeli |
-
-## 3. Açık bibliyografik doğrulamalar
-
-### [26] Uçar & İşleyen (2019)
-
-Uçar, U. Ü. ve İşleyen, S. K. (2019), “Hareketli Hedefli - Heterojen Filolu İHA Rotalama Problemi İçin Yeni Bir Çözüm Yaklaşımı”, Politeknik Dergisi 22(4), 999–1016. DergiPark sayfası ücretsiz tam metin PDF sunar. Bu kayıt, daha önceki yüksek lisans tezi kaydının (tam metne erişilemiyordu) yerini almıştır.
-
-### [27] Xu (2026)
-
-UNSW akademik danışmanının [resmî öğrenci/tez sayfası](https://www2.ee.unsw.edu.au/~derrick/student.html), Qianyu Xu başlığını Master thesis, 2026 olarak listeler. Depodaki 80 sayfalık PDF'nin ilk sayfası da `pdftotext` ile çıkarılmış ve 180 dpi PNG render üzerinden görsel olarak incelenmiştir. Kapak; `Qianyu Xu`, tam başlık, `Master of Engineering (Telecommunications)`, `Submitted: October 25, 2026`, `Course: ELEC9453 (Thesis Part C)` ve `Supervisor: Prof. Derrick Wing Kwan Ng` bilgilerini içerir. Kaynak yılı ve dosya adı bu nedenle 2026 olarak doğrulanmıştır.
-
-### [28] Hohmann et al. (2022)
-
-Nihai atıf 2022 IEEE CEC bildirisi ve DOI ile yapılmalıdır: [10.1109/CEC55065.2022.9870265](https://doi.org/10.1109/CEC55065.2022.9870265). HRI Europe PDF kaydı aynı bildirinin preprint'i olarak kullanılabilir.
+- Yeni kaynaklar Crossref API kaydı (başlık, yazarlar, dergi, cilt, sayı, sayfa, tarih, DOI) veya yayıncı/DergiPark/MDPI sayfasıyla eşleştirilmiştir.
+- Tez kayıtları: [27] UNSW öğrenci/tez sayfası ve PDF kapağı; [25] tezara.org kaydı.
+- Yerel PDF'ler: GitHub Actions iş akışı (`download_2020plus_pdfs.yml`) açık erişim PDF'lerini indirir; bir PDF'in depoda olması rapordaki her iddianın ayrıca doğrulandığı anlamına gelmez.
 
 ## 4. Yerel PDF envanteri
 
-GitHub ana dalında 10 PDF bulunmaktadır:
+GitHub ana dalında şu an 12 PDF vardır (2020 öncesi kaynakların PDF'leri kaynakçadan çıkarıldığı için silinmiştir); yeni kaynakların açık erişim PDF'leri `download_2020plus_pdfs.yml` iş akışıyla eklenir.
 
-| Dosya | Kaynak | Durum |
-|---|---:|---|
-| `02_Boyd_Vandenberghe_2004_Convex_Optimization.pdf` | 2 | Dosya mevcut; kapak/tam metin kontrolü ayrı |
-| `07_Zucker_CHOMP_2013_IJRR.pdf` | 7 | Dosya mevcut; kapak/tam metin kontrolü ayrı |
-| `08_Zhou_2019_Fast_Autonomous_Flight_arXiv.pdf` | 8 | Dosya mevcut; kapak/tam metin kontrolü ayrı |
-| `11_Eren_2024_IHA_Tezler_Bibliyometrik.pdf` | 11 | Dosya mevcut; kapak/tam metin kontrolü ayrı |
-| `12_Aydin_Altun_2021_Hesapsal_Zeka_IHA.pdf` | 12 | Dosya mevcut; kapak/tam metin kontrolü ayrı |
-| `13_Cavus_Tuncer_2017_YAB_IHA_Rota.pdf` | 13 | Dosya mevcut; kapak/tam metin kontrolü ayrı |
-| `15_Ercan_Gencer_2013_IHS_Dinamik_Rota.pdf` | 15 | Dosya mevcut; kapak/tam metin kontrolü ayrı |
-| `23_Ratliff_2009_CHOMP_ICRA.pdf` | 23 | Dosya mevcut; kapak/tam metin kontrolü ayrı |
-| `28_Xu_2026_UAV_Trajectory_Thesis.pdf` | 28 | PDF kapak bilgileri 25 Ekim 2026 teslim tarihi ve MEng (Telecommunications) derecesiyle doğrulandı |
-| `29_Hohmann_2022_MultiObjective_3D_UAV_Path.pdf` | 29 | IEEE CEC künyesiyle uyumlu; içerik kontrolü ayrı |
+| Dosya | Kaynak |
+|---|---:|
+| `03_Mohsan_2022_UAV_Comprehensive_Review.pdf` | 3 |
+| `09_Zhou_2021_EGO-Planner_arXiv.pdf` | 9 |
+| `11_Eren_2024_IHA_Tezler_Bibliyometrik.pdf` | 11 |
+| `12_Aydin_Altun_2021_Hesapsal_Zeka_IHA.pdf` | 12 |
+| `16_Acar_2023_IHA_Paket_Dagitim_GA_PSO.pdf` | 16 |
+| `18_Sun_2024_Gradient_Bspline_UAV.pdf` | 18 |
+| `20_Freitas_2020_PSO_Historical_Review.pdf` | 20 |
+| `24_Zhou_2021_EGO-Swarm_arXiv.pdf` | 24 |
+| `27_Xu_2026_UAV_Trajectory_Thesis.pdf` | 27 |
+| `28_Hohmann_2022_MultiObjective_3D_UAV_Path.pdf` | 28 |
+| `36_Virtanen_2020_SciPy_1.0_yazar_surumu.pdf` | 36 |
+| `37_Phung_2021_SPSO_UAV_Path_Planning_arXiv.pdf` | 37 |
 
-PDF'lerin repoda bulunmaması kaynağın hatalı olduğu anlamına gelmez. Telif/lisans incelemesi olmadan yeni tam metin kopyaları depoya eklenmemelidir.
+PDF'lerin repoda bulunmaması kaynağın hatalı olduğu anlamına gelmez; bağlantılar `KAYNAK_DURUMU.md` içindedir.
 
-## 5. Rapor, sunum ve deney sonuçlarıyla eşleştirme
+## 5. Teknik iddialar için kapsam sınırları
 
-- Kanonik kaynakça [1]–[38] aralığındadır.
-- Önceki rapor metin taramasında [1]–[38] numaralarının kullanıldığı görülmüştür. Matematiksel gösterimlerdeki `[0]` veya `[48]` benzeri diziler kaynak atfı olarak kabul edilmemelidir.
-- BibTeX numara/anahtar sırası artık otomatik kontrolle denetlenir; bu test akademik doğrulamanın yerine geçmez.
-- Rapor/PDF/PPTX güncellemelerinden sonra sayfa ve slaytların görsel düzeni tekrar render edilmelidir.
-- Arazi ve Türkiye CBS koridor sonuçları simülasyondur; gerçek uçuş veya resmî hava sahası doğrulaması değildir.
+Bu bölüm kaynakların neyi desteklediğini sınırlar. **Yeni 2020+ kaynaklar künye (Crossref/yayıncı) ve başlık/özet düzeyinde doğrulanmıştır; rapordaki her cümlenin tam metinle satır satır eşleştirilmesi tamamlanmış değildir.**
 
-## 6. Sonraki akademik kontrol listesi
-
-1. [26] Uçar & İşleyen: künye DOI ve DergiPark sayfasıyla kontrol edilebilir; PDF ücretsizdir.
-2. [27] Xu: resmî UNSW öğrenci/tez sayfası ile PDF kapağı 2026 yılını, başlığı, yazarı ve Master of Engineering (Telecommunications) derecesini doğrulamaktadır; kapakta teslim tarihi 25 Ekim 2026'dır.
-3. [28] Hohmann kaynağında IEEE CEC bildirisi ve DOI atfını koru.
-4. Rapor metin içi atıflarını tam yazar/başlık/DOI ile akademik son okumadan geçir.
-5. Gerçek uçuş iddiasında bulunmadan, daha gerçekçi dinamik ve belirsizlik deneyleri ekle.
-
-**Otomatik test durumu:** GitHub Actions Python 3.10, 3.11, 3.12 ve 3.13 sürümlerinde birim testlerini çalıştırır. Son doğrulanmış CI matrisi her sürümde 74/74 testin başarılı olduğunu bildirmiştir.
-
-## 7. Bağlantılar
-
-- [Kanonik kaynak dizini](00_KAYNAK_DIZINI.txt)
-- [BibTeX](references.bib)
-- [Kaynak durum tablosu](KAYNAK_DURUMU.md)
-- [Rapor/sunum kaynak rehberi](02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md)
-- [GitHub deposu](https://github.com/halukcansarioz/Uav-Hybrid-Path-Planning)
-
-
-## 8. Teknik iddialar için birincil kaynakla sınırlı içerik denetimi (18 Aralık 2026)
-
-Bu bölüm, rapordaki bütün 39 atfın satır satır incelendiği anlamına gelmez. Aşağıdaki denetim, yöntem ve fiziksel uygulanabilirlik iddialarını etkileyen seçilmiş birincil yayınlarla sınırlıdır.
-
-| Rapordaki konu/iddia | Kontrol edilen birincil kaynak | Kaynağın desteklediği kapsam ve rapora uygulanabilecek sınır |
+| Rapordaki konu/iddia | Kaynak | Kapsam sınırı |
 |---|---|---|
-| PSO'nun türev gerektirmeyen meta-sezgisel arama yöntemi olarak kullanılması | [20] Freitas et al. (2020), [Entropy, açık erişim](https://doi.org/10.3390/e22030362) | Açık erişimli derleme, PSO’nun 1995’te Kennedy ve Eberhart tarafından önerilmesinden güncel gelişmelere kadar tarihçesini özetler. Bu kaynak PSO ailesini tanımlar; bu projedeki PSO'nun global optimum bulduğunu veya her başlangıçta güvenli rota bulacağını kanıtlamaz. | (Ücretsiz kaynağa geçişte derlemenin ilgili bölümleri bu projede ayrıca satır satır yeniden doğrulanmamıştır.)
-| L-BFGS-B'nin kutu kısıtlı yerel iyileştirmede kullanılması | [6] Nocedal (1980), [30] Byrd et al. (1995), [SIAM DOI](https://doi.org/10.1137/0916069) | [6] sınırlı bellekli quasi-Newton (L-BFGS) güncellemesinin temelini, [30] ise basit sınırlar altındaki doğrusal olmayan optimizasyon için gradyan izdüşümü ve sınırlı hafızalı Hessian yaklaşımını açıklar. Bu yayınlar kodun SciPy L-BFGS-B çağrısıyla yöntemsel olarak tutarlıdır; çözümün global optimum olduğunu söylemez. |
-| B-spline yörüngesi ve fiziksel dinamik uygulanabilirlik | [10] Ding et al. (2019), [18] Sun et al. (2024), [21] Richter et al. (2016) | Sun et al. B-spline tabanlı gradyan yol planlamasını yörünge zaman ayarlaması ve hız/ivme/jerk sınırlarının sağlanmasıyla birlikte ele alır ([Scientific Reports, 2024](https://doi.org/10.1038/s41598-024-65463-w)). [21] polinom/minimum-snap yörünge planlaması ve kuadrotor diferansiyel düzlük bağlamını sunar. Projedeki kod eğriyi $u\\in[0,1]$ parametresinde optimize eder; fiziksel zaman yasası, hız-ivme-jerk sınırları veya otopilot izleme denetimi uygulamaz. Bu yayınlar teorik bağlamı destekler, projenin dinamik uçuş uygunluğunu doğrulamaz. |
-| Sabit kanatlı araçlarda gradyan tabanlı gerçek zamanlı engelden kaçınma | [19] Du et al. (2026), [Chinese Journal of Aeronautics DOI](https://doi.org/10.1016/j.cja.2026.104108) | Çalışma sabit kanatlı İHA'lar için dinamik ve engel kısıtları altında gradyan tabanlı yörünge planlaması inceler. Proje ise sabit kanat dinamiği, zamanla parametrelenmiş kontrol girdileri veya gerçek zamanlı araç çevrimini modellemez; bu yayın proje uygulamasının uçuşa hazır olduğunu göstermez. |
-| Armijo geri izleme adım araması | [31] Armijo (1966), [Pacific Journal of Mathematics](https://msp.org/pjm/1966/16-1/p01.xhtml) | Kaynak, Lipschitz sürekli birinci türevlere sahip fonksiyonlar için adım boyu küçültme/azalma koşulunu verir. Armijo koşulunun kullanılması tek başına bu projenin konveks olmayan amaç fonksiyonunda global optimum veya genel yakınsama garantisi sağlamaz. |
-| Konveks optimizasyonda hızlandırılmış gradyan | [32] Nesterov (1983), [MathNet / Doklady](https://mathnet.ru/eng/dan46009) | Makale, konveks programlama bağlamında $O(1/k^2)$ yakınsama hızına sahip bir yöntem sunar. Bu teorik hız, projenin konveks olmayan rota maliyetine veya L-BFGS-B uygulamasına doğrudan atfedilemez. |
-| Güvenlik odaklı küresel PSO varyantı | [37] Phung & Ha (2021), [Applied Soft Computing DOI](https://doi.org/10.1016/j.asoc.2021.107376) | Çalışma, hız ve dönüş/yükselme-alçalma açıları gibi parametrelerle tanımlanan küresel PSO değişkenleri üzerinden güvenlik odaklı rota planlaması sunar. Projedeki PSO ara waypoint koordinatlarını optimize eder; farklı parametreleştirmeler ve deney koşulları nedeniyle bu yayının güvenlik iddiaları projeye kanıt olarak kullanılamaz. |
-| Enerji hesabının literatürle ilişkisi | [38] Zeng et al. (2019), [IEEE Xplore](https://doi.org/10.1109/TWC.2019.2902559) | Zeng et al. döner kanatlı İHA için kapalı biçimli itki gücü modeli geliştirir ve haberleşme kısıtları altında rota, zaman tahsisi ve görev süresini birlikte optimize eder. Projedeki Kod/enerji_modeli.py ise sabit varsayımlı, ayrı çalışan bir karşılaştırma tahminidir; Zeng modelinin doğrudan uygulanması değildir ve ana rota amaç fonksiyonuna bağlı değildir. |
-| Güvenlik ve 30 tohumlu performans sonuçları | Proje kodu ve Kod/results/multi_seed_trials.csv, multi_seed_summary.json | 30/30 kabul, minimum açıklık ve rota/süre istatistikleri dış literatür iddiası değildir; bu depodaki kod ve simülasyon çıktılarının sonuçlarıdır. 10.000 noktalı + adaptif kontrol, sayısal bir simülasyon kabul kapısıdır; sürekli uzay için matematiksel çarpışmasızlık ispatı, gerçek uçuş emniyeti veya mevzuat onayı değildir. |
+| PSO'nun türev gerektirmeyen meta-sezgisel arama yöntemi olması | [20] Freitas vd. (2020) | PSO tarihçesi ve gelişimi; projedeki 3B rota problemine doğrudan uygulama değildir |
+| L-BFGS ailesi ve L-BFGS-B kullanımı | [6] Berahas vd. (2022), [30] Berahas & Takáč (2020), [36] SciPy | Makine öğrenmesi bağlamında quasi-Newton ve L-BFGS yöntemleri; kutu kısıtlı çözücü uygulaması SciPy 1.0 makalesine dayanır |
+| B-spline yörünge ve gradyan tabanlı planlama | [8] Zhou vd. (2021), [18] Sun vd. (2024), [19] Du vd. (2026) | İlişkili planlayıcılar; mimari, araç tipi ve dinamik model projeden farklıdır, sonuçların doğrulaması gibi sunulmamalıdır |
+| Fiziksel zaman parametrelemesi ve diferansiyel düzlük | [10] Romero vd. (2022), [21] Wang vd. (2022) | Projede B-spline türevleri normalize u parametresine göredir; kinodinamik uygulanabilirlik ayrıca doğrulanmamıştır |
+| Armijo / Nesterov / Adam karşılaştırma çözücüleri | [31] Galli vd. (2023), [32] d'Aspremont vd. (2021), [34] Défossez vd. (2022) | İlgili adım arama / hızlandırma / Adam yakınsama ilkeleri; konveks olmayan rota maliyetinde global çözüm veya yakınsama oranı garantisi vermez |
+| Güvenlik odaklı PSO değişkeni | [37] Phung & Ha (2021) | İlişkili yöntem; proje sonuçlarının doğrulaması değildir |
+| Enerji hesabının literatürle ilişkisi | [38] Jacewicz vd. (2022) | Dört rotorlu İHA enerji modeli; projedeki enerji hesabı ayrı ve basitleştirilmiş bir tahmindir |
+| 30 tohumlu performans ve güvenlik sonuçları | Proje kodu ve `Kod/results/` | Dış literatür iddiası değil, bu depodaki simülasyon çıktılarıdır |
 
 ### Düzeltilen yorumlar
 
-- Kırıklı waypoint rotasının köşelerinde teğet süreksizdir; klasik eğrilik köşede tanımlı değildir. “Her köşede sonsuz ivme” ifadesi zaman parametrelemesi ve hız profili belirtilmeden mutlak bir fiziksel sonuç gibi yazılmamalıdır.
-- Kodun B-spline V, A, J dizileri gerçek zamana göre hız/ivme/jerk değil, normalize u parametresine göre birinci/ikinci/üçüncü türevlerdir. Geometrik eğrilik bu türevlerle hesaplanabilir; fiziksel dinamik limitleri için zaman parametreleştirmesi gerekir.
-- Enerji yüzdeleri, literatürdeki gerçek rotorlu İHA güç modelinin veya uçuş testinin sonucu değildir; proje içindeki basitleştirilmiş modelin tahminidir.
-- [18]–[19] ve [37] ilişkili rota planlama yöntemleridir; mimari, araç tipi, dinamik model ve karar değişkenleri proje ile aynı değildir. Bunlar proje sonuçlarının doğrulaması gibi sunulmamalıdır.
-- [31] Armijo ve [32] Nesterov kaynakları, ilgili adım arama/konveks optimizasyon ilkelerini açıklar; konveks olmayan rota maliyetinde global çözüm veya projeye özgü yakınsama oranı garantisi vermez.
-
-### Kalan akademik denetim
-
-Bu ek denetim [18]–[19], [31]–[32] ve [37] için özgün yayın/ yayıncı metaverisi ve özet kapsamını da karşılaştırır; [1]–[38] kaynaklarının tamamı için her rapor cümlesinin tam metinle satır satır eşleştirilmesi yine tamamlanmış değildir. Özellikle [11]–[17], [22]–[29] ve [33]–[36] için iddia bazında akademik okuma sürmektedir. Bu sınırlı denetim tamamlanmış akademik kaynak incelemesi olarak sunulmamalıdır.
+- Kırıklı waypoint rotasının köşelerinde teğet süreksizdir; klasik eğrilik köşede tanımlı değildir.
+- Kodun B-spline V, A, J dizileri gerçek zamana göre değil, normalize u parametresine göre türevlerdir; fiziksel dinamik limitleri için zaman parametrelemesi gerekir.
+- Enerji yüzdeleri literatürdeki gerçek rotorlu İHA güç modelinin veya uçuş testinin sonucu değildir; projedeki basitleştirilmiş modelin tahminidir.
+- [25] Doğan tezi mobil robotlar içindir; yalnızca meta-sezgisel yol planlama literatürüne örnek olarak atıf almıştır. [22] Blondel & Roulet hakemli değil, arXiv ön baskısıdır.
+- [14] Gezer vd. için yıl 2025 (cilt 40, sayı 1) alınmıştır.
