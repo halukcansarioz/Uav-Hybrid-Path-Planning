@@ -1,0 +1,108 @@
+name: Reproduce Fair Energy Comparison
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Kod/experiments/enerji_deneyi.py"
+      - "Kod/enerji_modeli.py"
+      - "scripts/sync_energy_docs.py"
+      - ".github/workflows/reproduce-energy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reproduce-energy-main
+  cancel-in-progress: true
+
+jobs:
+  reproduce:
+    name: Reproduce 30-seed energy comparison
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: Kod/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r Kod/requirements.txt
+
+      - name: Compile and run tests
+        env:
+          MPLBACKEND: Agg
+        run: |
+          python -m compileall -q Kod scripts
+          python -m unittest discover -s Kod/tests -p "test_*.py" -v
+
+      - name: Reproduce matched 30-seed energy experiment
+        env:
+          MPLBACKEND: Agg
+        run: python Kod/experiments/enerji_deneyi.py
+
+      - name: Synchronize energy results into README and reports
+        run: python scripts/sync_energy_docs.py
+
+      - name: Validate project documentation
+        run: python scripts/check_project_docs.py
+
+      - name: Archive regenerated energy evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fair-energy-comparison
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            Kod/results/enerji_summary.json
+            Kod/results/enerji_trials.csv
+            README.md
+            Rapor/PROJE_KONUSU_VE_OZET.md
+            Rapor/GRAFIKLER_VE_FORMULLER.md
+            Sunum/KONUSMA_METNI.md
+
+      - name: Commit regenerated results and documents
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            Kod/results/enerji_summary.json \
+            Kod/results/enerji_trials.csv \
+            README.md \
+            Rapor/PROJE_KONUSU_VE_OZET.md \
+            Rapor/GRAFIKLER_VE_FORMULLER.md \
+            Sunum/KONUSMA_METNI.md
+          if ! git diff --cached --quiet; then
+            git commit -m "results: reproduce fair 30-seed energy comparison"
+          else
+            echo "No energy-result or documentation changes."
+          fi
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "Unexpected generated/uncommitted files remain:" >&2
+            git status --short >&2
+            exit 1
+          fi
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              echo "Published regenerated energy evidence."
+              exit 0
+            fi
+            if [ "$attempt" -eq 5 ]; then
+              echo "Could not publish results after five attempts." >&2
+              exit 1
+            fi
+            sleep "$attempt"
+          done

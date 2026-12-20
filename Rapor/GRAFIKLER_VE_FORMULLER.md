@@ -493,8 +493,8 @@ Not: Köşeli bir çizginin köşesinde eğrilik teorik olarak tanımsızdır. T
 | 18 | 3B Uzayda Çarpışmasız ve Düzgün Rota | 3B rota grafiği (Şekil 1): Sadece Gradyan engelin içinde (−0,5757 m), PSO köşeli, hibrit yumuşak ve çarpışmasız |
 | 19 | Üç Yöntemin Tam Simülasyon Metrikleri | Metrik tablosu ve kutu: üstte tekil senaryoda sekiz çözücü, altta eşit 3,72 m payla 30 tohumlu Monte Carlo sağlamlık testi (30/30) |
 | 20 | Tüm Optimizasyon Yöntemleri (seed = 42) | Sekiz yöntemin (2 meta-sezgisel, 1 gradyan, 5 hibrit) aynı saha, amaç fonksiyonu ve güvenlik kapısıyla karşılaştırılması |
-| 21 | 30 Tohumda Eşleştirilmiş Karşılaştırma | 30 rastgele tohumla eşleştirilmiş karşılaştırma: hibrit rota uzunlukta ortalama 20,20 m daha kısa (fark -20,20 m); hibrit işlem hattı 0,82 s daha uzun |
-| 22 | Basitleştirilmiş Modelde Tahmini Enerji Farkı: %23,5 | Havada kalma süresi, tırmanış ve viraj yavaşlama/hızlanma hesabıyla tahmini enerji ortalama %23,5 daha düşük (ölçüm değil, tahmin) |
+| 21 | 30 Tohumda Eşleştirilmiş Karşılaştırma | 30 rastgele tohumla eşleştirilmiş karşılaştırma: hibrit rota uzunlukta ortalama 20,20 m daha kısa (fark -20,20 m); hibrit işlem hattı 0,80 s daha uzun |
+| 22 | Basitleştirilmiş Modelde Tahmini Enerji Farkı: %23,5 | Eşit 3,72 m PSO hedefiyle 30 seed'de model tahmini enerji farkı %23,5 (ölçüm değil, tahmin) |
 | 23 | Kapak (Gerçek arazi: USGS Tennessee) | USGS Tennessee yükselti haritasında 900 m tavanlı deney: sadece gradyan dağa çarpıyor, PSO 22/30 güvenli rota buluyor |
 | 24 | Yazılım Yapısı, Testler ve Tekrarlanabilirlik | Yaklaşık 1.100 satırlık çekirdek Python modülü (mesafe alanı, PSO, GA, B-spline, analitik gradyan) ve test yapısı |
 | 25 | Türkiye CBS Simülasyon Uygulaması | İstemci tarafında çalışan tek HTML dosyası, Leaflet haritası, 8 harita katmanı ve 3B uçuş penceresi |
@@ -578,3 +578,14 @@ Hayır. PSO garanti vermez, L-BFGS-B yereldir. Güvenli ve iyi bir rota buluyoru
 
 **Hibrit her açıdan daha mı iyi?**
 Hayır. Daha kısa ve daha pürüzsüz, ama 30 deneyde ortalama açıklık payı PSO'dan 0,46 m daha dar ve süre bakımından net bir üstünlüğü yok.
+
+
+### Sürekli güvenlikte sınırlı geometri belirsizliği
+
+Kullanıcı tarafından verilen toplam konum ve engel-haritası geometri belirsizliği üst sınırı η için nominal işaretli açıklık muhafazakâr biçimde azaltılır:
+
+$$
+d_{robust}(P(u)) \ge d_{nominal}(P(m)) - \eta - V_{max}\frac{b-a}{2}.
+$$
+
+Uygulamada bu değer `uncertainty_margin_m=η` argümanıdır. η, sensör/konum ve harita geometri belirsizliklerinin toplam deterministik üst sınırı olmalıdır. Standart sapma veya olasılıksal güven aralığı, uygun bir kapsama katsayısıyla deterministik üst sınıra dönüştürülmeden doğrudan kullanılamaz. Varsayılan değer 0 m'dir; mevcut sonuçlar bu nedenle değişmez.

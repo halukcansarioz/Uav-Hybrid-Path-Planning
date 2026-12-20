@@ -37,6 +37,27 @@ class TestContinuousSafety(unittest.TestCase):
         self.assertGreaterEqual(result["certified_min_clearance_m"], 2.5)
         self.assertLessEqual(result["certified_min_clearance_m"], 3.0 + 1e-9)
 
+    def test_bounded_uncertainty_is_subtracted_before_certification(self):
+        path = np.array([[0.0, 4.0, 5.0], [10.0, 4.0, 5.0]])
+        rejected = check_polyline_continuous_safety(
+            path, self.cylinder, safety_margin_m=2.5, uncertainty_margin_m=0.6
+        )
+        self.assertFalse(rejected["safe"])
+        self.assertEqual(rejected["status"], "collision_or_margin_violation")
+        self.assertAlmostEqual(
+            rejected["uncertainty_adjusted_min_sampled_clearance_m"], 2.4, places=8
+        )
+
+        accepted = check_bspline_continuous_safety(
+            [[0.0, 4.0, 5.0], [2.0, 4.0, 5.0], [4.0, 4.0, 5.0],
+             [6.0, 4.0, 5.0], [8.0, 4.0, 5.0]],
+            self.cylinder,
+            safety_margin_m=2.5,
+            uncertainty_margin_m=0.4,
+        )
+        self.assertTrue(accepted["certified"])
+        self.assertGreaterEqual(accepted["certified_min_clearance_m"], 2.5)
+
     def test_detects_collision_inside_cubic_bspline_span(self):
         control_points = np.array(
             [[0.0, 0.0, 5.0], [2.0, 0.0, 5.0], [4.0, 0.0, 5.0],
@@ -87,6 +108,14 @@ class TestContinuousSafety(unittest.TestCase):
             check_bspline_continuous_safety(
                 [[0, 0, 0], [1, 0, 0], [2, 0, 0]], self.cylinder, degree=3
             )
+        for invalid in (-0.1, float("inf"), float("nan"), True):
+            with self.subTest(uncertainty_margin_m=invalid):
+                with self.assertRaises(ValueError):
+                    check_polyline_continuous_safety(
+                        [[0, 4, 5], [10, 4, 5]],
+                        self.cylinder,
+                        uncertainty_margin_m=invalid,
+                    )
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
   "analysis": {
     "source": "Kod/results/multi_seed_trials.csv",
     "comparison": "hybrid_with_fallback minus pso_with_fallback",
-    "seed_ids": [
+    "seed_range_inclusive": [
       0,
       29
     ],
@@ -50,15 +50,15 @@
     },
     "total_pipeline_time_s": {
       "n_pairs": 30,
-      "mean_difference": 0.8161,
-      "sample_sd": 1.5769,
+      "mean_difference": 0.7964,
+      "sample_sd": 1.9132,
       "paired_t_ci95": [
-        0.2272,
-        1.4049
+        0.082,
+        1.5108
       ],
       "paired_bootstrap_percentile_ci95": [
-        0.2321,
-        1.3274
+        0.0857,
+        1.4159
       ]
     },
     "minimum_clearance_m": {
