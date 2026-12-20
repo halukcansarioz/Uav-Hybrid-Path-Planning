@@ -115,7 +115,7 @@ PDF'lerin repoda bulunmaması kaynağın hatalı olduğu anlamına gelmez. Telif
 4. Rapor metin içi atıflarını tam yazar/başlık/DOI ile akademik son okumadan geçir.
 5. Gerçek uçuş iddiasında bulunmadan, daha gerçekçi dinamik ve belirsizlik deneyleri ekle.
 
-**Otomatik test durumu:** GitHub Actions Python 3.10, 3.11, 3.12 ve 3.13 sürümlerinde birim testlerini çalıştırır. Son doğrulanmış CI matrisi her sürümde 73/73 testin başarılı olduğunu bildirmiştir.
+**Otomatik test durumu:** GitHub Actions Python 3.10, 3.11, 3.12 ve 3.13 sürümlerinde birim testlerini çalıştırır. Son doğrulanmış CI matrisi her sürümde 74/74 testin başarılı olduğunu bildirmiştir.
 
 ## 7. Bağlantılar
 
