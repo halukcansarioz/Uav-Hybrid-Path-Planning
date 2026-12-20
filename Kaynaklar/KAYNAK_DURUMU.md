@@ -1,53 +1,21 @@
-# Kaynakların durumu (38 kaynak)
+# Kaynak Paketi Durumu
 
-- **Repoda**: PDF bu klasörde hazır.
-- **Defter**: `Kaynaklari_Indir.ipynb` indirmeyi dener (linkler henüz çalıştırılarak test edilmedi).
-- **Elle**: linkten açılır (açık erişim); kaynakçadaki bütün kayıtlar ücretsiz erişilebilir olacak şekilde seçilmiştir.
+- Kaynakça: **32 akademik eser**.
+- Yayın yılı: **2021–2024**.
+- Dağılım: 5 kitap, 15 dergi makalesi, 6 konferans bildirisi, 6 tez.
+- Doğrudan PDF bağlantısı: **5/32 (%15,6)**.
+- Kaynakların geri kalanı DOI, yayınevi veya üniversite tez kataloğu sayfalarıyla gösterilir.
+- 2020 veya daha eski yayınlar yeni kaynakça ve ZIP paketine dahil edilmez.
 
-| No | Kaynak | Durum | Link |
-|---|---|---|---|
-| 1 | Bottou, L., Curtis, F. E., & Nocedal, J. (2018). Optimization methods for large-scale machine learning. SIAM Review, 60(2), 223–311. | Defter (açık erişim) | [aç](https://arxiv.org/abs/1606.04838) |
-| 2 | Boyd, S., & Vandenberghe, L. (2004). Convex Optimization. Cambridge University Press, Cambridge, UK. ISBN: 978-0521833783. | Repoda | [aç](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf) |
-| 3 | Mohsan, S. A. H., Khan, M. A., Noor, F., Ullah, I., & Alsharif, M. H. (2022). Towards the unmanned aerial vehicles (UAVs): A comprehensive review. Drones, 6(6), 147. | Defter (açık erişim) | [aç](https://doi.org/10.3390/drones6060147) |
-| 4 | LaValle, S. M. (2006). Planning Algorithms. Cambridge University Press, Cambridge, UK. ISBN: 978-0521862059. | Defter (açık erişim; ücretsiz yazar sürümü PDF) | [PDF](https://lavalle.pl/planning/book.pdf) · [alternatif PDF](https://msl.cs.uiuc.edu/planning/bookbig.pdf) |
-| 5 | Kochenderfer, M. J., & Wheeler, T. A. (2019). Algorithms for Optimization. MIT Press, Cambridge, MA. ISBN: 978-0262039420. | Defter (açık erişim) | [aç](https://algorithmsbook.com/optimization/) |
-| 6 | Nocedal, J. (1980). Updating quasi-Newton matrices with limited storage. Mathematics of Computation, 35(151), 773–782. | Defter (açık erişim) | [aç](https://doi.org/10.1090/S0025-5718-1980-0572855-7) |
-| 7 | Zucker, M., Ratliff, N., Dragan, A. D., Pivtoraiko, M., Klingensmith, M., Dellin, C. M., Bagnell, J. A., & Srinivasa, S. S. (2013). CHOMP: Covariant Hamiltonian Optimization for Motion Planning. The International Journal of Robotics Research (IJRR), 32(9–10), 1164–1193. | Repoda | [aç](https://publications.ri.cmu.edu/storage/publications/pub_files/2013/5/CHOMP_IJRR.pdf) |
-| 8 | Zhou, B., Gao, F., Wang, L., Liu, C., & Shen, S. (2019). Robust and Efficient Quadrotor Trajectory Generation for Fast Autonomous Flight. IEEE Robotics and Automation Letters (RA-L), 4(4), 3529–3536. | Repoda | [aç](https://arxiv.org/pdf/1907.01531) |
-| 9 | Zhou, X., Wang, Z., Ye, H., Xu, C., & Gao, F. (2021). EGO-Planner: An ESDF-Free Gradient-Based Local Planner for Quadrotors. IEEE Robotics and Automation Letters (RA-L), 6(2), 478–485. | Defter (açık erişim) | [aç](https://arxiv.org/abs/2008.08835) · [PDF](https://arxiv.org/pdf/2008.08835) |
-| 10 | Ding, W., Gao, W., Wang, K., & Shen, S. (2019). An Efficient B-Spline-Based Kinodynamic Replanning Framework for Quadrotors. IEEE Transactions on Robotics (T-RO), 35(6), 1287–1306. | Defter (açık erişim) | [aç](https://arxiv.org/abs/1906.09785) · [PDF](https://arxiv.org/pdf/1906.09785) |
-| 11 | Eren, T., Aksungur, B. N., Sever, H., & Güven, E. (2024). İnsansız Hava Araçları Konulu Lisansüstü Tezlerin Bibliyometrik Analizi. Turkish Journal of Unmanned Aerial Vehicles, 6(1), 21–29. | Repoda | [aç](https://doi.org/10.51534/tiha.1478605) |
-| 12 | Aydın, İ., & Altun, G. (2021). Hesapsal Zekâ Yöntemleri ile İnsansız Hava Araçları için Rota Planlaması. Dicle Üniversitesi Mühendislik Fakültesi Mühendislik Dergisi (DUMF), 12(1), 37–45. | Repoda | [aç](https://doi.org/10.24012/dumf.860192) |
-| 13 | Çavuş, V., & Tuncer, A. (2017). İnsansız Hava Araçları İçin Yapay Arı Kolonisi Algoritması Kullanarak Rota Planlama. Karaelmas Fen ve Mühendislik Dergisi, 7(1), 259–265. | Repoda | [aç](https://dergipark.org.tr/en/download/article-file/1329394) |
-| 14 | Pakkan, B., & Ermiş, M. (2010). İnsansız Hava Araçlarının Genetik Algoritma Yöntemiyle Çoklu Hedeflere Planlanması. Havacılık ve Uzay Teknolojileri Dergisi, 4(3), 77–84. | Defter | [aç](https://jast.msu.edu.tr/index.php/JAST/article/download/317/270/748) |
-| 15 | Ercan, C., & Gencer, C. (2013). İnsansız Hava Sistemleri Rota Planlaması Dinamik Çözüm Metotları ve Literatür Araştırması. Selçuk Üniversitesi Mühendislik, Bilim ve Teknoloji Dergisi, 1(2), 51–72. | Repoda | [aç](https://dergipark.org.tr/tr/pub/sujest/article/247938) |
-| 16 | Acar, E. B., Karabey, C., & Köse, B. (2023). İnsansız Hava Aracı ile Paket Dağıtımında Gezgin Satıcı Probleminin Genetik ve Parçacık Sürü Optimizasyon Algoritmaları ile Çözümü. Adıyaman Üniversitesi Mühendislik Bilimleri Dergisi, 10(20), 168–181. | Defter | [aç](https://doi.org/10.54365/adyumbd.1249391) |
-| 17 | Beşkirli, M., & Tefek, M. F. (2021). Gradyan Tabanlı Optimize Edici Algoritmasının Parametre Ayarlaması. Avrupa Bilim ve Teknoloji Dergisi, (28), DergiPark. | Elle | [aç](https://doi.org/10.31590/ejosat.1010813) |
-| 18 | Sun, W., Sun, P., Ding, W., Zhao, J., & Li, Y. (2024). Gradient-based autonomous obstacle avoidance trajectory planning for B-spline UAVs. Scientific Reports, 14, 14458. | Defter | [aç](https://doi.org/10.1038/s41598-024-65463-w) |
-| 19 | Du, Z., Xu, G., Wang, Z., & Meng, Z. (2026). Gradient-based trajectory planner of real-time obstacle avoidance for fixed-wing unmanned aerial vehicles in cluttered environments. Chinese Journal of Aeronautics, Elsevier. | Defter (açık erişim) | [aç](https://www.sciopen.com/article/10.1016/j.cja.2026.104108) |
-| 20 | Freitas, D., Lopes, L. G., & Morgado-Dias, F. (2020). Particle swarm optimisation: A historical review up to the current developments. Entropy, 22(3), 362. | Defter (açık erişim) | [aç](https://doi.org/10.3390/e22030362) |
-| 21 | Richter, C., Bry, A., & Roy, N. (2016). Polynomial trajectory planning for aggressive quadrotor flight in dense indoor environments. Robotics Research (ISRR 2013), Springer Tracts in Advanced Robotics, 114, 649–666. | Defter (açık erişim) | [aç](https://groups.csail.mit.edu/rrg/papers/Richter_ISRR13.pdf) |
-| 22 | Ratliff, N., Zucker, M., Bagnell, J. A., & Srinivasa, S. (2009). CHOMP: Gradient Optimization Techniques for Efficient Motion Planning. 2009 IEEE International Conference on Robotics and Automation (ICRA), Kobe, Japan, pp. 489–494. | Repoda | [aç](https://www.ri.cmu.edu/pub_files/2009/5/icra09-chomp.pdf) |
-| 23 | Oleynikova, H., Burri, M., Taylor, Z., Nieto, J., Siegwart, R., & Galceran, E. (2016). Continuous-Time Trajectory Optimization for Online UAV Replanning. 2016 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), Daejeon, South Korea. | Elle (açık erişim; ücretsiz yazar sürümü PDF) | [PDF](https://helenol.github.io/publications/iros_2016_replanning.pdf) |
-| 24 | Zhou, X., Zhu, J., Zhou, H., Xu, C., & Gao, F. (2021). EGO-Swarm: A fully autonomous and decentralized quadrotor swarm system in cluttered environments. 2021 IEEE International Conference on Robotics and Automation (ICRA). arXiv:2011.04183. | Defter (açık erişim) | [aç](https://arxiv.org/abs/2011.04183) |
-| 25 | Koyuncu, G. (2006). İnsansız Hava Aracı Disiplinlerarası Tasarım Optimizasyonu. Yüksek Lisans Tezi, İstanbul Teknik Üniversitesi (İTÜ), Fen Bilimleri Enstitüsü, İstanbul. | Elle | [aç](https://polen.itu.edu.tr/items/0a6703ef-61e9-4bbf-911d-8643dbcb977d) |
-| 26 | Uçar, U. Ü., & İşleyen, S. K. (2019). Hareketli hedefli - heterojen filolu İHA rotalama problemi için yeni bir çözüm yaklaşımı. Politeknik Dergisi, 22(4), 999–1016. | Defter (açık erişim) | [aç](https://doi.org/10.2339/politeknik.466393) |
-| 27 | Xu, Q. (2026). Trajectory and Resource Scheduling Optimization for UAV-Enabled Communication Systems. Master of Engineering (Telecommunications) Thesis, School of Electrical Engineering and Telecommunications, University of New South Wales (UNSW), Sydney. Submitted October 25, 2026. | UNSW resmi öğrenci/tez sayfası ve PDF kapağı 2026 Master of Engineering (Telecommunications) tezini doğrular; kapakta Submitted: October 25, 2026 yazılıdır | [aç](https://www2.ee.unsw.edu.au/~derrick/student.html) · [PDF](http://www2.ee.unsw.edu.au/~derrick/Qianyu_Xu_Thesis.pdf) |
-| 28 | Hohmann, N., Bujny, M., Adamy, J., & Olhofer, M. (2022). Multi-objective 3D path planning for UAVs in large-scale urban scenarios. 2022 IEEE Congress on Evolutionary Computation (CEC), 1–8. | Repoda | [aç](https://doi.org/10.1109/CEC55065.2022.9870265) |
-| 29 | Zhou, B., Gao, F., & Shen, S. Fast-Planner: A Robust and Efficient Trajectory Planner for Quadrotors (yazılım deposu). HKUST Aerial Robotics Group, GitHub. | Elle | [aç](https://github.com/HKUST-Aerial-Robotics/Fast-Planner) |
-| 30 | Byrd, R. H., Lu, P., Nocedal, J., & Zhu, C. (1995). A limited memory algorithm for bound constrained optimization. SIAM Journal on Scientific Computing, 16(5), 1190–1208. | Defter (açık erişim) | [aç](https://users.iems.northwestern.edu/~nocedal/PDFfiles/limited.pdf) |
-| 31 | Armijo, L. (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics, 16(1), 1–3. | Defter | [aç](https://msp.org/pjm/1966/16-1/p01.xhtml) |
-| 32 | Nesterov, Y. (1983). A method for solving the convex programming problem with convergence rate O(1/k²). Doklady Akademii Nauk SSSR, 269(3), 543–547. | Elle | [aç](https://mathnet.ru/eng/dan46009) |
-| 33 | Shami, T. M., El-Saleh, A. A., Alswaitti, M., Al-Tashi, Q., Summakieh, M. A., & Mirjalili, S. (2022). Particle swarm optimization: A comprehensive survey. IEEE Access, 10, 10031–10061. | Defter (açık erişim) | [aç](https://doi.org/10.1109/ACCESS.2022.3142859) |
-| 34 | Kingma, D. P., & Ba, J. (2015). Adam: A method for stochastic optimization. International Conference on Learning Representations (ICLR 2015). | Defter | [aç](https://arxiv.org/abs/1412.6980) |
-| 35 | Katoch, S., Chauhan, S. S., & Kumar, V. (2021). A review on genetic algorithm: Past, present, and future. Multimedia Tools and Applications, 80, 8091–8126. | Defter (açık erişim) | [aç](https://doi.org/10.1007/s11042-020-10139-6) |
-| 36 | Virtanen, P., et al. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. Nature Methods, 17(3), 261–272. | Repoda (yazar sürümü) | [aç](https://doi.org/10.1038/s41592-019-0686-2) |
-| 37 | Phung, M. D., & Ha, Q. P. (2021). Safety-enhanced UAV path planning with spherical vector-based particle swarm optimization. Applied Soft Computing, 107, 107376. | Defter (açık erişim) | [aç](https://arxiv.org/abs/2104.10033) |
-| 38 | Zeng, Y., Xu, J., & Zhang, R. (2019). Energy minimization for wireless communication with rotary-wing UAV. IEEE Transactions on Wireless Communications, 18(4), 2329–2345. | Defter (açık erişim) | [aç](https://arxiv.org/abs/1804.02238) · [PDF](https://arxiv.org/pdf/1804.02238) |
+## ZIP nasıl oluşturulur?
 
+Kaynak paketi scripti Kaynaklar/make_sources_zip.py:
 
-## Açık bibliyografik doğrulama notları
+1. Kaynakça, BibTeX, doğrulama raporu ve manifest dosyalarını ZIP'e ekler.
+2. Açık erişim listesinde yer alan beş PDF bağlantısını sırayla dener.
+3. İndirilen her dosyanın PDF başlığını doğrular.
+4. Bir indirme başarısız olsa bile diğer indirmelere ve ZIP oluşturmaya devam eder.
+5. Başarılı ve başarısız indirmeleri INDIRME_DURUMU.txt dosyasına yazar.
+6. ZIP'i dist/IHA_Hibrit_Rota_Planlama_Kaynaklari.zip yoluna kaydeder.
 
-- **[26] Uçar & İşleyen (2019):** DergiPark'ta ücretsiz tam metin PDF; DOI 10.2339/politeknik.466393.
-- **[27] Xu:** UNSW akademik danışmanının resmi öğrenci/tez sayfası Qianyu Xu'yu, tam başlığı, Master türünü ve 2026 tarihini listeliyor. PDF'nin ilk sayfası 180 dpi görsel ve metin çıkarımıyla incelendi; Qianyu Xu, tam başlık, Master of Engineering (Telecommunications), `Submitted: October 25, 2026`, Course ELEC9453 (Thesis Part C) ve Supervisor Prof. Derrick Wing Kwan Ng bilgileri doğrulandı. Dosya `28_Xu_2026_UAV_Trajectory_Thesis.pdf` olarak adlandırıldı.
-- Kaynak bağlantıları: [Balıkesir Üniversitesi akademik profil](https://akbis.balikesir.edu.tr/profil.php?id=kucukkoc-ibrahim) · [UNSW tez/öğrenci sayfası](https://www2.ee.unsw.edu.au/~derrick/student.html).
+Ayrıca GitHub Actions workflow'u aynı ZIP'i indirilebilir build artifact olarak üretir. Ağ erişimi olmayan bir ortamda bile yalnızca PDF indirme adımı başarısız olabilir; temel kaynak dosyalarını içeren ZIP yine oluşturulur.
