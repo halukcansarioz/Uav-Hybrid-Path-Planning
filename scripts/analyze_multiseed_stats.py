@@ -92,7 +92,7 @@ def main() -> int:
         "analysis": {
             "source": "Kod/results/multi_seed_trials.csv",
             "comparison": "hybrid_with_fallback minus pso_with_fallback",
-            "seed_ids": [0, 29],
+            "seed_range_inclusive": [0, 29],
             "n_pairs": 30,
             "bootstrap_resamples": BOOTSTRAPS,
             "bootstrap_seed": SEED,

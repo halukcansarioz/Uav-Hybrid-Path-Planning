@@ -12,7 +12,7 @@ Geçerli numaralandırılmış kaynakça **39 kayıttan** oluşur. `references.b
 Önemli bibliyografik notlar:
 
 - **[25] Ergezer & Leblebicioğlu (2014):** 2014 tarihli dergi makalesidir.
-- **[27] Pullu (2023):** Balıkesir Üniversitesi resmi akademik sistemindeki tez danışmanı profili, tezin tam başlığını, Melike Pullu yazarını, yüksek lisans türünü, 2023 yılını ve tamamlanma durumunu listeler. Bibliyografik alanlar bu kurumsal kayıtla teyit edilmiştir. Tezin tam metin PDF'si depoda bulunmamaktadır. ([resmî profil](https://akbis.balikesir.edu.tr/profil.php?id=kucukkoc-ibrahim))
+- **[27] Uçar & İşleyen (2019):** Önceki tez kaydı (Pullu, 2023) tam metne erişilemediği için çıkarıldı; yerine açık erişimli Türkçe İHA rotalama makalesi alındı. Künye DOI ile doğrulanabilir; PDF DergiPark’tan ücretsiz indirilir.
 - **[28] Xu (2026):** UNSW akademik danışmanının resmî öğrenci/tez sayfası kaydı ve depodaki PDF kapağı birbiriyle uyumludur. İlk sayfa `Qianyu Xu`, tam tez başlığı, `Master of Engineering (Telecommunications)`, `Submitted: October 25, 2026`, `Course: ELEC9453 (Thesis Part C)` ve `Supervisor: Prof. Derrick Wing Kwan Ng` bilgilerini gösterir. Sayfa metin olarak çıkarılmış ve 180 dpi PNG render üzerinden görsel kontrol edilmiştir. Dosya `28_Xu_2026_UAV_Trajectory_Thesis.pdf` olarak adlandırılmıştır. ([resmî öğrenci sayfası](https://www2.ee.unsw.edu.au/~derrick/student.html))
 - **[29] Hohmann et al. (2022):** 2022 IEEE Congress on Evolutionary Computation bildirisi, DOI 10.1109/CEC55065.2022.9870265.
 - **[30] Fast-Planner:** Hakemli yayın değil, HKUST Aerial Robotics Group'un yazılım deposudur.
@@ -26,12 +26,12 @@ Geçerli numaralandırılmış kaynakça **39 kayıttan** oluşur. `references.b
 
 | No. | Kaynak | BibTeX anahtarı | Not |
 |---:|---|---|---|
-| 1 | Nocedal & Wright (2006) | `nocedal2006numerical` | Sayısal optimizasyon |
+| 1 | Nocedal & Wright (2006) | `bottou2018optimization` | Sayısal optimizasyon |
 | 2 | Boyd & Vandenberghe (2004) | `boyd2004convex` | Konveks optimizasyon |
-| 3 | Beard & McLain (2012) | `beard2012small` | Küçük İHA sistemleri |
+| 3 | Beard & McLain (2012) | `mohsan2022uav` | Küçük İHA sistemleri |
 | 4 | LaValle (2006) | `lavalle2006planning` | Planlama algoritmaları |
-| 5 | Rao (2019) | `rao2019engineering` | Mühendislik optimizasyonu |
-| 6 | Liu & Nocedal (1989) | `liu1989limited` | L-BFGS |
+| 5 | Rao (2019) | `kochenderfer2019algorithms` | Mühendislik optimizasyonu |
+| 6 | Liu & Nocedal (1989) | `nocedal1980updating` | L-BFGS |
 | 7 | Zucker et al. (2013) | `zucker2013chomp` | CHOMP |
 | 8 | Zhou et al. (2019) | `zhou2019fast` | Quadrotor yörünge üretimi |
 | 9 | Zhou et al. (2021) | `zhou2021egoplanner` | EGO-Planner |
@@ -46,31 +46,31 @@ Geçerli numaralandırılmış kaynakça **39 kayıttan** oluşur. `references.b
 | 18 | Sun et al. (2024) | `sun2024bspline` | B-spline UAV |
 | 19 | Cheng et al. (2025) | `cheng2025hybrid` | Çok amaçlı 3B planlama |
 | 20 | Du et al. (2026) | `du2026fixedwing` | Sabit kanatlı İHA |
-| 21 | Kennedy & Eberhart (1995) | `kennedy1995pso` | Özgün PSO |
-| 22 | Mellinger & Kumar (2011) | `mellinger2011minimumsnap` | Minimum-snap |
+| 21 | Kennedy & Eberhart (1995) | `freitas2020pso` | Özgün PSO |
+| 22 | Mellinger & Kumar (2011) | `richter2016polynomial` | Minimum-snap |
 | 23 | Ratliff et al. (2009) | `ratliff2009chomp` | CHOMP bildirisi |
 | 24 | Oleynikova et al. (2016) | `oleynikova2016continuous` | Sürekli-zamanlı planlama |
-| 25 | Ergezer & Leblebicioğlu (2014) | `ergezer2014multiple` | 3B çoklu UAV planlama |
+| 25 | Ergezer & Leblebicioğlu (2014) | `zhou2021egoswarm` | 3B çoklu UAV planlama |
 | 26 | Koyuncu (2006) | `koyuncu2006uav` | İTÜ yüksek lisans tezi |
-| 27 | Pullu (2023) | `pullu2023uavrouting` | Balıkesir Üniversitesi danışman profilinde başlık/yazar/tür/yıl/durum teyit edildi; tam metin PDF repoda yok |
+| 27 | Uçar & İşleyen (2019) | `ucar2019routing` | Açık erişimli Türkçe İHA rotalama makalesi (DergiPark) |
 | 28 | Xu (2026) | `xu2026trajectory` | UNSW sayfası ve PDF kapağı başlık/yazar/derece/yılı doğruladı; teslim tarihi 25 Ekim 2026 |
 | 29 | Hohmann et al. (2022) | `hohmann2022multiobjective` | IEEE CEC bildirisi |
 | 30 | Zhou, Gao & Shen — Fast-Planner | `zhou_fastplanner` | Yazılım deposu; hakemli yayın değil |
 | 31 | Byrd et al. (1995) | `byrd1995lbfgsb` | Sınır kısıtlı optimizasyon |
 | 32 | Armijo (1966) | `armijo1966` | Armijo adım araması |
 | 33 | Nesterov (1983) | `nesterov1983` | Hızlandırılmış gradyan |
-| 34 | Shi & Eberhart (1998) | `shi1998modified` | Değiştirilmiş PSO |
+| 34 | Shi & Eberhart (1998) | `shami2022pso` | Değiştirilmiş PSO |
 | 35 | Kingma & Ba (2015) | `kingma2015adam` | Adam |
-| 36 | Holland (1992) | `holland1992` | Genetik algoritma temeli |
+| 36 | Holland (1992) | `katoch2021ga` | Genetik algoritma temeli |
 | 37 | Virtanen et al. (2020) | `virtanen2020scipy` | SciPy |
 | 38 | Phung & Ha (2021) | `phung2021spso` | Güvenlik odaklı UAV-PSO |
 | 39 | Zeng et al. (2019) | `zeng2019energy` | Rotary-wing enerji modeli |
 
 ## 3. Açık bibliyografik doğrulamalar
 
-### [27] Pullu (2023)
+### [27] Uçar & İşleyen (2019)
 
-Balıkesir Üniversitesi resmi akademik bilgi sistemindeki [Prof. Dr. İbrahim Küçükköç profili](https://akbis.balikesir.edu.tr/profil.php?id=kucukkoc-ibrahim), “İnsansız hava aracı rotalama problemleri için matematiksel model önerileri ve Marmara bölgesinde bir uygulama” başlıklı tezi Melike Pullu adına, Yüksek Lisans, 2023, Tamamlandı olarak listeler. Böylece yazar, başlık, tez türü, yıl ve tamamlanma durumu kurumsal profilden doğrulanmıştır. Açık arşiv öğesinin kendisi bu kontrolde açılamamış ve repoda tam metin PDF bulunamamıştır; bu nedenle eser künyesi teyit edilmiş, tam metin erişimi teyit edilmemiştir.
+Uçar, U. Ü. ve İşleyen, S. K. (2019), “Hareketli Hedefli - Heterojen Filolu İHA Rotalama Problemi İçin Yeni Bir Çözüm Yaklaşımı”, Politeknik Dergisi 22(4), 999–1016. DergiPark sayfası ücretsiz tam metin PDF sunar. Bu kayıt, daha önceki yüksek lisans tezi kaydının (tam metne erişilemiyordu) yerini almıştır.
 
 ### [28] Xu (2026)
 
@@ -109,13 +109,13 @@ PDF'lerin repoda bulunmaması kaynağın hatalı olduğu anlamına gelmez. Telif
 
 ## 6. Sonraki akademik kontrol listesi
 
-1. [27] Pullu: bibliyografik alanlar resmî Balıkesir Üniversitesi akademik profilinden doğrulandı; tam metin PDF depoda yok.
+1. [27] Uçar & İşleyen: künye DOI ve DergiPark sayfasıyla kontrol edilebilir; PDF ücretsizdir.
 2. [28] Xu: resmî UNSW öğrenci/tez sayfası ile PDF kapağı 2026 yılını, başlığı, yazarı ve Master of Engineering (Telecommunications) derecesini doğrulamaktadır; kapakta teslim tarihi 25 Ekim 2026'dır.
 3. [29] Hohmann kaynağında IEEE CEC bildirisi ve DOI atfını koru.
 4. Rapor metin içi atıflarını tam yazar/başlık/DOI ile akademik son okumadan geçir.
 5. Gerçek uçuş iddiasında bulunmadan, daha gerçekçi dinamik ve belirsizlik deneyleri ekle.
 
-**Otomatik test durumu:** GitHub Actions Python 3.10, 3.11, 3.12 ve 3.13 sürümlerinde birim testlerini çalıştırır. Son doğrulanmış CI matrisi her sürümde 62/62 testin başarılı olduğunu bildirmiştir.
+**Otomatik test durumu:** GitHub Actions Python 3.10, 3.11, 3.12 ve 3.13 sürümlerinde birim testlerini çalıştırır. Son doğrulanmış CI matrisi her sürümde 73/73 testin başarılı olduğunu bildirmiştir.
 
 ## 7. Bağlantılar
 
@@ -132,9 +132,9 @@ Bu bölüm, rapordaki bütün 39 atfın satır satır incelendiği anlamına gel
 
 | Rapordaki konu/iddia | Kontrol edilen birincil kaynak | Kaynağın desteklediği kapsam ve rapora uygulanabilecek sınır |
 |---|---|---|
-| PSO'nun türev gerektirmeyen meta-sezgisel arama yöntemi olarak kullanılması | [21] Kennedy & Eberhart (1995), [IEEE Xplore](https://doi.org/10.1109/ICNN.1995.488968) | Özgün çalışma, parçacık sürüsü metoduyla sürekli doğrusal olmayan fonksiyonların optimizasyonu kavramını tanıtır. Bu kaynak PSO ailesini tanımlar; bu projedeki PSO'nun global optimum bulduğunu veya her başlangıçta güvenli rota bulacağını kanıtlamaz. |
-| L-BFGS-B'nin kutu kısıtlı yerel iyileştirmede kullanılması | [6] Liu & Nocedal (1989), [31] Byrd et al. (1995), [SIAM DOI](https://doi.org/10.1137/0916069) | [6] sınırlı hafızalı BFGS yönteminin büyük ölçekli optimizasyondaki temelini, [31] ise basit sınırlar altındaki doğrusal olmayan optimizasyon için gradyan izdüşümü ve sınırlı hafızalı Hessian yaklaşımını açıklar. Bu yayınlar kodun SciPy L-BFGS-B çağrısıyla yöntemsel olarak tutarlıdır; çözümün global optimum olduğunu söylemez. |
-| B-spline yörüngesi ve fiziksel dinamik uygulanabilirlik | [10] Ding et al. (2019), [18] Sun et al. (2024), [22] Mellinger & Kumar (2011) | Sun et al. B-spline tabanlı gradyan yol planlamasını yörünge zaman ayarlaması ve hız/ivme/jerk sınırlarının sağlanmasıyla birlikte ele alır ([Scientific Reports, 2024](https://doi.org/10.1038/s41598-024-65463-w)). [22] minimum-snap ve kuadrotor kontrol bağlamını sunar. Projedeki kod eğriyi $u\\in[0,1]$ parametresinde optimize eder; fiziksel zaman yasası, hız-ivme-jerk sınırları veya otopilot izleme denetimi uygulamaz. Bu yayınlar teorik bağlamı destekler, projenin dinamik uçuş uygunluğunu doğrulamaz. |
+| PSO'nun türev gerektirmeyen meta-sezgisel arama yöntemi olarak kullanılması | [21] Freitas et al. (2020), [Entropy, açık erişim](https://doi.org/10.3390/e22030362) | Açık erişimli derleme, PSO’nun 1995’te Kennedy ve Eberhart tarafından önerilmesinden güncel gelişmelere kadar tarihçesini özetler. Bu kaynak PSO ailesini tanımlar; bu projedeki PSO'nun global optimum bulduğunu veya her başlangıçta güvenli rota bulacağını kanıtlamaz. | (Ücretsiz kaynağa geçişte derlemenin ilgili bölümleri bu projede ayrıca satır satır yeniden doğrulanmamıştır.)
+| L-BFGS-B'nin kutu kısıtlı yerel iyileştirmede kullanılması | [6] Nocedal (1980), [31] Byrd et al. (1995), [SIAM DOI](https://doi.org/10.1137/0916069) | [6] sınırlı bellekli quasi-Newton (L-BFGS) güncellemesinin temelini, [31] ise basit sınırlar altındaki doğrusal olmayan optimizasyon için gradyan izdüşümü ve sınırlı hafızalı Hessian yaklaşımını açıklar. Bu yayınlar kodun SciPy L-BFGS-B çağrısıyla yöntemsel olarak tutarlıdır; çözümün global optimum olduğunu söylemez. |
+| B-spline yörüngesi ve fiziksel dinamik uygulanabilirlik | [10] Ding et al. (2019), [18] Sun et al. (2024), [22] Richter et al. (2016) | Sun et al. B-spline tabanlı gradyan yol planlamasını yörünge zaman ayarlaması ve hız/ivme/jerk sınırlarının sağlanmasıyla birlikte ele alır ([Scientific Reports, 2024](https://doi.org/10.1038/s41598-024-65463-w)). [22] polinom/minimum-snap yörünge planlaması ve kuadrotor diferansiyel düzlük bağlamını sunar. Projedeki kod eğriyi $u\\in[0,1]$ parametresinde optimize eder; fiziksel zaman yasası, hız-ivme-jerk sınırları veya otopilot izleme denetimi uygulamaz. Bu yayınlar teorik bağlamı destekler, projenin dinamik uçuş uygunluğunu doğrulamaz. |
 | PSO ile birleştirilmiş çok amaçlı kentsel rota planlama | [19] Cheng et al. (2025), [Taylor & Francis DOI](https://doi.org/10.1080/10106049.2025.2538099) | Cheng et al. PSO'yu Sparrow Search Algorithm ve genetik algoritmayla birleştiren çok amaçlı bir çerçeve sunar. Bu, literatürde hibrit meta-sezgisel arama örneğidir; projedeki PSO + B-spline + L-BFGS-B mimarisiyle aynı yöntem değildir ve sonuçları bu projeye taşınamaz. |
 | Sabit kanatlı araçlarda gradyan tabanlı gerçek zamanlı engelden kaçınma | [20] Du et al. (2026), [Chinese Journal of Aeronautics DOI](https://doi.org/10.1016/j.cja.2026.104108) | Çalışma sabit kanatlı İHA'lar için dinamik ve engel kısıtları altında gradyan tabanlı yörünge planlaması inceler. Proje ise sabit kanat dinamiği, zamanla parametrelenmiş kontrol girdileri veya gerçek zamanlı araç çevrimini modellemez; bu yayın proje uygulamasının uçuşa hazır olduğunu göstermez. |
 | Armijo geri izleme adım araması | [32] Armijo (1966), [Pacific Journal of Mathematics](https://msp.org/pjm/1966/16-1/p01.xhtml) | Kaynak, Lipschitz sürekli birinci türevlere sahip fonksiyonlar için adım boyu küçültme/azalma koşulunu verir. Armijo koşulunun kullanılması tek başına bu projenin konveks olmayan amaç fonksiyonunda global optimum veya genel yakınsama garantisi sağlamaz. |

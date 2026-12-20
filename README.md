@@ -44,7 +44,7 @@ Amaç fonksiyonunda rota uzunluğu, normalize eğri parametresi u'ya göre hesap
 Her `main` dalı gönderiminde ve pull request'te Python 3.10, 3.11, 3.12 ve 3.13 üzerinde aşağıdaki kontroller otomatik çalışır:
 
 - Python dosyalarının derlenebilirlik kontrolü (`compileall`).
-- `Kod/tests` altındaki 71 birim testinin çalıştırılması.
+- `Kod/tests` altındaki 73 birim testinin çalıştırılması.
 - Depoya eklenmiş JSON ve CSV deney çıktılarının okunabilirlik/yapı kontrolü.
 - Kaynakça BibTeX kayıtlarının benzersiz anahtar, dengeli parantez ve zorunlu alan kontrolü.
 - Proje başlığı, kapsam metni, Colab sürüm seçimi ve CBS arayüzü terminoloji tutarlılığı.
@@ -95,7 +95,7 @@ Canlı Open-Meteo hava/rüzgâr verisiyle (ağ gerekir, `--offline` ağsız çal
 python Kod/experiments/canli_hava_ve_iterasyon.py
 ```
 
-### Birim Testleri Çalıştırma (`71/71 OK — CI doğrulaması`)
+### Birim Testleri Çalıştırma (`73/73 OK — CI doğrulaması`)
 
 ```
 python -m unittest discover -s Kod/tests -p "test_*.py" -v
@@ -103,7 +103,7 @@ python -m unittest discover -s Kod/tests -p "test_*.py" -v
 
 ```
 
-> **Son CI doğrulaması:** Python 3.10, 3.11, 3.12 ve 3.13 matrisinin her birinde `Ran 71 tests — OK` (`71/71`). Test paketi iki ayrı doğrulama katmanından oluşur: **(1) Canlı algoritma yürütme testleri** (`PSO`, `GA`, `Sadece L-BFGS-B`, `PSO + L-BFGS-B`, `PSO + Armijo GD`, `PSO + Nesterov`, `PSO + Adam`, `GA + L-BFGS-B` ve `lbfgs_b_sifirdan`; analitik gradyan sonlu fark doğrulaması, `B-spline` $d_1/d_2$ türev tutarlılığı, 10.000 noktalı + adaptif güvenlik kapısı, otomatik kurtarma [`zorunlu_kabul=True` → `RuntimeError`, `zorunlu_kabul=False` başarısız kurtarmada tüm denemelerin birikimli `optimization_time_s` ve `total_pipeline_time_s` toplamı, katı `max_deneme >= 1` doğrulaması], `L-BFGS-B` yakınsama meta verisi [`nit`, `status`, `success`, `zorunlu_yakinsama=True`], CBS HTML çözücü/etiket kontrolleri ve CBS 8 senaryo değişmezlik kontrolleri) ve **(2) Önceden üretilmiş JSON/CSV çıktı tutarlılık testleri** (`test_all_eight_optimizers_safety_classification_and_csv_consistency` ve `test_results_artifacts_exist_and_consistent`; `CBS/cbs_corridor_results.*` önceden hesaplanmış koridor doğrulama çıktılarıdır).
+> **Son CI doğrulaması:** Python 3.10, 3.11, 3.12 ve 3.13 matrisinin her birinde `Ran 73 tests — OK` (`73/73`). Test paketi iki ayrı doğrulama katmanından oluşur: **(1) Canlı algoritma yürütme testleri** (`PSO`, `GA`, `Sadece L-BFGS-B`, `PSO + L-BFGS-B`, `PSO + Armijo GD`, `PSO + Nesterov`, `PSO + Adam`, `GA + L-BFGS-B` ve `lbfgs_b_sifirdan`; analitik gradyan sonlu fark doğrulaması, `B-spline` $d_1/d_2$ türev tutarlılığı, 10.000 noktalı + adaptif güvenlik kapısı, otomatik kurtarma [`zorunlu_kabul=True` → `RuntimeError`, `zorunlu_kabul=False` başarısız kurtarmada tüm denemelerin birikimli `optimization_time_s` ve `total_pipeline_time_s` toplamı, katı `max_deneme >= 1` doğrulaması], `L-BFGS-B` yakınsama meta verisi [`nit`, `status`, `success`, `zorunlu_yakinsama=True`], CBS HTML çözücü/etiket kontrolleri ve CBS 8 senaryo değişmezlik kontrolleri) ve **(2) Önceden üretilmiş JSON/CSV çıktı tutarlılık testleri** (`test_all_eight_optimizers_safety_classification_and_csv_consistency` ve `test_results_artifacts_exist_and_consistent`; `CBS/cbs_corridor_results.*` önceden hesaplanmış koridor doğrulama çıktılarıdır).
 
 ## Deney Sonuçları (`100 × 100 × 50 m`, 8 Engel, `d_güv = 3,0 m`, `w_obs = 28,0`)
 
@@ -132,26 +132,24 @@ Tekil başlangıç değerine bağlı yanlılığı ortadan kaldırmak için `Kod
 
 | Yöntem (`n = 30`) | Başarı Oranı (`≥ 3,0 m`) | Rota Uzunluğu (Ort ± SS) | Min. Açıklık (Ort ± SS) | Maks. Dönüş / Eğrilik | Çalışma Süresi (Ort ± SS) | 
 | ----- | ----- | ----- | ----- | ----- | ----- | 
-| Sadece PSO (Tek Deneme, 60 Parçacık, 3,72 m pay) | %50,00 (15/30) | 274,56 ± 111,86 m | 2,6530 ± 1,3230 m | — | 2,2533 ± 0,0312 s |
-| Sadece PSO + Kurtarma (4-Deneme/Parçacık, 3,72 m pay) | %100,00 (30/30) | 173,66 ± 21,58 m | 3,8214 ± 0,3302 m | — | Opt: 5,1579 ± 3,7230 s · Toplam: 5,1685 ± 3,7283 s |
-| **Hibrit (PSO + L-BFGS-B + Kurtarma, 3,72 m pay)** | **%100,00** (30/30) | **153,46 ± 5,13 m** | **3,3637 ± 0,2981 m** | 1,65 ± 0,65° / 0,0366 ± 0,0164 | Opt: **6,1989 ± 3,8239 s** · Toplam: **6,2248 ± 3,8361 s** |
+| Sadece PSO (Tek Deneme, 60 Parçacık, 3,72 m pay) | %50,00 (15/30) | 274,56 ± 111,86 m | 2,6530 ± 1,3230 m | — | 1,8756 ± 0,0283 s |
+| Sadece PSO + Kurtarma (4-Deneme/Parçacık, 3,72 m pay) | %100,00 (30/30) | 173,66 ± 21,58 m | 3,8214 ± 0,3302 m | — | Opt: 4,2893 ± 3,0982 s · Toplam: 4,3012 ± 3,1039 s |
+| **Hibrit (PSO + L-BFGS-B + Kurtarma, 3,72 m pay)** | **%100,00** (30/30) | **153,46 ± 5,13 m** | **3,3637 ± 0,2981 m** | 1,65 ± 0,65° / 0,0366 ± 0,0164 | Opt: **5,0718 ± 3,1752 s** · Toplam: **5,0976 ± 3,1849 s** |
 
 \* *Eşit güvenlik hedefi ve karşılaştırma notu (n = 30):* Her iki yöntemin küresel PSO aramasında aynı 3,72 m hedef açıklığı kullanılmış, bağımsız son kabul kapısında iki yöntem de 3,0 m eşiğine tabi tutulmuştur. Tek denemede başarı Hibrit 17/30 (%56,67) vs. PSO 15/30 (%50,00); 4 denemelik kurtarma ile PSO 30/30 ve Hibrit 30/30 başarı sağlamıştır. Hibrit L-BFGS-B yakınsaması 27/30 (%90,00). Eşleştirilmiş ortalama rota farkı **-20,20 m** (hibrit − PSO + kurtarma; yaklaşık %11,6 daha kısa), PSO'ya göre rota uzunluğu standart sapması **4,2×** daha düşüktür. Sonuçlar sınırlı sayıdaki idealize edilmiş simülasyon seed'ine aittir.
 
 > **Simülasyon Sınırı:** Bu çalışmadaki tüm metrikler ve `%100,00 (30/30)` başarı oranı, rüzgâr bozuntusu, sensör/GPS gürültüsü, dinamik engeller ve fiziksel donanım uçuş testlerini içermeyen **idealize edilmiş 3B silindirik engel bilgisayar simülasyonuna** aittir; gerçek uçuş başarısı olarak yorumlanmamalıdır.
 
-### Basitleştirilmiş Model ile Tahmini Enerji Tüketimi Karşılaştırması (`n = 30`)
+### Basitleştirilmiş Model ile Tahmini Enerji Tüketimi Karşılaştırması
 
-Rotalar, 1,5 kg çok rotorlu bir İHA için karşılaştırma amacıyla oluşturulmuş basitleştirilmiş bir modelle (seyir süresi + tırmanış + virajdan sonra yeniden hızlanma) değerlendirilmiştir. Bu değerler gerçek uçuşta ölçülmüş enerji değildir; model tahminidir ve ana rota optimizasyon amaç fonksiyonuna doğrudan enerji terimi eklenmemiştir.
+Enerji deneyi, aynı 30 seed ve iki yöntem için eşit 3,72 m PSO güvenlik hedefi ile dört denemelik kurtarma kuralını kullanır. Her seed'de iki yöntemin nihai rotası güvenlik kabulünden geçmeden enerji hesabına alınmaz. Model; seyir süresi, tırmanış ve viraj sonrası yeniden hızlanmayı kapsayan basitleştirilmiş bir tahmindir. Enerji terimi ana rota optimizasyon amaç fonksiyonuna doğrudan eklenmemiştir.
 
-| Yöntem | Rota (m) | Süre (s) | Enerji (kJ, Ort ± SS) |
-| ----- | ----- | ----- | ----- |
-| Sadece PSO + Kurtarma | 174,1 | 22,3 | 5,28 ± 1,01 |
-| **Hibrit + Kurtarma** | **152,5** | **17,8** | **4,04 ± 0,08** (−%23,5) |
+| Yöntem | Enerji (kJ, Ort ± SS) |
+|---|---:|
+| Sadece PSO + Kurtarma | 5,28 ± 1,01 |
+| **Hibrit + Kurtarma** | **4,04 ± 0,11** (−%23,5) |
 
-Hız (6–14 m/s), ivme sınırı (2–6 m/s²) ve köşe payı (0,25–1,0 m) değiştirildiğinde modelin tahmin ettiği enerji farkı hibrit rota lehine %15,6–29,2 aralığındadır. Aynı PSO taslağının yumuşatıldığı tekil senaryoda (`seed = 42`) tahmini fark yalnızca %2,3'tür. Model aerodinamik sürükleme, rüzgâr, motor-pervane performans haritası veya gerçek batarya davranışını içermez; bu yüzdeler gerçek uçuşta sağlanacak enerji tasarrufu olarak sunulmamalıdır.
-
-Yeniden üretmek için: `python Kod/experiments/enerji_deneyi.py` (yaklaşık 6 dakika; çıktılar `Kod/results/enerji_*`).
+Hibrit yöntem 30 eşleştirilmiş seed'in 30/30 tanesinde daha düşük model enerjisi üretmiştir. Aynı PSO taslağının doğrudan yumuşatıldığı tekil senaryoda (seed = 42) uzunluklar neredeyse eşit olduğundan fark küçüktür (4,22 kJ → 4,12 kJ, −%2,3). Duyarlılık senaryolarında tahmini fark %15,5–%29,3 aralığındadır. Bu aralık gerçek uçuş tasarrufu değildir. Model aerodinamik sürükleme, rüzgâr bozuntusu, motor-pervane performans haritası ve gerçek batarya davranışını içermez; enerji sonuçları ölçüm değil model tahminidir.
 
 ### Rüzgâr Farkındalıklı Optimizasyon (`n = 30`)
 
@@ -241,6 +239,8 @@ d(P(u)) >= d(P(m)) - V_max * (b-a)/2
 
 Bu alt sınır istenen güvenlik payını karşılıyorsa aralığın tamamı sertifikalandırılır. Karşılamıyorsa aralık ikiye bölünür. B-spline hız üst sınırı, ilgili düğüm aralığında etkin türev kontrol noktalarının normlarının maksimumundan; poligonlarda ise doğru parçasının uzunluğundan elde edilir.
 
+Bilinen toplam konum ve engel haritası geometri belirsizliği için kullanıcı muhafazakâr bir üst sınır verebilir. Bu değer nominal açıklıktan düşülür: `d_robust(P(u)) ≥ d_nominal(P(m)) − η − V_max (b−a)/2`. Kodda `uncertainty_margin_m=η` olarak iletilir. `η`, konum ve harita geometri belirsizliklerinin toplam deterministik üst sınırı olmalıdır; GPS standart sapması kendiliğinden bu sınır yerine geçmez. Varsayılan `0.0 m` mevcut davranışı korur.
+
 **Fail-closed davranışı:** Bir örnek nokta güvenlik payını ihlal ederse veya maksimum alt bölme derinliği/işlem bütçesi içinde matematiksel alt sınır üretilemezse sonuç güvenli değildir. Böylece “örneklenen noktalar temiz” olması tek başına rotayı kabul ettirmez.
 
 ```python
@@ -250,15 +250,16 @@ check = check_bspline_continuous_safety(
     control_points,
     obstacles,
     safety_margin_m=3.0,
+    uncertainty_margin_m=0.75,  # örnek: ölçümle belirlenmiş toplam üst sınır
 )
 if not check["certified"]:
     raise RuntimeError("Rota sürekli açıklık kontrolünü geçemedi.")
 ```
 
-Bu sertifika, mevcut kodun dikey silindir engel geometrisi ve verilen B-spline/poligon eğrisi için geçerlidir. Gerçek dünyadaki bina/terrain mesh'leri, hareketli engeller, hava sahası, konum belirsizliği veya uçuş dinamiği için sertifika değildir.
+Bu sertifika, mevcut kodun dikey silindir engel geometrisi ve verilen B-spline/poligon eğrisi için geçerlidir. Konum/harita belirsizliği yalnızca kullanıcı tarafından sağlanan deterministik üst sınırla hesaba katılır; GPS/sensör verisinden otomatik kestirilmez. Gerçek bina/terrain mesh'leri, hareketli engeller, hava sahası veya uçuş dinamiği için sertifika değildir.
 
 ### Eşleştirilmiş 30-tohum istatistiksel değerlendirmesi
-Aynı 30 seed üzerinden PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B + kurtarma) yöntemleri eşleştirilmiştir. Her iki yöntemin küresel PSO arama aşamasında aynı 3,72 m optimizasyon güvenlik hedefi kullanılmış; nihai kabul kapısında iki yöntem de en az 3,0 m açıklık şartına tabi tutulmuştur. Hibrit rota uzunluğu farkı (hibrit − PSO + kurtarma) **-20,20 m**; %95 eşleştirilmiş t güven aralığı **[-28,54; -11,86] m**, 30.000 tekrarlı eşleştirilmiş bootstrap %95 aralığı **[-28,64; -12,99] m** olarak hesaplanmıştır. Toplam işlem süresi farkı **1,06 s**; eşleştirilmiş t güven aralığı **[0,21; 1,91] s**, 30.000 tekrarlı bootstrap %95 aralığı **[0,21; 1,79] s** olarak hesaplanmıştır. Her iki %95 güven aralığı da sıfırın üzerindedir; bu 30 eşleştirilmiş denemede hibrit işlem hattı daha uzun sürmüştür. Hibrit minimum açıklık farkı **-0,46 m** olup bootstrap %95 aralığı **[-0,60; -0,34] m**'dir. PSO + kurtarma güvenlik başarısı 30/30, hibrit başarı 30/30; L-BFGS-B yakınsaması 27/30 olmuştur. Sonuçlar yalnızca mevcut 30 simülasyon seed'i için keşifsel karşılaştırmadır.
+Aynı 30 seed üzerinden PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B + kurtarma) yöntemleri eşleştirilmiştir. Her iki yöntemin küresel PSO arama aşamasında aynı 3,72 m optimizasyon güvenlik hedefi kullanılmış; nihai kabul kapısında iki yöntem de en az 3,0 m açıklık şartına tabi tutulmuştur. Hibrit rota uzunluğu farkı (hibrit − PSO + kurtarma) **-20,20 m**; %95 eşleştirilmiş t güven aralığı **[-28,54; -11,86] m**, 30.000 tekrarlı eşleştirilmiş bootstrap %95 aralığı **[-28,64; -12,99] m** olarak hesaplanmıştır. Toplam işlem süresi farkı **0,80 s**; eşleştirilmiş t güven aralığı **[0,08; 1,51] s**, 30.000 tekrarlı bootstrap %95 aralığı **[0,09; 1,42] s** olarak hesaplanmıştır. Her iki %95 güven aralığı da sıfırın üzerindedir; bu 30 eşleştirilmiş denemede hibrit işlem hattı daha uzun sürmüştür. Hibrit minimum açıklık farkı **-0,46 m** olup bootstrap %95 aralığı **[-0,60; -0,34] m**'dir. PSO + kurtarma güvenlik başarısı 30/30, hibrit başarı 30/30; L-BFGS-B yakınsaması 27/30 olmuştur. Sonuçlar yalnızca mevcut 30 simülasyon seed'i için keşifsel karşılaştırmadır.
 
 ## Türkiye koridorları ve coğrafi kapsam
 
@@ -279,5 +280,5 @@ CBS demosundaki Kocaeli–Ankara, İstanbul–Bursa, Ankara–Konya, İzmir–An
 - **Türkiye CBS Simülatörü:** [`CBS/iha_turkiye_harita_rota_planlama.html`](CBS/iha_turkiye_harita_rota_planlama.html) · [`CBS Doğrulama Sonuçları`](CBS/cbs_corridor_results.json)
 - **Kaynaklar:** [Düzeltilmiş kaynak dizini](Kaynaklar/00_KAYNAK_DIZINI.txt) · [Kaynak doğrulama raporu](Kaynaklar/01_KAYNAK_DOGRULAMA_RAPORU.md) · [BibTeX](Kaynaklar/references.bib) · [Rapor/sunum kaynak kullanım rehberi](Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md)
 
-> Nihai kaynakça 39 kayıttır ve BibTeX anahtarları [1]–[39] numaralarıyla hizalanmaktadır. [27] Pullu kaydının başlık/yazar/tür/yıl/durum bilgileri Balıkesir Üniversitesi resmi akademik profilinden doğrulanmıştır; tam metin PDF repoda yoktur. [28] Xu kaydı UNSW resmi öğrenci/tez sayfasında 2026 Master tezi olarak listelenmiştir; PDF'nin ilk sayfası da doğrudan incelenmiş ve 25 Ekim 2026 teslim tarihi ile Master of Engineering (Telecommunications) derecesini doğrulamıştır. Dosya `28_Xu_2026_UAV_Trajectory_Thesis.pdf` adıyla arşivlenmiştir. [29] Hohmann 2022 IEEE CEC bildirisi, [30] Fast-Planner yazılım deposudur; [31]–[39] optimizasyon, yazılım ve enerji modelinin kaynaklarıdır.
+> Nihai kaynakça 39 kayıttır ve BibTeX anahtarları [1]–[39] numaralarıyla hizalanmaktadır. [27] Uçar & İşleyen (2019) DergiPark'ta ücretsiz erişilebilen açık erişimli bir makaledir; kaynakçadaki bütün kayıtlar ücretsiz erişilebilir olacak şekilde seçilmiştir. [28] Xu kaydı UNSW resmi öğrenci/tez sayfasında 2026 Master tezi olarak listelenmiştir; PDF'nin ilk sayfası da doğrudan incelenmiş ve 25 Ekim 2026 teslim tarihi ile Master of Engineering (Telecommunications) derecesini doğrulamıştır. Dosya `28_Xu_2026_UAV_Trajectory_Thesis.pdf` adıyla arşivlenmiştir. [29] Hohmann 2022 IEEE CEC bildirisi, [30] Fast-Planner yazılım deposudur; [31]–[39] optimizasyon, yazılım ve enerji modelinin kaynaklarıdır.
 

@@ -10,7 +10,7 @@
 
 Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları desteklediğini ve [1]–[39] kaynak numaralarının BibTeX anahtarlarını gösterir. Tek geçerli numaralandırma `00_KAYNAK_DIZINI.txt` içindeki güncel 39 kaynaklı listedir.
 
-[27] Pullu'nun bibliyografik alanları Balıkesir Üniversitesi resmi akademik sistemindeki danışman profiliyle teyit edilmiştir; tam metin PDF repoda yoktur. [28] Xu için UNSW resmi öğrenci/tez sayfası ve PDF kapağı 2026 bilgisini doğrular; yerel dosya `28_Xu_2026_UAV_Trajectory_Thesis.pdf` adını taşır. Kapakta 25 Ekim 2026 teslim tarihi ve Master of Engineering (Telecommunications) derecesi görülür. [30] Fast-Planner bir yazılım deposudur; hakemli makale olarak sınıflandırılmamalıdır.
+[27] Uçar ve İşleyen (2019) DergiPark'ta ücretsiz erişilebilen bir makaledir. [28] Xu için UNSW resmi öğrenci/tez sayfası ve PDF kapağı 2026 bilgisini doğrular; yerel dosya `28_Xu_2026_UAV_Trajectory_Thesis.pdf` adını taşır. Kapakta 25 Ekim 2026 teslim tarihi ve Master of Engineering (Telecommunications) derecesi görülür. [30] Fast-Planner bir yazılım deposudur; hakemli makale olarak sınıflandırılmamalıdır.
 
 ## 2. Tematik kaynak eşleştirmesi
 
@@ -25,7 +25,7 @@ Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları destekledi
 | Gradyan tabanlı hareket planlama / CHOMP | [7], [23], [24] | CHOMP ve sürekli-zamanlı yörünge optimizasyonu |
 | Quadrotor yörünge üretimi ve B-spline | [8], [9], [10], [18], [22], [30] | Hızlı yörünge üretimi, B-spline planlama ve yazılım örneği |
 | Çok amaçlı kentsel 3B planlama | [19], [29] | Karmaşık/kentsel 3B rota planlama |
-| Türkiye İHA literatürü | [11], [12], [13], [14], [15], [16], [27] | Yerel araştırma bağlamı; [27] için teyit notu korunmalı |
+| Türkiye İHA literatürü | [11], [12], [13], [14], [15], [16], [27] | Yerel araştırma bağlamı; [27] açık erişimli Türkçe makale |
 | İHA haberleşmesi ve kaynak çizelgeleme | [28] | UNSW 2026 Master of Engineering tezi; kapak teslim tarihini 25 Ekim 2026 olarak doğrular |
 | Yazılım ve bilimsel hesaplama | [30], [37] | Fast-Planner ve SciPy altyapısı |
 | Enerji modeli | [3], [39] | Rotary-wing enerji literatürü; projenin çıktısı yine model tahminidir |
@@ -35,12 +35,12 @@ Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları destekledi
 
 | Kaynak | BibTeX anahtarı |
 |---:|---|
-| [1] | `nocedal2006numerical` |
+| [1] | `bottou2018optimization` |
 | [2] | `boyd2004convex` |
-| [3] | `beard2012small` |
+| [3] | `mohsan2022uav` |
 | [4] | `lavalle2006planning` |
-| [5] | `rao2019engineering` |
-| [6] | `liu1989limited` |
+| [5] | `kochenderfer2019algorithms` |
+| [6] | `nocedal1980updating` |
 | [7] | `zucker2013chomp` |
 | [8] | `zhou2019fast` |
 | [9] | `zhou2021egoplanner` |
@@ -55,22 +55,22 @@ Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları destekledi
 | [18] | `sun2024bspline` |
 | [19] | `cheng2025hybrid` |
 | [20] | `du2026fixedwing` |
-| [21] | `kennedy1995pso` |
-| [22] | `mellinger2011minimumsnap` |
+| [21] | `freitas2020pso` |
+| [22] | `richter2016polynomial` |
 | [23] | `ratliff2009chomp` |
 | [24] | `oleynikova2016continuous` |
-| [25] | `ergezer2014multiple` |
+| [25] | `zhou2021egoswarm` |
 | [26] | `koyuncu2006uav` |
-| [27] | `pullu2023uavrouting` |
+| [27] | `ucar2019routing` |
 | [28] | `xu2026trajectory` |
 | [29] | `hohmann2022multiobjective` |
 | [30] | `zhou_fastplanner` |
 | [31] | `byrd1995lbfgsb` |
 | [32] | `armijo1966` |
 | [33] | `nesterov1983` |
-| [34] | `shi1998modified` |
+| [34] | `shami2022pso` |
 | [35] | `kingma2015adam` |
-| [36] | `holland1992` |
+| [36] | `katoch2021ga` |
 | [37] | `virtanen2020scipy` |
 | [38] | `phung2021spso` |
 | [39] | `zeng2019energy` |
@@ -85,7 +85,7 @@ Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları destekledi
 - **Coğrafi deney:** Tennessee USGS DEM arazi verisi ve Türkiye koridorlarının sanal engel/tampon geometrileriyle yapılan çalışma bilgisayar simülasyonudur. Koridorlar güncel NOTAM veya resmî yasaklı hava sahası verisi olarak doğrulanmış değildir.
 
 ## 5. 30 tohumlu eşleştirilmiş istatistik
-`Kod/results/multi_seed_trials.csv` içindeki aynı 30 seed için PSO + kurtarma ve Hibrit + kurtarma sonuçları eşleştirilmiştir. Hibrit − PSO + kurtarma rota uzunluğu farkı **-20,20 m**; eşleştirilmiş t %95 aralığı **[-28,54; -11,86] m**, 30.000 tekrarlı bootstrap %95 aralığı **[-28,64; -12,99] m**'dir. Toplam işlem süresi farkı **1,06 s**; eşleştirilmiş t aralığı **[0,21; 1,91] s**, bootstrap aralığı **[0,21; 1,79] s**'dir. Minimum açıklık farkı **-0,46 m** (bootstrap %95 aralığı **[-0,60; -0,34] m**). Wilcoxon işaretli sıra testi: rota uzunluğu W=19.0, p=5.72e-07, eşleştirilmiş Cohen d=-0.9044; toplam süre W=92.0, p=0.00299, d=0.4635; minimum açıklık W=7.0, p=3.54e-08, d=-1.2489. Her iki yöntem de 30/30 ve 30/30 simülasyonda 3,0 m güvenlik kabulünü sağlamış, L-BFGS-B yakınsaması 27/30 olmuştur. Sonuçlar keşifsel olup yalnızca mevcut idealize simülasyon örneklemi için geçerlidir.
+`Kod/results/multi_seed_trials.csv` içindeki aynı 30 seed için PSO + kurtarma ve Hibrit + kurtarma sonuçları eşleştirilmiştir. Hibrit − PSO + kurtarma rota uzunluğu farkı **-20,20 m**; eşleştirilmiş t %95 aralığı **[-28,54; -11,86] m**, 30.000 tekrarlı bootstrap %95 aralığı **[-28,64; -12,99] m**'dir. Toplam işlem süresi farkı **0,80 s**; eşleştirilmiş t aralığı **[0,08; 1,51] s**, bootstrap aralığı **[0,09; 1,42] s**'dir. Minimum açıklık farkı **-0,46 m** (bootstrap %95 aralığı **[-0,60; -0,34] m**). Wilcoxon işaretli sıra testi: rota uzunluğu W=19.0, p=5.72e-07, eşleştirilmiş Cohen d=-0.9044; toplam süre W=107.0, p=0.00871, d=0.4163; minimum açıklık W=7.0, p=3.54e-08, d=-1.2489. Her iki yöntem de 30/30 ve 30/30 simülasyonda 3,0 m güvenlik kabulünü sağlamış, L-BFGS-B yakınsaması 27/30 olmuştur. Sonuçlar keşifsel olup yalnızca mevcut idealize simülasyon örneklemi için geçerlidir.
 
 ## 6. Gelecek çalışma ve doğrulama
 
@@ -97,7 +97,7 @@ Bu dosya, rapor ve sunumda hangi kaynakların hangi teknik iddiaları destekledi
 
 ## 7. Son teslim kontrolü
 
-- [x] [27] Pullu tezinin başlık/yazar/tür/yıl/durum bilgileri resmî Balıkesir Üniversitesi akademik danışman profilinden doğrulandı; tam metin PDF'nin repoda olmadığı kaydedildi.
+- [x] [27] Uçar & İşleyen (2019) açık erişimli makale olarak kaynakçaya alındı (tez kaydı tam metne erişilemediği için çıkarıldı).
 - [x] [28] Xu PDF kapağı metin ve görsel olarak incelendi; başlık, yazar, Master of Engineering (Telecommunications), danışman ve 25 Ekim 2026 teslim tarihi doğrulandı. Dosya `28_Xu_2026_UAV_Trajectory_Thesis.pdf` olarak düzeltildi.
 - [x] Raporun metin içi numaralı atıfları [1]–[39] aralığındaki 39 kaynağın tamamını kapsıyor; kaynak dizini ve BibTeX anahtar sırası kanonik kontrolle eşleşiyor.
 - [ ] Her atıfın desteklediği teknik iddia, özgün birincil kaynak içeriğiyle akademik olarak satır satır karşılaştırıldı.

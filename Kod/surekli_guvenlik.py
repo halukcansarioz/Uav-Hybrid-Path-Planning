@@ -31,6 +31,15 @@ def _positive_finite(value: float, name: str) -> float:
     return value
 
 
+def _nonnegative_finite(value: float, name: str) -> float:
+    if isinstance(value, (bool, np.bool_)) or not np.isscalar(value):
+        raise ValueError(f"{name} must be a nonnegative finite number.")
+    value = float(value)
+    if not np.isfinite(value) or value < 0.0:
+        raise ValueError(f"{name} must be a nonnegative finite number.")
+    return value
+
+
 def _nonnegative_int(value: int, name: str, *, minimum: int = 0) -> int:
     if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, np.integer)):
         raise ValueError(f"{name} must be an integer >= {minimum}.")
@@ -86,6 +95,7 @@ def _certify(
     intervals: list[_Interval],
     obstacles: np.ndarray,
     safety_margin_m: float,
+    uncertainty_margin_m: float,
     max_depth: int,
     max_intervals: int,
 ) -> dict[str, object]:
@@ -93,9 +103,11 @@ def _certify(
         return {
             "certified": True,
             "safe": True,
+            "uncertainty_margin_m": float(uncertainty_margin_m),
             "status": "no_obstacles",
             "certified_min_clearance_m": float("inf"),
             "min_sampled_clearance_m": float("inf"),
+            "uncertainty_adjusted_min_sampled_clearance_m": float("inf"),
             "evaluated_points": 0,
             "evaluated_intervals": 0,
             "unresolved_intervals": 0,
@@ -116,9 +128,11 @@ def _certify(
             return {
                 "certified": False,
                 "safe": False,
+                "uncertainty_margin_m": float(uncertainty_margin_m),
                 "status": "uncertain_not_certified",
                 "certified_min_clearance_m": None,
                 "min_sampled_clearance_m": float(min_sampled),
+                "uncertainty_adjusted_min_sampled_clearance_m": float(min_sampled - uncertainty_margin_m),
                 "evaluated_points": evaluated_points,
                 "evaluated_intervals": evaluated_intervals,
                 "unresolved_intervals": unresolved,
@@ -134,9 +148,11 @@ def _certify(
             return {
                 "certified": False,
                 "safe": False,
+                "uncertainty_margin_m": float(uncertainty_margin_m),
                 "status": "invalid_curve_evaluation",
                 "certified_min_clearance_m": None,
                 "min_sampled_clearance_m": float(min_sampled),
+                "uncertainty_adjusted_min_sampled_clearance_m": float(min_sampled - uncertainty_margin_m),
                 "evaluated_points": evaluated_points,
                 "evaluated_intervals": evaluated_intervals,
                 "unresolved_intervals": unresolved + len(stack) + 1,
@@ -149,16 +165,21 @@ def _certify(
         half_width = (item.right - item.left) * 0.5
         movement_bound = item.speed_bound * half_width
         # Small downward guard makes floating-point rounding conservative.
-        rounding_guard = 1e-10 * max(1.0, abs(distance), movement_bound)
-        clearance_lower_bound = distance - movement_bound - rounding_guard
+        robust_distance = distance - uncertainty_margin_m
+        rounding_guard = 1e-10 * max(
+            1.0, abs(distance), abs(robust_distance), movement_bound
+        )
+        clearance_lower_bound = robust_distance - movement_bound - rounding_guard
 
-        if distance < safety_margin_m:
+        if robust_distance < safety_margin_m:
             return {
                 "certified": False,
                 "safe": False,
+                "uncertainty_margin_m": float(uncertainty_margin_m),
                 "status": "collision_or_margin_violation",
                 "certified_min_clearance_m": None,
                 "min_sampled_clearance_m": float(min_sampled),
+                "uncertainty_adjusted_min_sampled_clearance_m": float(min_sampled - uncertainty_margin_m),
                 "evaluated_points": evaluated_points,
                 "evaluated_intervals": evaluated_intervals,
                 "unresolved_intervals": unresolved + len(stack),
@@ -174,9 +195,11 @@ def _certify(
             return {
                 "certified": False,
                 "safe": False,
+                "uncertainty_margin_m": float(uncertainty_margin_m),
                 "status": "uncertain_not_certified",
                 "certified_min_clearance_m": None,
                 "min_sampled_clearance_m": float(min_sampled),
+                "uncertainty_adjusted_min_sampled_clearance_m": float(min_sampled - uncertainty_margin_m),
                 "evaluated_points": evaluated_points,
                 "evaluated_intervals": evaluated_intervals,
                 "unresolved_intervals": unresolved + len(stack),
@@ -190,9 +213,11 @@ def _certify(
     return {
         "certified": True,
         "safe": True,
+        "uncertainty_margin_m": float(uncertainty_margin_m),
         "status": "safe_certified",
         "certified_min_clearance_m": float(min(certified_lower_bounds)),
         "min_sampled_clearance_m": float(min_sampled),
+        "uncertainty_adjusted_min_sampled_clearance_m": float(min_sampled - uncertainty_margin_m),
         "evaluated_points": evaluated_points,
         "evaluated_intervals": evaluated_intervals,
         "unresolved_intervals": 0,
@@ -205,6 +230,7 @@ def check_bspline_continuous_safety(
     obstacles: Iterable[Iterable[float]],
     safety_margin_m: float = 3.0,
     *,
+    uncertainty_margin_m: float = 0.0,
     degree: int = 3,
     max_depth: int = 20,
     max_intervals: int = 100_000,
@@ -222,6 +248,7 @@ def check_bspline_continuous_safety(
     if degree < 1 or degree >= len(points):
         raise ValueError("degree must satisfy 1 <= degree < number of control points.")
     margin = _positive_finite(safety_margin_m, "safety_margin_m")
+    uncertainty = _nonnegative_finite(uncertainty_margin_m, "uncertainty_margin_m")
     depth = _nonnegative_int(max_depth, "max_depth")
     budget = _nonnegative_int(max_intervals, "max_intervals", minimum=1)
     obstacle_array = _obstacle_array(obstacles)
@@ -265,6 +292,7 @@ def check_bspline_continuous_safety(
         intervals,
         obstacle_array,
         margin,
+        uncertainty,
         depth,
         budget,
     )
@@ -275,12 +303,14 @@ def check_polyline_continuous_safety(
     obstacles: Iterable[Iterable[float]],
     safety_margin_m: float = 3.0,
     *,
+    uncertainty_margin_m: float = 0.0,
     max_depth: int = 20,
     max_intervals: int = 100_000,
 ) -> dict[str, object]:
     """Certify clearance over every straight segment of a 3D polyline."""
     path = _points_3d(points, "points", minimum=2)
     margin = _positive_finite(safety_margin_m, "safety_margin_m")
+    uncertainty = _nonnegative_finite(uncertainty_margin_m, "uncertainty_margin_m")
     depth = _nonnegative_int(max_depth, "max_depth")
     budget = _nonnegative_int(max_intervals, "max_intervals", minimum=1)
     obstacle_array = _obstacle_array(obstacles)
@@ -294,7 +324,9 @@ def check_polyline_continuous_safety(
         intervals.append(_Interval(0.0, 1.0, 0, speed_bound))
 
     if len(obstacle_array) == 0:
-        return _certify(lambda _: path[0], [], obstacle_array, margin, depth, budget)
+        return _certify(
+            lambda _: path[0], [], obstacle_array, margin, uncertainty, depth, budget
+        )
 
     # Reuse the common interval certifier while preserving independent segment
     # parameters by remapping the stack's normalized interval to its segment.
@@ -303,7 +335,7 @@ def check_polyline_continuous_safety(
     results = []
     for evaluator, interval in zip(evaluators, intervals):
         result = _certify(
-            evaluator, [interval], obstacle_array, margin, depth, budget
+            evaluator, [interval], obstacle_array, margin, uncertainty, depth, budget
         )
         results.append(result)
         if not result["safe"]:
@@ -323,9 +355,11 @@ def check_polyline_continuous_safety(
     return {
         "certified": safe,
         "safe": safe,
+        "uncertainty_margin_m": float(uncertainty_margin_m),
         "status": "safe_certified" if safe else str(results[-1]["status"]),
         "certified_min_clearance_m": min(certified_bounds) if safe else None,
         "min_sampled_clearance_m": min_sampled,
+        "uncertainty_adjusted_min_sampled_clearance_m": min_sampled - uncertainty_margin_m,
         "evaluated_points": evaluated_points,
         "evaluated_intervals": evaluated_intervals,
         "unresolved_intervals": unresolved,

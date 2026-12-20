@@ -700,7 +700,7 @@ def _bspline_yogun_matris(n_ctrl: int, n_yogun: int = 10000):
 
 
 # GÖREV: Güvenlik kapısı. Rota engellere gerçekten en az 3 m uzak mı? Optimizasyona güvenmeden ayrıca ölçer.
-def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLIK_PAYI, n_yogun=10000, adaptif_alt_bolum=8):
+def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLIK_PAYI, n_yogun=10000, adaptif_alt_bolum=8, belirsizlik_payi_m=0.0):
     """Optimizasyon sonrası zorunlu güvenlik kabul kapısı ve adaptif segment-tabanlı çarpışma kontrolü.
 
     10.000 yoğun nokta üzerinde minimum engel açıklığını hesaplar; güvenlik sınırına yakın
@@ -709,9 +709,14 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
     adaptif_alt_bolum=0 yalnızca temel yoğun örnekleme kontrolünü yapar. Ek olarak,
     her B-spline düğüm aralığı veya poligon segmenti Lipschitz hız üst sınırıyla
     sürekli olarak sertifikalandırılır; derinlik/bütçe yetmezse rota reddedilir.
+    belirsizlik_payi_m, kullanıcı tarafından sağlanan toplam konum + harita geometri
+    belirsizliği üst sınırıdır ve nominal açıklıktan düşülür. Varsayılanı sıfırdır.
     """
     if isinstance(guvenlik_payi, (bool, np.bool_)) or not isinstance(guvenlik_payi, (int, float, np.integer, np.floating)) or not np.isfinite(guvenlik_payi) or guvenlik_payi <= 0:
         raise ValueError("guvenlik_payi pozitif ve sonlu olmalıdır.")
+    if isinstance(belirsizlik_payi_m, (bool, np.bool_)) or not isinstance(belirsizlik_payi_m, (int, float, np.integer, np.floating)) or not np.isfinite(belirsizlik_payi_m) or belirsizlik_payi_m < 0:
+        raise ValueError("belirsizlik_payi_m negatif olmayan sonlu bir sayı olmalıdır.")
+    belirsizlik_payi_m = float(belirsizlik_payi_m)
     if isinstance(n_yogun, (bool, np.bool_)) or not isinstance(n_yogun, (int, np.integer)) or n_yogun < 2:
         raise ValueError("n_yogun en az 2 olan bir tam sayı olmalıdır.")
     if isinstance(adaptif_alt_bolum, (bool, np.bool_)) or not isinstance(adaptif_alt_bolum, (int, np.integer)) or adaptif_alt_bolum < 0:
@@ -724,12 +729,20 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
 
     if not ENGELLER:
         surekli = (
-            check_bspline_continuous_safety(noktalar_veya_Q, ENGELLER, guvenlik_payi)
+            check_bspline_continuous_safety(
+                noktalar_veya_Q, ENGELLER, guvenlik_payi,
+                uncertainty_margin_m=belirsizlik_payi_m,
+            )
             if bspline
-            else check_polyline_continuous_safety(noktalar_veya_Q, ENGELLER, guvenlik_payi)
+            else check_polyline_continuous_safety(
+                noktalar_veya_Q, ENGELLER, guvenlik_payi,
+                uncertainty_margin_m=belirsizlik_payi_m,
+            )
         )
         return {
             "min_aciklik_m": None,
+            "belirsizlik_payi_m": belirsizlik_payi_m,
+            "belirsizlik_duzeltilmis_min_aciklik_m": None,
             "carpisma_yok": True,
             "guvenlik_3m_saglandi": True,
             "kabul_edildi": bool(surekli["safe"]),
@@ -777,11 +790,13 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
     # (B-spline) or every full line segment (polyline) using a Lipschitz bound.
     surekli = (
         check_bspline_continuous_safety(
-            noktalar_veya_Q, ENGELLER, guvenlik_payi
+            noktalar_veya_Q, ENGELLER, guvenlik_payi,
+            uncertainty_margin_m=belirsizlik_payi_m,
         )
         if bspline
         else check_polyline_continuous_safety(
-            noktalar_veya_Q, ENGELLER, guvenlik_payi
+            noktalar_veya_Q, ENGELLER, guvenlik_payi,
+            uncertainty_margin_m=belirsizlik_payi_m,
         )
     )
     surekli_min = surekli["min_sampled_clearance_m"]
@@ -791,10 +806,20 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
     # The conservative mathematical lower bound remains separately available
     # as surekli_dogrulama["certified_min_clearance_m"].
     surekli_guvenli = bool(surekli["safe"])
-    kabul = bool(min_c >= guvenlik_payi and surekli_guvenli)
+    belirsizlik_duzeltilmis_min_aciklik = min_c - belirsizlik_payi_m
+    kabul = bool(
+        belirsizlik_duzeltilmis_min_aciklik >= guvenlik_payi
+        and surekli_guvenli
+    )
     return {
         "min_aciklik_m": round(min_c, 4),
-        "carpisma_yok": bool(min_c > 0.0 and surekli_guvenli),
+        "belirsizlik_payi_m": belirsizlik_payi_m,
+        "belirsizlik_duzeltilmis_min_aciklik_m": round(
+            belirsizlik_duzeltilmis_min_aciklik, 4
+        ),
+        "carpisma_yok": bool(
+            belirsizlik_duzeltilmis_min_aciklik > 0.0 and surekli_guvenli
+        ),
         "guvenlik_3m_saglandi": kabul,
         "kabul_edildi": kabul,
         "degerlendirilen_nokta": toplam_nokta,
