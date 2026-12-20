@@ -1,1 +1,50 @@
 
+name: Download Open-Access Reference PDFs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-pdfs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download verified free PDFs
+        run: |
+          mkdir -p Kaynaklar
+          download_pdf() {
+            out="$1"
+            url="$2"
+            if [ -f "$out" ]; then
+              echo "Already exists: $out"
+              return 0
+            fi
+            curl -fL --retry 3 -A "Mozilla/5.0" -o "$out" "$url" || { echo "Failed: $out"; rm -f "$out"; return 0; }
+            if ! head -c 4 "$out" | grep -q "%PDF"; then
+              echo "Not a valid PDF: $out"
+              rm -f "$out"
+            fi
+          }
+          download_pdf "Kaynaklar/04_LaValle_2006_Planning_Algorithms.pdf" "https://lavalle.pl/planning/book.pdf"
+          download_pdf "Kaynaklar/09_Zhou_2021_EGO-Planner_arXiv.pdf" "https://arxiv.org/pdf/2008.08835"
+          download_pdf "Kaynaklar/10_Ding_2019_B-Spline_Kinodynamic_arXiv.pdf" "https://arxiv.org/pdf/1906.09785"
+          download_pdf "Kaynaklar/24_Oleynikova_2016_IROS_Continuous_Time.pdf" "https://helenol.github.io/publications/iros_2016_replanning.pdf"
+          download_pdf "Kaynaklar/39_Zeng_2019_Energy_Minimization_UAV_arXiv.pdf" "https://arxiv.org/pdf/1804.02238"
+          ls -lh Kaynaklar/*.pdf
+
+      - name: Commit and push PDFs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Kaynaklar/*.pdf
+          if git diff --cached --quiet; then
+            echo "No new PDFs to commit."
+          else
+            git commit -m "docs: add verified open-access reference PDFs"
+            git push origin main
+          fi
