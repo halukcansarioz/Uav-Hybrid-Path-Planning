@@ -15,6 +15,18 @@ from experiments.ruzgar_deneyi import ruzgarli_degerlendir
 
 
 class TestEdgeCases(unittest.TestCase):
+    def test_lbfgsb_iterasyon_butcesi_pozitif_tam_sayi_olmali(self):
+        ctrl = np.zeros((6, 3), dtype=float)
+        gecersiz_degerler = (0, -1, 1.5, True, np.bool_(True), "10", None)
+        for maxiter in gecersiz_degerler:
+            with self.subTest(maxiter=maxiter):
+                with patch.object(planner, "minimize") as minimize:
+                    with self.assertRaisesRegex(ValueError, "pozitif bir tam sayı"):
+                        planner.gradyan_bspline_optimize_et(
+                            ctrl, yontem="lbfgs", maxiter_lbfgs=maxiter
+                        )
+                    minimize.assert_not_called()
+
     def test_enerji_duz_segment_tirmanis_sifir(self):
         waypoints = np.array([[0.0, 0.0, 10.0], [50.0, 0.0, 10.0]])
         sonuc = cokgen_enerjisi(waypoints)
