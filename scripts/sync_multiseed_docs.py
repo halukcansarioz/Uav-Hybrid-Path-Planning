@@ -6,6 +6,7 @@ from __future__ import annotations
 import ast
 import csv
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -329,6 +330,14 @@ def main() -> int:
             updated = update_test_count_text(original, test_count)
             if updated != original:
                 path.write_text(updated, encoding="utf-8")
+
+    # Colab defterindeki "NN/NN Birim Test Paketi" etiketi de keşfedilen test sayısıyla eşlenir.
+    notebook_path = ROOT / "Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb"
+    if notebook_path.exists():
+        original = notebook_path.read_text(encoding="utf-8")
+        updated = re.sub(r"\d+/\d+ Birim Test Paketi", f"{test_count}/{test_count} Birim Test Paketi", original)
+        if updated != original:
+            notebook_path.write_text(updated, encoding="utf-8")
 
     print(
         f"Synchronized README, report and supporting guides from {n} paired seeds; "
