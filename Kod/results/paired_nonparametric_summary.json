@@ -19,14 +19,14 @@
     },
     "total_pipeline_time_s": {
       "n_pairs": 30,
-      "mean_diff": 1.9284,
-      "std_diff": 3.6478,
-      "cohens_d_paired": 0.5286,
+      "mean_diff": 1.9097,
+      "std_diff": 3.6773,
+      "cohens_d_paired": 0.5193,
       "wilcoxon_statistic": 87.0,
       "wilcoxon_p_value": 0.0020201820880174637,
       "bootstrap_ci_95": [
-        0.5759,
-        3.1335
+        0.5471,
+        3.1214
       ]
     },
     "minimum_clearance_m": {
