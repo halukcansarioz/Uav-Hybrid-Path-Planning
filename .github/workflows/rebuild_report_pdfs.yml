@@ -35,4 +35,4 @@ jobs:
           else
             git commit -m "docs: rebuild report PDFs from updated DOCX ([19] removed)"
             git push origin main
-          finame: Rebuild Report PDFs from DOCX
+          fi
