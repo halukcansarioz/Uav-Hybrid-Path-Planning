@@ -1,0 +1,6 @@
+AÇIK ERİŞİMLİ PDF İNDİRME DURUMU
+
+Bu dosya, make_sources_zip.py çalıştırıldığında gerçek indirme sonuçlarıyla güncellenir.
+Henüz bu dalda PDF indirme çalıştırması yapılmadı.
+İndirilecek dosyalar: source_download_manifest.csv içindeki beş yayıncı PDF'si.
+İndirme tamamlanınca dosya boyutları, URL'ler ve başarı/başarısızlık bilgileri burada listelenir.
