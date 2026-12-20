@@ -1,0 +1,59 @@
+name: Download Open-Access Reference PDFs
+
+on:
+  workflow_dispatch:
+    inputs:
+      save_to_repository:
+        description: "Download edilen PDF ve ZIP dosyalarını seçili dala commit et"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  download-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Download and validate the five open-access PDFs
+        id: download
+        run: python Kaynaklar/make_sources_zip.py
+        continue-on-error: true
+
+      - name: Upload PDFs, ZIP and download report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: IHA_Proje_Kaynaklari_Acik_Erisim
+          path: |
+            Kaynaklar/PDF_Acik_Erisim/
+            Kaynaklar/Paketler/*.zip
+            Kaynaklar/INDIRME_DURUMU.txt
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Fail the run if any PDF could not be downloaded
+        if: steps.download.outcome != 'success'
+        run: |
+          echo "Beş PDF'nin tamamı doğrulanamadı. İndirme durumunu inceleyin."
+          exit 1
+
+      - name: Commit downloaded files to the selected branch
+        if: success() && inputs.save_to_repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Kaynaklar/PDF_Acik_Erisim Kaynaklar/Paketler/IHA_Proje_Kaynaklari_Acik_Erisim.zip Kaynaklar/INDIRME_DURUMU.txt
+          if git diff --cached --quiet; then
+            echo "Yeni dosya yok; commit atlanıyor."
+          else
+            git commit -m "docs: add verified open-access UAV reference PDFs and ZIP"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
