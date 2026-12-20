@@ -231,8 +231,7 @@ def main() -> int:
     if pending in future:
         future = future[:future.index(pending)] + (
             "## Bibliyografik durum\n\n"
-            "- [27] Pullu (2023): yazar, başlık, tez türü ve yıl Balıkesir Üniversitesi resmî akademik "
-            "profilinden bibliyografik olarak doğrulanmıştır; tam metin PDF depoda değildir.\n"
+            "- [27] Uçar & İşleyen (2019): DergiPark'ta ücretsiz erişilebilen açık erişimli makale.\n"
             "- [28] Xu (2026): UNSW resmî öğrenci/tez sayfası ve depodaki PDF kapağı başlık, yazar, "
             "derece ve yılı doğrulamaktadır; kapakta 25 Ekim 2026 teslim tarihi yer alır.\n"
             "- [29] Hohmann ve arkadaşları (2022): IEEE CEC bildirisi DOI 10.1109/CEC55065.2022.9870265 "
