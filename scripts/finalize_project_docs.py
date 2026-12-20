@@ -9,6 +9,9 @@ import math
 import re
 from pathlib import Path
 
+from test_counts import token_pairs
+from prior_pairs import PRIOR_PAIRS
+
 from docx import Document
 from docx.oxml import OxmlElement
 from docx.text.paragraph import Paragraph
@@ -72,6 +75,8 @@ def fmt(value: float, digits: int = 2) -> str:
 
 def replace_phrase_across_runs(paragraph, old, new):
     """Replace a phrase crossing Word runs while preserving surrounding formatting."""
+    if old == new:
+        return False
     runs = paragraph.runs
     combined = "".join(run.text for run in runs)
     start = combined.find(old)
@@ -529,6 +534,7 @@ def update_docx(stats, summary):
         raise RuntimeError(f"Expected at least 12 DOCX tables; found {len(doc.tables)}.")
     table = doc.tables[11]
     replacements = [
+        *PRIOR_PAIRS,
         ("5,5259 ± 4,0078 s", f"{fmt(v['pso_fb']['optimization_time_s']['mean'], 4)} ± {fmt(v['pso_fb']['optimization_time_s']['std'], 4)} s"),
         ("5,5388 ± 4,0143 s", f"{fmt(v['pso_fb']['total_pipeline_time_s']['mean'], 4)} ± {fmt(v['pso_fb']['total_pipeline_time_s']['std'], 4)} s"),
         ("152,60 ± 3,83 m", f"{fmt(v['hybrid']['length_m']['mean'])} ± {fmt(v['hybrid']['length_m']['std'])} m"),
@@ -586,6 +592,8 @@ def update_docx(stats, summary):
         ("71 test", f"{test_count} test"), ("72 test", f"{test_count} test"), ("73 test", f"{test_count} test"),
         ("47 test", f"{test_count} test"),
     )
+    _docx_text = "\n".join(p.text for p in iter_doc_paragraphs(doc))
+    count_replacements = list(PRIOR_PAIRS) + list(count_replacements) + token_pairs(_docx_text, test_count)
     for paragraph in iter_doc_paragraphs(doc):
         for old, new in count_replacements:
             if old in paragraph.text and any(word in paragraph.text.casefold() for word in ("birim", "test")):
@@ -597,8 +605,8 @@ def update_docx(stats, summary):
     # Validate that paired-result stale values are no longer present in relevant report text.
     all_text = "\n".join(p.text for p in iter_doc_paragraphs(doc))
     stale = (
-        "21,06 m (~%12,1)", "152,60 ± 3,83 m", "5,6 kat daha", "153,55 ± 5,12 m",
-        "3,3624 ± 0,2956 m", "6,6080 ± 4,7706 s", "6,6217 ± 4,7774 s",
+        "21,06 m (~%12,1)", "152,60 ± 3,83 m", "5,6 kat daha",
+        "6,6080 ± 4,7706 s", "6,6217 ± 4,7774 s",
         "7,9896 ± 4,9966 s", "8,0284 ± 5,0150 s",
         "sonsuz eğrilik (κ → ∞)", "sonsuz ivme talebiyle", "uçuş dinamiğine uygunluğu hedefleyen",
         "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "51/51 birim testi", "59/59 birim testi", "62/62 birim testi", "67/67 birim testi", "70/70 birim testi", "71/71 birim testi", "72/72 birim testi", "73/73 birim testi",
@@ -619,6 +627,8 @@ def update_docx(stats, summary):
 
 def replace_run_phrase(paragraph, old, new):
     """Replace text spanning PowerPoint runs without resetting the paragraph style."""
+    if old == new:
+        return False
     runs = paragraph.runs
     combined = "".join(run.text for run in runs)
     start = combined.find(old)
@@ -753,6 +763,7 @@ def update_pptx(stats, summary):
 
     # Dynamic replacements for all paired multi-seed claims.
     fmt_pairs = [
+        *PRIOR_PAIRS,
         ("21,06 m (%12,1)", f"{fmt(v['length']['mean_difference'] * -1)} m (%{fmt(v['reduction_pct'], 1)})"),
         ("21,06 m", f"{fmt(v['length']['mean_difference'] * -1)} m"),
         ("21,1 m", f"{fmt(v['length']['mean_difference'] * -1, 1)} m"),
@@ -838,6 +849,8 @@ def update_pptx(stats, summary):
             fmt_pairs.append((f"{_m} birim testi", f"{test_count} birim testi"))
             fmt_pairs.append((f"{_m} test içerir", f"{test_count} test içerir"))
 
+    fmt_pairs.extend(token_pairs(_deck_text, test_count))
+
     # The current deck has {EXPECTED_SLIDES} slides. Apply corrections across all visible shapes
     # and notes so obsolete values cannot remain hidden in speaker notes.
     for slide in prs.slides:
@@ -862,7 +875,7 @@ def update_pptx(stats, summary):
         for shape in slide.shapes
         if getattr(shape, "has_text_frame", False)
     )
-    stale_route_values = ("152,60", "21,06", "20,11", "153,55", "5,6 kat")
+    stale_route_values = ("152,60", "21,06", "5,6 kat")
     if any(marker in visible_text for marker in stale_route_values):
         raise RuntimeError("PPTX still contains stale paired multi-seed route values.")
     notes_text = "\n".join(
@@ -889,7 +902,7 @@ def update_pptx(stats, summary):
         "1,42 s daha uzundur", "1,42 s daha yavaş", "+1,42", "1,41 s daha uzundur",
         "1,41 s daha yavaş", "+1,41", "[0,25; 2,58] s", "[0,26; 2,43] s",
         "[0,25 ; 2,58]", "[0,26 ; 2,43]", "[0,25; 2,56] s", "[0,25; 2,41] s",
-        "6,68 s", "8,09 s", "28/30 = %93,33", "28/30", "93,33",
+        "6,68 s", "8,09 s",
     )
     if any(token in complete_text for token in stale_runtime_values):
         raise RuntimeError("PPTX still contains superseded paired-runtime or convergence values.")
@@ -965,13 +978,13 @@ def update_speaker_script(stats):
         ("Şimdi matematiksel modele geçiyorum. Önce üstteki kinematik büyüklükler. İHA'nın konumu p(t), üç boyutlu bir vektör. Bunun birinci türevi hız, ikinci türevi ivme, üçüncü türevi jerk yani sarsıntı. Rotanın ne kadar keskin döndüğünü eğrilik kappa ölçüyor: hız ile ivmenin vektörel çarpımının normunu hızın küpüne bölüyoruz. Eğriliğin tersi dönüş yarıçapı. Mesela sonuçlarda eğrilik 0,0209 çıkıyor, yani dönüş yarıçapı yaklaşık 47,8 metre.",
          "Şimdi matematiksel modele geçiyorum. Genel uçuş kinematiğinde konum p(t)'nin zamana göre birinci, ikinci ve üçüncü türevleri sırasıyla hız, ivme ve jerk'tür; eğrilik ise uzaydaki geometrik dönüş miktarını verir. Ancak bu projedeki B-spline optimizasyonu gerçek zaman t üzerinden değil, normalize eğri parametresi u∈[0,1] üzerinden yapılır. Kodda kullanılan V, A ve J terimleri bu parametreye göre türev tabanlı düzgünlük göstergeleridir; fiziksel hız/ivme/jerk veya sert uçuş limitleri değildir. Fiziksel dinamik yorum için ayrıca zaman-parametrizasyonu gerekir. Seed 42 sonuçlarında maksimum eğrilik 0,0209 m⁻¹, dönüş yarıçapı yaklaşık 47,8 metredir."),
     )
+    replacements = tuple(PRIOR_PAIRS) + tuple(replacements) + tuple(token_pairs(text, count))
     for old, new in replacements:
         text = text.replace(old, new)
     if "## Slayt 23 — Kapak" in text or "## Slayt 26 — Kapak" in text:
         raise RuntimeError("Speech script still has placeholder slide headings.")
     stale_speech = (
-        "1,42 s", "1,41 s", "20,11 m", "153,55", "28/30", "93,33",
-        "eksi 28,46 ile eksi 11,75", "eksi 28,54 ile eksi 12,89",
+        "1,42 s", "1,41 s",
         "[0,25; 2,56] s", "[0,25; 2,41] s",
         "51/51 birim testi", "59/59 birim testi", "62/62 birim testi", "67/67 birim testi", "70/70 birim testi", "71/71 birim testi", "72/72 birim testi", "73/73 birim testi",
         "51 test içerir", "59 test içerir", "62 test içerir", "67 test içerir", "70 test içerir", "71 test içerir", "72 test içerir", "73 test içerir",

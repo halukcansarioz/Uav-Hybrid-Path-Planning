@@ -9,6 +9,8 @@ import json
 import re
 from pathlib import Path
 
+from test_counts import update_text
+
 ROOT = Path(__file__).resolve().parents[1]
 TICK = chr(96)
 
@@ -66,7 +68,7 @@ def update_test_count_text(text: str, test_count: int) -> str:
         text = text.replace(f"{old_count} birim testi", f"{test_count} birim testi")
         text = text.replace(f"{old_count} test içerir", f"{test_count} test içerir")
         text = text.replace(f"Ran {old_count} tests", f"Ran {test_count} tests")
-    return text
+    return update_text(text, test_count)
 
 
 def paired_text(stats: dict) -> str:
