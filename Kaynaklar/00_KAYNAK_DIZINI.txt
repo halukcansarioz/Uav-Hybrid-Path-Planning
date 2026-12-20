@@ -58,7 +58,7 @@ Kaynaklar/check_bibliography_mapping.py
 
 ARSIVDE BULUNAN PDF DOSYALARI
 -----------------------------
-Aşağıdaki 10 PDF dosyası depoda mevcuttur:
+Aşağıdaki 11 PDF dosyası depoda mevcuttur:
 - 02_Boyd_Vandenberghe_2004_Convex_Optimization.pdf                 [2]
 - 07_Zucker_CHOMP_2013_IJRR.pdf                                    [7]
 - 08_Zhou_2019_Fast_Autonomous_Flight_arXiv.pdf                    [8]
@@ -69,6 +69,7 @@ Aşağıdaki 10 PDF dosyası depoda mevcuttur:
 - 23_Ratliff_2009_CHOMP_ICRA.pdf                                   [23]
 - 28_Xu_2026_UAV_Trajectory_Thesis.pdf                             [28]
 - 29_Hohmann_2022_MultiObjective_3D_UAV_Path.pdf                    [29]
+- 37_Virtanen_2020_SciPy_1.0_yazar_surumu.pdf                       [37]
 
 PDF ARSIVI ICIN ONERILEN ISLEMLER
 --------------------------------
