@@ -149,7 +149,7 @@ Enerji deneyi, aynı 30 seed ve iki yöntem için eşit 3,72 m PSO güvenlik hed
 | Sadece PSO + Kurtarma | 5,28 ± 1,01 |
 | **Hibrit + Kurtarma** | **4,04 ± 0,11** (−%23,5) |
 
-Hibrit yöntem 30 eşleştirilmiş seed'in 30/30 tanesinde daha düşük model enerjisi üretmiştir. Duyarlılık senaryolarında tahmini fark %15,5–%29,3 aralığındadır. Bu aralık gerçek uçuş tasarrufu değildir. Model aerodinamik sürükleme, rüzgâr bozuntusu, motor-pervane performans haritası ve gerçek batarya davranışını içermez; enerji sonuçları ölçüm değil model tahminidir.
+Hibrit yöntem 30 eşleştirilmiş seed'in 30/30 tanesinde daha düşük model enerjisi üretmiştir. Aynı PSO taslağının doğrudan yumuşatıldığı tekil senaryoda (seed = 42) uzunluklar neredeyse eşit olduğundan fark küçüktür (4,22 kJ → 4,12 kJ, −%2,3). Duyarlılık senaryolarında tahmini fark %15,5–%29,3 aralığındadır. Bu aralık gerçek uçuş tasarrufu değildir. Model aerodinamik sürükleme, rüzgâr bozuntusu, motor-pervane performans haritası ve gerçek batarya davranışını içermez; enerji sonuçları ölçüm değil model tahminidir.
 
 ### Rüzgâr Farkındalıklı Optimizasyon (`n = 30`)
 
@@ -280,5 +280,5 @@ CBS demosundaki Kocaeli–Ankara, İstanbul–Bursa, Ankara–Konya, İzmir–An
 - **Türkiye CBS Simülatörü:** [`CBS/iha_turkiye_harita_rota_planlama.html`](CBS/iha_turkiye_harita_rota_planlama.html) · [`CBS Doğrulama Sonuçları`](CBS/cbs_corridor_results.json)
 - **Kaynaklar:** [Düzeltilmiş kaynak dizini](Kaynaklar/00_KAYNAK_DIZINI.txt) · [Kaynak doğrulama raporu](Kaynaklar/01_KAYNAK_DOGRULAMA_RAPORU.md) · [BibTeX](Kaynaklar/references.bib) · [Rapor/sunum kaynak kullanım rehberi](Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md)
 
-> Nihai kaynakça 39 kayıttır ve BibTeX anahtarları [1]–[39] numaralarıyla hizalanmaktadır. [27] Pullu kaydının başlık/yazar/tür/yıl/durum bilgileri Balıkesir Üniversitesi resmi akademik profilinden doğrulanmıştır; tam metin PDF repoda yoktur. [28] Xu kaydı UNSW resmi öğrenci/tez sayfasında 2026 Master tezi olarak listelenmiştir; PDF'nin ilk sayfası da doğrudan incelenmiş ve 25 Ekim 2026 teslim tarihi ile Master of Engineering (Telecommunications) derecesini doğrulamıştır. Dosya `28_Xu_2026_UAV_Trajectory_Thesis.pdf` adıyla arşivlenmiştir. [29] Hohmann 2022 IEEE CEC bildirisi, [30] Fast-Planner yazılım deposudur; [31]–[39] optimizasyon, yazılım ve enerji modelinin kaynaklarıdır.
+> Nihai kaynakça 39 kayıttır ve BibTeX anahtarları [1]–[39] numaralarıyla hizalanmaktadır. [27] Uçar & İşleyen (2019) DergiPark'ta ücretsiz erişilebilen açık erişimli bir makaledir; kaynakçadaki bütün kayıtlar ücretsiz erişilebilir olacak şekilde seçilmiştir. [28] Xu kaydı UNSW resmi öğrenci/tez sayfasında 2026 Master tezi olarak listelenmiştir; PDF'nin ilk sayfası da doğrudan incelenmiş ve 25 Ekim 2026 teslim tarihi ile Master of Engineering (Telecommunications) derecesini doğrulamıştır. Dosya `28_Xu_2026_UAV_Trajectory_Thesis.pdf` adıyla arşivlenmiştir. [29] Hohmann 2022 IEEE CEC bildirisi, [30] Fast-Planner yazılım deposudur; [31]–[39] optimizasyon, yazılım ve enerji modelinin kaynaklarıdır.
 
