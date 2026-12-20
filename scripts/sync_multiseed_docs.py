@@ -9,7 +9,7 @@ import json
 import re
 from pathlib import Path
 
-from test_counts import update_text
+from count_sync import update_text
 
 ROOT = Path(__file__).resolve().parents[1]
 TICK = chr(96)

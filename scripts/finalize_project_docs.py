@@ -9,7 +9,7 @@ import math
 import re
 from pathlib import Path
 
-from test_counts import token_pairs
+from count_sync import token_pairs
 
 from docx import Document
 from docx.oxml import OxmlElement
