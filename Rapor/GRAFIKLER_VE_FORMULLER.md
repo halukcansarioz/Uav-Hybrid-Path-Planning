@@ -494,7 +494,7 @@ Not: Köşeli bir çizginin köşesinde eğrilik teorik olarak tanımsızdır. T
 | 19 | Üç Yöntemin Tam Simülasyon Metrikleri | Metrik tablosu ve kutu: üstte tekil senaryoda sekiz çözücü, altta eşit 3,72 m payla 30 tohumlu Monte Carlo sağlamlık testi (30/30) |
 | 20 | Tüm Optimizasyon Yöntemleri (seed = 42) | Sekiz yöntemin (2 meta-sezgisel, 1 gradyan, 5 hibrit) aynı saha, amaç fonksiyonu ve güvenlik kapısıyla karşılaştırılması |
 | 21 | 30 Tohumda Eşleştirilmiş Karşılaştırma | 30 rastgele tohumla eşleştirilmiş karşılaştırma: hibrit rota uzunlukta ortalama 20,20 m daha kısa (fark -20,20 m); hibrit işlem hattı 0,80 s daha uzun |
-| 22 | Basitleştirilmiş Modelde Tahmini Enerji Farkı: %23,5 | Havada kalma süresi, tırmanış ve viraj yavaşlama/hızlanma hesabıyla tahmini enerji ortalama %23,5 daha düşük (ölçüm değil, tahmin) |
+| 22 | Basitleştirilmiş Modelde Tahmini Enerji Farkı: %23,5 | Eşit 3,72 m PSO hedefiyle 30 seed'de model tahmini enerji farkı %23,5 (ölçüm değil, tahmin) |
 | 23 | Kapak (Gerçek arazi: USGS Tennessee) | USGS Tennessee yükselti haritasında 900 m tavanlı deney: sadece gradyan dağa çarpıyor, PSO 22/30 güvenli rota buluyor |
 | 24 | Yazılım Yapısı, Testler ve Tekrarlanabilirlik | Yaklaşık 1.100 satırlık çekirdek Python modülü (mesafe alanı, PSO, GA, B-spline, analitik gradyan) ve test yapısı |
 | 25 | Türkiye CBS Simülasyon Uygulaması | İstemci tarafında çalışan tek HTML dosyası, Leaflet haritası, 8 harita katmanı ve 3B uçuş penceresi |

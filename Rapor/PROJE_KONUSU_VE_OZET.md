@@ -24,13 +24,13 @@ Bu sorunları azaltmak amacıyla önerilen hibrit yaklaşım iki aşamadan oluş
 
 Optimizasyon sonunda elde edilen rota, optimizasyonun kendi sonucuna tek başına güvenilmeden ayrıca güvenlik kontrolünden geçirilir. Kontrol kapsamında yoğun örnekleme ve adaptif alt örnekleme kullanılarak engellere minimum 3 metre açıklık şartı denetlenir. Yöntemlerin performansı rota uzunluğu, minimum engel açıklığı, dönüş açısı, eğrilik, jerk ve işlem süresi gibi ölçütlerle karşılaştırılır.
 
-Ayrıca, farklı rotaların tahmini enerji gereksinimlerini karşılaştırmak amacıyla uçuş süresi, irtifa kazanımı ve hızlanma maliyetlerini içeren basitleştirilmiş bir enerji modeli kullanılır. Bu model, enerji tüketimini ana optimizasyon fonksiyonunda doğrudan minimize etmez; rüzgâr, aerodinamik sürükleme ve gerçek batarya davranışını da modellemez. Dolayısıyla çalışma, aerodinamik açıdan global optimum veya gerçek uçuşta doğrulanmış enerji tasarrufu iddiasında bulunmaz.
+Ayrıca, uçuş süresi, irtifa kazanımı ve hızlanma maliyetlerini içeren basitleştirilmiş enerji modeliyle eşit güvenlik hedefi altında 30 seed'lik karşılaştırma yapılır. Son yeniden üretimde PSO ortalaması 5,28 ± 1,01 kJ, hibrit ortalaması 4,04 ± 0,11 kJ ve model tahmini fark %23,5 olmuştur. Bu metrik ana amaç fonksiyonunda minimize edilmez; rüzgâr, aerodinamik sürükleme ve gerçek batarya davranışı model dışıdır. Sonuçlar gerçek uçuş tasarrufu kanıtı değildir.
 
 ### Resmî Dönem Projesi Konu Metni ve Kapsam Eşleştirmesi
 
 > **İnsansız Hava Araçlarında (İHA) Yapay Zeka ve Gradyan Tabanlı Hibrit Optimizasyon Yöntemi ile 3 Boyutlu Rota Planlama**
 >
-> İnsansız Hava Araçları (İHA) için yapay zeka ve gradyan yöntemlerini birleştiren hibrit bir rota planlama modeli geliştirilmektedir. Gradyan algoritmaları ile engelli ortamlarda yerel minimumlara takılırken, sadece yapay zeka (PSO) kullanımı uçuş dinamiğine aykırı keskin köşeli rotalar üretmektedir. Önce yapay zeka ile engellerden kaçınan global bir taslak rota oluşturulacak, ardından gradyan optimizasyonu devreye girerek bu yörüngeyi pürüzsüzleştirecektir. Böylece ani manevralardan arındırılmış, enerji verimli ve aerodinamik açıdan optimum bir uçuş rotası elde edilecektir.
+> İHA için PSO meta-sezgisel aramasıyla engellerden kaçınan bir başlangıç rota oluşturulur; ardından analitik gradyan kullanan L-BFGS-B ile B-spline kontrol noktaları iyileştirilerek daha kısa ve geometrik olarak düzgün bir yörünge aranır. Güvenlik kabulü ayrı bir doğrulama kapısıyla denetlenir. Enerji tüketimi, ana optimizasyon hedefinin parçası değil, eşit güvenlik koşullarında ayrı ve basitleştirilmiş bir modelle karşılaştırılan tahmini bir metriktir. Çalışma, aerodinamik global optimum veya gerçek uçuşta doğrulanmış enerji tasarrufu iddiası taşımaz.
 
 | Resmî Metindeki İfade | Depodaki Gerçek Uygulama ve Kapsam |
 | :--- | :--- |

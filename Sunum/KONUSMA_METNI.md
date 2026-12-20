@@ -85,7 +85,7 @@ Yeni eşleştirilmiş sonuç: hibrit işlem hattı ortalama 1,06 s daha uzundur;
 
 ## Slayt 13 — Basitleştirilmiş Modelde Tahmini Enerji Farkı: %23,5
 
-Hibrit rotanın enerji etkisini basit bir modelle hesapladım. Üç kalem var: havada kaldığı süre, tırmanış ve virajda yavaşlayıp tekrar hızlanma. Basitleştirilmiş modelde hibrit rotanın tahmini enerji değeri ortalama yüzde 23,5 daha düşüktür. Bu gerçek uçuşta ölçülmüş tüketim değildir; model aerodinamik sürükleme, rüzgâr ve batarya davranışını içermez. Aynı PSO taslağını sadece yumuşattığımızda fark yüzde 2,3; yani kazancın büyük kısmı daha kısa rotadan geliyor. Aerodinamik model yok, o gelecek çalışma.
+Enerji karşılaştırmasını aynı 30 seed, eşit 3,72 metre PSO güvenlik hedefi ve dört denemelik kurtarma kuralıyla yeniden ürettim. Model PSO rotaları için ortalama 5,28 kJ, hibrit rotalar için 4,04 kJ tahmin ediyor; fark yüzde 23,5 ve hibrit 30/30 seed'de daha düşük enerjiye sahip. Bu gerçek uçuşta ölçülmüş tüketim değildir. Model aerodinamik sürükleme, rüzgâr, motor-pervane haritası ve gerçek batarya davranışını içermez; enerji ana optimizasyon hedefinin parçası değildir.
 
 ## Slayt 14 — USGS DEM Üzerinde Arazi Simülasyonu
 
@@ -102,7 +102,7 @@ Kapsam notu: Türkiye CBS koridorları ve 6 km tampon/engel geometrileri sanal v
 
 Sunumun sonuna doğru sınırlılıkları açıkça söylemek istiyorum, çünkü sonuçların doğru yorumlanması buna bağlı.
 Soldaki kutuda modelin kapsamadıkları var. Gerçek uçuş yok. Altı serbestlik dereceli dinamik, aerodinamik sürükleme, rüzgâr bozuntusu, GPS ve sensör belirsizliği modele dahil değil. Engeller statik. Zaman parametrizasyonu yok; yani hız profili ve sert hız, ivme, jerk sınırları yok. İvme ve jerk terimleri yalnızca geometrik düzgünlük göstergeleri. Enerji de amaç fonksiyonunun parçası değil, ayrı bir basit modelle sonradan hesaplanıyor. Türkiye haritasındaki radar, yasak saha ve havalimanı engelleri resmi veri değil, temsili.
-Sağdaki kutu sonuçların nasıl okunacağını söylüyor. PSO global optimumu garanti etmez; hibrit yaklaşım yerel bir iyileştirme. Otuz tohum bu ortam için keşifsel bir analiz; genelleme iddiam yok. Hibrit yöntem sadece PSO'dan ortalama 1,1 saniye yavaş ve ortalama 0,46 metre daha az açıklık bırakıyor. Web uygulamasındaki L-BFGS ile SciPy'ın L-BFGS-B'si aynı değil. Enerji farkı varsayımlara bağlı: hız, ivme ve köşe kesme payını değiştirince yüzde 15,6 ile 29,2 arasında değişiyor, ama hibrit hepsinde daha az enerji harcıyor.
+Sağdaki kutu sonuçların nasıl okunacağını söylüyor. PSO global optimumu garanti etmez; hibrit yaklaşım yerel bir iyileştirme. Otuz tohum bu ortam için keşifsel bir analiz; genelleme iddiam yok. Hibrit yöntem sadece PSO'dan ortalama 1,1 saniye yavaş ve ortalama 0,46 metre daha az açıklık bırakıyor. Web uygulamasındaki L-BFGS ile SciPy'ın L-BFGS-B'si aynı değil. Enerji farkı varsayımlara bağlı: bu deneydeki hız, ivme ve köşe payı duyarlılık senaryolarında %15,5 ile %29,3 arasında değişiyor. Bunlar model tahminidir; gerçek uçuş tasarrufu değildir.
 Bu sınırlılıklar gelecek çalışmaları da belirliyor: kinodinamik kısıtlar, rüzgâr ve sensör belirsizliğiyle Monte Carlo, doğrulanmış hava sahası verisi, yazılım ve donanım döngülü test, ardından izinle kontrollü saha uçuşu.
 
 ## Slayt 17 — Özet ve Sonraki Adımlar

@@ -142,11 +142,14 @@ Tekil başlangıç değerine bağlı yanlılığı ortadan kaldırmak için `Kod
 
 ### Basitleştirilmiş Model ile Tahmini Enerji Tüketimi Karşılaştırması
 
-Enerji deneyi, 1,5 kg çok rotorlu bir İHA için seyir süresi, tırmanış ve viraj sonrası yeniden hızlanma bileşenlerini kullanan basitleştirilmiş bir model uygular. Bu değerler gerçek uçuşta ölçülmüş enerji değildir; model tahminidir ve enerji terimi ana rota optimizasyon amaç fonksiyonuna doğrudan eklenmemiştir.
+Enerji deneyi, aynı 30 seed ve iki yöntem için eşit 3,72 m PSO güvenlik hedefi ile dört denemelik kurtarma kuralını kullanır. Her seed'de iki yöntemin nihai rotası güvenlik kabulünden geçmeden enerji hesabına alınmaz. Model; seyir süresi, tırmanış ve viraj sonrası yeniden hızlanmayı kapsayan basitleştirilmiş bir tahmindir. Enerji terimi ana rota optimizasyon amaç fonksiyonuna doğrudan eklenmemiştir.
 
-**Sonuçların yeniden üretilmesi gerekiyor:** Önceki enerji çıktılarında PSO taban çizgisi 3,72 m PSO güvenlik hedefiyle, hibrit yöntem ise varsayılan 3,00 m hedefle çalıştırılabiliyordu. Bu eşitsizlik yöntem karşılaştırmasını adil olmaktan çıkarır. `Kod/experiments/enerji_deneyi.py` bu nedenle güncellendi: artık iki yöntemde de 3,72 m PSO hedefi ve dört denemelik kurtarma kuralı kullanılıyor; güvenli rota üretilemeyen seed enerji analizine alınmadan deney durduruluyor. Eski `enerji_*` çıktıları yeni kodla yeniden üretilene kadar geçerli karşılaştırma sonucu olarak kullanılmamalıdır.
+| Yöntem | Enerji (kJ, Ort ± SS) |
+|---|---:|
+| Sadece PSO + Kurtarma | 5,28 ± 1,01 |
+| **Hibrit + Kurtarma** | **4,04 ± 0,11** (−%23,5) |
 
-Güncel çıktıları üretmek için: `python Kod/experiments/enerji_deneyi.py` (yaklaşık 6 dakika; çıktılar `Kod/results/enerji_*`). Enerji modeli aerodinamik sürükleme, rüzgâr, motor-pervane performans haritası veya gerçek batarya davranışını içermediğinden sonuçlar gerçek uçuşta sağlanacak enerji tasarrufu olarak yorumlanmamalıdır.
+Hibrit yöntem 30 eşleştirilmiş seed'in 30/30 tanesinde daha düşük model enerjisi üretmiştir. Duyarlılık senaryolarında tahmini fark %15,5–%29,3 aralığındadır. Bu aralık gerçek uçuş tasarrufu değildir. Model aerodinamik sürükleme, rüzgâr bozuntusu, motor-pervane performans haritası ve gerçek batarya davranışını içermez; enerji sonuçları ölçüm değil model tahminidir.
 
 ### Rüzgâr Farkındalıklı Optimizasyon (`n = 30`)
 
