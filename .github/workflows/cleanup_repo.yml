@@ -1,0 +1,49 @@
+name: Cleanup Redundant Repo Files
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Remove selected redundant files
+        run: |
+          rm -f \
+            "Rapor/IHAHibritRotaPlanlamaRaporu.pdf" \
+            ".github/workflows/download_open_access_pdfs.yml" \
+            ".github/workflows/download_remaining_pdfs.yml" \
+            ".github/workflows/remove_ref19_and_sync.yml" \
+            ".github/workflows/rebuild_report_pdfs.yml" \
+            ".github/workflows/apply-document-corrections.yml" \
+            ".github/workflows/finalize-project-docs.yml" \
+            ".github/workflows/inspect-documents.yml" \
+            "Kaynaklar/01_KAYNAK_DOGRULAMA_RAPORU.md" \
+            "Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md" \
+            "Kaynaklar/check_bibliography_mapping.py" \
+            "Kaynaklar/Kaynaklari_Indir.ipynb" \
+            "GITHUB_ABOUT_DESCRIPTION.md" \
+            ".github/workflows/cleanup_repo.yml"
+
+          echo "=== REMAINING IN .github/workflows ==="
+          ls -1 .github/workflows/
+          echo "=== REMAINING IN Rapor ==="
+          ls -1 Rapor/
+          echo "=== REMAINING NON-PDF IN Kaynaklar ==="
+          ls -1 Kaynaklar/ | grep -v '\.pdf$'
+          echo "=== PDF COUNT IN Kaynaklar ==="
+          ls -1 Kaynaklar/*.pdf | wc -l
+
+      - name: Commit and push cleanup
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: remove duplicate PDF, obsolete workflows, and redundant helper docs"
+          git push origin main
