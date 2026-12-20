@@ -12,7 +12,7 @@ EXPECTED = [
     "kochenderfer2019algorithms", "nocedal1980updating", "zucker2013chomp", "zhou2019fast",
     "zhou2021egoplanner", "ding2019bspline", "aksungur2024bibliometric",
     "aydin2021hesapsal", "cavus2017bee", "pakkan2010genetic", "ercan2013dynamic",
-    "du2026fixedwing", "freitas2020pso", "richter2016polynomial",
+    "acar2023tsp", "beskirli2021gradient", "sun2024bspline", "du2026fixedwing", "freitas2020pso", "richter2016polynomial",
     "ratliff2009chomp", "oleynikova2016continuous", "zhou2021egoswarm",
     "koyuncu2006uav", "ucar2019routing", "xu2026trajectory",
     "hohmann2022multiobjective", "zhou_fastplanner", "byrd1995lbfgsb",
@@ -31,10 +31,10 @@ def main() -> int:
                 print(f"First mismatch [{number}]: expected {expected}, found {found}")
                 break
         return 1
-    if len(set(actual)) != 39:
+    if len(set(actual)) != len(EXPECTED):
         print("BibTeX keys are not unique.")
         return 1
-    print("OK: 39 unique BibTeX entries follow the canonical [1]-[39] order.")
+    print(f"OK: {len(actual)} unique BibTeX entries follow the canonical [1]-[{len(actual)}] order.")
     return 0
 
 

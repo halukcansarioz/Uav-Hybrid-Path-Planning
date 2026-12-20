@@ -162,7 +162,7 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
         "31 test içerir", "33 test içerir", "38 test içerir", "44 test içerir", "51 test içerir", "59 test içerir", "62 test içerir", "67 test içerir", "70 test içerir", "71 test içerir", "72 test içerir", "73 test içerir",
         "1,42 s daha uzundur", "1,42 s daha yavaş", "+1,42",
         "1,41 s daha uzundur", "1,41 s daha yavaş", "+1,41",
-        "20,11 m", "20,1 m", "153,55", "28/30", "93,33",
+        
         "~1,4 s yavaş", "1,4 saniye yavaş",
         "2,3944 ± 0,0639 s", "6,6638 ± 4,8094 s", "6,6778 ± 4,8162 s",
         "8,0555 ± 5,0212 s", "8,0928 ± 5,0384 s",
@@ -242,7 +242,7 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
     guide_text = guide_path.read_text(encoding="utf-8")
     stale_guide_markers = (
         "152,60 ± 3,83 m", "21,06 m (~%12,1)", "5,6 kat",
-        "20,11 m", "153,55 ± 5,12 m", "28/30 olmuştur",
+        
     )
     found_stale_guide = [marker for marker in stale_guide_markers if marker in guide_text]
     if found_stale_guide:

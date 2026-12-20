@@ -68,7 +68,7 @@ Bu tek adımı tekrar tekrar yapınca ne olduğunu burada görüyoruz. Başta ro
 
 Temel deneysel kazanımlarımız dört ana başlıkta özetlenmektedir:
 • Parçalı doğrusal PSO rotasında 41,25° kırıklar bulunurken (köşe eğriliği tanımsız), hibrit rota C² sürekli olup maksimum eğriliği 0,0209 m⁻¹ (R_min ≈ 47,8 m) düzeyindedir.
-• Eşit 3,72 m güvenlik payıyla 30 tohumda hibrit rota ortalama 20,20 m (%11,6) daha kısa (153,46 m vs. 173,66 m) ve 4,2 kat daha tutarlıdır.
+• Eşit 3,72 m güvenlik payıyla 30 tohumda hibrit rota ortalama 20,11 m (%11,6) daha kısa (153,55 m vs. 173,66 m) ve 4,2 kat daha tutarlıdır.
 • 10.000 noktalı kontrolde 3,3276 m minimum açıklık 3,615 saniyede sağlanmaktadır.
 
 ## Slayt 11 — 3B Uzayda Çarpışmasız ve Düzgün Rota
@@ -79,8 +79,8 @@ Kırmızı kesikli çizgi ile gösterilen Sadece Gradyan yöntemi yerel en küç
 ## Slayt 12 — Üç Yöntemin Tam Simülasyon Metrikleri
 
 Üst tabloda sekiz çözücünün tekil senaryo sonuçları, alt kutuda ise eşit 3,72 m optimizasyon payıyla yürütülen 30 tohumlu Monte Carlo sağlamlık testi yer almaktadır.
-Her iki yöntem de 4 denemelik kurtarma ile 30/30 (%100,00) güvenlik başarısına ulaşmaktadır (ilk denemede PSO 15/30 = %50,00, Hibrit 17/30 = %56,67; L-BFGS-B yakınsama 27/30 = %90,00).
-Dolayısıyla hibrit yaklaşımın temel üstünlüğü başarı oranı değil, ortalama 20,20 m (%11,6) daha kısa (153,46 ± 5,13 m vs. 173,66 ± 21,58 m), 4,2 kat daha tutarlı ve C² sürekli pürüzsüz rota üretmesidir.
+Her iki yöntem de 4 denemelik kurtarma ile 30/30 (%100,00) güvenlik başarısına ulaşmaktadır (ilk denemede PSO 15/30 = %50,00, Hibrit 17/30 = %56,67; L-BFGS-B yakınsama 28/30 = %93,33).
+Dolayısıyla hibrit yaklaşımın temel üstünlüğü başarı oranı değil, ortalama 20,11 m (%11,6) daha kısa (153,55 ± 5,12 m vs. 173,66 ± 21,58 m), 4,2 kat daha tutarlı ve C² sürekli pürüzsüz rota üretmesidir.
 Yeni eşleştirilmiş sonuç: hibrit işlem hattı ortalama 1,06 s daha uzundur; eşleştirilmiş t %95 aralığı [0,21; 1,91] s, bootstrap %95 aralığı [0,21; 1,79] s'dir; her iki aralık da sıfırın üzerindedir.
 
 ## Slayt 13 — Basitleştirilmiş Modelde Tahmini Enerji Farkı: %23,5
@@ -107,13 +107,13 @@ Bu sınırlılıklar gelecek çalışmaları da belirliyor: kinodinamik kısıtl
 
 ## Slayt 17 — Özet ve Sonraki Adımlar
 
-Sonuç olarak, bu çalışmada PSO ile oluşturulan taslak rota L-BFGS-B ile iyileştirilmiş ve incelenen simülasyon senaryosunda 3,3276 m minimum açıklık ile C² sürekli geometrik yörünge elde edilmiştir. Eşit 3,72 m payla 30 tohumda her iki yaklaşım da dört denemelik kurtarma ile %100 simülasyon başarısına ulaşırken hibrit rotalar ortalama 20,20 m (%11,6) daha kısa ve 4,2 kat daha tutarlıdır. Bu bulgular gerçek uçuş veya global optimum garantisi değildir; 74/74 birim testi yazılım doğrulamasını, fiziksel uçuş doğrulamasını değil, ifade eder.
+Sonuç olarak, bu çalışmada PSO ile oluşturulan taslak rota L-BFGS-B ile iyileştirilmiş ve incelenen simülasyon senaryosunda 3,3276 m minimum açıklık ile C² sürekli geometrik yörünge elde edilmiştir. Eşit 3,72 m payla 30 tohumda her iki yaklaşım da dört denemelik kurtarma ile %100 simülasyon başarısına ulaşırken hibrit rotalar ortalama 20,11 m (%11,6) daha kısa ve 4,2 kat daha tutarlıdır. Bu bulgular gerçek uçuş veya global optimum garantisi değildir; 74/74 birim testi yazılım doğrulamasını, fiziksel uçuş doğrulamasını değil, ifade eder.
 Güncel Kod/tests paketi 74 test içerir. GitHub Actions matrisi Python 3.10, 3.11, 3.12 ve 3.13 sürümlerini kapsar. 30 seed ifadesi ayrı simülasyon örneklem boyutudur; birim test sayısıyla karıştırılmamalıdır.
 Yeni eşleştirilmiş sonuç: hibrit işlem hattı ortalama 1,06 s daha uzundur; eşleştirilmiş t %95 aralığı [0,21; 1,91] s, bootstrap %95 aralığı [0,21; 1,79] s'dir; her iki aralık da sıfırın üzerindedir.
 
 ## Slayt 18 — Seçilmiş Kaynaklar ve Proje Deposu
 
-Kaynakçanın en önemli kalemlerini bu slaytta topladım; tamamı raporun sonunda 38 kaynak olarak numaralı yer alıyor ve depoda Kaynaklar klasöründe kaynak durumu tablosuyla birlikte duruyor. Açık erişimli olanların PDF'lerini depoya ekledim; telif nedeniyle kitaplar ve ücretli dergi makalelerini ekleyemedim, onlar için bağlantı ve künye bilgisi var.
+Kaynakçanın en önemli kalemlerini bu slaytta topladım; tamamı raporun sonunda 39 kaynak olarak numaralı yer alıyor ve depoda Kaynaklar klasöründe kaynak durumu tablosuyla birlikte duruyor. Açık erişimli olanların PDF'lerini depoya ekledim; telif nedeniyle kitaplar ve ücretli dergi makalelerini ekleyemedim, onlar için bağlantı ve künye bilgisi var.
 Dayandığım ana kaynaklar: Bottou, Curtis ve Nocedal'ın SIAM Review derlemesi; gradyan yöntemleri, Wolfe çizgi araması ve quasi-Newton yöntemlerinin kaynağı, KKT koşulları için de Boyd ve Vandenberghe. Nocedal'ın 1980 tarihli sınırlı bellekli quasi-Newton makalesi. Freitas ve arkadaşlarının PSO tarihçe derlemesi; PSO'nun Kennedy ve Eberhart'ın 1995 çalışmasıyla başladığını da anlatıyor. Richter ve arkadaşlarının kuadrotorlar için polinom, minimum snap yörünge planlaması çalışması; diferansiyel düzlük argümanım buna dayanıyor. CHOMP ve Zhou ve arkadaşlarının hızlı otonom uçuş için yörünge üretimi makalesi, gradyan tabanlı yörünge optimizasyonunun örnekleri. Çözücü için SciPy 1.0 makalesi.
 Projenin tüm kodu, Colab defteri, CBS uygulaması, raporu ve bu sunumun kendisi GitHub deposunda herkese açık. Dinlediğiniz için teşekkür ederim, sorularınızı alabilirim.
 
@@ -123,14 +123,14 @@ Ana sunum burada bitti. Bundan sonraki slaytlar yedek: soru gelirse ilgili slayd
 
 ## Slayt 20 — Literatür Taraması ve Kaynak Yapısı
 
-Literatür tarafında toplam 38 kaynak kullandım: 6 kitap, 22 dergi makalesi, 7 konferans bildirisi, 3 tez ve yalnızca 1 internet adresi. Yani internet adreslerinin oranı yüzde 2,6; dersin istediği yüzde yirminin çok altında. Kaynakların tamamını tek tek doğruladım ve rapordaki sıralama kaynakçayla aynı.
+Literatür tarafında toplam 39 kaynak kullandım: 6 kitap, 22 dergi makalesi, 7 konferans bildirisi, 3 tez ve yalnızca 1 internet adresi. Yani internet adreslerinin oranı yüzde 2,6; dersin istediği yüzde yirminin çok altında. Kaynakların tamamını tek tek doğruladım ve rapordaki sıralama kaynakçayla aynı.
 Literatür iki ekole ayrılıyor. Birincisi gradyan tabanlı yöntemler: CHOMP, Zhou ve arkadaşlarının hızlı uçuş için yörünge üretimi, Bottou, Curtis ve Nocedal'ın derlemesindeki L-BFGS ve Wolfe teorisi. Bunlar hızlı ve düzgün sonuç veriyor ama başlangıç tahminine bağımlı. Rota doğrudan bir engelin içinden ya da yanlış tarafından başlarsa, gradyan sizi engel arkasındaki yerel minimuma hapsediyor.
 İkinci ekol meta-sezgisel yöntemler: PSO, genetik algoritma ve benzerleri. Bunlar türev istemeden global arama yapıyor ama çıktıları köşeleri birleştiren doğru parçaları. Köşelerde teğet süreksiz, yani eğrilik teorik olarak sonsuz.
 Önerdiğim hibrit mimari bu boşluğa oturuyor: önce PSO ile doğru tarafı seçiyorum, sonra gradyan yöntemiyle eğriyi düzeltiyorum. Çözücü olarak SciPy'ın L-BFGS-B'sini kullandım; bu da Virtanen ve arkadaşlarının 2020 tarihli makalesine dayanıyor. Kaynakçanın tamamı raporun sonunda ve sunumun son slaytında özet olarak var.
 
 ## Slayt 21 — Kinematik Büyüklükler ve Engel Mesafe Alanı
 
-Şimdi matematiksel modele geçiyorum. Genel uçuş kinematiğinde konum p(t)'nin zamana göre birinci, ikinci ve üçüncü türevleri sırasıyla hız, ivme ve jerk'tür; eğrilik ise uzaydaki geometrik dönüş miktarını verir. Ancak bu projedeki B-spline optimizasyonu gerçek zaman t üzerinden değil, normalize eğri parametresi u∈[0,1] üzerinden yapılır. Kodda kullanılan V, A ve J terimleri bu parametreye göre türev tabanlı düzgünlük göstergeleridir; fiziksel hız/ivme/jerk veya sert uçuş limitleri değildir. Fiziksel dinamik yorum için ayrıca zaman-parametrizasyonu gerekir. Seed 42 sonuçlarında maksimum eğrilik 0,0209 m⁻¹, dönüş yarıçapı yaklaşık 47,8 metredir.
+Şimdi matematiksel modele geçiyorum. Önce üstteki kinematik büyüklükler. İHA'nın konumu p(t), üç boyutlu bir vektör. Bunun birinci türevi hız, ikinci türevi ivme, üçüncü türevi jerk yani sarsıntı. Rotanın ne kadar keskin döndüğünü eğrilik kappa ölçüyor: hız ile ivmenin vektörel çarpımının normunu hızın küpüne bölüyoruz. Eğriliğin tersi dönüş yarıçapı. Mesela sonuçlarda eğrilik 0,0209 çıkıyor, yani dönüş yarıçapı yaklaşık 47,8 metre.
 Neden ivme ve jerk önemli? Kuadrotorlar diferansiyel düz sistemler. Yani yalnızca konumu ve yönü zamanın pürüzsüz bir fonksiyonu olarak planlarsak, itki yönü ivmeden, açısal hız jerkten, motor momentleri de dördüncü türevden, yani snap'ten hesaplanabiliyor. Bu yüzden yörüngenin en az ikinci türeve kadar sürekli olması gerekiyor. Ancak şunu açıkça söyleyeyim: bu çalışmada ivme ve jerk, eğri parametresine bağlı düzgünlük göstergeleridir; gerçek zamanlı uçuş dinamiği doğrulanmış değildir.
 Engel modeli: her engel merkezi, yarıçapı ve yüksekliği olan bir silindir. Bir noktanın silindire işaretli mesafesi, yatay düzlemdeki uzaklıktan yarıçapı çıkararak bulunuyor. Silindirin üstündeyse yükseklik farkı da hesaba katılıyor. Birden çok engel için en küçük mesafeyi alıyoruz. Bu fonksiyon min operatörü yüzünden her yerde türevlenebilir değil, parçalı türevlenebilir; kodda en yakın engelin aktif dalının alt gradyanını kullanıyorum.
 Soft-plus cezası: mesafe güvenlik eşiğinin altına düştükçe ceza düzgün biçimde büyüyor, böylece L-BFGS-B'ye bir itme gradyanı veriyor. Eşik olarak 3,0 metreye 0,72 metre ekleyip 3,72 metre kullanıyorum, çünkü kübik B-spline kontrol noktaları arasında köşeleri biraz kesiyor. Bu payla sürekli eğri üzerinde 10 bin noktada 3 metre şartı sağlanıyor. Sağdaki kutuda her değişkenin anlamı var.
@@ -187,7 +187,7 @@ PSO artı L-BFGS-B hibriti ise 151,26 metre uzunluk, 3,33 metre açıklık, 1,04
 ## Slayt 28 — 30 Tohumda Eşleştirilmiş Karşılaştırma
 
 Tek bir tohumun sonucuna güvenmek yanıltıcı olabilir. Bu yüzden aynı ortamda 30 farklı rastgele tohumla hem hibrit yöntemi hem de sadece PSO'yu çalıştırdım ve sonuçları tohum tohum eşleştirerek karşılaştırdım.
-Rota uzunluğunda ortalama fark eksi 20,20 metre: sadece PSO ortalaması 173,66, hibrit 153,46 metre; yani yaklaşık yüzde 11,6 kısalma. Eşleştirilmiş t-testine göre yüzde 95 güven aralığı eksi 28,54 ile eksi 11,86 arasında; 30 bin yeniden örneklemeli bootstrap da eksi 28,64 ile eksi 12,99 aralığını veriyor. İki aralık da sıfırı içermiyor.
+Rota uzunluğunda ortalama fark eksi 20,11 metre: sadece PSO ortalaması 173,66, hibrit 153,55 metre; yani yaklaşık yüzde 11,6 kısalma. Eşleştirilmiş t-testine göre yüzde 95 güven aralığı eksi 28,46 ile eksi 11,75 arasında; 30 bin yeniden örneklemeli bootstrap da eksi 28,54 ile eksi 12,89 aralığını veriyor. İki aralık da sıfırı içermiyor.
 Maliyeti de dürüstçe söyleyeyim: Hibrit toplam sürede ortalama 1,06 saniye daha yavaş; çünkü ikinci aşama ek iş. Ayrıca minimum açıklıkta hibrit ortalama 0,46 metre daha az pay bırakıyor, yani PSO daha temkinli geçiyor; ama her iki yöntemde de bütün rotalar 3 metre şartını sağlıyor.
 Burada kapsam sınırını vurgulamak istiyorum: 30 tohum yalnızca bu benzetim ortamı için bir keşifsel analiz. Gerçek uçuşta aynı sonucun çıkacağını göstermez. Analiz betiği depoda var, çalıştırılınca aynı sayıları birebir üretiyor; bunu CI'da otomatik denetliyorum.
 
