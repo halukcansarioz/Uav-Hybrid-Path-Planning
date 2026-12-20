@@ -9,6 +9,8 @@ import math
 import re
 from pathlib import Path
 
+from test_counts import token_pairs
+
 from docx import Document
 from docx.oxml import OxmlElement
 from docx.text.paragraph import Paragraph
@@ -586,6 +588,8 @@ def update_docx(stats, summary):
         ("71 test", f"{test_count} test"), ("72 test", f"{test_count} test"), ("73 test", f"{test_count} test"),
         ("47 test", f"{test_count} test"),
     )
+    _docx_text = "\n".join(p.text for p in iter_doc_paragraphs(doc))
+    count_replacements = list(count_replacements) + token_pairs(_docx_text, test_count)
     for paragraph in iter_doc_paragraphs(doc):
         for old, new in count_replacements:
             if old in paragraph.text and any(word in paragraph.text.casefold() for word in ("birim", "test")):
@@ -838,6 +842,8 @@ def update_pptx(stats, summary):
             fmt_pairs.append((f"{_m} birim testi", f"{test_count} birim testi"))
             fmt_pairs.append((f"{_m} test içerir", f"{test_count} test içerir"))
 
+    fmt_pairs.extend(token_pairs(_deck_text, test_count))
+
     # The current deck has {EXPECTED_SLIDES} slides. Apply corrections across all visible shapes
     # and notes so obsolete values cannot remain hidden in speaker notes.
     for slide in prs.slides:
@@ -965,6 +971,7 @@ def update_speaker_script(stats):
         ("Şimdi matematiksel modele geçiyorum. Önce üstteki kinematik büyüklükler. İHA'nın konumu p(t), üç boyutlu bir vektör. Bunun birinci türevi hız, ikinci türevi ivme, üçüncü türevi jerk yani sarsıntı. Rotanın ne kadar keskin döndüğünü eğrilik kappa ölçüyor: hız ile ivmenin vektörel çarpımının normunu hızın küpüne bölüyoruz. Eğriliğin tersi dönüş yarıçapı. Mesela sonuçlarda eğrilik 0,0209 çıkıyor, yani dönüş yarıçapı yaklaşık 47,8 metre.",
          "Şimdi matematiksel modele geçiyorum. Genel uçuş kinematiğinde konum p(t)'nin zamana göre birinci, ikinci ve üçüncü türevleri sırasıyla hız, ivme ve jerk'tür; eğrilik ise uzaydaki geometrik dönüş miktarını verir. Ancak bu projedeki B-spline optimizasyonu gerçek zaman t üzerinden değil, normalize eğri parametresi u∈[0,1] üzerinden yapılır. Kodda kullanılan V, A ve J terimleri bu parametreye göre türev tabanlı düzgünlük göstergeleridir; fiziksel hız/ivme/jerk veya sert uçuş limitleri değildir. Fiziksel dinamik yorum için ayrıca zaman-parametrizasyonu gerekir. Seed 42 sonuçlarında maksimum eğrilik 0,0209 m⁻¹, dönüş yarıçapı yaklaşık 47,8 metredir."),
     )
+    replacements = tuple(replacements) + tuple(token_pairs(text, count))
     for old, new in replacements:
         text = text.replace(old, new)
     if "## Slayt 23 — Kapak" in text or "## Slayt 26 — Kapak" in text:
