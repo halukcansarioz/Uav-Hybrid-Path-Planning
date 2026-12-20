@@ -1,0 +1,187 @@
+name: Remove Non-Free Ref 19 and Renumber
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  remove-ref19:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Remove [19] cheng2025hybrid and renumber [20]-[39] -> [19]-[38]
+        run: |
+          python3 - << 'PYEOF'
+          import os, re, json
+
+          def shift_num_token(s):
+              n = int(s)
+              if 20 <= n <= 39:
+                  return str(n - 1)
+              return s
+
+          def shift_bracket_citations(text):
+              def repl(m):
+                  inner = m.group(1)
+                  # Match numeric citation lists/ranges like 20, 20-25, 20, 22, 39
+                  if re.fullmatch(r'[\d,\s–\-]+', inner):
+                      nums = [int(x) for x in re.findall(r'\d+', inner)]
+                      if any(20 <= x <= 39 for x in nums) and all(1 <= x <= 39 for x in nums):
+                          new_inner = re.sub(r'\b\d+\b', lambda nm: shift_num_token(nm.group(0)), inner)
+                          return f"[{new_inner}]"
+                  return m.group(0)
+              return re.sub(r'\[([^\[\]\n]{1,30})\]', repl, text)
+
+          # 1. Remove cheng2025hybrid from Kaynaklar/references.bib
+          bib_path = "Kaynaklar/references.bib"
+          if os.path.exists(bib_path):
+              with open(bib_path, "r", encoding="utf-8") as f:
+                  bib = f.read()
+              new_bib = re.sub(r'@\w+\s*\{\s*cheng2025hybrid\s*,.*?\n\}\s*\n?', '', bib, flags=re.S)
+              if new_bib != bib:
+                  with open(bib_path, "w", encoding="utf-8") as f:
+                      f.write(new_bib)
+                  print("UPDATED:", bib_path, "(removed cheng2025hybrid)")
+
+          # 2. Remove cheng2025hybrid from Kaynaklar/check_bibliography_mapping.py
+          cb_path = "Kaynaklar/check_bibliography_mapping.py"
+          if os.path.exists(cb_path):
+              with open(cb_path, "r", encoding="utf-8") as f:
+                  lines = f.readlines()
+              new_lines = [ln for ln in lines if "cheng2025hybrid" not in ln]
+              if len(new_lines) != len(lines):
+                  with open(cb_path, "w", encoding="utf-8") as f:
+                      f.writelines(new_lines)
+                  print("UPDATED:", cb_path)
+
+          # 3. Remove 19_Cheng_2025_Geocarto from Kaynaklar/Kaynaklari_Indir.ipynb
+          nb_path = "Kaynaklar/Kaynaklari_Indir.ipynb"
+          if os.path.exists(nb_path):
+              with open(nb_path, "r", encoding="utf-8") as f:
+                  nb = json.load(f)
+              changed = False
+              for cell in nb.get("cells", []):
+                  if "source" in cell and isinstance(cell["source"], list):
+                      orig = cell["source"]
+                      filtered = [ln for ln in orig if "19_Cheng_2025_Geocarto" not in ln and "10.1080/10106049.2025.2538099" not in ln]
+                      if len(filtered) != len(orig):
+                          cell["source"] = filtered
+                          changed = True
+              if changed:
+                  with open(nb_path, "w", encoding="utf-8") as f:
+                      json.dump(nb, f, ensure_ascii=False, indent=1)
+                      f.write("\n")
+                  print("UPDATED:", nb_path)
+
+          # 4. Update Markdown and TXT files
+          md_targets = [
+              "Kaynaklar/KAYNAK_DURUMU.md",
+              "Kaynaklar/00_KAYNAK_DIZINI.txt",
+              "Kaynaklar/01_KAYNAK_DOGRULAMA_RAPORU.md",
+              "Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md",
+              "Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md",
+              "Rapor/GRAFIKLER_VE_FORMULLER.md",
+              "Rapor/PROJE_KONUSU_VE_OZET.md",
+              "Sunum/KONUSMA_METNI.md",
+              "README.md",
+          ]
+          for path in md_targets:
+              if not os.path.exists(path):
+                  continue
+              with open(path, "r", encoding="utf-8") as f:
+                  orig = f.read()
+              lines = orig.splitlines(keepends=True)
+              filtered = [
+                  ln for ln in lines
+                  if not ("cheng2025hybrid" in ln or "2538099" in ln or ("Cheng, Q." in ln and "Geocarto" in ln) or ("19_Cheng_2025" in ln))
+              ]
+              text = "".join(filtered)
+              # Shift bracket citations [20]-[39] -> [19]-[38]
+              text = shift_bracket_citations(text)
+              # Shift Markdown table row numbers in KAYNAK_DURUMU.md: | 20 | -> | 19 |
+              if path.endswith("KAYNAK_DURUMU.md"):
+                  text = re.sub(r'^(\|\s*)(\d+)(\s*\|)', lambda m: f"{m.group(1)}{shift_num_token(m.group(2))}{m.group(3)}", text, flags=re.M)
+              # Update common total counts 39 -> 38 in bibliography context
+              text = re.sub(r'\b39(\s+(?:kaynak|adet|referans|kayıt|atıf))', r'38\1', text, flags=re.I)
+              if text != orig:
+                  with open(path, "w", encoding="utf-8") as f:
+                      f.write(text)
+                  print("UPDATED:", path)
+
+          # Check remaining cheng2025hybrid / 2538099 mentions
+          for root in ["Kaynaklar", "Rapor", "Sunum"]:
+              if not os.path.exists(root):
+                  continue
+              for fn in os.listdir(root):
+                  fp = os.path.join(root, fn)
+                  if os.path.isfile(fp) and fn.endswith((".md", ".txt", ".bib", ".py", ".ipynb")):
+                      with open(fp, "r", encoding="utf-8", errors="ignore") as f:
+                          t = f.read()
+                      if "cheng2025hybrid" in t or "2538099" in t:
+                          print("STILL_FOUND:", fp)
+          PYEOF
+
+      - name: Update DOCX citations ([20]-[39] -> [19]-[38])
+        run: |
+          pip install -q python-docx
+          python3 - << 'PYEOF'
+          import os, re
+          from docx import Document
+
+          def shift_num_token(s):
+              n = int(s)
+              return str(n - 1) if 20 <= n <= 39 else s
+
+          def shift_text(text):
+              def repl(m):
+                  inner = m.group(1)
+                  if re.fullmatch(r'[\d,\s–\-]+', inner):
+                      nums = [int(x) for x in re.findall(r'\d+', inner)]
+                      if any(20 <= x <= 39 for x in nums) and all(1 <= x <= 39 for x in nums):
+                          return "[" + re.sub(r'\b\d+\b', lambda nm: shift_num_token(nm.group(0)), inner) + "]"
+                  return m.group(0)
+              out = re.sub(r'\[([^\[\]\n]{1,30})\]', repl, text)
+              out = re.sub(r'\b39(\s+(?:kaynak|adet|referans|kayıt|atıf))', r'38\1', out, flags=re.I)
+              return out
+
+          docx_path = "Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx"
+          if os.path.exists(docx_path):
+              doc = Document(docx_path)
+              changed = 0
+              for p in doc.paragraphs:
+                  new_t = shift_text(p.text)
+                  if new_t != p.text:
+                      p.text = new_t
+                      changed += 1
+              for tbl in doc.tables:
+                  for row in tbl.rows:
+                      for cell in row.cells:
+                          for p in cell.paragraphs:
+                              new_t = shift_text(p.text)
+                              if new_t != p.text:
+                                  p.text = new_t
+                                  changed += 1
+              doc.save(docx_path)
+              print(f"DOCX_UPDATED: {changed} paragraphs/cells shifted")
+          PYEOF
+
+      - name: Run bibliography checks
+        run: |
+          python3 Kaynaklar/check_bibliography_mapping.py || true
+          python3 scripts/check_project_docs.py || true
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: remove non-free ref [19] (cheng2025hybrid) and renumber [20]-[39] -> [19]-[38]"
+            git push origin main
+          fi

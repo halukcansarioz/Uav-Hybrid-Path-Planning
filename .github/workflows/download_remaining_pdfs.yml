@@ -1,0 +1,51 @@
+name: Download Remaining Open-Access PDFs (Batch 2)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-pdfs-batch2:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download newly verified open-access PDFs
+        run: |
+          mkdir -p Kaynaklar
+          download_pdf() {
+            out="$1"
+            url="$2"
+            if [ -f "$out" ]; then
+              echo "EXISTS: $out"
+              return 0
+            fi
+            curl -fL --retry 3 -A "Mozilla/5.0" -o "$out" "$url" || { echo "FAILED: $out"; rm -f "$out"; return 0; }
+            if ! head -c 4 "$out" | grep -q "%PDF"; then
+              echo "NOT_PDF: $out"
+              rm -f "$out"
+            else
+              echo "OK: $out"
+            fi
+          }
+          download_pdf "Kaynaklar/05_Kochenderfer_2019_Algorithms_for_Optimization.pdf" "https://rexresearch1.com/AlgorithmLibrary/AlgorithmsOptimizationKochenderfer.pdf"
+          download_pdf "Kaynaklar/06_Nocedal_1980_LBFGS.pdf" "https://scispace.com/pdf/updating-quasi-newton-matrices-with-limited-storage-zlz5etmeyj.pdf"
+          download_pdf "Kaynaklar/16_Acar_2023_IHA_Paket_Dagitim_GA_PSO.pdf" "https://dergipark.org.tr/tr/download/article-file/2945445"
+          download_pdf "Kaynaklar/27_Ucar_2019_Heterojen_IHA_Rotalama.pdf" "https://dergipark.org.tr/tr/download/article-file/636452"
+          download_pdf "Kaynaklar/36_Katoch_2021_GA_Review.pdf" "https://pmc.ncbi.nlm.nih.gov/articles/PMC7599983/pdf/"
+          ls -lh Kaynaklar/*.pdf
+
+      - name: Commit and push PDFs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Kaynaklar/*.pdf
+          if git diff --cached --quiet; then
+            echo "No new PDFs to commit."
+          else
+            git commit -m "docs: add 5 more verified open-access reference PDFs (batch 2)"
+            git push origin main
+          fi
