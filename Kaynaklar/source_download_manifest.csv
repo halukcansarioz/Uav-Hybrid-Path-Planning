@@ -1,6 +1,6 @@
-reference_no,title,year,pdf_url,access_note
-9,"Chaos Particle Swarm Optimization Enhancement Algorithm for UAV Safe Path Planning",2022,https://www.mdpi.com/2076-3417/12/18/8977/pdf,"MDPI open access; publisher-hosted PDF"
-13,"A Systematic Literature Review (SLR) on Autonomous Path Planning of Unmanned Aerial Vehicles",2023,https://www.mdpi.com/2504-446X/7/2/118/pdf,"MDPI open access; publisher-hosted PDF"
-14,"Bio-Inspired Optimization-Based Path Planning Algorithms in Unmanned Aerial Vehicles: A Survey",2023,https://www.mdpi.com/1424-8220/23/6/3051/pdf,"MDPI open access; publisher-hosted PDF"
-19,"An Integrated Geometric Obstacle Avoidance and Genetic Algorithm TSP Model for UAV Path Planning",2024,https://www.mdpi.com/2504-446X/8/7/302/pdf,"MDPI open access; publisher-hosted PDF"
-20,"Online Trajectory Replanning for Avoiding Moving Obstacles Using Fusion Prediction and Gradient-Based Optimization",2024,https://www.mdpi.com/2076-3417/14/18/8339/pdf,"MDPI open access; publisher-hosted PDF"
+reference_no,title,year,pdf_url,filename,access_note
+9,"Chaos Particle Swarm Optimization Enhancement Algorithm for UAV Safe Path Planning",2022,https://www.mdpi.com/2076-3417/12/18/8977/pdf,09_Chu_2022_Chaos_Particle_Swarm.pdf,"MDPI open-access article; publisher-hosted PDF"
+13,"A Systematic Literature Review (SLR) on Autonomous Path Planning of Unmanned Aerial Vehicles",2023,https://www.mdpi.com/2504-446X/7/2/118/pdf,13_Husnain_2023_Autonomous_Path_Planning_SLR.pdf,"MDPI open-access article; publisher-hosted PDF"
+14,"Bio-Inspired Optimization-Based Path Planning Algorithms in Unmanned Aerial Vehicles: A Survey",2023,https://www.mdpi.com/1424-8220/23/6/3051/pdf,14_Poudel_2023_Bio_Inspired_Path_Planning_Survey.pdf,"MDPI open-access article; publisher-hosted PDF"
+19,"An Integrated Geometric Obstacle Avoidance and Genetic Algorithm TSP Model for UAV Path Planning",2024,https://www.mdpi.com/2504-446X/8/7/302/pdf,19_Debnath_2024_Geometric_Obstacle_GA_TSP.pdf,"MDPI open-access article; publisher-hosted PDF"
+20,"Online Trajectory Replanning for Avoiding Moving Obstacles Using Fusion Prediction and Gradient-Based Optimization",2024,https://www.mdpi.com/2076-3417/14/18/8339/pdf,20_Fu_2024_Gradient_Based_Trajectory_Replanning.pdf,"MDPI open-access article; publisher-hosted PDF"
