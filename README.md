@@ -274,11 +274,10 @@ CBS demosundaki Kocaeli–Ankara, İstanbul–Bursa, Ankara–Konya, İzmir–An
 - **Eşleştirilmiş istatistikler:** [`Kod/results/paired_stats_summary.json`](Kod/results/paired_stats_summary.json)
 - **Sürekli açıklık doğrulaması:** [`Kod/surekli_guvenlik.py`](Kod/surekli_guvenlik.py) · [Testler](Kod/tests/test_surekli_guvenlik.py)
 - **Sunum:** [`Sunum/Sunum_Haluk_Can_Sarioz.pptx`](Sunum/Sunum_Haluk_Can_Sarioz.pptx) (33 slayt: 18 slaytlık ana akış + 15 yedek slayt; her slaydın konuşmacı notunda konuşma metni var)
-- **Konuşma metni:** [`Sunum/KONUSMA_METNI.md`](Sunum/KONUSMA_METNI.md) (sunum notlarının düz metin hâli)
 - **GitHub About açıklaması ve Topics:** [`GITHUB_ABOUT_DESCRIPTION.md`](GITHUB_ABOUT_DESCRIPTION.md)
 - **Google Colab:** [`Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb`](Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb)
 - **Türkiye CBS Simülatörü:** [`CBS/iha_turkiye_harita_rota_planlama.html`](CBS/iha_turkiye_harita_rota_planlama.html) · [`CBS Doğrulama Sonuçları`](CBS/cbs_corridor_results.json)
-- **Kaynaklar:** [Düzeltilmiş kaynak dizini](Kaynaklar/00_KAYNAK_DIZINI.txt) · [Kaynak doğrulama raporu](Kaynaklar/01_KAYNAK_DOGRULAMA_RAPORU.md) · [BibTeX](Kaynaklar/references.bib) · [Rapor/sunum kaynak kullanım rehberi](Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md)
+- **Kaynaklar:** [BibTeX](Kaynaklar/references.bib) (38 kaynak, hepsi 2020 ve sonrası)
 
-> Nihai kaynakça 38 kayıttır ve BibTeX anahtarları [1]–[38] numaralarıyla hizalanmaktadır. Ders kuralına göre kaynakçada en az 20 kaynak bulunur; tamamı 2020 ve sonrasıdır (1 kitap, 30 dergi makalesi, 4 bildiri, 2 tez, 1 çevrimiçi ön baskı; internet adresi oranı %2,6 < %20) ve ücretsiz erişilebilir olacak şekilde seçilmiştir. PDF'ler GitHub Actions iş akışıyla (`download_2020plus_pdfs.yml`) `Kaynaklar/` klasörüne eklenir; durum tablosu `Kaynaklar/KAYNAK_DURUMU.md` dosyasındadır. [27] Xu kaydı UNSW resmi öğrenci/tez sayfasında 2026 Master tezi olarak listelenmiştir; PDF'nin ilk sayfası da incelenmiş ve 25 Ekim 2026 teslim tarihi ile Master of Engineering (Telecommunications) derecesi doğrulanmıştır.
+> Nihai kaynakça 38 kayıttır ve BibTeX anahtarları [1]–[38] numaralarıyla hizalanmaktadır. Ders kuralına göre kaynakçada en az 20 kaynak bulunur; tamamı 2020 ve sonrasıdır (1 kitap, 30 dergi makalesi, 4 bildiri, 2 tez, 1 çevrimiçi ön baskı; internet adresi oranı %2,6 < %20) ve ücretsiz erişilebilir olacak şekilde seçilmiştir. PDF'ler GitHub Actions iş akışıyla (`download_2020plus_pdfs.yml`) `Kaynaklar/` klasörüne eklenir. [27] Xu kaydı UNSW resmi öğrenci/tez sayfasında 2026 Master tezi olarak listelenmiştir; PDF'nin ilk sayfası da incelenmiş ve 25 Ekim 2026 teslim tarihi ile Master of Engineering (Telecommunications) derecesi doğrulanmıştır.
 

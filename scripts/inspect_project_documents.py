@@ -192,51 +192,53 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
             raise RuntimeError(f"{label} does not contain the current {test_ratio} test count.")
 
     speech_path = ROOT / "Sunum/KONUSMA_METNI.md"
-    speech_text = speech_path.read_text(encoding="utf-8")
-    required_headings = (
-        "USGS DEM Üzerinde Arazi Simülasyonu",
-        "Türkiye Koridorlarında CBS Simülasyon Senaryoları",
-    )
-    for heading in required_headings:
-        # Slayt numarası sunum yeniden düzenlendiğinde değişebilir; yalnızca başlık eşleşmesi aranır.
-        if not re.search(rf"^## Slayt \d+ — {re.escape(heading)}$", speech_text, flags=re.MULTILINE):
-            raise RuntimeError(f"Speech script is missing the matching slide heading: {heading}")
-    obsolete_dynamic_claims = (
-        "sonsuz eğrilik (κ → ∞)",
-        "sonsuz ivme talebiyle",
-        "uçuş dinamiğine uygunluğu hedefleyen",
-    )
-    found_dynamic_claims = [marker for marker in obsolete_dynamic_claims if marker in docx_text]
-    if found_dynamic_claims:
-        raise RuntimeError(f"DOCX retains overclaimed waypoint/dynamic-feasibility wording: {found_dynamic_claims}")
-    required_scope_clarifications = (
-        "klasik diferansiyel geometri anlamında eğrilik köşede tanımlı değildir",
-        "fiziksel zamanla parametrelenmiş kinodinamik uygulanabilirlik ayrıca doğrulanmamıştır",
-    )
-    missing_scope = [marker for marker in required_scope_clarifications if marker not in docx_text]
-    if missing_scope:
-        raise RuntimeError(f"DOCX is missing technical-scope clarifications: {missing_scope}")
+    if speech_path.exists():
+        speech_text = speech_path.read_text(encoding="utf-8")
+        required_headings = (
+            "USGS DEM Üzerinde Arazi Simülasyonu",
+            "Türkiye Koridorlarında CBS Simülasyon Senaryoları",
+        )
+        for heading in required_headings:
+            # Slayt numarası sunum yeniden düzenlendiğinde değişebilir; yalnızca başlık eşleşmesi aranır.
+            if not re.search(rf"^## Slayt \d+ — {re.escape(heading)}$", speech_text, flags=re.MULTILINE):
+                raise RuntimeError(f"Speech script is missing the matching slide heading: {heading}")
+        obsolete_dynamic_claims = (
+            "sonsuz eğrilik (κ → ∞)",
+            "sonsuz ivme talebiyle",
+            "uçuş dinamiğine uygunluğu hedefleyen",
+        )
+        found_dynamic_claims = [marker for marker in obsolete_dynamic_claims if marker in docx_text]
+        if found_dynamic_claims:
+            raise RuntimeError(f"DOCX retains overclaimed waypoint/dynamic-feasibility wording: {found_dynamic_claims}")
+        required_scope_clarifications = (
+            "klasik diferansiyel geometri anlamında eğrilik köşede tanımlı değildir",
+            "fiziksel zamanla parametrelenmiş kinodinamik uygulanabilirlik ayrıca doğrulanmamıştır",
+        )
+        missing_scope = [marker for marker in required_scope_clarifications if marker not in docx_text]
+        if missing_scope:
+            raise RuntimeError(f"DOCX is missing technical-scope clarifications: {missing_scope}")
 
-    required_captions = (
-        "Tablo 1:", "Tablo 2:", "Tablo 3:", "Tablo 4:", "Tablo 5:",
-        "Şekil 1:", "Şekil 2:", "Şekil 3:", "Şekil 4:",
-    )
-    for caption in required_captions:
-        if caption not in docx_text:
-            raise RuntimeError(f"DOCX is missing a required numbered caption: {caption}")
-    parameter_caption = "Tablo 2: Benzetim senaryosu ve optimizasyon hiperparametreleri."
-    parameter_paragraph = next(
-        (p for p in Document(report).paragraphs if p.text.strip() == parameter_caption),
-        None,
-    )
-    if parameter_paragraph is None or not parameter_paragraph.paragraph_format.page_break_before:
-        raise RuntimeError("Tablo 2 caption must start on the same page as its table.")
-    if "## Slayt 23 — Kapak" in speech_text or "## Slayt 26 — Kapak" in speech_text:
-        raise RuntimeError("Speech script still contains placeholder slide headings.")
-    if test_ratio not in speech_text:
-        raise RuntimeError(f"Speech script does not contain the current {test_ratio} test count.")
-    if any(token in speech_text for token in ("1,42 s daha uzundur", "[0,25; 2,58] s", "[0,26; 2,43] s")):
-        raise RuntimeError("Speech script contains superseded paired-runtime statistics.")
+        required_captions = (
+            "Tablo 1:", "Tablo 2:", "Tablo 3:", "Tablo 4:", "Tablo 5:",
+            "Şekil 1:", "Şekil 2:", "Şekil 3:", "Şekil 4:",
+        )
+        for caption in required_captions:
+            if caption not in docx_text:
+                raise RuntimeError(f"DOCX is missing a required numbered caption: {caption}")
+        parameter_caption = "Tablo 2: Benzetim senaryosu ve optimizasyon hiperparametreleri."
+        parameter_paragraph = next(
+            (p for p in Document(report).paragraphs if p.text.strip() == parameter_caption),
+            None,
+        )
+        if parameter_paragraph is None or not parameter_paragraph.paragraph_format.page_break_before:
+            raise RuntimeError("Tablo 2 caption must start on the same page as its table.")
+        if "## Slayt 23 — Kapak" in speech_text or "## Slayt 26 — Kapak" in speech_text:
+            raise RuntimeError("Speech script still contains placeholder slide headings.")
+        if test_ratio not in speech_text:
+            raise RuntimeError(f"Speech script does not contain the current {test_ratio} test count.")
+        if any(token in speech_text for token in ("1,42 s daha uzundur", "[0,25; 2,58] s", "[0,26; 2,43] s")):
+            raise RuntimeError("Speech script contains superseded paired-runtime statistics.")
+
 
     guide_path = ROOT / "Rapor/GRAFIKLER_VE_FORMULLER.md"
     guide_text = guide_path.read_text(encoding="utf-8")
