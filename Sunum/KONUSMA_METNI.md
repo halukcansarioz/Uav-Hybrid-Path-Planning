@@ -113,7 +113,7 @@ Yeni eşleştirilmiş sonuç: hibrit işlem hattı ortalama 1,06 s daha uzundur;
 
 ## Slayt 18 — Seçilmiş Kaynaklar ve Proje Deposu
 
-Kaynakçanın en önemli kalemlerini bu slaytta topladım; tamamı raporun sonunda 39 kaynak olarak numaralı yer alıyor ve depoda Kaynaklar klasöründe kaynak durumu tablosuyla birlikte duruyor. Açık erişimli olanların PDF'lerini depoya ekledim; telif nedeniyle kitaplar ve ücretli dergi makalelerini ekleyemedim, onlar için bağlantı ve künye bilgisi var.
+Kaynakçanın en önemli kalemlerini bu slaytta topladım; tamamı raporun sonunda 38 kaynak olarak numaralı yer alıyor ve depoda Kaynaklar klasöründe kaynak durumu tablosuyla birlikte duruyor. Açık erişimli olanların PDF'lerini depoya ekledim; telif nedeniyle kitaplar ve ücretli dergi makalelerini ekleyemedim, onlar için bağlantı ve künye bilgisi var.
 Dayandığım ana kaynaklar: Bottou, Curtis ve Nocedal'ın SIAM Review derlemesi; gradyan yöntemleri, Wolfe çizgi araması ve quasi-Newton yöntemlerinin kaynağı, KKT koşulları için de Boyd ve Vandenberghe. Nocedal'ın 1980 tarihli sınırlı bellekli quasi-Newton makalesi. Freitas ve arkadaşlarının PSO tarihçe derlemesi; PSO'nun Kennedy ve Eberhart'ın 1995 çalışmasıyla başladığını da anlatıyor. Richter ve arkadaşlarının kuadrotorlar için polinom, minimum snap yörünge planlaması çalışması; diferansiyel düzlük argümanım buna dayanıyor. CHOMP ve Zhou ve arkadaşlarının hızlı otonom uçuş için yörünge üretimi makalesi, gradyan tabanlı yörünge optimizasyonunun örnekleri. Çözücü için SciPy 1.0 makalesi.
 Projenin tüm kodu, Colab defteri, CBS uygulaması, raporu ve bu sunumun kendisi GitHub deposunda herkese açık. Dinlediğiniz için teşekkür ederim, sorularınızı alabilirim.
 
@@ -123,7 +123,7 @@ Ana sunum burada bitti. Bundan sonraki slaytlar yedek: soru gelirse ilgili slayd
 
 ## Slayt 20 — Literatür Taraması ve Kaynak Yapısı
 
-Literatür tarafında toplam 39 kaynak kullandım: 6 kitap, 22 dergi makalesi, 7 konferans bildirisi, 3 tez ve yalnızca 1 internet adresi. Yani internet adreslerinin oranı yüzde 2,6; dersin istediği yüzde yirminin çok altında. Kaynakların tamamını tek tek doğruladım ve rapordaki sıralama kaynakçayla aynı.
+Literatür tarafında toplam 38 kaynak kullandım: 6 kitap, 22 dergi makalesi, 7 konferans bildirisi, 3 tez ve yalnızca 1 internet adresi. Yani internet adreslerinin oranı yüzde 2,6; dersin istediği yüzde yirminin çok altında. Kaynakların tamamını tek tek doğruladım ve rapordaki sıralama kaynakçayla aynı.
 Literatür iki ekole ayrılıyor. Birincisi gradyan tabanlı yöntemler: CHOMP, Zhou ve arkadaşlarının hızlı uçuş için yörünge üretimi, Bottou, Curtis ve Nocedal'ın derlemesindeki L-BFGS ve Wolfe teorisi. Bunlar hızlı ve düzgün sonuç veriyor ama başlangıç tahminine bağımlı. Rota doğrudan bir engelin içinden ya da yanlış tarafından başlarsa, gradyan sizi engel arkasındaki yerel minimuma hapsediyor.
 İkinci ekol meta-sezgisel yöntemler: PSO, genetik algoritma ve benzerleri. Bunlar türev istemeden global arama yapıyor ama çıktıları köşeleri birleştiren doğru parçaları. Köşelerde teğet süreksiz, yani eğrilik teorik olarak sonsuz.
 Önerdiğim hibrit mimari bu boşluğa oturuyor: önce PSO ile doğru tarafı seçiyorum, sonra gradyan yöntemiyle eğriyi düzeltiyorum. Çözücü olarak SciPy'ın L-BFGS-B'sini kullandım; bu da Virtanen ve arkadaşlarının 2020 tarihli makalesine dayanıyor. Kaynakçanın tamamı raporun sonunda ve sunumun son slaytında özet olarak var.

@@ -12,7 +12,6 @@ EXPECTED = [
     "kochenderfer2019algorithms", "nocedal1980updating", "zucker2013chomp", "zhou2019fast",
     "zhou2021egoplanner", "ding2019bspline", "aksungur2024bibliometric",
     "aydin2021hesapsal", "cavus2017bee", "pakkan2010genetic", "ercan2013dynamic",
-    "acar2023tsp", "beskirli2021gradient", "sun2024bspline", "cheng2025hybrid",
     "du2026fixedwing", "freitas2020pso", "richter2016polynomial",
     "ratliff2009chomp", "oleynikova2016continuous", "zhou2021egoswarm",
     "koyuncu2006uav", "ucar2019routing", "xu2026trajectory",

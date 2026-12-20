@@ -475,7 +475,7 @@ Not: Köşeli bir çizginin köşesinde eğrilik teorik olarak tanımsızdır. T
 |---|---|---|
 | 1 | İnsansız Hava Araçları için Meta-Sezgisel ve Gradyan Tabanlı Hibrit Optimizasyon ile 3 Boyutlu Rota Planlama | Kapak slaytı: BLM 599 dönem projesi başlığı ve sunum girişi |
 | 2 | Proje Özeti ve Sunum Akışı | 100×100×50 m alanda 8 silindirik engel için PSO ve L-BFGS-B birleşimli hibrit 3B rota planlama özeti |
-| 3 | Literatür Taraması ve Kaynak Yapısı | Toplam 39 kaynak (6 kitap, 22 dergi makalesi, 7 bildiri, 3 tez, 1 web adresi; %2,6 internet oranı) |
+| 3 | Literatür Taraması ve Kaynak Yapısı | Toplam 38 kaynak (6 kitap, 22 dergi makalesi, 7 bildiri, 3 tez, 1 web adresi; %2,6 internet oranı) |
 | 4 | Tekil Yöntemlerin Sınırlamaları | Yerel optimizasyonun (L-BFGS-B) yerel en küçükte takılması ve PSO'nun köşeli rota üretmesi |
 | 5 | İHA Hareket Modeli ve Engel Alanı | 3B konum/yönelim, 8 silindirik engel için işaretli uzaklık alanı, 3,0 m güvenlik payı ve 3–48 m irtifa |
 | 6 | Kinematik Büyüklükler ve Engel Mesafe Alanı | Konum p(t), hız, ivme, jerk, eğrilik (κ) tanımları ve işaretli engel mesafe alanı |
@@ -502,7 +502,7 @@ Not: Köşeli bir çizginin köşesinde eğrilik teorik olarak tanımsızdır. T
 | 27 | Gerçek İHA Entegrasyon Mimarisi | Eşlik bilgisayarı + uçuş kontrolcüsü iki katmanlı donanım mimarisi, stereo derinlik kamerası / 3B LiDAR algılama |
 | 28 | Kapsam, Sınırlılıklar ve Dürüst Okuma | Model kapsamı dışı unsurlar: gerçek uçuş, 6-DoF dinamik, aerodinamik sürükleme, türbülans/zamana bağlı gerçek rüzgâr ve sensör gürültüsü yok; yalnızca basitleştirilmiş sabit/irtifaya bağlı rüzgâr süresi prototipi var |
 | 29 | Özet ve Sonraki Adımlar | 3,3276 m minimum açıklıklı C² sürekli yörünge, eşit 3,72 m payla 30/30 güvenlik başarısı özeti ve sonraki adımlar |
-| 30 | Seçilmiş Kaynaklar ve Proje Deposu | 39 kaynaklı tam kaynakça özeti, `Kaynaklar/` klasör yapısı ve proje deposu bağlantıları |
+| 30 | Seçilmiş Kaynaklar ve Proje Deposu | 38 kaynaklı tam kaynakça özeti, `Kaynaklar/` klasör yapısı ve proje deposu bağlantıları |
 
 
 ---

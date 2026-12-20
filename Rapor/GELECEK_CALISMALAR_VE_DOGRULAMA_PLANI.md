@@ -24,6 +24,6 @@ Aynı 30 seed üzerinden PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B 
 
 ## Bibliyografik durum
 
-- [27] Uçar & İşleyen (2019): DergiPark'ta ücretsiz erişilebilen açık erişimli makale.
-- [28] Xu (2026): UNSW resmî öğrenci/tez sayfası ve depodaki PDF kapağı başlık, yazar, derece ve yılı doğrulamaktadır; kapakta 25 Ekim 2026 teslim tarihi yer alır.
-- [29] Hohmann ve arkadaşları (2022): IEEE CEC bildirisi DOI 10.1109/CEC55065.2022.9870265 ile kaynaklandırılmalıdır.
+- [26] Uçar & İşleyen (2019): DergiPark'ta ücretsiz erişilebilen açık erişimli makale.
+- [27] Xu (2026): UNSW resmî öğrenci/tez sayfası ve depodaki PDF kapağı başlık, yazar, derece ve yılı doğrulamaktadır; kapakta 25 Ekim 2026 teslim tarihi yer alır.
+- [28] Hohmann ve arkadaşları (2022): IEEE CEC bildirisi DOI 10.1109/CEC55065.2022.9870265 ile kaynaklandırılmalıdır.

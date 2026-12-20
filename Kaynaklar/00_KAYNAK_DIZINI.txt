@@ -10,17 +10,17 @@ ONEMLI KULLANIM NOTLARI
 1. Kaynaklar DOI, resmi yayinci/dergi sayfasi, universite kaydi veya resmi
    konferans kaydi uzerinden kontrol edilmistir. Kaynak dizininde bulunmasi,
    her kaynagin tam metin PDF'sinin depoda bulundugu anlamina gelmez.
-2. [27] Ucar ve Isleyen (2019), DergiPark'ta ucretsiz erisilebilen
+2. [26] Ucar ve Isleyen (2019), DergiPark'ta ucretsiz erisilebilen
    acik erisimli bir makaledir; kaynakcadaki butun kayitlar ucretsiz
    erisilebilir olacak sekilde secilmistir.
-3. [28] Xu icin UNSW akademik danismaninin resmi ogrenci/tez sayfasi;
+3. [27] Xu icin UNSW akademik danismaninin resmi ogrenci/tez sayfasi;
    Qianyu Xu adini, tam basligi ve 2026 Master tez kaydini listeler.
    PDF ilk sayfasi metin ve gorsel olarak incelendi: Master of Engineering
    (Telecommunications), Submitted: October 25, 2026, Course ELEC9453
    (Thesis Part C) ve Supervisor Prof. Derrick Wing Kwan Ng bilgileri
    dogrulandi. Dosya adi 28_Xu_2026_UAV_Trajectory_Thesis.pdf yapildi.
-4. [30] Fast-Planner hakemli yayin degil, resmi yazilim deposudur.
-5. [25] Ergezer/Leblebicioglu (2014) dergi makalesidir; [29] Hohmann et al.
+4. [29] Fast-Planner hakemli yayin degil, resmi yazilim deposudur.
+5. [24] Ergezer/Leblebicioglu (2014) dergi makalesidir; [28] Hohmann et al.
    (2022) IEEE CEC bildirisidir; farkli eserlerdir.
 6. Kaynak dosyalarinin telif/lisans kosullari kontrol edilmeden yeni PDF
    kopyalari repoya yuklenmemelidir. Mumkun oldugunda DOI/yayinci/kurumsal
@@ -29,30 +29,30 @@ ONEMLI KULLANIM NOTLARI
 KAYNAKÇA KULLANIM KURALI
 -----------------------
 Bu dosyanin tek gecerli numaralandirilmis kaynakcasi asagidaki
-"RAPORDAKİ GÜNCEL KAYNAKÇA (17 Aralık 2026, 39 KAYNAK)" bolumudur.
+"RAPORDAKİ GÜNCEL KAYNAKÇA (17 Aralık 2026, 38 KAYNAK)" bolumudur.
 Eski taslak listelerdeki kaynak numaralari ve eslestirmeler guncel degildir.
 
 GUNCEL NUMARALANDIRMA OZETI
 --------------------------
-[25] Zhou ve arkadaslari (2021), EGO-Swarm, ICRA 2021 bildirisidir (arXiv:2011.04183).
-[27] Ucar ve Isleyen (2019), Politeknik Dergisi makalesidir (acik erisim, DergiPark).
-[28] Xu (2026): UNSW akademik danismaninin resmi ogrenci sayfasi tam
+[24] Zhou ve arkadaslari (2021), EGO-Swarm, ICRA 2021 bildirisidir (arXiv:2011.04183).
+[26] Ucar ve Isleyen (2019), Politeknik Dergisi makalesidir (acik erisim, DergiPark).
+[27] Xu (2026): UNSW akademik danismaninin resmi ogrenci sayfasi tam
      baslik, yazar, Master of Engineering (Telecommunications) derecesi
      ve 2026 yilini listeler. PDF kapagi 25 Ekim 2026 teslim tarihini,
      ELEC9453 (Thesis Part C) dersini ve Prof. Derrick Wing Kwan Ng
      danismanligini dogrular. Dosya adi 28_Xu_2026_UAV_Trajectory_Thesis.pdf.
      https://www2.ee.unsw.edu.au/~derrick/student.html
-[29] Hohmann ve arkadaslari (2022), 2022 IEEE CEC bildirisidir:
+[28] Hohmann ve arkadaslari (2022), 2022 IEEE CEC bildirisidir:
      https://doi.org/10.1109/CEC55065.2022.9870265
-[30] Fast-Planner, hakemli makale degil resmi yazilim deposudur:
+[29] Fast-Planner, hakemli makale degil resmi yazilim deposudur:
      https://github.com/HKUST-Aerial-Robotics/Fast-Planner
-[31] Byrd ve arkadaslari (1995), sinir kisitli L-BFGS-B algoritma kaynagidir (yazar surumu: Northwestern teknik raporu).
-[32] Armijo (1966), [33] Nesterov (1983), [34] Shami ve arkadaslari PSO derlemesi (2022),
-     [35] Kingma/Ba Adam (2015), [36] Katoch ve arkadaslari GA derlemesi (2021), [37] SciPy (2020),
-     [38] Phung/Ha guvenlik odakli UAV-PSO (2021), [39] Zeng ve arkadaslari
+[30] Byrd ve arkadaslari (1995), sinir kisitli L-BFGS-B algoritma kaynagidir (yazar surumu: Northwestern teknik raporu).
+[31] Armijo (1966), [32] Nesterov (1983), [33] Shami ve arkadaslari PSO derlemesi (2022),
+     [34] Kingma/Ba Adam (2015), [35] Katoch ve arkadaslari GA derlemesi (2021), [36] SciPy (2020),
+     [37] Phung/Ha guvenlik odakli UAV-PSO (2021), [38] Zeng ve arkadaslari
      rotary-wing enerji modellemesi (2019) kayitlaridir.
 
-BibTeX kayitlari 39 benzersiz anahtardan olusur; anahtar sirasi [1]-[39]
+BibTeX kayitlari 39 benzersiz anahtardan olusur; anahtar sirasi [1]-[38]
 numaralariyla birebir hizalanir. Kanonik eslestirme kontrolu:
 Kaynaklar/check_bibliography_mapping.py
 
@@ -66,23 +66,23 @@ Aşağıdaki 11 PDF dosyası depoda mevcuttur:
 - 12_Aydin_Altun_2021_Hesapsal_Zeka_IHA.pdf                        [12]
 - 13_Cavus_Tuncer_2017_YAB_IHA_Rota.pdf                            [13]
 - 15_Ercan_Gencer_2013_IHS_Dinamik_Rota.pdf                        [15]
-- 23_Ratliff_2009_CHOMP_ICRA.pdf                                   [23]
-- 28_Xu_2026_UAV_Trajectory_Thesis.pdf                             [28]
-- 29_Hohmann_2022_MultiObjective_3D_UAV_Path.pdf                    [29]
-- 37_Virtanen_2020_SciPy_1.0_yazar_surumu.pdf                       [37]
+- 23_Ratliff_2009_CHOMP_ICRA.pdf                                   [22]
+- 28_Xu_2026_UAV_Trajectory_Thesis.pdf                             [27]
+- 29_Hohmann_2022_MultiObjective_3D_UAV_Path.pdf                    [28]
+- 37_Virtanen_2020_SciPy_1.0_yazar_surumu.pdf                       [36]
 
 PDF ARSIVI ICIN ONERILEN ISLEMLER
 --------------------------------
-- [28] UNSW resmi ogrenci/tez sayfasi 2026 Master kaydini listeler;
+- [27] UNSW resmi ogrenci/tez sayfasi 2026 Master kaydini listeler;
   PDF kapagi Qianyu Xu, tam baslik, Master of Engineering
   (Telecommunications) ve 25 Ekim 2026 teslim tarihini dogrular.
   Dosya adi 28_Xu_2026_UAV_Trajectory_Thesis.pdf olarak guncellenmistir.
-- [29] PDF dosya adi 2022 IEEE CEC kaydiyla uyumlu olacak sekilde duzeltildi;
+- [28] PDF dosya adi 2022 IEEE CEC kaydiyla uyumlu olacak sekilde duzeltildi;
   PDF icerigi/kapak sayfasi yine de kontrol edilmelidir.
-- [27] bibliyografik metadata Balikesir Universitesi resmi akademik
+- [26] bibliyografik metadata Balikesir Universitesi resmi akademik
   danisman profilinden teyit edildi; tam metin PDF depoda bulunmamaktadir.
   Kurumsal tam metin/acik arsiv baglantisi bulunursa sonradan eklenebilir.
-- [1], [3]-[6], [9]-[10], [14], [16]-[22], [24]-[27], [31]-[36], [38]-[39] icin
+- [1], [3]-[6], [9]-[10], [14], [16]-[21], [23]-[26], [30]-[35], [37]-[38] icin
   repoda yerel PDF yoktur. Bu durum tek basina eksiklik/yanlis kaynak
   anlamina gelmez; DOI, resmi yayinci, konferans veya kurumsal arsiv
   kayitlari kaynak olarak kullanilabilir.
@@ -93,12 +93,12 @@ DENETIM RAPORU
 Ayrintili kaynak bazli bulgular, yerel PDF envanteri ve duzeltme durumu:
 Kaynaklar/01_KAYNAK_DOGRULAMA_RAPORU.md
 
-Makine tarafindan okunabilir BibTeX kayitlari (39 kaynak; [1]-[39] sirasi):
+Makine tarafindan okunabilir BibTeX kayitlari (38 kaynak; [1]-[38] sirasi):
 Kaynaklar/references.bib
 
 
 ========================================================================
-RAPORDAKİ GÜNCEL KAYNAKÇA (17 Aralık 2026, 39 KAYNAK)
+RAPORDAKİ GÜNCEL KAYNAKÇA (17 Aralık 2026, 38 KAYNAK)
 Numaralar rapor ile birebir aynıdır. Çelişki olursa bu liste geçerlidir.
 ========================================================================
 
@@ -156,65 +156,63 @@ Numaralar rapor ile birebir aynıdır. Çelişki olursa bu liste geçerlidir.
 [18] Sun, W., Sun, P., Ding, W., Zhao, J., & Li, Y. (2024). Gradient-based autonomous obstacle avoidance trajectory planning for B-spline UAVs. Scientific Reports, 14, 14458.
     https://doi.org/10.1038/s41598-024-65463-w
 
-[19] Cheng, Q., Zhang, Z., Du, Y., & Zhao, X. (2025). Hybrid metaheuristic-driven 3D path planning for UAVs in complex urban environments: a multi-objective fusion framework. Geocarto International, Taylor & Francis.
-    https://doi.org/10.1080/10106049.2025.2538099
 
-[20] Du, Z., Xu, G., Wang, Z., & Meng, Z. (2026). Gradient-based trajectory planner of real-time obstacle avoidance for fixed-wing unmanned aerial vehicles in cluttered environments. Chinese Journal of Aeronautics, Elsevier.
+[19] Du, Z., Xu, G., Wang, Z., & Meng, Z. (2026). Gradient-based trajectory planner of real-time obstacle avoidance for fixed-wing unmanned aerial vehicles in cluttered environments. Chinese Journal of Aeronautics, Elsevier.
     https://www.sciopen.com/article/10.1016/j.cja.2026.104108
 
-[21] Freitas, D., Lopes, L. G., & Morgado-Dias, F. (2020). Particle swarm optimisation: A historical review up to the current developments. Entropy, 22(3), 362.
+[20] Freitas, D., Lopes, L. G., & Morgado-Dias, F. (2020). Particle swarm optimisation: A historical review up to the current developments. Entropy, 22(3), 362.
     https://doi.org/10.3390/e22030362
 
-[22] Richter, C., Bry, A., & Roy, N. (2016). Polynomial trajectory planning for aggressive quadrotor flight in dense indoor environments. Robotics Research (ISRR 2013), Springer Tracts in Advanced Robotics, 114, 649–666.
+[21] Richter, C., Bry, A., & Roy, N. (2016). Polynomial trajectory planning for aggressive quadrotor flight in dense indoor environments. Robotics Research (ISRR 2013), Springer Tracts in Advanced Robotics, 114, 649–666.
     https://groups.csail.mit.edu/rrg/papers/Richter_ISRR13.pdf
 
-[23] Ratliff, N., Zucker, M., Bagnell, J. A., & Srinivasa, S. (2009). CHOMP: Gradient Optimization Techniques for Efficient Motion Planning. 2009 IEEE International Conference on Robotics and Automation (ICRA), Kobe, Japan, pp. 489–494.
+[22] Ratliff, N., Zucker, M., Bagnell, J. A., & Srinivasa, S. (2009). CHOMP: Gradient Optimization Techniques for Efficient Motion Planning. 2009 IEEE International Conference on Robotics and Automation (ICRA), Kobe, Japan, pp. 489–494.
     https://www.ri.cmu.edu/pub_files/2009/5/icra09-chomp.pdf
 
-[24] Oleynikova, H., Burri, M., Taylor, Z., Nieto, J., Siegwart, R., & Galceran, E. (2016). Continuous-Time Trajectory Optimization for Online UAV Replanning. 2016 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), Daejeon, South Korea.
+[23] Oleynikova, H., Burri, M., Taylor, Z., Nieto, J., Siegwart, R., & Galceran, E. (2016). Continuous-Time Trajectory Optimization for Online UAV Replanning. 2016 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), Daejeon, South Korea.
     https://doi.org/10.1109/IROS.2016.7759784
 
-[25] Zhou, X., Zhu, J., Zhou, H., Xu, C., & Gao, F. (2021). EGO-Swarm: A fully autonomous and decentralized quadrotor swarm system in cluttered environments. 2021 IEEE International Conference on Robotics and Automation (ICRA). arXiv:2011.04183.
+[24] Zhou, X., Zhu, J., Zhou, H., Xu, C., & Gao, F. (2021). EGO-Swarm: A fully autonomous and decentralized quadrotor swarm system in cluttered environments. 2021 IEEE International Conference on Robotics and Automation (ICRA). arXiv:2011.04183.
     https://arxiv.org/abs/2011.04183
 
-[26] Koyuncu, G. (2006). İnsansız Hava Aracı Disiplinlerarası Tasarım Optimizasyonu. Yüksek Lisans Tezi, İstanbul Teknik Üniversitesi (İTÜ), Fen Bilimleri Enstitüsü, İstanbul.
+[25] Koyuncu, G. (2006). İnsansız Hava Aracı Disiplinlerarası Tasarım Optimizasyonu. Yüksek Lisans Tezi, İstanbul Teknik Üniversitesi (İTÜ), Fen Bilimleri Enstitüsü, İstanbul.
     https://polen.itu.edu.tr/items/0a6703ef-61e9-4bbf-911d-8643dbcb977d
 
-[27] Uçar, U. Ü., & İşleyen, S. K. (2019). Hareketli hedefli - heterojen filolu İHA rotalama problemi için yeni bir çözüm yaklaşımı. Politeknik Dergisi, 22(4), 999–1016.
+[26] Uçar, U. Ü., & İşleyen, S. K. (2019). Hareketli hedefli - heterojen filolu İHA rotalama problemi için yeni bir çözüm yaklaşımı. Politeknik Dergisi, 22(4), 999–1016.
     https://doi.org/10.2339/politeknik.466393
 
-[28] Xu, Q. (2026). Trajectory and Resource Scheduling Optimization for UAV-Enabled Communication Systems. Master of Engineering (Telecommunications) Thesis, School of Electrical Engineering and Telecommunications, University of New South Wales (UNSW), Sydney. Submitted October 25, 2026.
+[27] Xu, Q. (2026). Trajectory and Resource Scheduling Optimization for UAV-Enabled Communication Systems. Master of Engineering (Telecommunications) Thesis, School of Electrical Engineering and Telecommunications, University of New South Wales (UNSW), Sydney. Submitted October 25, 2026.
     http://www2.ee.unsw.edu.au/~derrick/Qianyu_Xu_Thesis.pdf
 
-[29] Hohmann, N., Bujny, M., Adamy, J., & Olhofer, M. (2022). Multi-objective 3D path planning for UAVs in large-scale urban scenarios. 2022 IEEE Congress on Evolutionary Computation (CEC), 1–8.
+[28] Hohmann, N., Bujny, M., Adamy, J., & Olhofer, M. (2022). Multi-objective 3D path planning for UAVs in large-scale urban scenarios. 2022 IEEE Congress on Evolutionary Computation (CEC), 1–8.
     https://doi.org/10.1109/CEC55065.2022.9870265
 
-[30] Zhou, B., Gao, F., & Shen, S. Fast-Planner: A Robust and Efficient Trajectory Planner for Quadrotors (yazılım deposu). HKUST Aerial Robotics Group, GitHub.
+[29] Zhou, B., Gao, F., & Shen, S. Fast-Planner: A Robust and Efficient Trajectory Planner for Quadrotors (yazılım deposu). HKUST Aerial Robotics Group, GitHub.
     https://github.com/HKUST-Aerial-Robotics/Fast-Planner
 
-[31] Byrd, R. H., Lu, P., Nocedal, J., & Zhu, C. (1995). A limited memory algorithm for bound constrained optimization. SIAM Journal on Scientific Computing, 16(5), 1190–1208.
+[30] Byrd, R. H., Lu, P., Nocedal, J., & Zhu, C. (1995). A limited memory algorithm for bound constrained optimization. SIAM Journal on Scientific Computing, 16(5), 1190–1208.
     https://users.iems.northwestern.edu/~nocedal/PDFfiles/limited.pdf
 
-[32] Armijo, L. (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics, 16(1), 1–3.
+[31] Armijo, L. (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics, 16(1), 1–3.
     https://msp.org/pjm/1966/16-1/p01.xhtml
 
-[33] Nesterov, Y. (1983). A method for solving the convex programming problem with convergence rate O(1/k²). Doklady Akademii Nauk SSSR, 269(3), 543–547.
+[32] Nesterov, Y. (1983). A method for solving the convex programming problem with convergence rate O(1/k²). Doklady Akademii Nauk SSSR, 269(3), 543–547.
     https://mathnet.ru/eng/dan46009
 
-[34] Shami, T. M., El-Saleh, A. A., Alswaitti, M., Al-Tashi, Q., Summakieh, M. A., & Mirjalili, S. (2022). Particle swarm optimization: A comprehensive survey. IEEE Access, 10, 10031–10061.
+[33] Shami, T. M., El-Saleh, A. A., Alswaitti, M., Al-Tashi, Q., Summakieh, M. A., & Mirjalili, S. (2022). Particle swarm optimization: A comprehensive survey. IEEE Access, 10, 10031–10061.
     https://doi.org/10.1109/ACCESS.2022.3142859
 
-[35] Kingma, D. P., & Ba, J. (2015). Adam: A method for stochastic optimization. International Conference on Learning Representations (ICLR 2015).
+[34] Kingma, D. P., & Ba, J. (2015). Adam: A method for stochastic optimization. International Conference on Learning Representations (ICLR 2015).
     https://arxiv.org/abs/1412.6980
 
-[36] Katoch, S., Chauhan, S. S., & Kumar, V. (2021). A review on genetic algorithm: Past, present, and future. Multimedia Tools and Applications, 80, 8091–8126.
+[35] Katoch, S., Chauhan, S. S., & Kumar, V. (2021). A review on genetic algorithm: Past, present, and future. Multimedia Tools and Applications, 80, 8091–8126.
     https://doi.org/10.1007/s11042-020-10139-6
 
-[37] Virtanen, P., et al. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. Nature Methods, 17(3), 261–272.
+[36] Virtanen, P., et al. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. Nature Methods, 17(3), 261–272.
     https://doi.org/10.1038/s41592-019-0686-2
 
-[38] Phung, M. D., & Ha, Q. P. (2021). Safety-enhanced UAV path planning with spherical vector-based particle swarm optimization. Applied Soft Computing, 107, 107376.
+[37] Phung, M. D., & Ha, Q. P. (2021). Safety-enhanced UAV path planning with spherical vector-based particle swarm optimization. Applied Soft Computing, 107, 107376.
     https://arxiv.org/abs/2104.10033
 
-[39] Zeng, Y., Xu, J., & Zhang, R. (2019). Energy minimization for wireless communication with rotary-wing UAV. IEEE Transactions on Wireless Communications, 18(4), 2329–2345.
+[38] Zeng, Y., Xu, J., & Zhang, R. (2019). Energy minimization for wireless communication with rotary-wing UAV. IEEE Transactions on Wireless Communications, 18(4), 2329–2345.
     https://doi.org/10.1109/TWC.2019.2902559
