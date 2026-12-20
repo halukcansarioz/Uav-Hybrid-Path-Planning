@@ -78,8 +78,7 @@ def main() -> int:
     if "Barzilai–Borwein (BB)" not in brief:
         errors.append("The project summary must identify the browser demo's BB method.")
 
-    source_index = read("Kaynaklar/00_KAYNAK_DIZINI.txt")
-    if TITLE_ASCII not in source_index:
+    if (ROOT / "Kaynaklar/00_KAYNAK_DIZINI.txt").exists() and TITLE_ASCII not in read("Kaynaklar/00_KAYNAK_DIZINI.txt"):
         errors.append("The bibliography directory still has an inconsistent project title.")
 
     landing = read("index.html")

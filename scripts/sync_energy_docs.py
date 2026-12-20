@@ -105,40 +105,41 @@ def main() -> None:
     project_path.write_text(project, encoding="utf-8")
 
     speech_path = ROOT / "Sunum" / "KONUSMA_METNI.md"
-    speech = speech_path.read_text(encoding="utf-8")
-    old_slide = (
-        "Hibrit rotanın enerji etkisini basit bir modelle hesapladım. Üç kalem var: havada "
-        "kaldığı süre, tırmanış ve virajda yavaşlayıp tekrar hızlanma. Basitleştirilmiş "
-        "modelde hibrit rotanın tahmini enerji değeri ortalama yüzde 23,5 daha düşüktür. "
-        "Bu gerçek uçuşta ölçülmüş tüketim değildir; model aerodinamik sürükleme, rüzgâr "
-        "ve batarya davranışını içermez. Aynı PSO taslağını sadece yumuşattığımızda fark "
-        "yüzde 2,3; yani kazancın büyük kısmı daha kısa rotadan geliyor. Aerodinamik model "
-        "yok, o gelecek çalışma."
-    )
-    new_slide = (
-        "Enerji karşılaştırmasını aynı 30 seed, eşit 3,72 metre PSO güvenlik hedefi ve "
-        "dört denemelik kurtarma kuralıyla yeniden ürettim. Model PSO rotaları için "
-        f"ortalama {fmt(pso_mean)} kJ, hibrit rotalar için {fmt(hybrid_mean)} kJ tahmin "
-        f"ediyor; fark yüzde {fmt(saving, 1)} ve hibrit {better}/{n} seed'de daha düşük "
-        "enerjiye sahip. Bu gerçek uçuşta ölçülmüş tüketim değildir. Model aerodinamik "
-        "sürükleme, rüzgâr, motor-pervane haritası ve gerçek batarya davranışını içermez; "
-        "enerji ana optimizasyon hedefinin parçası değildir."
-    )
-    if old_slide not in speech:
-        raise ValueError("The old energy slide text was not found; refusing a partial update.")
-    speech = speech.replace(old_slide, new_slide)
-    old_sensitivity = (
-        "Enerji farkı varsayımlara bağlı: hız, ivme ve köşe kesme payını değiştirince "
-        "yüzde 15,6 ile 29,2 arasında değişiyor, ama hibrit hepsinde daha az enerji harcıyor."
-    )
-    new_sensitivity = (
-        f"Enerji farkı varsayımlara bağlı: bu deneydeki hız, ivme ve köşe payı "
-        f"duyarlılık senaryolarında %{fmt(low, 1)} ile %{fmt(high, 1)} arasında değişiyor. "
-        "Bunlar model tahminidir; gerçek uçuş tasarrufu değildir."
-    )
-    if old_sensitivity in speech:
-        speech = speech.replace(old_sensitivity, new_sensitivity)
-    speech_path.write_text(speech, encoding="utf-8")
+    if speech_path.exists():
+        speech = speech_path.read_text(encoding="utf-8")
+        old_slide = (
+            "Hibrit rotanın enerji etkisini basit bir modelle hesapladım. Üç kalem var: havada "
+            "kaldığı süre, tırmanış ve virajda yavaşlayıp tekrar hızlanma. Basitleştirilmiş "
+            "modelde hibrit rotanın tahmini enerji değeri ortalama yüzde 23,5 daha düşüktür. "
+            "Bu gerçek uçuşta ölçülmüş tüketim değildir; model aerodinamik sürükleme, rüzgâr "
+            "ve batarya davranışını içermez. Aynı PSO taslağını sadece yumuşattığımızda fark "
+            "yüzde 2,3; yani kazancın büyük kısmı daha kısa rotadan geliyor. Aerodinamik model "
+            "yok, o gelecek çalışma."
+        )
+        new_slide = (
+            "Enerji karşılaştırmasını aynı 30 seed, eşit 3,72 metre PSO güvenlik hedefi ve "
+            "dört denemelik kurtarma kuralıyla yeniden ürettim. Model PSO rotaları için "
+            f"ortalama {fmt(pso_mean)} kJ, hibrit rotalar için {fmt(hybrid_mean)} kJ tahmin "
+            f"ediyor; fark yüzde {fmt(saving, 1)} ve hibrit {better}/{n} seed'de daha düşük "
+            "enerjiye sahip. Bu gerçek uçuşta ölçülmüş tüketim değildir. Model aerodinamik "
+            "sürükleme, rüzgâr, motor-pervane haritası ve gerçek batarya davranışını içermez; "
+            "enerji ana optimizasyon hedefinin parçası değildir."
+        )
+        if old_slide not in speech:
+            raise ValueError("The old energy slide text was not found; refusing a partial update.")
+        speech = speech.replace(old_slide, new_slide)
+        old_sensitivity = (
+            "Enerji farkı varsayımlara bağlı: hız, ivme ve köşe kesme payını değiştirince "
+            "yüzde 15,6 ile 29,2 arasında değişiyor, ama hibrit hepsinde daha az enerji harcıyor."
+        )
+        new_sensitivity = (
+            f"Enerji farkı varsayımlara bağlı: bu deneydeki hız, ivme ve köşe payı "
+            f"duyarlılık senaryolarında %{fmt(low, 1)} ile %{fmt(high, 1)} arasında değişiyor. "
+            "Bunlar model tahminidir; gerçek uçuş tasarrufu değildir."
+        )
+        if old_sensitivity in speech:
+            speech = speech.replace(old_sensitivity, new_sensitivity)
+        speech_path.write_text(speech, encoding="utf-8")
 
     formulas_path = ROOT / "Rapor" / "GRAFIKLER_VE_FORMULLER.md"
     formulas = formulas_path.read_text(encoding="utf-8")

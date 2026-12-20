@@ -475,7 +475,7 @@ Not: Köşeli bir çizginin köşesinde eğrilik teorik olarak tanımsızdır. T
 |---|---|---|
 | 1 | İnsansız Hava Araçları için Meta-Sezgisel ve Gradyan Tabanlı Hibrit Optimizasyon ile 3 Boyutlu Rota Planlama | Kapak slaytı: BLM 599 dönem projesi başlığı ve sunum girişi |
 | 2 | Proje Özeti ve Sunum Akışı | 100×100×50 m alanda 8 silindirik engel için PSO ve L-BFGS-B birleşimli hibrit 3B rota planlama özeti |
-| 3 | Literatür Taraması ve Kaynak Yapısı | Toplam 38 kaynak (6 kitap, 22 dergi makalesi, 7 bildiri, 3 tez, 1 web adresi; %2,6 internet oranı) |
+| 3 | Literatür Taraması ve Kaynak Yapısı | Toplam 38 kaynak, hepsi 2020 ve sonrası (1 kitap, 30 dergi makalesi, 4 bildiri, 2 tez, 1 çevrimiçi ön baskı; %2,6 internet oranı) |
 | 4 | Tekil Yöntemlerin Sınırlamaları | Yerel optimizasyonun (L-BFGS-B) yerel en küçükte takılması ve PSO'nun köşeli rota üretmesi |
 | 5 | İHA Hareket Modeli ve Engel Alanı | 3B konum/yönelim, 8 silindirik engel için işaretli uzaklık alanı, 3,0 m güvenlik payı ve 3–48 m irtifa |
 | 6 | Kinematik Büyüklükler ve Engel Mesafe Alanı | Konum p(t), hız, ivme, jerk, eğrilik (κ) tanımları ve işaretli engel mesafe alanı |

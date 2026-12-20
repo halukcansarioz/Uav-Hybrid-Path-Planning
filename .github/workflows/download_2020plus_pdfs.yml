@@ -1,0 +1,54 @@
+name: Download 2020+ reference PDFs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-pdfs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download open-access PDFs of the new 2020+ references
+        run: |
+          mkdir -p Kaynaklar
+          download_pdf() {
+            out="$1"; url="$2"
+            if [ -f "$out" ]; then echo "EXISTS: $out"; return 0; fi
+            curl -fL --retry 3 -A "Mozilla/5.0" -o "$out" "$url" || { echo "FAILED: $out"; rm -f "$out"; return 0; }
+            if ! head -c 4 "$out" | grep -q "%PDF"; then echo "NOT_PDF: $out"; rm -f "$out"; else echo "OK: $out"; fi
+          }
+          download_pdf "Kaynaklar/01_Sun_2020_Optimization_Survey.pdf" "https://arxiv.org/pdf/1906.06821"
+          download_pdf "Kaynaklar/02_Murphy_2022_Probabilistic_ML.pdf" "https://github.com/probml/pml-book/releases/latest/download/book1.pdf"
+          download_pdf "Kaynaklar/04_Poudel_2023_BioInspired_UAV_Survey.pdf" "https://www.mdpi.com/1424-8220/23/6/3051/pdf"
+          download_pdf "Kaynaklar/05_Hooshyar_2023_Metaheuristic_UAV_Review.pdf" "https://www.mdpi.com/2504-446X/7/12/687/pdf"
+          download_pdf "Kaynaklar/06_Berahas_2022_QuasiNewton.pdf" "https://arxiv.org/pdf/1901.09997"
+          download_pdf "Kaynaklar/07_Tordesillas_2022_FASTER.pdf" "https://arxiv.org/pdf/2001.04420"
+          download_pdf "Kaynaklar/08_Zhou_2021_RAPTOR.pdf" "https://arxiv.org/pdf/2007.03465"
+          download_pdf "Kaynaklar/10_Romero_2022_MPCC_Quadrotor.pdf" "https://arxiv.org/pdf/2108.13205"
+          download_pdf "Kaynaklar/21_Wang_2022_GCOPTER.pdf" "https://arxiv.org/pdf/2103.00190"
+          download_pdf "Kaynaklar/22_Blondel_2024_Differentiable_Programming.pdf" "https://arxiv.org/pdf/2403.14606"
+          download_pdf "Kaynaklar/26_Lv_2025_HGW_3D_UAV.pdf" "https://www.mdpi.com/2504-446X/9/3/212/pdf"
+          download_pdf "Kaynaklar/29_Zheng_2025_HSB_GWO_MultiUAV.pdf" "https://www.mdpi.com/1424-8220/25/24/7657/pdf"
+          download_pdf "Kaynaklar/30_Berahas_2020_MultiBatch_LBFGS.pdf" "https://arxiv.org/pdf/1707.08552"
+          download_pdf "Kaynaklar/31_Galli_2023_Relaxed_Line_Search.pdf" "https://papers.neurips.cc/paper_files/paper/2023/file/6d0bf1265ea9635fb4f9d56f16d7efb2-Paper-Conference.pdf"
+          download_pdf "Kaynaklar/32_dAspremont_2021_Acceleration_Methods.pdf" "https://arxiv.org/pdf/2101.09545"
+          download_pdf "Kaynaklar/34_Defossez_2022_Adam_Convergence.pdf" "https://arxiv.org/pdf/2003.02395"
+          download_pdf "Kaynaklar/38_Jacewicz_2022_Quadrotor_Energy.pdf" "https://www.mdpi.com/1996-1073/15/19/7136/pdf"
+          ls -lh Kaynaklar/*.pdf
+
+      - name: Commit and push PDFs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Kaynaklar/*.pdf
+          if git diff --cached --quiet; then
+            echo "No new PDFs to commit."
+          else
+            git commit -m "docs: add open-access PDFs of the 2020+ references"
+            git push origin main
+          fi

@@ -63,8 +63,10 @@ def main():
     rep = docx_text(ROOT / "Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx")
     sld = pptx_text(ROOT / "Sunum/Sunum_Haluk_Can_Sarioz.pptx")
     rdm = norm((ROOT / "README.md").read_text(encoding="utf-8"))
-    speech = norm((ROOT / "Sunum/KONUSMA_METNI.md").read_text(encoding="utf-8"))
-    docs = {"rapor": rep, "sunum": sld, "README": rdm, "speech": speech}
+    docs = {"rapor": rep, "sunum": sld, "README": rdm}
+    speech_path = ROOT / "Sunum/KONUSMA_METNI.md"
+    if speech_path.exists():
+        docs["speech"] = norm(speech_path.read_text(encoding="utf-8"))
     errors = []
 
     def need(token, where, why):

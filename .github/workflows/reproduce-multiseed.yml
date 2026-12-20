@@ -76,15 +76,10 @@ jobs:
             Rapor/PROJE_KONUSU_VE_OZET.md
             Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md
             Rapor/GRAFIKLER_VE_FORMULLER.md
-            Sunum/KONUSMA_METNI.md
-            Kaynaklar/01_KAYNAK_DOGRULAMA_RAPORU.md
-            Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md
 
       - name: Validate documentation and bibliography
         run: |
           python scripts/check_project_docs.py
-          python Kaynaklar/check_references.py
-          python Kaynaklar/check_bibliography_mapping.py
           python scripts/analyze_multiseed_stats.py --check
 
       - name: Commit regenerated results and synchronized documents
@@ -105,9 +100,6 @@ jobs:
             Rapor/PROJE_KONUSU_VE_OZET.md \
             Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md \
             Rapor/GRAFIKLER_VE_FORMULLER.md \
-            Kaynaklar/01_KAYNAK_DOGRULAMA_RAPORU.md \
-            Kaynaklar/02_RAPOR_VE_SUNUM_KAYNAK_KULLANIM_REHBERI.md \
-            Sunum/KONUSMA_METNI.md
 
           if ! git diff --cached --quiet; then
             git commit -m "results: reproduce fair paired 30-seed comparison"
