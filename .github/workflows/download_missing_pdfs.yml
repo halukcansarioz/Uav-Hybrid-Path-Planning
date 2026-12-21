@@ -1,0 +1,36 @@
+name: Download missing open-access PDFs
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: |
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"
+          get() { # name url [url2...]
+            name="$1"; shift
+            for u in "$@"; do
+              curl -sL --max-time 120 -A "$UA" -H "Accept: application/pdf" -o "Kaynaklar/$name" "$u"
+              if head -c 5 "Kaynaklar/$name" | grep -q '%PDF'; then echo "OK   $name <- $u"; return; fi
+              rm -f "Kaynaklar/$name"
+            done
+            echo "FAIL $name"
+          }
+          get 13_Altun_2025_PSO_GWO.pdf "https://dergipark.org.tr/en/download/article-file/4007009"
+          get 14_Gezer_2025_Hucresel_Otomata.pdf "https://dergipark.org.tr/tr/download/article-file/2579680"
+          get 15_Cosar_2023_Suru_Optimizasyonu.pdf "https://www.epstem.net/en/download/article-file/3625381"
+          get 17_Beskirli_2021_Gradyan_Tabanli.pdf "https://dergipark.org.tr/tr/download/article-file/2030935"
+          get 19_Du_2026_Fixed_Wing.pdf "https://www.sciencedirect.com/science/article/pii/S1000936126000452/pdf" "https://www.sciopen.com/article/pdf/10.1016/j.cja.2026.104108"
+          get 23_Ye_2021_TGK_Planner.pdf "https://arxiv.org/pdf/2008.03468"
+          get 33_Shami_2022_PSO_Review.pdf "https://ieeexplore.ieee.org/ielx7/6287639/9668973/09680690.pdf" "https://ieeexplore.ieee.org/stampPDF/getPDF.jsp?tp=&arnumber=9680690&ref="
+          get 35_Katoch_2021_GA_Review.pdf "https://pmc.ncbi.nlm.nih.gov/articles/PMC7599983/pdf/" "https://europepmc.org/backend/ptpmcrender.fcgi?accid=PMC7599983&blobtype=pdf"
+          get 25_Dogan_2024_Tez.pdf "https://tezara.org/theses/860004"
+          ls -la Kaynaklar/*.pdf | wc -l
+      - name: Commit
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add Kaynaklar/*.pdf
+          git diff --cached --quiet || git commit -m "docs: add remaining open-access reference PDFs" && git push
