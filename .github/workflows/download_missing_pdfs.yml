@@ -13,19 +13,13 @@ jobs:
           get() { # name url [url2...]
             name="$1"; shift
             for u in "$@"; do
-              curl -sL --max-time 240 -A "$UA" -H "Accept: application/pdf" -o "Kaynaklar/$name" "$u" || true
+              curl -sL --max-time 900 --connect-timeout 30 --retry 2 -A "$UA" -H "Accept: application/pdf" -o "Kaynaklar/$name" "$u" || true
               if head -c 5 "Kaynaklar/$name" | grep -q '%PDF'; then echo "OK   $name <- $u"; return; fi
               rm -f "Kaynaklar/$name"
             done
             echo "FAIL $name"
           }
-          get 01_Mannel_2025_LBFGS_Globalization.pdf "https://arxiv.org/pdf/2401.03805"
-          get 02_Martins_Ning_2021_Engineering_Design_Optimization.pdf "https://mdobook.github.io/mdobook.pdf" "http://flowlab.groups.et.byu.net/mdobook.pdf"
-          get 06_Asl_Overton_2021_LBFGS_Nonsmooth.pdf "https://arxiv.org/pdf/1810.00292"
-          get 22_Wang_2020_Alternating_Minimization.pdf "https://arxiv.org/pdf/2002.10629"
-          get 30_Xu_2025_DBO_AWOA.pdf "https://www.mdpi.com/1424-8220/25/7/2336/pdf"
-          get 31_Ji_2025_Hybrid_Swarm_Drone.pdf "https://www.mdpi.com/2313-7673/10/3/180/pdf"
-          get 34_Liang_2024_Spider_Wasp_UAV.pdf "https://www.mdpi.com/2313-7673/9/12/765/pdf"
+          get 02_Martins_Ning_2021_Engineering_Design_Optimization.pdf "http://flowlab.groups.et.byu.net/mdobook.pdf" "http://flowlab.groups.et.byu.net/mdobook-dark.pdf"
           ls -la Kaynaklar/*.pdf | wc -l
       - name: Commit
         run: |
