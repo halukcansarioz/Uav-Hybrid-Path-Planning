@@ -39,6 +39,15 @@ def package_text(path: Path, members: tuple[str, ...]) -> str:
     return "\n".join(parts)
 
 
+def docx_paragraph_texts(path: Path) -> list[str]:
+    """Return visible Word text per paragraph, joining text and hyperlink runs in order."""
+    with zipfile.ZipFile(path) as archive:
+        root = ET.fromstring(archive.read("word/document.xml"))
+    return [
+        "".join(node.text or "" for node in paragraph.iter(W_NS + "t"))
+        for paragraph in root.iter(W_NS + "p")
+    ]
+
 def main() -> int:
     errors: list[str] = []
     readme = read("README.md")
@@ -125,7 +134,8 @@ def main() -> int:
         for stale_value in ("5,1685 ± 3,7283 s", "6,2248 ± 3,8361 s", "4,04 ± 0,08"):
             if stale_value in doc_text:
                 errors.append(f"DOCX report retains an obsolete result value: {stale_value!r}.")
-        if not re.search(r"10\.17341/gazimmfd\.1156817\s+•\s+Erişim Bağlantısı", doc_text):
+        source14_paragraphs = docx_paragraph_texts(docx_path)
+        if not any("10.17341/gazimmfd.1156817 • Erişim Bağlantısı" in paragraph for paragraph in source14_paragraphs):
             errors.append("Source 14 DOI and access hyperlink separator is missing.")
         pptx_text = package_text(
             pptx_path,
