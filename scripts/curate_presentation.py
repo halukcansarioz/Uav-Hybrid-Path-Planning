@@ -90,7 +90,7 @@ setp(S[20], 1, [
     "İlgili Çalışmalar ve Araştırma İhtiyacı",
     "Literatürde global arama, gradyan tabanlı yörünge iyileştirme ve B-spline yaklaşımları öne çıkıyor.",
 ])
-for idx, value in [(3,"53"),(4,"kaynak"),(6,"1"),(7,"kitap"),(9,"44"),(10,"dergi makalesi"),(12,"5"),(13,"bildiri"),(15,"2"),(16,"tez"),(18,"42"),(19,"PDF dosyası")]:
+for idx, value in [(3,"52"),(4,"kaynak"),(6,"1"),(7,"kitap"),(9,"43"),(10,"dergi makalesi"),(12,"5"),(13,"bildiri"),(15,"2"),(16,"tez"),(18,"52"),(19,"PDF dosyası")]:
     one(S[20], idx, value)
 setp(S[20], 21, [
     "Literatürün ana çizgileri",
@@ -344,7 +344,7 @@ one(S[17], 18, "Kod, deney verileri ve tam kaynakça: github.com/halukcansarioz/
 # 18 — Selected references only
 setp(S[18], 1, [
     "Seçili Akademik Kaynaklar",
-    "Sunumda kullanılan temel çalışmalar · tam kaynakça depoda 53 kayıt",
+    "Sunumda kullanılan temel çalışmalar · tam kaynakça depoda 52 kayıt",
 ])
 setp(S[18], 3, [
     "[4] Poudel vd. (2023). Bio-Inspired Optimization-Based Path Planning Algorithms in UAVs. Sensors. doi:10.3390/s23063051",
@@ -358,7 +358,7 @@ setp(S[18], 3, [
 setp(S[18], 5, [
     "Proje deposu",
     "github.com/halukcansarioz/Uav-Hybrid-Path-Planning",
-    "Kod · deney verileri · rapor · sunum · 53 kaynak",
+    "Kod · deney sonuçları · rapor · sunum · 52 kaynak",
     "Teşekkürler",
     "Sorular?",
 ])
