@@ -246,13 +246,23 @@ def remove_reference_50_and_obsolete_test_claims(document):
             cleaned = re.sub(r"\s{2,}", " ", cleaned)
             set_paragraph_text(paragraph, cleaned.strip())
 
-    # Remove statements about the separate Kod/tests folder, which is not part of this repository revision.
-    for paragraph in list(iter_doc_paragraphs(document)):
-        lower = paragraph.text.casefold()
-        if "kod/tests" in lower or "74/74" in lower or "74 birim test" in lower:
-            parent = paragraph._element.getparent()
-            if parent is not None:
-                parent.remove(paragraph._element)
+    # Replace the obsolete 74-test claim with the validations that actually run in CI.
+    for paragraph in iter_doc_paragraphs(document):
+        original = paragraph.text
+        if "Kod/tests/test_all.py" in original or "74/74 birim" in original:
+            set_paragraph_text(
+                paragraph,
+                original.replace(
+                    "Kod doğrulaması ayrıca Kod/tests/test_all.py içindeki 74/74 birim ve tutarlılık testinin "
+                    "tamamının geçmesiyle teyit edilmiştir.",
+                    "Kod doğrulaması; analitik gradyanın merkezi sonlu farklarla karşılaştırılması, "
+                    "güvenlik kurtarma smoke testi, Python kaynaklarının derlenmesi, CBS JavaScript "
+                    "sözdizimi ve deney çıktılarının yapısal kontrolleriyle değerlendirilmiştir."
+                ).replace(
+                    "Kod/tests/test_all.py içindeki 74/74 birim ve tutarlılık testinin tamamının geçmesiyle teyit edilmiştir.",
+                    "Kod doğrulaması; analitik gradyanın merkezi sonlu farklarla karşılaştırılması, güvenlik kurtarma smoke testi ve Python/CBS sözdizimi kontrolleriyle değerlendirilmiştir."
+                )
+            )
 
     # Synchronize the bibliography summary and the additional-literature introduction.
     for paragraph in iter_doc_paragraphs(document):
