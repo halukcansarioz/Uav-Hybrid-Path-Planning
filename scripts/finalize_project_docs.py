@@ -198,88 +198,217 @@ def replace_paragraph_by_marker(document, marker, replacement, bold_prefix=None,
 
 
 def remove_reference_50_and_obsolete_test_claims(document):
-    """Synchronize the report bibliography to [1]-[49] and [51]-[53]."""
-    source_markers = (
-        "Hybrid Particle Swarm Optimisation Approach for 3D Path Planning",
-        "Yi, Junkai",
-        "yi2023hybridpso3d",
-    )
+    """Align report citations, literature summary, engineering caveats and iteration discussion."""
+    # Remove the obsolete Yi-Sun-Chu entry from the bibliography.
     removed = 0
     for paragraph in list(iter_doc_paragraphs(document)):
-        if any(marker.casefold() in paragraph.text.casefold() for marker in source_markers):
+        text = paragraph.text.strip()
+        if (
+            text.startswith("[50] Yi, J., Sun, X., & Chu")
+            or "Hybrid Particle Swarm Optimisation Approach for 3D Path Planning of UAV" in text
+        ):
             parent = paragraph._element.getparent()
             if parent is not None:
                 parent.remove(paragraph._element)
                 removed += 1
 
-    # Remove number 50 from every numeric citation group; keep all other numbers unchanged.
-    def clean_citation(match):
-        numbers = re.findall(r"\d+", match.group(0))
-        retained = [number for number in numbers if number != "50"]
-        return "[" + ", ".join(retained) + "]" if retained else ""
+    # Replace the obsolete source discussion with the existing, relevant Debnath et al. [51] paper.
+    for paragraph in iter_doc_paragraphs(document):
+        text = paragraph.text.strip()
+        if text.startswith("Deng ve arkadaşları [47]") and "Yi, Sun ve Chu" in text:
+            set_paragraph_text(
+                paragraph,
+                "Deng ve arkadaşları [47], PSO ile genetik algoritma fikirlerini birleştirerek doğrudan üç boyutlu "
+                "İHA rota planlama problemi üzerinde çalışır. Lou ve arkadaşlarının HHPSO yöntemi [46], parçacıkların "
+                "değişkenleri olarak kübik B-spline kontrol noktalarını kullanır; böylece eğri geometrisini de "
+                "meta-sezgisel aramaya dahil eder. Xiong ve arkadaşlarının çalışması [48], sürü/organizma tabanlı "
+                "yöntemlerle sinüs-kosinüs ve PSO yaklaşımını birleştirerek drone 3B rota planlamayı hedefler. "
+                "Debnath ve arkadaşları [51] ise genetik algoritma tabanlı gezgin satıcı modeli ile geometrik engel "
+                "kaçınmayı İHA rota planlamasına entegre eder."
+            )
+        if text.startswith("Yüksek ilişki:") and "Yi" not in text:
+            if "[50]" in text:
+                set_paragraph_text(
+                    paragraph,
+                    "Yüksek ilişki: [40], [41], [45], [48], [53]. Bu çalışmalar global arama, hibrit meta-sezgisel "
+                    "algoritmalar, enerji veya kapsamlı literatür değerlendirmesi açısından önemlidir."
+                )
+        elif text.startswith("6. Yeni kaynaklar [39]"):
+            set_paragraph_text(paragraph, "6. Yeni kaynaklar [39]–[49] ve [51]–[53]")
 
+    # Remove any remaining deleted numeric citation without touching legitimate values such as iteration k=50.
     for paragraph in iter_doc_paragraphs(document):
         original = paragraph.text
-        cleaned = re.sub(
-            r"\[(?:\s*\d+\s*)(?:[,;]\s*\d+\s*)*\]",
-            clean_citation,
-            original,
-        )
-        if cleaned != original:
-            set_paragraph_text(paragraph, cleaned)
+        if "[50]" in original:
+            cleaned = original.replace("[50]", "")
+            cleaned = re.sub(r"\s+,", ",", cleaned)
+            cleaned = re.sub(r",\s*,+", ",", cleaned)
+            cleaned = re.sub(r"\s{2,}", " ", cleaned)
+            set_paragraph_text(paragraph, cleaned.strip())
 
-    # Remove obsolete statements about the deleted Kod/tests folder.
+    # Remove statements about the separate Kod/tests folder, which is not part of this repository revision.
     for paragraph in list(iter_doc_paragraphs(document)):
         lower = paragraph.text.casefold()
-        if ("birim test" in lower or "test paketi" in lower or "kod/tests" in lower
-                or "74/74" in lower):
+        if "kod/tests" in lower or "74/74" in lower or "74 birim test" in lower:
             parent = paragraph._element.getparent()
             if parent is not None:
                 parent.remove(paragraph._element)
 
-    # Replace the old 38-source summary with the canonical 52-source inventory.
+    # Synchronize the bibliography summary and the additional-literature introduction.
     for paragraph in iter_doc_paragraphs(document):
-        if "Toplam 38 kaynak kullanılmıştır" in paragraph.text:
+        text = paragraph.text.strip()
+        if text.startswith("Toplam 38 kaynak kullanılmıştır"):
             set_paragraph_text(
                 paragraph,
-                "Toplam 52 kaynak kullanılmıştır; tamamı 2020 ve sonrasında yayımlanmıştır. "
-                "Kaynak türleri: 1 kitap, 43 hakemli dergi makalesi, 5 konferans bildirisi, "
-                "2 yüksek lisans tezi ve 1 çevrim içi ön baskı. Ön baskı türündeki tek kayıt "
-                "toplamın yaklaşık %1,9'udur; bu oran %20 sınırının altındadır. DOI ve yayıncı/"
-                "üniversite bağlantıları bibliyografik künyeleri doğrulamak için verilmiştir; "
-                "52 kaynak PDF'i Kaynaklar klasöründe numarasıyla eşleştirilmiştir. "
-                "50 numaralı kaynak kullanılmamış; numaralar 1–49 ve 51–53 olarak korunmuştur.",
+                "Toplam 52 akademik kaynak kullanılmıştır; kaynakların tamamı 2020 ve sonrasında yayımlanmıştır. "
+                "Kaynak türleri: 1 kitap, 43 hakemli dergi makalesi, 5 konferans bildirisi, 2 yüksek lisans tezi "
+                "ve 1 çevrim içi ön baskı. Çevrim içi ön baskı kaydı toplam kaynakların 1/52'sini (%1,9) "
+                "oluşturur ve %20 sınırının altındadır. Kaynak klasöründe bu numaralarla eşleştirilmiş 52 PDF "
+                "bulunmaktadır. Kaynak numaraları 1–49 ve 51–53 olarak korunmuştur."
             )
-        elif "Bu ek, mevcut 38 kaynağa ilave olarak seçilen 15 akademik çalışmayı" in paragraph.text:
+        elif text.startswith("Bu ek, mevcut 38 kaynağa ilave olarak seçilen 15 akademik çalışmayı"):
             set_paragraph_text(
                 paragraph,
-                "Bu bölümde, ilk 38 kaynaklık çekirdek literatür taramasına 14 akademik yayın "
-                "eklenerek toplam 52 kaynak oluşturulmuştur. Eklenen yayınlar [39]–[49] ve "
-                "[51]–[53] numaralarıyla gösterilmiştir. [50] numarası kullanılmamıştır. "
-                "Çalışmalar, PSO/GA tabanlı global arama, üç boyutlu rota planlama, B-spline "
-                "eğri temsili, gradyan tabanlı yerel iyileştirme, hareketli engeller ve enerji "
-                "değerlendirme başlıklarını kapsar.",
+                "Bu ek bölümde, ilk 38 kaynaklık temel literatür taramasına 14 akademik yayın eklenerek toplam "
+                "52 kaynaklık bibliyografya tamamlanmıştır. Eklenen yayınlar 39–49 ve 51–53 numaralarıyla "
+                "gösterilmiştir. Bu çalışmalar; meta-sezgisel global arama, üç boyutlu İHA rota planlama, "
+                "B-spline eğri temsili, gradyan tabanlı yerel iyileştirme, engel kaçınma ve enerji değerlendirme "
+                "başlıklarını kapsamaktadır."
             )
 
-    replacements = (
-        ("53 kaynak", "52 kaynak"),
-        ("53 akademik kaynak", "52 akademik kaynak"),
-        ("44 dergi makalesi", "43 dergi makalesi"),
-        ("42 PDF dosyası", "52 PDF dosyası"),
-        ("38 kaynak", "52 kaynak"),
-        ("15 akademik çalışma", "14 akademik çalışma"),
-        ("[39]–[53]", "[39]–[49] ve [51]–[53]"),
-        ("[39]-[53]", "[39]-[49] ve [51]-[53]"),
-    )
+    # Update the journal page range that was corrected against the publisher PDF.
     for paragraph in iter_doc_paragraphs(document):
-        for old, new in replacements:
-            while old in paragraph.text:
-                if not replace_phrase_across_runs(paragraph, old, new):
-                    break
+        if paragraph.text.startswith("[14] Gezer, A., Turan, Ö., & Baklacıoğlu, T."):
+            set_paragraph_text(
+                paragraph,
+                "[14] Gezer, A., Turan, Ö., & Baklacıoğlu, T. (2025). Parçalı hücresel genetik algoritma ile "
+                "insansız hava aracı performansına dayalı yol planlama. Gazi Üniversitesi Mühendislik Mimarlık "
+                "Fakültesi Dergisi, 40(1), 135–153. https://doi.org/10.17341/gazimmfd.1156817"
+            )
+
+    # Replace the obsolete unit-test claim with a reproducible numerical verification statement.
+    for paragraph in iter_doc_paragraphs(document):
+        phrase = "yükseklik bağımlılığı dahil kapalı formda türetilmiş ve sonlu farklarla doğrulanmıştır (birim testleri)."
+        if phrase in paragraph.text:
+            set_paragraph_text(
+                paragraph,
+                paragraph.text.replace(
+                    phrase,
+                    "yükseklik bağımlılığı dahil kapalı formda türetilmiş ve merkezi sonlu fark yaklaşımıyla sayısal olarak doğrulanmıştır."
+                )
+            )
+
+    # Correct overclaims and identify the normalized spline parameter explicitly.
+    for table in document.tables:
+        for row in table.rows:
+            for cell in row.cells:
+                text = cell.text.strip()
+                if text == "Optimum (düşük eğrilik ve jerk)":
+                    set_paragraph_text(cell.paragraphs[0], "Yüksek (düşük eğrilik ve parametrik düzgünlük)")
+                elif "Çarpışmasız, C2 sürekli optimum 3B yörünge" in text or "Çarpışmasız, C² sürekli optimum 3B yörünge" in text:
+                    set_paragraph_text(
+                        cell.paragraphs[0],
+                        "Bağımsız güvenlik kabul kapısından geçen C² sürekli geometrik 3B rota; global optimum garantisi yoktur."
+                    )
+                elif text == "Jerk² Ort.":
+                    set_paragraph_text(cell.paragraphs[0], "u-jerk² Ort. (param.)")
+                elif "Eşlik bilgisayarı ↔ PX4 arası p, v, a set noktaları" in text:
+                    set_paragraph_text(cell.paragraphs[0], "Zaman parametreleştirmesi sonrası p(t), v(t), a(t) set noktaları")
+
+    # Hardware integration remains a future design proposal; physical-time signals require time parameterization.
+    for paragraph in iter_doc_paragraphs(document):
+        if paragraph.text.startswith("Uçuş Kontrol ve İzleme: Üretilen C2 sürekli konum p(t)"):
+            set_paragraph_text(
+                paragraph,
+                "Uçuş Kontrol ve İzleme: B-spline eğrisi tek başına fiziksel zamana bağlı hız ve ivme referansı "
+                "üretmez. Bu nedenle zaman parametreleştirmesi ve araç dinamiği kısıtları uygulandıktan sonra "
+                "elde edilen konum p(t), hız v(t) ve ivme a(t) set noktalarının MAVLink/uXRCE-DDS protokolü "
+                "üzerinden 50–100 Hz hedef frekansında Pixhawk/PX4 otopilotuna iletilmesi öngörülmektedir. "
+                "Otopilotun kaskad PID/geometrik kontrolcüsü bu referansları takip ederek motorlara PWM/DShot "
+                "sinyalleri gönderir. Belirtilen frekans bir tasarım hedefidir; mevcut benzetimde uçuş kontrolü "
+                "ve fiziksel izleme doğrulanmamıştır."
+            )
+
+    # Explain the iteration-budget experiment using the exact independent-restart design in the code.
+    iteration_paragraph = None
+    next_heading = None
+    for paragraph in document.paragraphs:
+        if paragraph.text.startswith("Hibritin PSO'ya göre ek çalışma süresi L-BFGS-B iterasyon üst sınırı"):
+            iteration_paragraph = paragraph
+        elif iteration_paragraph is not None and paragraph.style.name.lower().startswith("heading") and paragraph.text.startswith("4.3 Gerçek Zamanlı"):
+            next_heading = paragraph
+            break
+
+    if iteration_paragraph is not None and next_heading is not None:
+        set_paragraph_text(
+            iteration_paragraph,
+            "L-BFGS-B iterasyon üst sınırının düşürülmesinin hesaplama süresine ve rota kalitesine etkisi, "
+            "30 seed üzerinde ayrı bir deneyle incelenmiştir. Her seed için tek bir PSO taslağı oluşturulmuş; "
+            "ardından 5, 10, 20, 40, 80 ve 2000 maxiter bütçelerinin her biri aynı başlangıç B-spline kontrol "
+            "noktalarından (Q₀) bağımsız olarak çalıştırılmıştır. Bu deneyde kurtarma/yeniden deneme döngüsü "
+            "kullanılmamıştır; dolayısıyla sonuçlar ana 30-seed güvenlik karşılaştırmasıyla aynı deney düzeni "
+            "değildir. Tablo 3g'de 80 iterasyon bütçesindeki ortalama rota uzunluğu 167,50 m iken 2000 bütçesinde "
+            "152,87 m'ye düşmektedir. Buna karşılık L-BFGS-B çalışma süresi 0,08 s'den 0,86 s'ye yükselir. "
+            "PSO taslağının ortalama üretim süresi yaklaşık 2,40 s'dir. Güvenlik kabulü bakımından 2000 bütçesi "
+            "ilk denemede 17/30 güvenli rota üretmiş; daha kısa bütçelerde bu sayı en fazla 12/30 olmuştur. "
+            "Bu sonuç, iterasyon bütçesinin azaltılmasının küçük süre kazancına karşılık rota uzunluğu ve güvenlik "
+            "payında belirgin kayıp doğurabildiğini göstermektedir."
+        )
+
+        for paragraph in document.paragraphs:
+            if paragraph.text.startswith("Dolayısıyla ek sürenin asıl kaynağı L-BFGS-B değil"):
+                set_paragraph_text(
+                    paragraph,
+                    "İterasyon bütçesi deneyi, kurtarma içermediği için yalnızca PSO taslağından sonraki yerel "
+                    "L-BFGS-B aşamasının maliyetini izole eder. Bu deneyde maxiter=2000 için ölçülen 0,86 s, "
+                    "ana çoklu-tohum karşılaştırmasındaki toplam işlem süresi farkıyla doğrudan eşitlenmemelidir. "
+                    "Ana karşılaştırmada ek süre; başarısız ilk denemelerden sonra devreye giren PSO/optimizasyon "
+                    "yeniden denemeleri ve bağımsız güvenlik kabul kontrollerini de içerir. Bu nedenle varsayılan "
+                    "maxiter=2000 ayarı korunmuştur; ancak bu ayar tek başına her seed için güvenlik garantisi vermez."
+                )
+
+        if not any("İterasyon sayılarının yorumu" in p.text for p in document.paragraphs):
+            insert_before(
+                next_heading,
+                "İterasyon sayılarının yorumu",
+                "Heading 3"
+            )
+            insert_before(
+                next_heading,
+                "PSO ve L-BFGS-B iterasyonları aynı işlem birimini ifade etmez. PSO’da bir iterasyon, sürüdeki "
+                "60 parçacığın tamamının hız ve konumlarının bir kez güncellenmesidir. L-BFGS-B’de bir iterasyon "
+                "ise 54 boyutlu iç kontrol noktası vektörünün (18 kontrol noktası × 3 koordinat) kabul edilmiş "
+                "bir çözücü adımıdır. Bu nedenle iki algoritmanın iterasyon sayılarını doğrudan karşılaştırmak "
+                "hesaplama yükü veya yakınsama hızı bakımından tek başına anlamlı değildir.",
+                "Normal"
+            )
+            insert_before(
+                next_heading,
+                "SciPy L-BFGS-B için maxiter bir üst sınırdır; çözücü ftol=10⁻⁹ veya gtol=10⁻⁵ durdurma "
+                "koşullarını sağladığında bu sınıra ulaşmadan durabilir. result.nit kabul edilmiş iterasyon "
+                "sayısını, result.nfev ise amaç fonksiyonu/gradyan değerlendirmelerini gösterir. Çizgi araması "
+                "sırasında denenip reddedilen noktalar nfev değerini artırabilir ancak yeni bir kabul edilmiş "
+                "iterasyon sayılmaz. Kodun callback mekanizması yalnızca kabul edilen iterasyon noktalarını "
+                "kaydeder. Ayrıca optimizasyon maliyetinin azalması güvenlik kanıtı değildir: Tablo 3g’de "
+                "maxiter=2000 koşulunda dahi ilk denemede yalnızca 17/30 rota 3 m kapısını geçmiştir. Ana "
+                "karşılaştırmadaki 30/30 sonuç ise dört denemelik kurtarma ve bağımsız son güvenlik kabul "
+                "kapısı sonrasında elde edilmiştir.",
+                "Normal"
+            )
+    elif iteration_paragraph is None:
+        print("Iteration-budget section is absent; no iteration prose changed.")
+
+    # Ensure that the deleted source identifier does not remain anywhere in the visible report.
+    for paragraph in iter_doc_paragraphs(document):
+        if "[50]" in paragraph.text:
+            cleaned = paragraph.text.replace("[50]", "")
+            cleaned = re.sub(r"\s+,", ",", cleaned)
+            cleaned = re.sub(r",\s*,+", ",", cleaned)
+            set_paragraph_text(paragraph, cleaned.strip())
 
     print(
-        f"DOCX: removed {removed} deleted-source entry paragraph(s); "
-        "bibliography set to 52 unique references and stale test claims removed."
+        f"DOCX: removed {removed} obsolete bibliography entry paragraph(s); "
+        "52-reference inventory, source metadata and iteration explanation synchronized."
     )
 
 
