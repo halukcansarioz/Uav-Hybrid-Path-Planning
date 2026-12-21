@@ -1,12 +1,12 @@
 # Ek Literatür Taraması: 2020–2026
 
-Bu ek, mevcut 38 kaynağa ilave olarak seçilen 15 akademik çalışmayı değerlendirir. Yeni kaynaklar [39]–[53] numaralarıyla mevcut kaynakçanın devamıdır. Çalışmaların tamamı dergi makalesi veya hakemli konferans bildirisidir; yalnızca yayıncı, DOI veya üniversite araştırma sayfalarında doğrulanabilen bibliyografik bilgiler kullanılmıştır.
+Bu ek, mevcut 38 kaynağa ilave olarak seçilen 14 akademik çalışmayı değerlendirir. Yeni kaynaklar [39]–[52] numaralarıyla mevcut kaynakçanın devamıdır. Çalışmaların tamamı dergi makalesi veya hakemli konferans bildirisidir; yalnızca yayıncı, DOI veya üniversite araştırma sayfalarında doğrulanabilen bibliyografik bilgiler kullanılmıştır.
 
 ## 1. Global rota araması ve meta-sezgisel hibrit yöntemler
 
-İHA rota planlaması, özellikle üç boyutlu ve engelli ortamlarda geniş bir çözüm uzayına sahiptir. Jiang ve arkadaşlarının evrimsel hesaplama taraması [40] ile Agrawal ve arkadaşlarının meta-sezgisel yöntemlere ilişkin sistematik incelemesi [41], algoritmaların çözüm uzayını keşfetme gücünü, yerel optimumlara takılma sorununu, gerçek zamanlı çalışma ihtiyacını ve statik/dinamik engellerle başa çıkma farklılıklarını tartışır. Meng ve arkadaşlarının kapsamlı 2025 incelemesi [53], deterministik, örneklemeli, biyolojik esinli ve bütünleşik yöntemleri; güvenlik, görev hedefi ve güç tüketimi gibi ölçütlerle birlikte ele alır.
+İHA rota planlaması, özellikle üç boyutlu ve engelli ortamlarda geniş bir çözüm uzayına sahiptir. Jiang ve arkadaşlarının evrimsel hesaplama taraması [40] ile Agrawal ve arkadaşlarının meta-sezgisel yöntemlere ilişkin sistematik incelemesi [41], algoritmaların çözüm uzayını keşfetme gücünü, yerel optimumlara takılma sorununu, gerçek zamanlı çalışma ihtiyacını ve statik/dinamik engellerle başa çıkma farklılıklarını tartışır. Meng ve arkadaşlarının kapsamlı 2025 incelemesi [52], deterministik, örneklemeli, biyolojik esinli ve bütünleşik yöntemleri; güvenlik, görev hedefi ve güç tüketimi gibi ölçütlerle birlikte ele alır.
 
-Deng ve arkadaşları [47], PSO ile genetik algoritma fikirlerini birleştirerek doğrudan üç boyutlu İHA rota planlama problemi üzerinde çalışır. Lou ve arkadaşlarının HHPSO yöntemi [46], parçacıkların değişkenleri olarak kübik B-spline kontrol noktalarını kullanır; bu nedenle yalnızca waypoint tabanlı aramadan farklı biçimde eğri geometrisini de meta-sezgisel aramaya dahil eder. Xiong ve arkadaşlarının çalışması [48], sürü/organizma tabanlı yöntemlerle sinüs-kosinüs ve PSO yaklaşımını birleştirerek drone 3B rota planlamayı hedefler. Yi, Sun ve Chu [50] ise PSO'yu bakteriyel besin arama ve genetik operatörlerle birleştiren üç boyutlu rota planlama yaklaşımı sunar.
+Deng ve arkadaşları [47], PSO ile genetik algoritma fikirlerini birleştirerek doğrudan üç boyutlu İHA rota planlama problemi üzerinde çalışır. Lou ve arkadaşlarının HHPSO yöntemi [46], parçacıkların değişkenleri olarak kübik B-spline kontrol noktalarını kullanır; bu nedenle yalnızca waypoint tabanlı aramadan farklı biçimde eğri geometrisini de meta-sezgisel aramaya dahil eder. Xiong ve arkadaşlarının çalışması [48], sürü/organizma tabanlı yöntemlerle sinüs-kosinüs ve PSO yaklaşımını birleştirerek drone 3B rota planlamayı hedefler.
 
 Bu kaynaklar, PSO'nun global arama ve keşif için kullanılmasını destekler; ancak her biri aynı algoritmayı veya aynı problem varsayımlarını kullanmaz. Özellikle hibrit meta-sezgisel çalışmaların sonuçları, PSO + L-BFGS-B yaklaşımının doğrudan deneysel kanıtı olarak aktarılmamalıdır. Bunlar, alternatif global arama stratejileri ve karşılaştırmalı yöntemler olarak kullanılmalıdır.
 
@@ -22,7 +22,7 @@ Bu literatür, B-spline ve gradyan tabanlı yörünge iyileştirmenin bilinen ve
 
 Aiello, Valavanis ve Rizzo [45], sabit kanatlı İHA'lar için karmaşık üç boyutlu ortamlarda enerji verimli yol planlamayı inceler. Bu çalışma, enerji maliyetinin rota uzunluğundan ibaret olmadığını; geometri, uçuş kısıtları ve zaman parametrelerinin birlikte ele alınması gerektiğini tartışmak için yararlıdır. Quadt ve arkadaşlarının derlemesi [42], İHA rota planlamasındaki birden fazla ve birbiriyle çatışabilen hedefleri değerlendirir. Bu kaynak, rota uzunluğu, güvenlik açıklığı, düzgünlük, enerji ve görev süresi gibi ölçütlerin neden ayrı ayrı raporlanması gerektiğini gerekçelendirebilir.
 
-Huang ve arkadaşlarının Bi-APF-RRT* çalışması [52], üç boyutlu İHA rota planlamasında yapay potansiyel alanı çift yönlü RRT* ile birleştirir. Debnath ve arkadaşları [51], genetik algoritma ile geometrik engel kaçınma mekanizmasını görev rotası bağlamında birleştirir. Bu iki çalışma, PSO + L-BFGS-B yaklaşımının dışında kalan yöntem ailelerini karşılaştırma ve tartışma olanağı sağlar.
+Huang ve arkadaşlarının Bi-APF-RRT* çalışması [51], üç boyutlu İHA rota planlamasında yapay potansiyel alanı çift yönlü RRT* ile birleştirir. Debnath ve arkadaşları [50], genetik algoritma ile geometrik engel kaçınma mekanizmasını görev rotası bağlamında birleştirir. Bu iki çalışma, PSO + L-BFGS-B yaklaşımının dışında kalan yöntem ailelerini karşılaştırma ve tartışma olanağı sağlar.
 
 ## 4. Projenin literatüre göre konumu ve dikkat edilmesi gereken sınırlar
 
@@ -34,12 +34,12 @@ Ayrıca mevcut uygulamadaki parametrik düzgünlük terimleri, normalize eğri p
 
 ## 5. Yeni kaynakların konuya göre önem derecesi
 
-- **Doğrudan ve çok yüksek ilişki:** [39], [43], [44], [46], [47], [49], [52]. Bu çalışmalar gradyan/B-spline yörünge iyileştirme veya doğrudan 3B İHA rota planlama ve hibrit arama içerir.
-- **Yüksek ilişki:** [40], [41], [45], [48], [50], [53]. Bunlar global arama, hibrit meta-sezgisel algoritmalar, enerji veya kapsamlı literatür değerlendirmesi için önemlidir.
+- **Doğrudan ve çok yüksek ilişki:** [39], [43], [44], [46], [47], [49], [51]. Bu çalışmalar gradyan/B-spline yörünge iyileştirme veya doğrudan 3B İHA rota planlama ve hibrit arama içerir.
+- **Yüksek ilişki:** [40], [41], [45], [48], [52]. Bunlar global arama, hibrit meta-sezgisel algoritmalar, enerji veya kapsamlı literatür değerlendirmesi için önemlidir.
 - **Destekleyici çok amaçlı planlama kaynağı:** [42]. Güvenlik, görev maliyeti, rota ve diğer hedeflerin birlikte tartışılması için kullanılabilir.
-- **Destekleyici alternatif yöntem:** [51]. GA ve geometrik engel kaçınma ile karşılaştırma amacıyla yararlıdır.
+- **Destekleyici alternatif yöntem:** [50]. GA ve geometrik engel kaçınma ile karşılaştırma amacıyla yararlıdır.
 
-## 6. Yeni kaynaklar [39]–[53]
+## 6. Yeni kaynaklar [39]–[52]
 
 [39] Fu, Q., Zhao, W., Fang, S., Zhu, Y., Li, J., & Chen, Q. (2024). Online Trajectory Replanning for Avoiding Moving Obstacles Using Fusion Prediction and Gradient-Based Optimization. *Applied Sciences, 14*(18), 8339. https://doi.org/10.3390/app14188339
 
@@ -63,10 +63,8 @@ Ayrıca mevcut uygulamadaki parametrik düzgünlük terimleri, normalize eğri p
 
 [49] Gupta, H., & Verma, O. P. (2023). A Novel Hybrid Coyote–Particle Swarm Optimization Algorithm for Three-Dimensional Constrained Trajectory Planning of Unmanned Aerial Vehicle. *Applied Soft Computing, 147*, 110776. https://doi.org/10.1016/j.asoc.2023.110776
 
-[50] Yi, J., Sun, X., & Chu, H. (2023). Hybrid Particle Swarm Optimisation Approach for 3D Path Planning of UAV. *International Journal of Bio-Inspired Computation, 22*(4), 227–236. https://doi.org/10.1504/IJBIC.2023.136105
+[50] Debnath, D., Vanegas, F., Boiteau, S., & Gonzalez, F. (2024). An Integrated Geometric Obstacle Avoidance and Genetic Algorithm TSP Model for UAV Path Planning. *Drones, 8*(7), 302. https://doi.org/10.3390/drones8070302
 
-[51] Debnath, D., Vanegas, F., Boiteau, S., & Gonzalez, F. (2024). An Integrated Geometric Obstacle Avoidance and Genetic Algorithm TSP Model for UAV Path Planning. *Drones, 8*(7), 302. https://doi.org/10.3390/drones8070302
+[51] Huang, Y., Li, H., Dai, Y., Lu, G., & Duan, M. (2024). A 3D Path Planning Algorithm for UAVs Based on an Improved Artificial Potential Field and Bidirectional RRT*. *Drones, 8*(12), 760. https://doi.org/10.3390/drones8120760
 
-[52] Huang, Y., Li, H., Dai, Y., Lu, G., & Duan, M. (2024). A 3D Path Planning Algorithm for UAVs Based on an Improved Artificial Potential Field and Bidirectional RRT*. *Drones, 8*(12), 760. https://doi.org/10.3390/drones8120760
-
-[53] Meng, W., Zhang, X., Zhou, L., Guo, H., & Hu, X. (2025). Advances in UAV Path Planning: A Comprehensive Review of Methods, Challenges, and Future Directions. *Drones, 9*(5), 376. https://doi.org/10.3390/drones9050376
+[52] Meng, W., Zhang, X., Zhou, L., Guo, H., & Hu, X. (2025). Advances in UAV Path Planning: A Comprehensive Review of Methods, Challenges, and Future Directions. *Drones, 9*(5), 376. https://doi.org/10.3390/drones9050376

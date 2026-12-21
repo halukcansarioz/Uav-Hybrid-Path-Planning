@@ -471,38 +471,28 @@ Not: Köşeli bir çizginin köşesinde eğrilik teorik olarak tanımsızdır. T
 
 ## 5. Sunumdaki grafikler, slayt slayt
 
-| Slayt | Görsel | Ne anlatıyor |
+Sunum 18 slayttır; konuşmacı metni her slaydın notlarındadır. Yedek slaytlar ve rapora özgü ayrıntılar ana sunumdan çıkarılmıştır (ayrıntılar raporda).
+
+| Slayt | Başlık | Ne anlatıyor |
 |---|---|---|
-| 1 | İnsansız Hava Araçları için Meta-Sezgisel ve Gradyan Tabanlı Hibrit Optimizasyon ile 3 Boyutlu Rota Planlama | Kapak slaytı: BLM 599 dönem projesi başlığı ve sunum girişi |
-| 2 | Proje Özeti ve Sunum Akışı | 100×100×50 m alanda 8 silindirik engel için PSO ve L-BFGS-B birleşimli hibrit 3B rota planlama özeti |
-| 3 | Literatür Taraması ve Kaynak Yapısı | Toplam 38 kaynak, hepsi 2020 ve sonrası (1 kitap, 30 dergi makalesi, 4 bildiri, 2 tez, 1 çevrimiçi ön baskı; %2,6 internet oranı) |
-| 4 | Tekil Yöntemlerin Sınırlamaları | Yerel optimizasyonun (L-BFGS-B) yerel en küçükte takılması ve PSO'nun köşeli rota üretmesi |
-| 5 | İHA Hareket Modeli ve Engel Alanı | 3B konum/yönelim, 8 silindirik engel için işaretli uzaklık alanı, 3,0 m güvenlik payı ve 3–48 m irtifa |
-| 6 | Kinematik Büyüklükler ve Engel Mesafe Alanı | Konum p(t), hız, ivme, jerk, eğrilik (κ) tanımları ve işaretli engel mesafe alanı |
-| 7 | Gradyan Tabanlı Optimizasyon ve KKT Çerçevesi | Dört maliyet teriminin dengelenmesi, zincir kuralıyla analitik türevler ve KKT çerçevesi |
-| 8 | Amaç Fonksiyonunun Dört Terimi ve Analitik Gradyan | 20 kontrol noktası (18 serbest = 54 değişken); uzunluk, pürüzsüzlük, engel güvenliği ve yumuşak dönüş |
-| 9 | Kübik B-Spline Parametrizasyonu | 150 örnek nokta yerine C² sürekli kübik B-spline temsili ve düşük boyutlu optimizasyon |
-| 10 | İki Aşamalı Hibrit Rota Planlama Akışı | 4 aşamalı akış: ortam/sınır tanımı → PSO (60 parçacık, 120 adım) → L-BFGS-B → güvenlik kontrolü |
-| 11 | Benzetim Senaryosu ve Hiperparametreler | 100×100×50 m saha, 8 silindir (r=8–11 m, h=35–48 m), başlangıç (5,5,8), hedef (95,95,32) ve tüm ayarlar |
-| 12 | Güvenlik Kabul Kapısı ve Otomatik Kurtarma | Sürekli B-spline eğrisinin 10.000 noktada örneklenerek en yakın engele mesafe kontrolü ve kurtarma |
-| 13 | PSO: Bir İterasyonda Ne Oluyor? | 60 parçacıkla bir turda hız güncelleme, konum kaydırma, maliyet ölçümü ve en iyi güncellemesi |
-| 14 | PSO: Sayılarla Tek Bir Adım | Tek bir kontrol noktası koordinatında sayısal tur hesabı (y = 37,55 m → 31,84 m; atalet −0,40, bilişsel 0, sosyal −5,31) |
-| 15 | L-BFGS-B: Sayılarla Tek Bir Adım | Analitik gradyan hesabı ve kontrol noktasının maliyeti düşürecek ters yönde güncellenmesi (bkz. 3.9) |
-| 16 | İterasyonlar İlerledikçe Rota | İki grafik ve tablo: maliyetin 441 binden düşüşü, açıklığın 2,50 m'den 2,81 m (50.), 3,12 m (100.) ve 3,33 m'ye çıkışı |
-| 17 | Hibrit Model Temel Performans Kazanımları | Dört sonuç kartı: C² süreklilik (κ_max = 0,0209 m⁻¹, R_min ≈ 47,8 m; PSO'da 41,25° kırıklar) ve eşit 3,72 m güvenlik payı kazanımları |
-| 18 | 3B Uzayda Çarpışmasız ve Düzgün Rota | 3B rota grafiği (Şekil 1): Sadece Gradyan engelin içinde (−0,5757 m), PSO köşeli, hibrit yumuşak ve çarpışmasız |
-| 19 | Üç Yöntemin Tam Simülasyon Metrikleri | Metrik tablosu ve kutu: üstte tekil senaryoda sekiz çözücü, altta eşit 3,72 m payla 30 tohumlu Monte Carlo sağlamlık testi (30/30) |
-| 20 | Tüm Optimizasyon Yöntemleri (seed = 42) | Sekiz yöntemin (2 meta-sezgisel, 1 gradyan, 5 hibrit) aynı saha, amaç fonksiyonu ve güvenlik kapısıyla karşılaştırılması |
-| 21 | 30 Tohumda Eşleştirilmiş Karşılaştırma | 30 rastgele tohumla eşleştirilmiş karşılaştırma: hibrit rota uzunlukta ortalama 20,11 m daha kısa (fark -20,11 m); hibrit işlem hattı 1,91 s daha uzun |
-| 22 | Basitleştirilmiş Modelde Tahmini Enerji Farkı: %23,5 | Eşit 3,72 m PSO hedefiyle 30 seed'de model tahmini enerji farkı %23,5 (ölçüm değil, tahmin) |
-| 23 | Kapak (Gerçek arazi: USGS Tennessee) | USGS Tennessee yükselti haritasında 900 m tavanlı deney: sadece gradyan dağa çarpıyor, PSO 22/30 güvenli rota buluyor |
-| 24 | Yazılım Yapısı, Testler ve Tekrarlanabilirlik | Yaklaşık 1.100 satırlık çekirdek Python modülü (mesafe alanı, PSO, GA, B-spline, analitik gradyan) ve test yapısı |
-| 25 | Türkiye CBS Simülasyon Uygulaması | İstemci tarafında çalışan tek HTML dosyası, Leaflet haritası, 8 harita katmanı ve 3B uçuş penceresi |
-| 26 | Kapak (Türkiye uçuş koridorları ve sınır senaryoları) | Beş Türkiye koridoru ve üç sınır senaryosu; engel içeren yedi senaryoda 6 km güvenlik şartı ve 0,09°–1,28° eğim sonuçları |
-| 27 | Gerçek İHA Entegrasyon Mimarisi | Eşlik bilgisayarı + uçuş kontrolcüsü iki katmanlı donanım mimarisi, stereo derinlik kamerası / 3B LiDAR algılama |
-| 28 | Kapsam, Sınırlılıklar ve Dürüst Okuma | Model kapsamı dışı unsurlar: gerçek uçuş, 6-DoF dinamik, aerodinamik sürükleme, türbülans/zamana bağlı gerçek rüzgâr ve sensör gürültüsü yok; yalnızca basitleştirilmiş sabit/irtifaya bağlı rüzgâr süresi prototipi var |
-| 29 | Özet ve Sonraki Adımlar | 3,3276 m minimum açıklıklı C² sürekli yörünge, eşit 3,72 m payla 30/30 güvenlik başarısı özeti ve sonraki adımlar |
-| 30 | Seçilmiş Kaynaklar ve Proje Deposu | 38 kaynaklı tam kaynakça özeti, `Kaynaklar/` klasör yapısı ve proje deposu bağlantıları |
+| 1 | Kapak | Proje başlığı: İHA'larda yapay zekâ ve gradyan tabanlı hibrit optimizasyon ile 3B rota planlama; PSO + B-spline + L-BFGS-B özeti |
+| 2 | Proje Özeti ve Sunum Akışı | 100×100×50 m alan, 8 engel; amaç, sunum akışı ve temel yaklaşım |
+| 3 | Tekil Yöntemlerin Sınırlamaları | Yerel çözücü (L-BFGS-B) kötü başlangıçla engel arkasında kalır; PSO köşeli rota üretir; hibrit çözüm |
+| 4 | İlgili Çalışmalar ve Araştırma İhtiyacı | 52 kaynak (hepsi 2020 sonrası); meta-sezgisel ve gradyan tabanlı ekoller; araştırma boşluğu |
+| 5 | 3B Ortam ve Planlama Modeli | 3 m güvenlik payı, 3–48 m irtifa, 8 silindirik engel, engel cezası, B-spline rota |
+| 6 | İki Aşamalı Hibrit Rota Planlama Akışı | Dört adım: ortam → PSO → B-spline + L-BFGS-B → güvenlik doğrulaması |
+| 7 | PSO ile Global Taslak Rota | Bir PSO iterasyonu: hız güncelleme, konum güncelleme, amaç değerlendirme, en iyilerin saklanması |
+| 8 | Kübik B-Spline ile Düzgün Rota Temsili | 20 kontrol nokta, 54 karar değişkeni, C² süreklilik, analitik türevler |
+| 9 | Bileşik Amaç Fonksiyonu ve L-BFGS-B | J = uzunluk + düzgünlük + engel cezası + eğrilik; sınırlı bellekli quasi-Newton ve analitik gradyan |
+| 10 | Bağımsız Güvenlik Doğrulaması | 10.000 noktalı sürekli açıklık denetimi, kabul kapısı, en fazla dört denemelik kurtarma |
+| 11 | 3B Uzayda Çarpışmasız ve Düzgün Rota | Sadece gradyan (−0,5757 m, çarpar), sadece PSO (köşeli), hibrit (3,3276 m, C²) rotaları |
+| 12 | Hibrit Yaklaşımın Öne Çıkan Sonuçları | C² süreklilik, 30 tohumda −20,11 m, seed 42 açıklığı, ek işlem süresi |
+| 13 | 30 Tohumda Eşleştirilmiş Karşılaştırma | Hibrit − PSO farkları ve %95 güven aralıkları (t ve bootstrap) |
+| 14 | Basitleştirilmiş Modelde Tahmini Enerji | Model tahmini enerji farkı (ölçüm değil); aerodinamik, rüzgâr ve batarya modelde yok |
+| 15 | USGS DEM Üzerinde Arazi Simülasyonu | Gerçek yükselti verisiyle bilgisayar simülasyonu: PSO 22/30, hibrit 30/30 güvenli |
+| 16 | Sınırlılıklar ve Gelecek Çalışmalar | Modelin kapsamadıkları ve sonuçların yorumlanması |
+| 17 | Sonuç ve Sonraki Adımlar | Ana çıktılar ve gelecek çalışmalar; kod/veri deposu |
+| 18 | Seçili Akademik Kaynaklar | Sunumda öne çıkan kaynaklar ve proje deposu |
 
 
 ---

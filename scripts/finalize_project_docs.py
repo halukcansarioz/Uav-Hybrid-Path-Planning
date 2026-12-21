@@ -735,7 +735,7 @@ def replace_slide_label(slide, old_text, new_text):
 
 
 # Sunum: 18 slaytlık ana akış + 15 yedek slayt (rüzgâr ve iterasyon bütçesi slaydı dahil).
-EXPECTED_SLIDES = 33
+EXPECTED_SLIDES = 18
 
 
 def slide_containing(prs, text):
@@ -854,13 +854,17 @@ def update_pptx(stats, summary):
         walk_shapes_replace(slide.shapes, fmt_pairs)
         replace_notes(slide, fmt_pairs)
 
-    # Slide 23 is the USGS terrain simulation; slide 26 is the Türkiye CBS scenarios.
-    usgs_slide = slide_containing(prs, "USGS DEM")
-    cbs_slide = slide_containing(prs, "Türkiye Koridorlarında")
-    set_slide_title(usgs_slide, "USGS DEM Üzerinde Arazi Simülasyonu", "USGS DEM")
-    set_slide_title(cbs_slide, "Türkiye Koridorlarında CBS Simülasyon Senaryoları", "Türkiye Koridorlarında")
-    replace_slide_label(usgs_slide, "GERÇEK ARAZİ VERİSİ", "USGS DEM VERİSİYLE SİMÜLASYON")
-    replace_slide_label(cbs_slide, "TÜRKİYE KORİDOR DOĞRULAMASI", "TÜRKİYE CBS SENARYOLARI")
+    # Sadeleştirilmiş 18 slaytlık sunumda USGS slaydı vardır; CBS slaytı yedek bölümle birlikte çıkarılmıştır.
+    for needle, title, key, label_old, label_new in (
+        ("USGS DEM", "USGS DEM Üzerinde Arazi Simülasyonu", "USGS DEM", "GERÇEK ARAZİ VERİSİ", "USGS DEM VERİSİYLE SİMÜLASYON"),
+        ("Türkiye Koridorlarında", "Türkiye Koridorlarında CBS Simülasyon Senaryoları", "Türkiye Koridorlarında", "TÜRKİYE KORİDOR DOĞRULAMASI", "TÜRKİYE CBS SENARYOLARI"),
+    ):
+        try:
+            sl = slide_containing(prs, needle)
+        except RuntimeError:
+            continue
+        set_slide_title(sl, title, key)
+        replace_slide_label(sl, label_old, label_new)
 
     prs.save(DECK)
 

@@ -19,12 +19,13 @@ jobs:
             done
             echo "FAIL $name"
           }
-          FIG=$(curl -sL -A "$UA" https://api.figshare.com/v2/articles/30144334 | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['files'][0]['download_url'])" 2>/dev/null || true)
-          echo "figshare: $FIG"
-          get 15_Cosar_2023_Suru_Optimizasyonu.pdf "https://dergipark.org.tr/en/download/article-file/3625381" "https://www.epstem.net/en/download/article-file/3625381" "https://www.epstem.net/tr/download/article-file/3625381"
-          get 19_Du_2026_Fixed_Wing.pdf "https://www.sciencedirect.com/science/article/pii/S1000936126000452/pdfft?isDTMRedir=true&download=true" "https://www.sciopen.com/article/pdf/10.1016/j.cja.2026.104108" "https://doi.org/10.1016/j.cja.2026.104108"
-          get 33_Shami_2022_PSO_Review.pdf "$FIG" "https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=9680690" "https://ieeexplore.ieee.org/iel7/6287639/9668973/09680690.pdf"
-          get 35_Katoch_2021_GA_Review.pdf "https://europepmc.org/articles/PMC7599983?pdf=render" "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7599983/pdf/11042_2020_Article_10139.pdf" "https://link.springer.com/content/pdf/10.1007/s11042-020-10139-6.pdf"
+          get 01_Mannel_2025_LBFGS_Globalization.pdf "https://arxiv.org/pdf/2401.03805"
+          get 02_Martins_Ning_2021_Engineering_Design_Optimization.pdf "http://flowlab.groups.et.byu.net/mdobook.pdf" "https://mdobook.github.io/mdobook.pdf"
+          get 06_Asl_Overton_2021_LBFGS_Nonsmooth.pdf "https://arxiv.org/pdf/1810.00292"
+          get 22_Wang_2020_Alternating_Minimization.pdf "https://arxiv.org/pdf/2002.10629"
+          get 30_Xu_2025_DBO_AWOA.pdf "https://www.mdpi.com/1424-8220/25/7/2336/pdf"
+          get 31_Ji_2025_Hybrid_Swarm_Drone.pdf "https://www.mdpi.com/2313-7673/10/3/180/pdf"
+          get 34_Liang_2024_Spider_Wasp_UAV.pdf "https://www.mdpi.com/2313-7673/9/12/765/pdf"
           ls -la Kaynaklar/*.pdf | wc -l
       - name: Commit
         run: |

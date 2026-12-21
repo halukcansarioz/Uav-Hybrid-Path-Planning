@@ -154,8 +154,8 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
     hybrid_std = format_tr(hybrid["length_m"]["std"])
     pso_std = format_tr(pso["length_m"]["std"])
     convergence_ratio = f"{convergence['passed']}/{convergence['total']}"
-    if len(prs.slides) != 33:
-        raise RuntimeError(f"Expected the current 33-slide deck; found {len(prs.slides)}.")
+    if len(prs.slides) != 18:
+        raise RuntimeError(f"Expected the current 18-slide deck; found {len(prs.slides)}.")
     obsolete = (
         "21,06", "152,60", "5,6 kat",
         "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "44/44 birim testi", "51/51 birim testi", "59/59 birim testi", "62/62 birim testi", "67/67 birim testi", "70/70 birim testi", "71/71 birim testi", "72/72 birim testi", "73/73 birim testi",
@@ -176,7 +176,7 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
         found = [marker for marker in obsolete if marker in text]
         if found:
             raise RuntimeError(f"{label} still contains obsolete paired-result/test-count markers: {found}")
-        required = (f"{route_saving} m", hybrid_length, convergence_ratio)
+        required = (f"{route_saving} m", hybrid_length) + ((convergence_ratio,) if label == "DOCX" else ())
         missing = [marker for marker in required if marker not in text]
         if missing:
             raise RuntimeError(f"{label} is missing current fair 30-seed markers: {missing}")
@@ -260,7 +260,7 @@ def validate_fair_30_seed_metrics(report, presentation) -> None:
         raise RuntimeError(f"Explanatory guide is missing current metrics/parameter-time caveats: {missing_guide}")
 
     print(
-        f"DOCX/PPTX check: 33 slides, fair 30-seed results and {test_ratio} test count present; "
+        f"DOCX/PPTX check: 18 slides, fair 30-seed results and {test_ratio} test count present; "
         "speaker script headings/runtime synchronized; obsolete markers absent.",
         flush=True,
     )
