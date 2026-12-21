@@ -196,6 +196,52 @@ def replace_paragraph_by_marker(document, marker, replacement, bold_prefix=None,
         paragraph.add_run(replacement)
 
 
+
+def remove_reference_50_and_obsolete_test_claims(document):
+    """Remove the deleted Yi et al. [50] record and claims about an absent unit-test suite."""
+    source_markers = (
+        "Hybrid Particle Swarm Optimisation Approach for 3D Path Planning",
+        "Yi, Junkai",
+        "yi2023hybridpso3d",
+    )
+    removed = 0
+    for paragraph in list(iter_doc_paragraphs(document)):
+        if any(marker.casefold() in paragraph.text.casefold() for marker in source_markers):
+            parent = paragraph._element.getparent()
+            if parent is not None:
+                parent.remove(paragraph._element)
+                removed += 1
+
+    # Remove source [50] from bracketed citation lists without renumbering [51]–[53].
+    for paragraph in iter_doc_paragraphs(document):
+        text = paragraph.text
+        cleaned = re.sub(r"(?<=\[)\s*50\s*[,;]\s*", "", text)
+        cleaned = re.sub(r"[,;]\s*50\s*(?=\])", "", cleaned)
+        cleaned = re.sub(r"\[\s*50\s*\]", "", cleaned)
+        if cleaned != text:
+            set_paragraph_text(paragraph, cleaned)
+
+    # Drop stale claims about tests which are not present in the repository.
+    for paragraph in list(iter_doc_paragraphs(document)):
+        lower = paragraph.text.casefold()
+        if ("birim test" in lower or "test paketi" in lower or "kod/tests" in lower):
+            parent = paragraph._element.getparent()
+            if parent is not None:
+                parent.remove(paragraph._element)
+
+    for old, new in (
+        ("53 kaynak", "52 kaynak"),
+        ("53 akademik kaynak", "52 akademik kaynak"),
+        ("44 dergi makalesi", "43 dergi makalesi"),
+        ("42 PDF dosyası", "52 PDF dosyası"),
+    ):
+        for paragraph in iter_doc_paragraphs(document):
+            while old in paragraph.text:
+                if not replace_phrase_across_runs(paragraph, old, new):
+                    break
+
+    print(f"DOCX: removed {removed} deleted-source entry paragraph(s); source 50 citations and obsolete test claims cleaned.")
+
 def update_trajectory_scope_prose(document):
     """Correct overstatements about waypoint corners and dynamic feasibility."""
     replace_paragraph_by_marker(
@@ -519,6 +565,7 @@ def update_docx(stats, summary):
 
     # Update the existing paired-stats section in place, never leave stale values behind.
     update_report_sections(doc, v)
+    remove_reference_50_and_obsolete_test_claims(doc)
     convergence = stats["safety_success"]["hybrid_lbfgs_converged"]
     replace_paragraph_span_by_markers(
         doc,
