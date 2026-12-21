@@ -26,4 +26,4 @@ Aynı 30 seed üzerinden PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B 
 
 - Kaynakçanın 38 kaydı da 2020 ve sonrasıdır; künyeler Crossref/yayıncı sayfalarıyla doğrulanmıştır (`Kaynaklar/01_KAYNAK_DOGRULAMA_RAPORU.md`).
 - [27] Xu (2026): UNSW resmî öğrenci/tez sayfası ve PDF kapağı başlık, yazar, derece ve yılı doğrulamaktadır; kapakta 25 Ekim 2026 teslim tarihi yer alır.
-- [22] Blondel & Roulet (2024) hakemli değil, arXiv ön baskısıdır; [25] Doğan (2024) yüksek lisans tezidir.
+- [22] Xu vd. (2023) ICRA bildirisidir (ücretsiz kopyası arXiv'de); [25] Doğan (2024) yüksek lisans tezidir.
