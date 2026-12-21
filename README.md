@@ -271,7 +271,7 @@ CBS demosundaki Kocaeli–Ankara, İstanbul–Bursa, Ankara–Konya, İzmir–An
 
 - **Rapor:** [`Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf`](Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf) · [`DOCX`](Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx)
 - **Eşleştirilmiş istatistikler:** [`Kod/results/paired_stats_summary.json`](Kod/results/paired_stats_summary.json)
-- **Sürekli açıklık doğrulaması:** [`Kod/surekli_guvenlik.py`](Kod/surekli_guvenlik.py) · [Testler](Kod/tests/test_surekli_guvenlik.py)
+- **Sürekli açıklık doğrulaması:** [`Kod/surekli_guvenlik.py`](Kod/surekli_guvenlik.py)
 - **Sunum:** [`Sunum/Sunum_Haluk_Can_Sarioz.pptx`](Sunum/Sunum_Haluk_Can_Sarioz.pptx) (18 slaytlık sunum akışı; yedek slaytlar ve rapora özgü ayrıntılar ana sunumdan çıkarılmıştır)
 - **GitHub About açıklaması ve Topics:** [`GITHUB_ABOUT_DESCRIPTION.md`](GITHUB_ABOUT_DESCRIPTION.md)
 - **Google Colab:** [`Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb`](Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb)
