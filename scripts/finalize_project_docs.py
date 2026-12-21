@@ -641,9 +641,9 @@ def update_docx(stats, summary):
         _docx_text = "\n".join(p.text for p in iter_doc_paragraphs(doc))
         count_replacements = list(count_replacements) + token_pairs(_docx_text, test_count)
         for paragraph in iter_doc_paragraphs(doc):
-        for old, new in count_replacements:
-            if old in paragraph.text and any(word in paragraph.text.casefold() for word in ("birim", "test")):
-                replace_phrase_across_runs(paragraph, old, new)
+            for old, new in count_replacements:
+                if old in paragraph.text and any(word in paragraph.text.casefold() for word in ("birim", "test")):
+                    replace_phrase_across_runs(paragraph, old, new)
 
     
     update_xu_bibliography(doc)
