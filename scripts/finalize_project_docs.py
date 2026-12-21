@@ -885,8 +885,8 @@ def update_docx(stats, summary):
             node for node in hyperlinks[0].iter()
             if node.tag == "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t"
         ]
-        if text_nodes and not (text_nodes[0].text or "").startswith("\\u2002"):
-            text_nodes[0].text = "\\u2002" + (text_nodes[0].text or "")
+        if text_nodes:
+            text_nodes[0].text = " • Erişim Bağlantısı"
             text_nodes[0].set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
 
     # Update old unit-test counts only when an actual test suite is present.
