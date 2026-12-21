@@ -13,13 +13,13 @@ jobs:
           get() { # name url [url2...]
             name="$1"; shift
             for u in "$@"; do
-              curl -sL --max-time 900 --connect-timeout 30 --retry 2 -A "$UA" -H "Accept: application/pdf" -o "Kaynaklar/$name" "$u" || true
+              curl -sL --max-time 150 --connect-timeout 20 -A "$UA" -H "Accept: application/pdf" -o "Kaynaklar/$name" "$u" || true
               if head -c 5 "Kaynaklar/$name" | grep -q '%PDF'; then echo "OK   $name <- $u"; return; fi
               rm -f "Kaynaklar/$name"
             done
             echo "FAIL $name"
           }
-          get 02_Martins_Ning_2021_Engineering_Design_Optimization.pdf "http://flowlab.groups.et.byu.net/mdobook.pdf" "http://flowlab.groups.et.byu.net/mdobook-dark.pdf"
+          get 02_Martins_Ning_2021_Engineering_Design_Optimization.pdf "http://www.umich.edu/~mdolaboratory/pdf/Martins2022.pdf" "https://mdolab.engin.umich.edu/sites/default/files/Martins2022.pdf" "https://mdobook.github.io/mdobook.pdf"
           ls -la Kaynaklar/*.pdf | wc -l
       - name: Commit
         run: |

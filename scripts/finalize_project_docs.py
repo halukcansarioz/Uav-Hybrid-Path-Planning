@@ -235,7 +235,7 @@ def remove_reference_50_and_obsolete_test_claims(document):
                     "algoritmalar, enerji veya kapsamlı literatür değerlendirmesi açısından önemlidir."
                 )
         elif text.startswith("6. Yeni kaynaklar [39]"):
-            set_paragraph_text(paragraph, "6. Yeni kaynaklar [39]–[49] ve [51]–[53]")
+            set_paragraph_text(paragraph, "6. Yeni kaynaklar [39]–[52]")
 
     # Remove any remaining deleted numeric citation without touching legitimate values such as iteration k=50.
     for paragraph in iter_doc_paragraphs(document):
@@ -272,16 +272,15 @@ def remove_reference_50_and_obsolete_test_claims(document):
             set_paragraph_text(
                 paragraph,
                 "Toplam 52 akademik kaynak kullanılmıştır; kaynakların tamamı 2020 ve sonrasında yayımlanmıştır. "
-                "Kaynak türleri: 1 kitap, 43 hakemli dergi makalesi, 5 konferans bildirisi, 2 yüksek lisans tezi "
-                "ve 1 çevrim içi ön baskı. Çevrim içi ön baskı kaydı toplam kaynakların 1/52'sini (%1,9) "
-                "oluşturur ve %20 sınırının altındadır. Kaynak klasöründe bu numaralarla eşleştirilmiş 52 PDF "
-                "bulunmaktadır. Kaynak numaraları 1–49 ve 51–53 olarak korunmuştur."
+                "Kaynak türleri: 1 kitap, 45 hakemli dergi makalesi, 4 bildiri ve 2 yüksek lisans tezi "
+                "(doğrudan internet adresi oranı %0; üst sınır %20). Kaynak klasöründe bu numaralarla "
+                "eşleştirilmiş 52 PDF bulunmaktadır. Kaynak numaraları [1]–[52] olarak kesintisizdir."
             )
         elif text.startswith("Bu ek, mevcut 38 kaynağa ilave olarak seçilen 15 akademik çalışmayı"):
             set_paragraph_text(
                 paragraph,
                 "Bu ek bölümde, temel literatür taramasına 14 akademik yayın eklenerek toplam "
-                "52 kaynaklık bibliyografya tamamlanmıştır. Eklenen yayınlar 39–49 ve 51–53 numaralarıyla "
+                "52 kaynaklık bibliyografya tamamlanmıştır. Eklenen yayınlar 39–52 numaralarıyla "
                 "gösterilmiştir. Bu çalışmalar; meta-sezgisel global arama, üç boyutlu İHA rota planlama, "
                 "B-spline eğri temsili, gradyan tabanlı yerel iyileştirme, engel kaçınma ve enerji değerlendirme "
                 "başlıklarını kapsamaktadır."
@@ -1113,8 +1112,8 @@ def update_pptx(stats, summary):
     prs = Presentation(DECK)
     # The 18-slide file is the deliberately curated oral presentation.
     # Its wording and speaker notes are maintained by curate_presentation.py.
-    if len(prs.slides) == 18:
-        print("PPTX: 18-slide oral presentation detected; dynamic legacy-slide updater skipped.")
+    if len(prs.slides) in (18, 25):
+        print(f"PPTX: {len(prs.slides)}-slide curated oral presentation detected; dynamic legacy-slide updater skipped.")
         return
     if len(prs.slides) != EXPECTED_SLIDES:
         raise RuntimeError(f"Expected either 18 curated slides or {EXPECTED_SLIDES} legacy slides; found {len(prs.slides)}.")

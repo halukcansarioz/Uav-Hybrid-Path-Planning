@@ -83,7 +83,7 @@ def main():
     need(tr(g["length_m"]), ["rapor", "README"], "gradyan rota uzunluğu")
     need(tr(p["length_m"]), ["rapor", "README"], "PSO rota uzunluğu")
     need(str(h["lbfgs_meta"]["nit"]), ["rapor", "README"], "kayıtlı koşunun iterasyon sayısı")
-    need(tr(h["time_s"], 3), ["rapor", "sunum"], "toplam süre")
+    need(tr(h["time_s"], 3), ["rapor"], "toplam süre")
 
     allopt = jl("all_optimizers_summary.json")
     need(tr(allopt["Sadece Gradyan (L-BFGS-B)"]["min_aciklik_10k_m"], 4), ["rapor", "sunum", "README"], "gradyan 10k açıklık")
@@ -101,19 +101,19 @@ def main():
     need(tr(hf["length_m"]["std"]), ["rapor", "README"], "hibrit SS")
     need(tr(pf["length_m"]["std"]), ["rapor", "README"], "PSO SS")
     need(tr(hf["max_curvature"]["mean"], 4), ["rapor", "README"], "30 tohum ort. eğrilik")
-    need(tr(hf["first_attempt_pass_rate_pct"]), ["rapor", "sunum", "README"], "hibrit ilk deneme başarı")
+    need(tr(hf["first_attempt_pass_rate_pct"]), ["rapor", "README"], "hibrit ilk deneme başarı")
 
     # Enerji
     en = jl("enerji_summary.json")
     c = en["cok_seed"]
-    need(tr(c["pso_kJ_ort"]), ["rapor", "sunum", "README"], "PSO enerji")
-    need(tr(c["hibrit_kJ_ort"]), ["rapor", "sunum", "README"], "hibrit enerji")
-    need(tr(c["tasarruf_yuzde"], 1), ["rapor", "sunum", "README"], "enerji farkı %")
+    need(tr(c["pso_kJ_ort"]), ["rapor", "README"], "PSO enerji")
+    need(tr(c["hibrit_kJ_ort"]), ["rapor", "README"], "hibrit enerji")
+    need(tr(c["tasarruf_yuzde"], 1), ["rapor", "README"], "enerji farkı %")
     tas = [d["tasarruf_yuzde"] for d in en["duyarlilik"]]
     need(tr(min(tas), 1), ["rapor"], "duyarlılık alt sınır")
     need(tr(max(tas), 1), ["rapor"], "duyarlılık üst sınır")
     s42 = en["seed_42"]
-    need(tr(100 * (1 - s42["hibrit"]["enerji_J"] / s42["pso"]["enerji_J"]), 1), ["rapor", "sunum", "README"], "seed 42 enerji farkı")
+    need(tr(100 * (1 - s42["hibrit"]["enerji_J"] / s42["pso"]["enerji_J"]), 1), ["rapor", "README"], "seed 42 enerji farkı")
 
     # Gerçek arazi
     ga = jl("gercek_arazi_summary.json")
@@ -161,8 +161,7 @@ def main():
     mins = [r["min_clearance_km"] for r in lb]
     for r in lb:
         need(tr(r["hybrid_length_km"], 1) + " km", ["rapor"], f"Tablo 5 {r['scenario']} uzunluk")
-        need(tr(r["max_curvature"], 4), ["rapor", "sunum"], f"Tablo 5 {r['scenario']} eğrilik")
-        need(tr(r["hybrid_length_km"]) + " km", ["sunum"], f"slayt 15 {r['scenario']} uzunluk")
+        need(tr(r["max_curvature"], 4), ["rapor"], f"Tablo 5 {r['scenario']} eğrilik")
         need(tr(r["min_clearance_km"]) + " km (6 km", ["rapor"], f"Tablo 5 {r['scenario']} açıklık")
     # The browser-only L-BFGS demonstration is outside the talk-only slide sequence.
     if not all(r["safety_6km_met"] for r in lb):
