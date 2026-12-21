@@ -198,7 +198,7 @@ def replace_paragraph_by_marker(document, marker, replacement, bold_prefix=None,
 
 
 def remove_reference_50_and_obsolete_test_claims(document):
-    """Remove the deleted Yi et al. [50] record and claims about an absent unit-test suite."""
+    """Synchronize the report bibliography to [1]-[49] and [51]-[53]."""
     source_markers = (
         "Hybrid Particle Swarm Optimisation Approach for 3D Path Planning",
         "Yi, Junkai",
@@ -212,35 +212,76 @@ def remove_reference_50_and_obsolete_test_claims(document):
                 parent.remove(paragraph._element)
                 removed += 1
 
-    # Remove source [50] from bracketed citation lists without renumbering [51]–[53].
+    # Remove number 50 from every numeric citation group; keep all other numbers unchanged.
+    def clean_citation(match):
+        numbers = re.findall(r"\\d+", match.group(0))
+        retained = [number for number in numbers if number != "50"]
+        return "[" + ", ".join(retained) + "]" if retained else ""
+
     for paragraph in iter_doc_paragraphs(document):
-        text = paragraph.text
-        cleaned = re.sub(r"(?<=\[)\s*50\s*[,;]\s*", "", text)
-        cleaned = re.sub(r"[,;]\s*50\s*(?=\])", "", cleaned)
-        cleaned = re.sub(r"\[\s*50\s*\]", "", cleaned)
-        if cleaned != text:
+        original = paragraph.text
+        cleaned = re.sub(
+            r"\\[(?:\\s*\\d+\\s*)(?:[,;]\\s*\\d+\\s*)*\\]",
+            clean_citation,
+            original,
+        )
+        if cleaned != original:
             set_paragraph_text(paragraph, cleaned)
 
-    # Drop stale claims about tests which are not present in the repository.
+    # Remove obsolete statements about the deleted Kod/tests folder.
     for paragraph in list(iter_doc_paragraphs(document)):
         lower = paragraph.text.casefold()
-        if ("birim test" in lower or "test paketi" in lower or "kod/tests" in lower):
+        if ("birim test" in lower or "test paketi" in lower or "kod/tests" in lower
+                or "74/74" in lower):
             parent = paragraph._element.getparent()
             if parent is not None:
                 parent.remove(paragraph._element)
 
-    for old, new in (
+    # Replace the old 38-source summary with the canonical 52-source inventory.
+    for paragraph in iter_doc_paragraphs(document):
+        if "Toplam 38 kaynak kullanılmıştır" in paragraph.text:
+            set_paragraph_text(
+                paragraph,
+                "Toplam 52 kaynak kullanılmıştır; tamamı 2020 ve sonrasında yayımlanmıştır. "
+                "Kaynak türleri: 1 kitap, 43 hakemli dergi makalesi, 5 konferans bildirisi, "
+                "2 yüksek lisans tezi ve 1 çevrim içi ön baskı. Ön baskı türündeki tek kayıt "
+                "toplamın yaklaşık %1,9'udur; bu oran %20 sınırının altındadır. DOI ve yayıncı/"
+                "üniversite bağlantıları bibliyografik künyeleri doğrulamak için verilmiştir; "
+                "52 kaynak PDF'i Kaynaklar klasöründe numarasıyla eşleştirilmiştir. "
+                "50 numarası kullanılmamış; kaynak numaraları [1]–[49] ve [51]–[53] olarak korunmuştur.",
+            )
+        elif "Bu ek, mevcut 38 kaynağa ilave olarak seçilen 15 akademik çalışmayı" in paragraph.text:
+            set_paragraph_text(
+                paragraph,
+                "Bu bölümde, ilk 38 kaynaklık çekirdek literatür taramasına 14 akademik yayın "
+                "eklenerek toplam 52 kaynak oluşturulmuştur. Eklenen yayınlar [39]–[49] ve "
+                "[51]–[53] numaralarıyla gösterilmiştir. [50] numarası kullanılmamıştır. "
+                "Çalışmalar, PSO/GA tabanlı global arama, üç boyutlu rota planlama, B-spline "
+                "eğri temsili, gradyan tabanlı yerel iyileştirme, hareketli engeller ve enerji "
+                "değerlendirme başlıklarını kapsar.",
+            )
+
+    replacements = (
         ("53 kaynak", "52 kaynak"),
         ("53 akademik kaynak", "52 akademik kaynak"),
         ("44 dergi makalesi", "43 dergi makalesi"),
         ("42 PDF dosyası", "52 PDF dosyası"),
-    ):
-        for paragraph in iter_doc_paragraphs(document):
+        ("38 kaynak", "52 kaynak"),
+        ("15 akademik çalışma", "14 akademik çalışma"),
+        ("[39]–[53]", "[39]–[49] ve [51]–[53]"),
+        ("[39]-[53]", "[39]-[49] ve [51]-[53]"),
+    )
+    for paragraph in iter_doc_paragraphs(document):
+        for old, new in replacements:
             while old in paragraph.text:
                 if not replace_phrase_across_runs(paragraph, old, new):
                     break
 
-    print(f"DOCX: removed {removed} deleted-source entry paragraph(s); source 50 citations and obsolete test claims cleaned.")
+    print(
+        f"DOCX: removed {removed} deleted-source entry paragraph(s); "
+        "bibliography set to 52 unique references and stale test claims removed."
+    )
+
 
 def update_trajectory_scope_prose(document):
     """Correct overstatements about waypoint corners and dynamic feasibility."""
