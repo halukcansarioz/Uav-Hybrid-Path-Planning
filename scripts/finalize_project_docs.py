@@ -819,28 +819,37 @@ def update_docx(stats, summary):
                         if not replace_phrase_across_runs(paragraph, old, new):
                             break
 
-    # Refresh Table 3c from the committed multi_seed_summary.json, not legacy timing figures.
+    # Keep the comparison table compact: show total pipeline time, not a long list of components.
     for row in table.rows:
         label = row.cells[0].text.strip()
         if label.startswith("Sadece PSO"):
             set_paragraph_text(
                 row.cells[4].paragraphs[0],
-                f"Tek: {fmt(v['pso']['time_s']['mean'], 4)} ± {fmt(v['pso']['time_s']['std'], 4)} s | "
-                f"4-deneme Opt.: {fmt(v['pso_fb']['optimization_time_s']['mean'], 4)} ± "
-                f"{fmt(v['pso_fb']['optimization_time_s']['std'], 4)} s | "
-                f"Toplam: {fmt(v['pso_fb']['total_pipeline_time_s']['mean'], 4)} ± "
+                f"{fmt(v['pso_fb']['total_pipeline_time_s']['mean'], 4)} ± "
                 f"{fmt(v['pso_fb']['total_pipeline_time_s']['std'], 4)} s"
             )
         elif label.startswith("Hibrit + Güvenlik Kurtarma"):
             set_paragraph_text(
                 row.cells[4].paragraphs[0],
-                f"Opt.: {fmt(v['hybrid']['optimization_time_s']['mean'], 4)} ± "
-                f"{fmt(v['hybrid']['optimization_time_s']['std'], 4)} s | "
-                f"Güvenlik denetimi: {fmt(v['hybrid']['safety_check_time_s']['mean'], 4)} ± "
-                f"{fmt(v['hybrid']['safety_check_time_s']['std'], 4)} s | "
-                f"Toplam: {fmt(v['hybrid']['total_pipeline_time_s']['mean'], 4)} ± "
+                f"{fmt(v['hybrid']['total_pipeline_time_s']['mean'], 4)} ± "
                 f"{fmt(v['hybrid']['total_pipeline_time_s']['std'], 4)} s"
             )
+
+    # Retain component-level detail in the explanatory paragraph above the table.
+    timing_note = (
+        f" Zaman bileşenleri: PSO + kurtarma optimizasyonu "
+        f"{fmt(v['pso_fb']['optimization_time_s']['mean'], 4)} ± "
+        f"{fmt(v['pso_fb']['optimization_time_s']['std'], 4)} s; hibrit optimizasyon "
+        f"{fmt(v['hybrid']['optimization_time_s']['mean'], 4)} ± "
+        f"{fmt(v['hybrid']['optimization_time_s']['std'], 4)} s ve güvenlik denetimi "
+        f"{fmt(v['hybrid']['safety_check_time_s']['mean'], 4)} ± "
+        f"{fmt(v['hybrid']['safety_check_time_s']['std'], 4)} s sürmüştür. "
+        "Tabloda toplam işlem hattı süresi raporlanmıştır."
+    )
+    for paragraph in iter_doc_paragraphs(doc):
+        if "Kod doğrulaması;" in paragraph.text and "Zaman bileşenleri:" not in paragraph.text:
+            set_paragraph_text(paragraph, paragraph.text + timing_note)
+            break
 
     # Synchronize the energy comparison table from the committed energy trials and summary.
     if len(doc.tables) >= 13:
