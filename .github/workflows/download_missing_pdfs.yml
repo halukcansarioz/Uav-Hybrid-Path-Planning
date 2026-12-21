@@ -19,6 +19,7 @@ jobs:
             done
             echo "FAIL $name"
           }
+          for u in http://www.umich.edu/~mdolaboratory/pdf/Martins2022.pdf https://mdobook.github.io/mdobook.pdf http://flowlab.groups.et.byu.net/mdobook.pdf https://mdobook.github.io/; do echo "HEAD $u"; curl -sIL --max-time 40 -A "$UA" "$u" | grep -iE "^HTTP|content-type|content-length|location" | head -8; done
           get 02_Martins_Ning_2021_Engineering_Design_Optimization.pdf "http://www.umich.edu/~mdolaboratory/pdf/Martins2022.pdf" "https://mdolab.engin.umich.edu/sites/default/files/Martins2022.pdf" "https://mdobook.github.io/mdobook.pdf"
           ls -la Kaynaklar/*.pdf | wc -l
       - name: Commit
