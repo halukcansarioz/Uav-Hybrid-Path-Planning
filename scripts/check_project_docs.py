@@ -119,6 +119,14 @@ def main() -> int:
             errors.append("DOCX report lacks the explanation of PSO/L-BFGS-B iteration semantics.")
         if "kabul edilmiş bir çözücü adımıdır" not in doc_text:
             errors.append("DOCX report lacks the distinction between accepted L-BFGS-B iterations and function evaluations.")
+        for required_value in ("7,8163 ± 5,6384 s", "9,7260 ± 6,0389 s", "4,04 ± 0,11"):
+            if required_value not in doc_text:
+                errors.append(f"DOCX report is missing current result value: {required_value!r}.")
+        for stale_value in ("5,1685 ± 3,7283 s", "6,2248 ± 3,8361 s", "4,04 ± 0,08"):
+            if stale_value in doc_text:
+                errors.append(f"DOCX report retains an obsolete result value: {stale_value!r}.")
+        if "10.17341/gazimmfd.1156817 Erişim Bağlantısı" not in doc_text:
+            errors.append("Source 14 DOI and access hyperlink are not separated by a space.")
         pptx_text = package_text(
             pptx_path,
             tuple(
