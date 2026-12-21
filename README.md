@@ -5,7 +5,7 @@
 
 Kocaeli Üniversitesi, Fen Bilimleri Enstitüsü, Bilgisayar Mühendisliği — **BLM 599 Optimizasyon Teorisi** Dönem Projesi
 
-**Hazırlayan:** Haluk Can Sarıöz (`255112046`) · **Sürüm / Tarih:** 17 Aralık 2026
+**Hazırlayan:** Haluk Can Sarıöz (`255112046`) · **Sürüm / Tarih:** 21 Aralık 2026
 
 ## Proje Konusu ve Özeti
 
@@ -15,7 +15,7 @@ Amaç fonksiyonunda rota uzunluğu, normalize eğri parametresi u'ya göre hesap
 
 **Kapsam notu:** PSO global optimum garantisi vermez; L-BFGS-B yerel iyileştirme yapar. Enerji modeli ana optimizasyon amaç fonksiyonunun parçası değildir ve aerodinamik sürükleme, rüzgâr veya gerçek batarya davranışını içermez. Bu nedenle çalışma aerodinamik optimum veya gerçek uçuşta doğrulanmış enerji tasarrufu iddiasında bulunmaz.
 
-[Proje konusu ve kapsamının ayrıntılı metni](Rapor/PROJE_KONUSU_VE_OZET.md).
+Proje kapsamı ve uygulama ayrıntıları bu README ile `Kod/` altındaki kaynaklarda açıklanmıştır.
 
 > **Terminoloji Notu:** Bu çalışmada küresel arama aşamasında kullanılan PSO (Parçacık Sürüsü Optimizasyonu) ve GA (Genetik Algoritma), makine öğrenmesiyle eğitilen modeller değil **meta-sezgisel optimizasyon yöntemleridir**; ikinci aşamadaki L-BFGS-B ise analitik gradyan tabanlı yerel yörünge iyileştirmesidir.
 
@@ -44,7 +44,7 @@ Amaç fonksiyonunda rota uzunluğu, normalize eğri parametresi u'ya göre hesap
 Her `main` dalı gönderiminde ve pull request'te Python 3.10, 3.11, 3.12 ve 3.13 üzerinde aşağıdaki kontroller otomatik çalışır:
 
 - Python dosyalarının derlenebilirlik kontrolü (`compileall`).
-- `Kod/tests` altındaki 74 birim testinin çalıştırılması.
+- Ana algoritma, analitik gradyan ve bağımsız güvenlik kabul denetimlerinin çalıştırılması.
 - Depoya eklenmiş JSON ve CSV deney çıktılarının okunabilirlik/yapı kontrolü.
 - Kaynakça BibTeX kayıtlarının benzersiz anahtar, dengeli parantez ve zorunlu alan kontrolü.
 - Proje başlığı, kapsam metni, Colab sürüm seçimi ve CBS arayüzü terminoloji tutarlılığı.
@@ -82,7 +82,7 @@ python Kod/experiments/multi_seed_eval.py
 
 ### İterasyonları Adım Adım Gösterme
 
-Rapordaki PSO ve L-BFGS-B iterasyon örneklerini, tablolarını ve şeklini yeniden üretir (`seed = 42`, birkaç saniye):
+PSO'nun tek bir parçacık güncellemesini ve SciPy L-BFGS-B çözücüsünün kabul edilen iterasyonlarını ayrı ayrı gösterir (`seed = 42`):
 
 ```
 python Kod/experiments/iterasyon_goster.py           # özet tablolar
@@ -93,17 +93,19 @@ Canlı Open-Meteo hava/rüzgâr verisiyle (ağ gerekir, `--offline` ağsız çal
 
 ```
 python Kod/experiments/canli_hava_ve_iterasyon.py
+
+### L-BFGS-B İterasyon Bütçesi Deneyi
+
+Bu deney, aynı seed için tek bir PSO taslağı üretir. Ardından 5, 10, 20, 40, 80 ve 2000 iterasyon üst sınırlarının her birinde optimizasyon aynı başlangıç kontrol noktalarından (`Q0`) bağımsız olarak başlatılır. Deney kümülatif değildir; süre, rota uzunluğu ve güvenlik kabulü üzerindeki etkiyi karşılaştırır.
+
+```bash
+python Kod/experiments/iterasyon_butcesi_deneyi.py
+```
 ```
 
-### Birim Testleri Çalıştırma (`74/74 OK — CI doğrulaması`)
+### Doğrulama Kapsamı
 
-```
-python -m unittest discover -s Kod/tests -p "test_*.py" -v
-
-
-```
-
-> **Son CI doğrulaması:** Python 3.10, 3.11, 3.12 ve 3.13 matrisinin her birinde `Ran 74 tests — OK` (`74/74`). Test paketi iki ayrı doğrulama katmanından oluşur: **(1) Canlı algoritma yürütme testleri** (`PSO`, `GA`, `Sadece L-BFGS-B`, `PSO + L-BFGS-B`, `PSO + Armijo GD`, `PSO + Nesterov`, `PSO + Adam`, `GA + L-BFGS-B` ve `lbfgs_b_sifirdan`; analitik gradyan sonlu fark doğrulaması, `B-spline` $d_1/d_2$ türev tutarlılığı, 10.000 noktalı + adaptif güvenlik kapısı, otomatik kurtarma [`zorunlu_kabul=True` → `RuntimeError`, `zorunlu_kabul=False` başarısız kurtarmada tüm denemelerin birikimli `optimization_time_s` ve `total_pipeline_time_s` toplamı, katı `max_deneme >= 1` doğrulaması], `L-BFGS-B` yakınsama meta verisi [`nit`, `status`, `success`, `zorunlu_yakinsama=True`], CBS HTML çözücü/etiket kontrolleri ve CBS 8 senaryo değişmezlik kontrolleri) ve **(2) Önceden üretilmiş JSON/CSV çıktı tutarlılık testleri** (`test_all_eight_optimizers_safety_classification_and_csv_consistency` ve `test_results_artifacts_exist_and_consistent`; `CBS/cbs_corridor_results.*` önceden hesaplanmış koridor doğrulama çıktılarıdır).
+Depoda ayrı bir `Kod/tests` birim test klasörü bulunmadığından artık tarihsel test sayısı iddiası kullanılmamaktadır. GitHub Actions; Python kaynaklarının derlenmesini, CBS JavaScript sözdizimini, deney JSON/CSV çıktılarının yapısını, analitik gradyan ve güvenlik denetimlerini, kaynakça kayıtlarını ve rapor/sunum tutarlılığını kontrol eder. Bu kontroller, bulunmayan birim test paketinin yerine geçtiği iddiasında değildir.
 
 ## Deney Sonuçları (`100 × 100 × 50 m`, 8 Engel, `d_güv = 3,0 m`, `w_obs = 28,0`)
 
@@ -268,16 +270,13 @@ CBS demosundaki Kocaeli–Ankara, İstanbul–Bursa, Ankara–Konya, İzmir–An
 ## Proje Dosyaları ve Bağlantılar
 
 - **Rapor:** [`Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf`](Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf) · [`DOCX`](Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx)
-- **Açıklama rehberi (problem, formüllerdeki değişkenler, bütün grafikler):** [`Rapor/GRAFIKLER_VE_FORMULLER.md`](Rapor/GRAFIKLER_VE_FORMULLER.md)
-- **Proje konusu ve özeti:** [`Rapor/PROJE_KONUSU_VE_OZET.md`](Rapor/PROJE_KONUSU_VE_OZET.md)
-- **Sınırlılıklar ve gelecek çalışmalar:** [`Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md`](Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md)
 - **Eşleştirilmiş istatistikler:** [`Kod/results/paired_stats_summary.json`](Kod/results/paired_stats_summary.json)
 - **Sürekli açıklık doğrulaması:** [`Kod/surekli_guvenlik.py`](Kod/surekli_guvenlik.py) · [Testler](Kod/tests/test_surekli_guvenlik.py)
 - **Sunum:** [`Sunum/Sunum_Haluk_Can_Sarioz.pptx`](Sunum/Sunum_Haluk_Can_Sarioz.pptx) (18 slaytlık sunum akışı; yedek slaytlar ve rapora özgü ayrıntılar ana sunumdan çıkarılmıştır)
 - **GitHub About açıklaması ve Topics:** [`GITHUB_ABOUT_DESCRIPTION.md`](GITHUB_ABOUT_DESCRIPTION.md)
 - **Google Colab:** [`Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb`](Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb)
 - **Türkiye CBS Simülatörü:** [`CBS/iha_turkiye_harita_rota_planlama.html`](CBS/iha_turkiye_harita_rota_planlama.html) · [`CBS Doğrulama Sonuçları`](CBS/cbs_corridor_results.json)
-- **Kaynaklar:** [BibTeX](Kaynaklar/references.bib) (53 kaynak, hepsi 2020 ve sonrası)
+- **Kaynaklar:** [BibTeX](Kaynaklar/references.bib) (52 kaynak; [1]–[49] ve [51]–[53], tamamı 2020 ve sonrası)
 
-> Nihai kaynakça 53 kayıttır ve BibTeX anahtarları [1]–[38] numaralarıyla hizalanmaktadır. Ders kuralına göre kaynakçada en az 20 kaynak bulunur; tamamı 2020 ve sonrasıdır (1 kitap, 44 dergi makalesi, 5 bildiri, 2 tez, 1 çevrimiçi ön baskı; internet adresi oranı %1,9 < %20) ve her biri için DOI/yayınevi veya kurumsal kayıt bağlantısı verilmiştir; açık erişimli tam metni bulunan yayınların PDF'leri Kaynaklar klasörüne eklenir. PDF'ler GitHub Actions iş akışıyla (`download_2020plus_pdfs.yml`) `Kaynaklar/` klasörüne eklenir. [27] Xu kaydı UNSW resmi öğrenci/tez sayfasında 2026 Master tezi olarak listelenmiştir; PDF'nin ilk sayfası da incelenmiş ve 25 Ekim 2026 teslim tarihi ile Master of Engineering (Telecommunications) derecesi doğrulanmıştır.
+> Nihai kaynakça 52 kayıttan oluşur; numaralar [1]–[49] ve [51]–[53] olarak korunur ve 50 numaralı kayıt bulunmaz. Dağılım 1 kitap, 43 dergi makalesi, 5 konferans bildirisi, 2 tez ve 1 ön baskıdır. Her kayıt, Kaynaklar klasöründeki aynı numaralı PDF ile eşleştirilmiştir; toplam PDF sayısı 52'dir. DOI ve kurumsal kayıt bağlantıları bibliyografik doğrulama amacı taşır. [27] Xu kaydı UNSW resmi öğrenci/tez sayfasında 2026 Master tezi olarak listelenmiştir; PDF'nin ilk sayfası da incelenmiş ve 25 Ekim 2026 teslim tarihi ile Master of Engineering (Telecommunications) derecesi doğrulanmıştır.
 
