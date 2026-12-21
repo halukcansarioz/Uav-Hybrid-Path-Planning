@@ -567,13 +567,21 @@ def update_docx(stats, summary):
     update_report_sections(doc, v)
     remove_reference_50_and_obsolete_test_claims(doc)
     convergence = stats["safety_success"]["hybrid_lbfgs_converged"]
-    replace_paragraph_span_by_markers(
-        doc,
-        "L-BFGS-B tam yakınsama: ",
-        " hem de Sadece PSO",
-        f"L-BFGS-B tam yakınsama: {convergence['passed']}/{convergence['total']} = %{fmt(convergence['passed'] / convergence['total'] * 100)}) hem de Sadece PSO",
-        "detailed L-BFGS convergence count",
-    )
+    convergence_marker = "L-BFGS-B tam yakınsama: "
+    convergence_paragraphs = [
+        paragraph for paragraph in iter_doc_paragraphs(doc)
+        if convergence_marker in paragraph.text and " hem de Sadece PSO" in paragraph.text
+    ]
+    if convergence_paragraphs:
+        replace_paragraph_span_by_markers(
+            doc,
+            convergence_marker,
+            " hem de Sadece PSO",
+            f"L-BFGS-B tam yakınsama: {convergence['passed']}/{convergence['total']} = %{fmt(convergence['passed'] / convergence['total'] * 100)}) hem de Sadece PSO",
+            "detailed L-BFGS convergence count",
+        )
+    else:
+        print("DOCX convergence count paragraph no longer exists; the paired-statistics section is the source of truth.")
 
     # The primary robustness table is DOCX table 12 (1-based): update only its numeric cells.
     if len(doc.tables) < 12:
