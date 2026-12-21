@@ -42,7 +42,8 @@ jobs:
       - name: Rebuild report PDF from the corrected DOCX
         run: |
           rm -f Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf
-          libreoffice -env:UserInstallation=file:///tmp/lo-report-profile --headless --convert-to pdf --outdir Rapor Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx
+          REPORT_PROFILE="$(mktemp -d)"
+          libreoffice -env:UserInstallation="file://$REPORT_PROFILE" --headless --convert-to pdf --outdir Rapor Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx
           test -s Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf
           pdfinfo Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf | awk '/Pages:/ {if ($2 < 10) exit 1; print "Report pages:", $2}'
       - name: Validate PowerPoint
