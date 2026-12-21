@@ -32,6 +32,37 @@ jobs:
           python -m pip install --upgrade pip
           pip install python-docx python-pptx
 
+      - name: Download legally open-access source PDFs
+        shell: bash
+        run: |
+          mkdir -p Kaynaklar
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"
+          get_pdf() {
+            name="$1"; shift
+            for url in "$@"; do
+              echo "Trying $name from $url"
+              curl -fsSL --retry 2 --connect-timeout 20 --max-time 120 -A "$UA" -H "Accept: application/pdf" -o "Kaynaklar/$name" "$url" || true
+              if [ -s "Kaynaklar/$name" ] && head -c 5 "Kaynaklar/$name" | grep -q '%PDF-'; then
+                echo "OK $name"
+                return 0
+              fi
+              rm -f "Kaynaklar/$name"
+            done
+            echo "No public PDF endpoint succeeded for $name; keeping DOI link in BibTeX."
+          }
+          get_pdf 39_Fu_2024_Gradient_Moving_Obstacles.pdf "https://www.mdpi.com/2076-3417/14/18/8339/pdf"
+          get_pdf 40_Jiang_2024_Evolutionary_UAV_Path_Survey.pdf "https://link.springer.com/content/pdf/10.1007/s10462-024-10913-0.pdf"
+          get_pdf 41_Agrawal_2024_Metaheuristic_UAV_Review.pdf "https://cdnsciencepub.com/doi/pdf/10.1139/dsa-2023-0093" "https://cdnsciencepub.com/doi/epdf/10.1139/dsa-2023-0093"
+          get_pdf 42_Quadt_2024_Multiobjective_UAV_Path_Review.pdf "https://research.tilburguniversity.edu/files/110977537/drones-08-00769-v2.pdf"
+          get_pdf 44_Xu_2023_Vision_Gradient_BSpline.pdf "https://arxiv.org/pdf/2209.07003"
+          get_pdf 45_Aiello_2022_Energy_Efficient_3D_UAV.pdf "https://link.springer.com/content/pdf/10.1007/s10846-022-01608-1.pdf"
+          get_pdf 46_Lou_2024_HHPSO_Quadcopter.pdf "https://www.mdpi.com/2504-446X/8/6/221/pdf"
+          get_pdf 47_Deng_2023_3D_UAV_Improved_PSO.pdf "https://www.mdpi.com/2227-7390/11/9/1987/pdf"
+          get_pdf 48_Xiong_2023_Hybrid_PSO_3D.pdf "https://www.mdpi.com/2504-446X/7/10/633/pdf"
+          get_pdf 51_Debnath_2024_GA_Geometric_Avoidance.pdf "https://www.mdpi.com/2504-446X/8/7/302/pdf"
+          get_pdf 52_Huang_2024_APF_BiRRT_3D.pdf "https://www.mdpi.com/2504-446X/8/12/760/pdf"
+          get_pdf 53_Meng_2025_UAV_Path_Review.pdf "https://www.mdpi.com/2504-446X/9/5/376/pdf"
+
       - name: Extend the report and presentation
         run: python scripts/update_literature_assets.py
 
@@ -55,7 +86,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf Sunum/Sunum_Haluk_Can_Sarioz.pptx README.md
+          git add Kaynaklar/*.pdf Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf Sunum/Sunum_Haluk_Can_Sarioz.pptx README.md
           if git diff --cached --quiet; then
             echo "No generated changes to commit."
           else
