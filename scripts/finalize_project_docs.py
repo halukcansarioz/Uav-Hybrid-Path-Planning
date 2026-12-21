@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import ast
+import csv
 import json
 import math
 import re
@@ -817,12 +818,49 @@ def update_docx(stats, summary):
                 f"{fmt(v['hybrid']['total_pipeline_time_s']['std'], 4)} s"
             )
 
-    # Synchronize the simplified energy model's reported standard deviation with energi_summary.json.
+    # Synchronize the energy comparison table from the committed energy trials and summary.
     if len(doc.tables) >= 13:
         energy_table = doc.tables[12]
+        trials_path = ROOT / "Kod/results/enerji_trials.csv"
+        energy_summary_path = ROOT / "Kod/results/enerji_summary.json"
+        with trials_path.open(encoding="utf-8-sig", newline="") as stream:
+            energy_trials = list(csv.DictReader(stream))
+        if len(energy_trials) != 30:
+            raise RuntimeError(f"Expected 30 energy trials; found {len(energy_trials)}.")
+
+        def energy_mean(column):
+            return sum(float(item[column]) for item in energy_trials) / len(energy_trials)
+
+        energy_summary = json.loads(energy_summary_path.read_text(encoding="utf-8"))
+        default_energy = energy_summary["cok_seed"]
+        energy_rows = {
+            "Rota uzunluğu (m)": (energy_mean("pso_uzunluk_m"), energy_mean("hibrit_uzunluk_m"), 1),
+            "Uçuş süresi (s)": (energy_mean("pso_sure_s"), energy_mean("hibrit_sure_s"), 1),
+            "Seyir enerjisi (kJ)": (energy_mean("pso_e_sure_J") / 1000, energy_mean("hibrit_e_sure_J") / 1000, 2),
+            "Tırmanış enerjisi (kJ)": (energy_mean("pso_e_tirmanis_J") / 1000, energy_mean("hibrit_e_tirmanis_J") / 1000, 2),
+            "Hızlanma enerjisi (kJ)": (energy_mean("pso_e_hizlanma_J") / 1000, energy_mean("hibrit_e_hizlanma_J") / 1000, 2),
+        }
         for row in energy_table.rows:
-            if row.cells[0].text.strip().startswith("Toplam enerji"):
-                set_paragraph_text(row.cells[2].paragraphs[0], "4,04 ± 0,11")
+            label = row.cells[0].text.strip()
+            if label in energy_rows:
+                pso_mean, hybrid_mean, digits = energy_rows[label]
+                difference = (hybrid_mean - pso_mean) / pso_mean * 100.0
+                set_paragraph_text(row.cells[1].paragraphs[0], fmt(pso_mean, digits))
+                set_paragraph_text(row.cells[2].paragraphs[0], fmt(hybrid_mean, digits))
+                set_paragraph_text(row.cells[3].paragraphs[0], f"−%{fmt(abs(difference), 1)}")
+            elif label.startswith("Toplam enerji"):
+                set_paragraph_text(
+                    row.cells[1].paragraphs[0],
+                    f"{fmt(default_energy['pso_kJ_ort'])} ± {fmt(default_energy['pso_kJ_ss'])}"
+                )
+                set_paragraph_text(
+                    row.cells[2].paragraphs[0],
+                    f"{fmt(default_energy['hibrit_kJ_ort'])} ± {fmt(default_energy['hibrit_kJ_ss'])}"
+                )
+                set_paragraph_text(
+                    row.cells[3].paragraphs[0],
+                    f"−%{fmt(default_energy['tasarruf_yuzde'], 1)}"
+                )
 
     # Keep DOI text and the access hyperlink visually separated in source [14].
     for paragraph in iter_doc_paragraphs(doc):
@@ -888,7 +926,7 @@ def update_docx(stats, summary):
         "8,0555 ± 5,0212 s", "8,0928 ± 5,0384 s",
         "5,1579 ± 3,7230 s", "5,1685 ± 3,7283 s",
         "6,1989 ± 3,8239 s", "6,2248 ± 3,8361 s",
-        "4,04 ± 0,08",
+        "4,04 ± 0,08", "152,5", "−%12,4", "17,8", "−%20,2", "3,21", "−%20,0",
     )
     found = [token for token in stale if token in all_text]
     if found:
