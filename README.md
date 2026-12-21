@@ -276,7 +276,7 @@ CBS demosundaki Kocaeli–Ankara, İstanbul–Bursa, Ankara–Konya, İzmir–An
 - **GitHub About açıklaması ve Topics:** [`GITHUB_ABOUT_DESCRIPTION.md`](GITHUB_ABOUT_DESCRIPTION.md)
 - **Google Colab:** [`Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb`](Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb)
 - **Türkiye CBS Simülatörü:** [`CBS/iha_turkiye_harita_rota_planlama.html`](CBS/iha_turkiye_harita_rota_planlama.html) · [`CBS Doğrulama Sonuçları`](CBS/cbs_corridor_results.json)
-- **Kaynaklar:** [BibTeX](Kaynaklar/references.bib) (52 kaynak; [1]–[49] ve [51]–[53], tamamı 2020 ve sonrası)
+- **Kaynaklar:** [BibTeX](Kaynaklar/references.bib) (52 kaynak; [1]–[52], tamamı 2020 ve sonrası)
 
-> Nihai kaynakça 52 kayıttan oluşur; numaralar [1]–[49] ve [51]–[53] olarak korunur ve 50 numaralı kayıt bulunmaz. Dağılım 1 kitap, 43 dergi makalesi, 5 konferans bildirisi, 2 tez ve 1 ön baskıdır. Her kayıt, Kaynaklar klasöründeki aynı numaralı PDF ile eşleştirilmiştir; toplam PDF sayısı 52'dir. DOI ve kurumsal kayıt bağlantıları bibliyografik doğrulama amacı taşır. [27] Xu kaydı UNSW resmi öğrenci/tez sayfasında 2026 Master tezi olarak listelenmiştir; PDF'nin ilk sayfası da incelenmiş ve 25 Ekim 2026 teslim tarihi ile Master of Engineering (Telecommunications) derecesi doğrulanmıştır.
+> Nihai kaynakça 52 kayıttan oluşur; numaralar [1]–[52] olarak kesintisiz sıralanmıştır. Dağılım 1 kitap, 43 dergi makalesi, 5 konferans bildirisi, 2 tez ve 1 ön baskıdır. Her kayıt, Kaynaklar klasöründeki aynı numaralı PDF ile eşleştirilmiştir; toplam PDF sayısı 52'dir. DOI ve kurumsal kayıt bağlantıları bibliyografik doğrulama amacı taşır. [27] Xu kaydı UNSW resmi öğrenci/tez sayfasında 2026 Master tezi olarak listelenmiştir; PDF'nin ilk sayfası da incelenmiş ve 25 Ekim 2026 teslim tarihi ile Master of Engineering (Telecommunications) derecesi doğrulanmıştır.
 
