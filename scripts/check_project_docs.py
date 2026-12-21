@@ -60,15 +60,15 @@ def main() -> int:
     # Bibliographic details for sources 11 and 14 were checked against their publisher PDFs.
     source_11_start = bib.find("@article{eren2024bibliometric,")
     source_11_end = bib.find(chr(10) + "}", source_11_start)
-    source_14_start = bib.find("@article{gezer2025hucresel,")
+    source_14_start = bib.find("@article{gezer2024hucresel,")
     source_14_end = bib.find(chr(10) + "}", source_14_start)
     source_11 = bib[source_11_start:source_11_end + 2] if source_11_start >= 0 and source_11_end >= 0 else ""
     source_14 = bib[source_14_start:source_14_end + 2] if source_14_start >= 0 and source_14_end >= 0 else ""
     if "author  = {Eren, Tamer and Aksungur, Beyza Nur and Sever, Habibe" not in source_11:
         errors.append("Source 11 author order does not match the journal PDF.")
-    if "pages   = {135--153}" not in source_14 or "year    = {2025}" not in source_14:
+    if "pages   = {135--154}" not in source_14 or "year    = {2024}" not in source_14:
         errors.append("Source 14 year/page range does not match the publisher PDF.")
-    if not (ROOT / "Kaynaklar/14_Gezer_2025_Segmented_Cellular_GA_UAV_Path_Planning.pdf").is_file():
+    if not (ROOT / "Kaynaklar/14_Gezer_2024_Hucresel_Genetik_Algoritma.pdf").is_file():
         errors.append("Source 14 PDF filename does not match its verified 2025 metadata.")
     if "52 kaynak" not in readme or "[1]–[49] ve [51]–[53]" not in readme:
         errors.append("README bibliography total or numbering is not synchronized.")
