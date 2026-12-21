@@ -11,7 +11,7 @@ L-BFGS-B iterasyonu ise 54 boyutlu kontrol noktası vektörünün bir kabul edil
 Grafik: Kod/results/iterasyon/iterasyonlar.png
 Not: Gerçek L-BFGS-B nit değeri SciPy/BLAS sürümüne ve sayısal ortama göre
 değişebilir. maxiter üst sınırdır; çözücü daha erken yakınsayabilir.
-""
+"""
 import os
 import sys
 
