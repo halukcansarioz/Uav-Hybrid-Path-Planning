@@ -297,12 +297,15 @@ def remove_reference_50_and_obsolete_test_claims(document):
                 "Fakültesi Dergisi, 40(1), 135–153. https://doi.org/10.17341/gazimmfd.1156817"
             )
             # The access link is stored in a separate OOXML hyperlink node, not in paragraph.runs.
-            # Prefix its label with a non-breaking space so the DOI and link do not run together.
+            # Prefix its own text node with a preserved ASCII space so both the PDF and XML audit show a separator.
             hyperlinks = paragraph._p.xpath(".//w:hyperlink")
             if hyperlinks:
                 link_text = hyperlinks[0].xpath(".//w:t")
-                if link_text and not (link_text[0].text or "").startswith("\\u00a0"):
-                    link_text[0].text = "\\u00a0" + (link_text[0].text or "")
+                if link_text:
+                    node = link_text[0]
+                    if not (node.text or "").startswith(" "):
+                        node.text = " " + (node.text or "")
+                    node.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
 
     # Replace the obsolete unit-test claim with a reproducible numerical verification statement.
     for paragraph in iter_doc_paragraphs(document):
