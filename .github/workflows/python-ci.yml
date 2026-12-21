@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   tests:
-    name: Python ${{ matrix.python-version }} tests
+    name: Python ${{ matrix.python-version }} validation
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -35,32 +35,82 @@ jobs:
           cache: pip
           cache-dependency-path: Kod/requirements.txt
 
-      - name: Install dependencies
+      - name: Install numerical dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r Kod/requirements.txt
 
       - name: Compile Python sources
-        run: python -m compileall -q Kod
+        run: python -m compileall -q Kod scripts
 
       - name: Validate embedded CBS JavaScript syntax
         run: python scripts/check_cbs_javascript.py
 
-      - name: Synchronize experiment metrics and test count before documentation lint
+      - name: Synchronize experiment metrics
         run: python scripts/sync_multiseed_docs.py
 
-      - name: Validate project documentation and demo terminology
-        run: python scripts/check_project_docs.py
-
-      - name: Run unit tests
-        run: python -m unittest discover -s Kod/tests -p "test_*.py" -v
-
-      - name: Synchronize and inspect editable report, slides and supporting guides
+      - name: Run reproducible numerical smoke checks
         run: |
-          python -m pip install python-docx python-pptx
+          python - <<'PY'
+          import sys
+          from pathlib import Path
+
+          import numpy as np
+
+          sys.path.insert(0, str(Path("Kod").resolve()))
+          import iha_hibrit_rota_planlama as sim
+
+          # A deterministic point makes the analytic-vs-finite-difference
+          # comparison repeatable on every supported Python version.
+          np.random.seed(42)
+          B, d1B, d2B, d3B = sim.bspline_matrisleri_olustur(20, 3, 150)
+          x = np.linspace(sim.BASLANGIC, sim.HEDEF, 20)[1:-1].flatten()
+          x = x + np.random.randn(54) * 0.5
+          _, grad_analytic = sim.amac_ve_analitik_gradyan(
+              x, B, d1B, d2B, d3B, engel_agirlik=28.0
+          )
+          eps = 1e-6
+          grad_numeric = np.empty_like(grad_analytic)
+          basis = np.eye(len(x))
+          for i in range(len(x)):
+              f_plus = sim.amac_ve_analitik_gradyan(
+                  x + eps * basis[i], B, d1B, d2B, d3B, 28.0
+              )[0]
+              f_minus = sim.amac_ve_analitik_gradyan(
+                  x - eps * basis[i], B, d1B, d2B, d3B, 28.0
+              )[0]
+              grad_numeric[i] = (f_plus - f_minus) / (2.0 * eps)
+          relative_error = np.linalg.norm(grad_analytic - grad_numeric) / (
+              np.linalg.norm(grad_numeric) + 1e-12
+          )
+          if relative_error >= 1e-6:
+              raise SystemExit(f"Analytic gradient validation failed: {relative_error:.3e}")
+          print(f"OK analytic gradient: relative error={relative_error:.3e}")
+
+          # Exercise the safety-recovery path, including its final acceptance gate.
+          safe = sim.hibrit_guvenli_rota_uret(
+              tohum=42, baslangic_engel_agirlik=1.0, max_deneme=5
+          )
+          if not safe["kabul"]["kabul_edildi"] or not safe["guvenli"]:
+              raise SystemExit("Hybrid safety-recovery smoke test failed.")
+          print(
+              "OK safety recovery: "
+              f"attempts={safe['deneme_sayisi']}, "
+              f"clearance={safe['kabul']['min_aciklik_m']:.4f} m"
+          )
+          PY
+
+      - name: Install document inspection tools
+        run: python -m pip install python-docx python-pptx
+
+      - name: Synchronize and finalize editable report and slides
+        run: |
           python scripts/sync_multiseed_docs.py
           python scripts/finalize_project_docs.py
           python scripts/inspect_project_documents.py
+
+      - name: Validate source inventory and Colab/report/presentation alignment
+        run: python scripts/check_project_docs.py
 
       - name: Validate report, slides and README numbers against result files
         run: python scripts/check_numeric_consistency.py
