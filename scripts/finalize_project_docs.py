@@ -862,14 +862,32 @@ def update_docx(stats, summary):
                     f"−%{fmt(default_energy['tasarruf_yuzde'], 1)}"
                 )
 
-    # Keep DOI text and the access hyperlink visually separated in source [14].
+    # Ensure a real OOXML whitespace run separates source [14]'s DOI and access hyperlink.
     for paragraph in iter_doc_paragraphs(doc):
-        if paragraph.text.startswith("[14] Gezer,") and "1156817Erişim Bağlantısı" in paragraph.text:
-            for run in paragraph.runs:
-                if "10.17341/gazimmfd.1156817" in run.text:
-                    if not run.text.endswith(" "):
-                        run.text += " "
-                    break
+        if not paragraph.text.startswith("[14] Gezer,"):
+            continue
+        hyperlinks = [
+            node for node in paragraph._p.iter()
+            if node.tag == "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}hyperlink"
+        ]
+        if not hyperlinks:
+            continue
+        hyperlink = hyperlinks[0]
+        previous = hyperlink.getprevious()
+        previous_text = ""
+        if previous is not None:
+            previous_text = "".join(
+                node.text or ""
+                for node in previous.iter()
+                if node.tag == "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t"
+            )
+        if not previous_text.endswith(" "):
+            space_run = OxmlElement("w:r")
+            space_text = OxmlElement("w:t")
+            space_text.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+            space_text.text = " "
+            space_run.append(space_text)
+            hyperlink.addprevious(space_run)
 
     # Update old unit-test counts only when an actual test suite is present.
     test_count = count_unittest_methods()
