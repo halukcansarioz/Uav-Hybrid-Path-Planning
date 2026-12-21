@@ -63,6 +63,9 @@ def add_markdown_line(doc, line):
     if content.startswith("> "):
         content = content[2:]
         p.style = "Quote"
+    # Render Markdown emphasis cleanly instead of exposing literal asterisks.
+    content = re.sub(r"\*\*(.+?)\*\*", r"\1", content)
+    content = re.sub(r"(?<!\w)\*([^*]+?)\*(?!\w)", r"\1", content)
     pattern = re.compile(r"\[([^\]]+)\]\((https?://[^)]+)\)")
     last = 0
     for match in pattern.finditer(content):
@@ -82,16 +85,20 @@ def update_report():
     if not LITERATURE_MD.exists():
         raise FileNotFoundError(LITERATURE_MD)
     doc = Document(REPORT)
-    if any(MARKER in p.text for p in doc.paragraphs):
-        print("Report already contains literature addendum; skipping append.")
-    else:
-        doc.add_page_break()
-        marker = doc.add_paragraph()
-        marker.add_run(MARKER).font.hidden = True
-        for line in LITERATURE_MD.read_text(encoding="utf-8").splitlines():
-            add_markdown_line(doc, line)
-        doc.save(REPORT)
-        print("Appended 2020-2026 literature review and references [39]-[53] to report.")
+    existing = next((i for i, p in enumerate(doc.paragraphs) if MARKER in p.text), None)
+    if existing is not None:
+        # Remove the previous generated addendum (including its preceding page-break paragraph)
+        # so reruns replace it instead of duplicating pages.
+        start = max(0, existing - 1)
+        for p in list(doc.paragraphs[start:]):
+            p._element.getparent().remove(p._element)
+    doc.add_page_break()
+    marker = doc.add_paragraph()
+    marker.add_run(MARKER).font.hidden = True
+    for line in LITERATURE_MD.read_text(encoding="utf-8").splitlines():
+        add_markdown_line(doc, line)
+    doc.save(REPORT)
+    print("Added/replaced 2020-2026 literature review and references [39]-[53].")
 
 def add_slide(prs, title, bullets, fontsize=19):
     layout = prs.slide_layouts[1] if len(prs.slide_layouts) > 1 else prs.slide_layouts[0]
@@ -132,6 +139,20 @@ def update_presentation():
     if not PRESENTATION.exists():
         raise FileNotFoundError(PRESENTATION)
     prs = Presentation(PRESENTATION)
+    # The sources slide [39]-[46] is denser than the other slides; reduce its
+    # font and paragraph spacing on reruns to prevent the final DOI line clipping.
+    dense_source_slide = next((s for s in prs.slides
+                               if s.shapes.title and s.shapes.title.text.strip() == "YENİ KAYNAKLAR | [39]–[46]"), None)
+    if dense_source_slide is not None:
+        for shape in dense_source_slide.placeholders:
+            if shape.placeholder_format.idx != 0 and hasattr(shape, "text_frame"):
+                for paragraph in shape.text_frame.paragraphs:
+                    paragraph.space_after = PPTPt(5)
+                    for run in paragraph.runs:
+                        run.font.size = PPTPt(12)
+        prs.save(PRESENTATION)
+        print("Adjusted dense bibliography slide [39]-[46] for fit.")
+        return
     if any(s.shapes.title and MARKER in s.shapes.title.text for s in prs.slides):
         print("Presentation already contains literature addendum; skipping append.")
         return
@@ -207,6 +228,7 @@ def update_readme_counts():
     s = s.replace("BibTeX](Kaynaklar/references.bib) (38 kaynak", "BibTeX](Kaynaklar/references.bib) (53 kaynak")
     s = s.replace("Nihai kaynakça 38 kayıttır", "Nihai kaynakça 53 kayıttır")
     s = s.replace("(1 kitap, 30 dergi makalesi, 4 bildiri, 2 tez, 1 çevrimiçi ön baskı; internet adresi oranı %2,6 < %20)", "(1 kitap, 44 dergi makalesi, 5 bildiri, 2 tez, 1 çevrimiçi ön baskı; internet adresi oranı %1,9 < %20)")
+    s = s.replace("ve ücretsiz erişilebilir olacak şekilde seçilmiştir.", "ve her biri için DOI/yayınevi veya kurumsal kayıt bağlantısı verilmiştir; açık erişimli tam metni bulunan yayınların PDF'leri Kaynaklar klasörüne eklenir.")
     p.write_text(s, encoding="utf-8")
 
 def main():
