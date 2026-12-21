@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - 'scripts/curate_presentation.py'
+      - 'scripts/finalize_project_docs.py'
+      - 'scripts/check_project_docs.py'
+      - 'Kaynaklar/references.bib'
+      - 'Kaynaklar/*.pdf'
       - '.github/workflows/curate-presentation.yml'
   workflow_dispatch:
 
