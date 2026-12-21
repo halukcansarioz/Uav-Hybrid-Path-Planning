@@ -214,14 +214,14 @@ def remove_reference_50_and_obsolete_test_claims(document):
 
     # Remove number 50 from every numeric citation group; keep all other numbers unchanged.
     def clean_citation(match):
-        numbers = re.findall(r"\\d+", match.group(0))
+        numbers = re.findall(r"\d+", match.group(0))
         retained = [number for number in numbers if number != "50"]
         return "[" + ", ".join(retained) + "]" if retained else ""
 
     for paragraph in iter_doc_paragraphs(document):
         original = paragraph.text
         cleaned = re.sub(
-            r"\\[(?:\\s*\\d+\\s*)(?:[,;]\\s*\\d+\\s*)*\\]",
+            r"\[(?:\s*\d+\s*)(?:[,;]\s*\d+\s*)*\]",
             clean_citation,
             original,
         )
