@@ -214,35 +214,28 @@ def main() -> int:
     readme = readme.replace("Ran 33 tests — OK (" + TICK + "33/33" + TICK + ")", "Ran 44 tests — OK (" + TICK + "44/44" + TICK + ")")
     readme_path.write_text(readme, encoding="utf-8")
 
+    # These secondary Markdown guides are optional; the primary report is DOCX/PDF.
     project_path = ROOT / "Rapor" / "PROJE_KONUSU_VE_OZET.md"
-    project = project_path.read_text(encoding="utf-8")
-    project = replace_section(
-        project,
-        "## 30 tohumlu eşleştirilmiş istatistiksel değerlendirme",
-        "## Sınırlılıklar ve gelecek çalışmalar",
-        paired_text(paired),
-    )
-    project_path.write_text(project, encoding="utf-8")
+    if project_path.exists():
+        project = project_path.read_text(encoding="utf-8")
+        project = replace_section(
+            project,
+            "## 30 tohumlu eşleştirilmiş istatistiksel değerlendirme",
+            "## Sınırlılıklar ve gelecek çalışmalar",
+            paired_text(paired),
+        )
+        project_path.write_text(project, encoding="utf-8")
 
     future_path = ROOT / "Rapor" / "GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md"
-    future = future_path.read_text(encoding="utf-8")
-    future = replace_section(
-        future,
-        "## Sayısal sonuçların kapsam",
-        "## Gelecek çalışma öncelikleri",
-        paired_text(paired),
-    )
-    pending = "## Teslim öncesi açık bibliyografik işler"
-    if pending in future:
-        future = future[:future.index(pending)] + (
-            "## Bibliyografik durum\n\n"
-            "- [27] Uçar & İşleyen (2019): DergiPark'ta ücretsiz erişilebilen açık erişimli makale.\n"
-            "- [28] Xu (2026): UNSW resmî öğrenci/tez sayfası ve depodaki PDF kapağı başlık, yazar, "
-            "derece ve yılı doğrulamaktadır; kapakta 25 Ekim 2026 teslim tarihi yer alır.\n"
-            "- [29] Hohmann ve arkadaşları (2022): IEEE CEC bildirisi DOI 10.1109/CEC55065.2022.9870265 "
-            "ile kaynaklandırılmalıdır.\n"
+    if future_path.exists():
+        future = future_path.read_text(encoding="utf-8")
+        future = replace_section(
+            future,
+            "## Sayısal sonuçların kapsam",
+            "## Gelecek çalışma öncelikleri",
+            paired_text(paired),
         )
-    future_path.write_text(future, encoding="utf-8")
+        future_path.write_text(future, encoding="utf-8")
 
     # Keep the reference-use guide tied to the same CSV-derived paired analysis.
     nonparam_path = results / "paired_nonparametric_summary.json"
