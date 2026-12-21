@@ -175,10 +175,15 @@ def iterasyonlu_hibrit_deney_calistir(
 
     iterasyon_gecmisi = []
     son_Q = Q0
+    # Her maxiter değeri aynı PSO kaynaklı Q0 başlangıcından bağımsız çalıştırılır.
+    # maxiter=0 satırı, gradyan adımı uygulanmamış PSO taslağını referans olarak verir.
+    # Sonraki değerler önceki L-BFGS-B çıktısını devam ettirmez.
     for maxiter in lbfgs_adimlari:
         if maxiter == 0:
             Q_k = Q0.copy()
             opt_sure = 0.0
+            # Bu satır bir çözücü çağrısı değildir; bu nedenle success=False,
+            # optimizasyon hatası değil, "optimizasyon uygulanmadı" anlamına gelir.
             meta = {"nit": 0, "success": False, "status": -1}
             maliyet, _ = sim.amac_ve_analitik_gradyan(
                 Q_k[1:-1].flatten(), B, d1B, d2B, d3B, engel_agirlik=engel_agirlik
@@ -189,6 +194,9 @@ def iterasyonlu_hibrit_deney_calistir(
             ub = np.tile([100.0, 100.0, sim.Z_MAX], n_ic)
             bounds = list(zip(lb, ub))
             t_opt = time.perf_counter()
+            # Her bütçede başlangıç vektörü Q0[1:-1] olarak yeniden verilir.
+            # maxiter, gerçek nit sayısının üst sınırıdır; çözücü ftol/gtol ile
+            # daha erken durabilir. jac=True analitik gradyanı kullanır.
             res = minimize(
                 lambda x: sim.amac_ve_analitik_gradyan(x, B, d1B, d2B, d3B, engel_agirlik=engel_agirlik),
                 Q0[1:-1].flatten(),
@@ -203,6 +211,8 @@ def iterasyonlu_hibrit_deney_calistir(
             meta = {"nit": int(res.nit), "success": bool(res.success), "status": int(res.status)}
         P_k = B @ Q_k
         uzunluk = float(np.sum(np.linalg.norm(np.diff(P_k, axis=0), axis=1)))
+        # Her iterasyon bütçesinin geometrik güvenliği optimizasyon yakınsamasından
+        # bağımsız ölçülür; kabul koşulu en az 3 m minimum açıklıktır.
         kapi = sim.guvenlik_kabul_kontrolu(Q_k, bspline=True)
         ruzgar_eval = ruzgar_etkili_rota_degerlendir(
             Q_k,
