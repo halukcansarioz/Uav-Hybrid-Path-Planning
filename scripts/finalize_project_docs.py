@@ -319,6 +319,21 @@ def remove_reference_50_and_obsolete_test_claims(document):
                 )
             )
 
+    # Use geometrically precise captions: derivatives are with respect to normalized u, not physical time.
+    for paragraph in iter_doc_paragraphs(document):
+        if paragraph.text.strip() == "Şekil 3: (a) Rota boyunca 3B eğrilik κ profili; (b) kinematik ivme büyüklüğü sürekliliği.":
+            set_paragraph_text(
+                paragraph,
+                "Şekil 3: (a) Rota boyunca 3B eğrilik κ profili; (b) normalize eğri parametresine göre ikinci türev normu."
+            )
+        elif paragraph.text.strip().startswith("Şekil 4: (a) İki aşamalı hibrit yakınsama eğrisi") and "dinamik performans iyileşmesi" in paragraph.text:
+            set_paragraph_text(
+                paragraph,
+                "Şekil 4: (a) İki aşamalı hibrit yakınsama eğrisi (Aşama 1: PSO, Aşama 2: L-BFGS-B); (b) geometrik ve parametrik düzgünlük göstergeleri."
+            )
+        elif paragraph.text.strip() == "Geometrik ve Kinematik Uygulanabilirlik:":
+            set_paragraph_text(paragraph, "Geometrik Uygulanabilirlik ve Parametrik Düzgünlük:")
+
     # Correct overclaims and identify the normalized spline parameter explicitly.
     for table in document.tables:
         for row in table.rows:
