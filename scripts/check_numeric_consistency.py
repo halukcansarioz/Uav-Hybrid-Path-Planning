@@ -136,7 +136,8 @@ def main():
     for b, v in ib["butceler"].items():
         need(tr(v["uzunluk_m_ort"]), ["rapor", "README"], f"iterasyon bütçesi {b} uzunluk")
         need(tr(v["min_aciklik_m_ort"], 3), ["rapor", "README"], f"iterasyon bütçesi {b} açıklık")
-    need(tr(ib["pso_s_ort"]), ["rapor", "sunum", "README"], "iterasyon bütçesi PSO süresi")
+    # The iteration-budget appendix is discussed in the report; it is not part of the 18-slide oral deck.
+    need(tr(ib["pso_s_ort"]), ["rapor", "README"], "iterasyon bütçesi PSO süresi")
 
     # Eşleştirilmiş istatistik
     ps = jl("paired_stats_summary.json")["paired_differences"]
@@ -158,8 +159,7 @@ def main():
         need(tr(r["max_curvature"], 4), ["rapor", "sunum"], f"Tablo 5 {r['scenario']} eğrilik")
         need(tr(r["hybrid_length_km"]) + " km", ["sunum"], f"slayt 15 {r['scenario']} uzunluk")
         need(tr(r["min_clearance_km"]) + " km (6 km", ["rapor"], f"Tablo 5 {r['scenario']} açıklık")
-    sl = [r["max_slope_deg"] for r in lb]
-    need(f"{tr(min(sl))}°–{tr(max(sl))}°", ["sunum"], "web L-BFGS eğim aralığı")
+    # The browser-only L-BFGS demonstration is outside the talk-only slide sequence.
     if not all(r["safety_6km_met"] for r in lb):
         errors.append("web L-BFGS sonuçlarında 6 km şartı sağlanmayan koridor var")
 
