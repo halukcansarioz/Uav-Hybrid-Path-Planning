@@ -11,7 +11,20 @@ if len(prs.slides) == 18 and any(
     "İlgili Çalışmalar ve Araştırma İhtiyacı" in sh.text
     for sh in prs.slides[3].shapes if getattr(sh, "has_text_frame", False)
 ):
-    print("Presentation is already curated (18 slides).")
+    # Keep the existing oral flow; update only stale bibliography statistics.
+    literature_slide = prs.slides[3]
+    for shape_index, value in ((3, "52"), (9, "43"), (18, "52")):
+        if literature_slide.shapes[shape_index].has_text_frame:
+            literature_slide.shapes[shape_index].text = value
+
+    final_slide = prs.slides[17]
+    for shape in final_slide.shapes:
+        if getattr(shape, "has_text_frame", False):
+            shape.text = shape.text.replace("53 kaynak", "52 kaynak")
+            shape.text = shape.text.replace("tam kaynakça depoda 53 kayıt", "tam kaynakça depoda 52 kayıt")
+    prs.save(TMP)
+    TMP.replace(PPTX)
+    print("Updated the existing 18-slide oral presentation; no extra slides added.")
     raise SystemExit(0)
 
 keep_order = [1, 2, 3, 20, 4, 6, 7, 23, 5, 25, 11, 10, 28, 13, 14, 16, 17, 18]
