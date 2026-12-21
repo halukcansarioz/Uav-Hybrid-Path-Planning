@@ -294,8 +294,15 @@ def remove_reference_50_and_obsolete_test_claims(document):
                 paragraph,
                 "[14] Gezer, A., Turan, Ö., & Baklacıoğlu, T. (2025). Parçalı hücresel genetik algoritma ile "
                 "insansız hava aracı performansına dayalı yol planlama. Gazi Üniversitesi Mühendislik Mimarlık "
-                "Fakültesi Dergisi, 40(1), 135–153. https://doi.org/10.17341/gazimmfd.1156817 "
+                "Fakültesi Dergisi, 40(1), 135–153. https://doi.org/10.17341/gazimmfd.1156817"
             )
+            # The access link is stored in a separate OOXML hyperlink node, not in paragraph.runs.
+            # Prefix its label with a non-breaking space so the DOI and link do not run together.
+            hyperlinks = paragraph._p.xpath(".//w:hyperlink")
+            if hyperlinks:
+                link_text = hyperlinks[0].xpath(".//w:t")
+                if link_text and not (link_text[0].text or "").startswith("\\u00a0"):
+                    link_text[0].text = "\\u00a0" + (link_text[0].text or "")
 
     # Replace the obsolete unit-test claim with a reproducible numerical verification statement.
     for paragraph in iter_doc_paragraphs(document):
