@@ -1,105 +1,20 @@
-name: Update literature review assets
+name: Validate current literature inventory
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'Kaynaklar/references.bib'
-      - 'Rapor/EK_LITERATUR_TARAMASI_2020_2026.md'
-      - 'scripts/update_literature_assets.py'
-      - '.github/workflows/update-literature-assets.yml'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build-literature-assets:
+  validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Check out repository
         uses: actions/checkout@v4
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-
-      - name: Install document tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libreoffice
-          python -m pip install --upgrade pip
-          pip install python-docx python-pptx
-
-      - name: Download legally open-access source PDFs
-        shell: bash
-        run: |
-          mkdir -p Kaynaklar
-          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"
-          get_pdf() {
-            name="$1"; shift
-            for url in "$@"; do
-              echo "Trying $name from $url"
-              curl -fsSL --retry 2 --connect-timeout 20 --max-time 120 -A "$UA" -H "Accept: application/pdf" -o "Kaynaklar/$name" "$url" || true
-              if [ -s "Kaynaklar/$name" ] && head -c 5 "Kaynaklar/$name" | grep -q '%PDF-'; then
-                echo "OK $name"
-                return 0
-              fi
-              rm -f "Kaynaklar/$name"
-            done
-            echo "No public PDF endpoint succeeded for $name; keeping DOI link in BibTeX."
-          }
-          get_pdf 39_Fu_2024_Gradient_Moving_Obstacles.pdf "https://www.mdpi.com/2076-3417/14/18/8339/pdf"
-          get_pdf 40_Jiang_2024_Evolutionary_UAV_Path_Survey.pdf "https://link.springer.com/content/pdf/10.1007/s10462-024-10913-0.pdf"
-          get_pdf 41_Agrawal_2024_Metaheuristic_UAV_Review.pdf "https://cdnsciencepub.com/doi/pdf/10.1139/dsa-2023-0093" "https://cdnsciencepub.com/doi/epdf/10.1139/dsa-2023-0093"
-          get_pdf 42_Quadt_2024_Multiobjective_UAV_Path_Review.pdf "https://research.tilburguniversity.edu/files/110977537/drones-08-00769-v2.pdf"
-          get_pdf 44_Xu_2023_Vision_Gradient_BSpline.pdf "https://arxiv.org/pdf/2209.07003"
-          get_pdf 45_Aiello_2022_Energy_Efficient_3D_UAV.pdf "https://link.springer.com/content/pdf/10.1007/s10846-022-01608-1.pdf"
-          get_pdf 46_Lou_2024_HHPSO_Quadcopter.pdf "https://www.mdpi.com/2504-446X/8/6/221/pdf"
-          get_pdf 47_Deng_2023_3D_UAV_Improved_PSO.pdf "https://www.mdpi.com/2227-7390/11/9/1987/pdf"
-          get_pdf 48_Xiong_2023_Hybrid_PSO_3D.pdf "https://www.mdpi.com/2504-446X/7/10/633/pdf"
-          get_pdf 51_Debnath_2024_GA_Geometric_Avoidance.pdf "https://www.mdpi.com/2504-446X/8/7/302/pdf"
-          get_pdf 52_Huang_2024_APF_BiRRT_3D.pdf "https://www.mdpi.com/2504-446X/8/12/760/pdf"
-          get_pdf 53_Meng_2025_UAV_Path_Review.pdf "https://www.mdpi.com/2504-446X/9/5/376/pdf"
-
-      - name: Extend the report and presentation
-        run: python scripts/update_literature_assets.py
-
-      - name: Validate generated files
-        run: |
-          test -s Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx
-          test -s Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf
-          test -s Sunum/Sunum_Haluk_Can_Sarioz.pptx
-          python - <<'PY'
-          from docx import Document
-          from pptx import Presentation
-          d = Document('Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx')
-          assert any('EK_LITERATUR_GUNCELLEMESI_2026' in p.text for p in d.paragraphs)
-          p = Presentation('Sunum/Sunum_Haluk_Can_Sarioz.pptx')
-          titles = [s.shapes.title.text for s in p.slides if s.shapes.title]
-          assert any('EK LİTERATÜR TARAMASI' in t for t in titles)
-          print('DOCX and PPTX validation passed; slide count:', len(p.slides))
-          PY
-
-      - name: Commit updated report, PDF, presentation and README
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Kaynaklar/*.pdf Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf Sunum/Sunum_Haluk_Can_Sarioz.pptx README.md
-          if git diff --cached --quiet; then
-            echo "No generated changes to commit."
-          else
-            git commit -m "Add recent UAV hybrid path-planning literature to report and slides [skip ci]"
-            git push
-          fi
-
-      - name: Upload reviewed deliverables
-        uses: actions/upload-artifact@v4
-        with:
-          name: updated-uav-report-and-presentation
-          path: |
-            Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx
-            Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf
-            Sunum/Sunum_Haluk_Can_Sarioz.pptx
-            Rapor/EK_LITERATUR_TARAMASI_2020_2026.md
+          python-version: "3.11"
+      - name: Validate bibliography and project deliverables
+        run: python scripts/check_project_docs.py
