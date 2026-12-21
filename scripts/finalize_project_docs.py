@@ -279,7 +279,7 @@ def remove_reference_50_and_obsolete_test_claims(document):
         elif text.startswith("Bu ek, mevcut 38 kaynağa ilave olarak seçilen 15 akademik çalışmayı"):
             set_paragraph_text(
                 paragraph,
-                "Bu ek bölümde, ilk 38 kaynaklık temel literatür taramasına 14 akademik yayın eklenerek toplam "
+                "Bu ek bölümde, temel literatür taramasına 14 akademik yayın eklenerek toplam "
                 "52 kaynaklık bibliyografya tamamlanmıştır. Eklenen yayınlar 39–49 ve 51–53 numaralarıyla "
                 "gösterilmiştir. Bu çalışmalar; meta-sezgisel global arama, üç boyutlu İHA rota planlama, "
                 "B-spline eğri temsili, gradyan tabanlı yerel iyileştirme, engel kaçınma ve enerji değerlendirme "
