@@ -58,11 +58,15 @@ def main() -> int:
         errors.append("The deleted source 50 remains in the BibTeX file.")
 
     # Bibliographic details for sources 11 and 14 were checked against their publisher PDFs.
-    source_11 = re.search(r"@article\\{eren2024bibliometric,[\\s\\S]*?^\\}", bib, flags=re.MULTILINE)
-    source_14 = re.search(r"@article\\{gezer2025hucresel,[\\s\\S]*?^\\}", bib, flags=re.MULTILINE)
-    if source_11 is None or not re.search(r"author\\s*=\\s*\\{Eren, Tamer and Aksungur, Beyza Nur and Sever, Habibe and G", source_11.group(0)):
+    source_11_start = bib.find("@article{eren2024bibliometric,")
+    source_11_end = bib.find("\\n}", source_11_start)
+    source_14_start = bib.find("@article{gezer2025hucresel,")
+    source_14_end = bib.find("\\n}", source_14_start)
+    source_11 = bib[source_11_start:source_11_end + 2] if source_11_start >= 0 and source_11_end >= 0 else ""
+    source_14 = bib[source_14_start:source_14_end + 2] if source_14_start >= 0 and source_14_end >= 0 else ""
+    if "author  = {Eren, Tamer and Aksungur, Beyza Nur and Sever, Habibe" not in source_11:
         errors.append("Source 11 author order does not match the journal PDF.")
-    if source_14 is None or "pages   = {135--153}" not in source_14.group(0) or "year    = {2025}" not in source_14.group(0):
+    if "pages   = {135--153}" not in source_14 or "year    = {2025}" not in source_14:
         errors.append("Source 14 year/page range does not match the publisher PDF.")
     if not (ROOT / "Kaynaklar/14_Gezer_2025_Segmented_Cellular_GA_UAV_Path_Planning.pdf").is_file():
         errors.append("Source 14 PDF filename does not match its verified 2025 metadata.")
