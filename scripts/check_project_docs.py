@@ -125,8 +125,8 @@ def main() -> int:
         for stale_value in ("5,1685 ± 3,7283 s", "6,2248 ± 3,8361 s", "4,04 ± 0,08"):
             if stale_value in doc_text:
                 errors.append(f"DOCX report retains an obsolete result value: {stale_value!r}.")
-        if not re.search(r"10\\.17341/gazimmfd\\.1156817\\s+Erişim Bağlantısı", doc_text):
-            errors.append("Source 14 DOI and access hyperlink are not separated by whitespace.")
+        if not re.search(r"10\\.17341/gazimmfd\\.1156817\\s+•\\s+Erişim Bağlantısı", doc_text):
+            errors.append("Source 14 DOI and access hyperlink separator is missing.")
         pptx_text = package_text(
             pptx_path,
             tuple(
