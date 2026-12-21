@@ -87,6 +87,8 @@ L, ardışık eğri örnekleri arasındaki Öklid mesafelerinin toplamıdır. S,
 L-BFGS-B, önceki gradyan ve parametre farklarından yaklaşık Hessian bilgisi oluşturan sınırlı bellekli bir Quasi-Newton yöntemidir. B kutu sınırları sayesinde kontrol noktalarının saha ve irtifa aralıklarında kalmasına yardımcı olur. Yöntem yerel iyileştirme yapar; global optimum garantisi vermez.""",
         """Güvenlik kabulü optimizasyon maliyetinden bağımsızdır. İlk olarak B-spline eğrisi 10.000 noktada örneklenir. Güvenlik eşiğine yakın aralıklar daha yoğun değerlendirilir.
 
+Seed 42 tekil koşusunda hibrit işlem hattı 3,615 saniyede tamamlanmış ve 10.000 noktalı denetimde minimum açıklık 3,3276 m bulunmuştur. Bu süre tek bir simülasyon koşusuna aittir; 30 tohumlu karşılaştırmanın ortalama işlem süresinden ayrıdır.
+
 Sürekli sertifikasyonda işaretli uzaklık fonksiyonunun 1-Lipschitz özelliği kullanılır. Bir aralığın orta noktasındaki uzaklıktan, eğrinin o aralıkta alabileceği en büyük hareket ve sayısal yuvarlama payı çıkarılarak muhafazakâr bir alt sınır oluşturulur. Bu alt sınır 3 metreyi sağlıyorsa aralık sertifikalandırılır; sağlamıyorsa aralık alt bölümlere ayrılır.
 
 Maksimum derinlik veya değerlendirme bütçesi dolarsa aralık güvenli kabul edilmez. Böylece belirsiz bir aralık yanlış biçimde güvenli olarak işaretlenmez.""",
@@ -107,12 +109,12 @@ Rota uzunluğu farkının yüzde 95 eşleştirilmiş t güven aralığı [−28,
 Toplam işlem süresi farkı +1,9097 saniyedir; t aralığı [+0,5365; +3,2828] saniyedir. Bu, hibrit yöntemin bu deney düzeninde daha uzun sürdüğünü göstermektedir. Sonuçlar yalnızca mevcut simülasyon senaryosu ve 30 seed için keşifseldir.""",
         """Enerji hesabı ana rota optimizasyonunun parçası değildir; üretilen rotaları sonradan karşılaştırmak için kullanılan basitleştirilmiş bir modeldir. Model; seyir süresini, pozitif irtifa değişimlerini ve viraj sonrasında yeniden hızlanmayı hesaba katar.
 
-Modelde ortalama seyir gücü 180 watt, araç kütlesi 1,5 kilogram ve verim katsayısı 0,70 olarak alınmıştır. Otuz eşleştirilmiş koşuda PSO için 5,28 ± 1,01 kJ, hibrit yöntem için 4,04 ± 0,11 kJ tahmini enerji elde edilmiştir.
+Modelde ortalama seyir gücü 180 watt, araç kütlesi 1,5 kilogram ve verim katsayısı 0,70 olarak alınmıştır. Otuz eşleştirilmiş koşuda PSO için 5,28 ± 1,01 kJ, hibrit yöntem için 4,04 ± 0,11 kJ tahmini enerji elde edilmiştir. Seed 42'de aynı PSO taslağına yalnızca geometrik yumuşatma uygulandığında model enerji farkı yaklaşık yüzde 2,3 olarak hesaplanmıştır. Çoklu seed deneyinde görülen yüzde 23,5 farkın başlıca kaynağı daha kısa rota uzunluğudur.
 
 Yüzde 23,5'lik fark ölçülmüş uçuş enerjisi tasarrufu değildir. Aerodinamik sürükleme, rüzgâr, motor-pervane performans eğrileri ve batarya davranışı bu temel enerji modelinde yer almamaktadır.""",
         """Arazi deneyi için USGS'nin Jacksboro, Tennessee bölgesine ait sayısal yükseklik modeli kullanılmıştır. Böylece yapay silindirler yerine gerçek topoğrafik yükseklik verisi üzerinde rota planlama değerlendirilmiştir.
 
-Otuz tohumda PSO 22 güvenli rota üretmiş ve güvenli rotaların ortalama uzunluğu 32,74 kilometre olmuştur. Hibrit yöntem 30 koşunun tamamında güvenli kabul almış ve ortalama 25,17 kilometre rota uzunluğu üretmiştir.
+Otuz tohumun 22'sinde (22/30) PSO güvenli rota üretmiş; bu güvenli rotaların ortalama uzunluğu 32,74 kilometre olmuştur. Hibrit yöntem 30 koşunun tamamında güvenli kabul almış ve ortalama 25,17 kilometre rota uzunluğu üretmiştir.
 
 USGS verisi gerçek arazi yüksekliklerini temsil etse de rota üretimi ve emniyet değerlendirmesi bilgisayar simülasyonudur. Bu sonuç gerçek bir İHA uçuş testi veya operasyonel emniyet onayı değildir.""",
         """Çalışmanın sınırlılıkları açık biçimde belirtilmelidir. Temel deney statik engeller ve idealize edilmiş bir 3B simülasyon ortamında gerçekleştirilmiştir. Dinamik engeller, algılama gecikmesi, GPS ve sensör belirsizliği, rüzgâr bozuntusu ve altı serbestlik dereceli uçuş dinamiği ana deneyde modellenmemiştir.
