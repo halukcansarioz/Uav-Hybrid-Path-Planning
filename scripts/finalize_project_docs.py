@@ -794,6 +794,45 @@ def update_docx(stats, summary):
                         if not replace_phrase_across_runs(paragraph, old, new):
                             break
 
+    # Refresh Table 3c from the committed multi_seed_summary.json, not legacy timing figures.
+    for row in table.rows:
+        label = row.cells[0].text.strip()
+        if label.startswith("Sadece PSO"):
+            set_paragraph_text(
+                row.cells[4].paragraphs[0],
+                f"Tek: {fmt(v['pso']['time_s']['mean'], 4)} ± {fmt(v['pso']['time_s']['std'], 4)} s | "
+                f"4-deneme Opt.: {fmt(v['pso_fb']['optimization_time_s']['mean'], 4)} ± "
+                f"{fmt(v['pso_fb']['optimization_time_s']['std'], 4)} s | "
+                f"Toplam: {fmt(v['pso_fb']['total_pipeline_time_s']['mean'], 4)} ± "
+                f"{fmt(v['pso_fb']['total_pipeline_time_s']['std'], 4)} s"
+            )
+        elif label.startswith("Hibrit + Güvenlik Kurtarma"):
+            set_paragraph_text(
+                row.cells[4].paragraphs[0],
+                f"Opt.: {fmt(v['hybrid']['optimization_time_s']['mean'], 4)} ± "
+                f"{fmt(v['hybrid']['optimization_time_s']['std'], 4)} s | "
+                f"Güvenlik denetimi: {fmt(v['hybrid']['safety_check_time_s']['mean'], 4)} ± "
+                f"{fmt(v['hybrid']['safety_check_time_s']['std'], 4)} s | "
+                f"Toplam: {fmt(v['hybrid']['total_pipeline_time_s']['mean'], 4)} ± "
+                f"{fmt(v['hybrid']['total_pipeline_time_s']['std'], 4)} s"
+            )
+
+    # Synchronize the simplified energy model's reported standard deviation with energi_summary.json.
+    if len(doc.tables) >= 13:
+        energy_table = doc.tables[12]
+        for row in energy_table.rows:
+            if row.cells[0].text.strip().startswith("Toplam enerji"):
+                set_paragraph_text(row.cells[2].paragraphs[0], "4,04 ± 0,11")
+
+    # Keep DOI text and the access hyperlink visually separated in source [14].
+    for paragraph in iter_doc_paragraphs(doc):
+        if paragraph.text.startswith("[14] Gezer,") and "1156817Erişim Bağlantısı" in paragraph.text:
+            for run in paragraph.runs:
+                if "10.17341/gazimmfd.1156817" in run.text:
+                    if not run.text.endswith(" "):
+                        run.text += " "
+                    break
+
     # Update old unit-test counts only when an actual test suite is present.
     test_count = count_unittest_methods()
     test_ratio = f"{test_count}/{test_count}"
@@ -847,6 +886,9 @@ def update_docx(stats, summary):
         "31/31 birim testi", "33/33 birim testi", "27/27 birim testi", "38/38 birim testi", "51/51 birim testi", "59/59 birim testi", "62/62 birim testi", "67/67 birim testi", "70/70 birim testi", "71/71 birim testi", "72/72 birim testi", "73/73 birim testi",
         "2,3944 ± 0,0639 s", "6,6638 ± 4,8094 s", "6,6778 ± 4,8162 s",
         "8,0555 ± 5,0212 s", "8,0928 ± 5,0384 s",
+        "5,1579 ± 3,7230 s", "5,1685 ± 3,7283 s",
+        "6,1989 ± 3,8239 s", "6,2248 ± 3,8361 s",
+        "4,04 ± 0,08",
     )
     found = [token for token in stale if token in all_text]
     if found:
