@@ -42,7 +42,7 @@ jobs:
       - name: Rebuild report PDF from the corrected DOCX
         run: |
           rm -f Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf
-          libreoffice --headless --convert-to pdf --outdir Rapor Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx
+          libreoffice -env:UserInstallation=file:///tmp/lo-report-profile --headless --convert-to pdf --outdir Rapor Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx
           test -s Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf
           pdfinfo Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf | awk '/Pages:/ {if ($2 < 10) exit 1; print "Report pages:", $2}'
       - name: Validate PowerPoint
@@ -62,7 +62,7 @@ jobs:
           assert all(s.has_notes_slide and s.notes_slide.notes_text_frame.text.strip() for s in p.slides)
           print('Validated 18 oral slides, current source count and formal speaker notes.')
           PY
-          libreoffice --headless --convert-to pdf --outdir /tmp Sunum/Sunum_Haluk_Can_Sarioz.pptx
+          libreoffice -env:UserInstallation=file:///tmp/lo-ppt-profile --headless --convert-to pdf --outdir /tmp Sunum/Sunum_Haluk_Can_Sarioz.pptx
           test "$(pdfinfo /tmp/Sunum_Haluk_Can_Sarioz.pdf | awk '/Pages:/ {print $2}')" = "18"
       - name: Update slide count note
         run: |
@@ -85,8 +85,11 @@ jobs:
             git pull --rebase origin main
             git push origin HEAD:main
           fi
-      - name: Upload final PowerPoint
+      - name: Upload final report and presentation files
         uses: actions/upload-artifact@v4
         with:
-          name: curated-uav-presentation
-          path: Sunum/Sunum_Haluk_Can_Sarioz.pptx
+          name: final-uav-report-and-presentation
+          path: |
+            Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx
+            Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf
+            Sunum/Sunum_Haluk_Can_Sarioz.pptx
