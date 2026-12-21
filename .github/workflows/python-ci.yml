@@ -105,6 +105,7 @@ jobs:
 
       - name: Synchronize and finalize editable report and slides
         run: |
+          python scripts/curate_presentation.py
           python scripts/sync_multiseed_docs.py
           python scripts/finalize_project_docs.py
           python scripts/inspect_project_documents.py
