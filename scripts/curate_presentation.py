@@ -8,20 +8,17 @@ PPTX = ROOT / "Sunum" / "Sunum_Haluk_Can_Sarioz.pptx"
 TMP = PPTX.with_name("Sunum_Haluk_Can_Sarioz.tmp.pptx")
 
 prs = Presentation(PPTX)
-if len(prs.slides) == 18 and any(
-    "İlgili Çalışmalar ve Araştırma İhtiyacı" in sh.text
-    for sh in prs.slides[3].shapes if getattr(sh, "has_text_frame", False)
-):
+if len(prs.slides) == 18:
     # This is the intended oral presentation. Keep 18 slides and refresh its
     # visible source totals and every speaker note without adding appendix slides.
-    literature_slide = prs.slides[3]
-    for shape_index, value in ((3, "52"), (9, "43"), (18, "52")):
-        literature_slide.shapes[shape_index].text = value
-    for shape in prs.slides[3].shapes:
-        if getattr(shape, "has_text_frame", False):
-            shape.text = shape.text.replace("1 kitap", "1 kitap")
-            shape.text = shape.text.replace("44 dergi makalesi", "43 dergi makalesi")
-            shape.text = shape.text.replace("42 PDF dosyası", "52 PDF dosyası")
+    for slide in prs.slides:
+        for shape in slide.shapes:
+            if getattr(shape, "has_text_frame", False):
+                shape.text = shape.text.replace("53 kaynak", "52 kaynak")
+                shape.text = shape.text.replace("53 kayıt", "52 kayıt")
+                shape.text = shape.text.replace("44 dergi makalesi", "43 dergi makalesi")
+                shape.text = shape.text.replace("42 PDF dosyası", "52 PDF dosyası")
+                shape.text = shape.text.replace("74/74 birim testi", "sayısal doğrulama kontrolleri")
 
     # Put the defining PSO equations on the slide; detail and interpretation
     # are provided in the corresponding formal speaker notes.
@@ -60,7 +57,7 @@ Sunum sırasıyla problem, ilgili çalışmalar, matematiksel model, algoritma a
 Bu nedenle önerilen hibrit yaklaşımda PSO, başlangıç koridorunu keşfetmek için; L-BFGS-B ise B-spline eğrisini yerel olarak iyileştirmek için kullanılmaktadır. Bu tasarım global optimum garantisi vermez; iki yöntemin güçlü yönlerini ardışık biçimde kullanmayı amaçlar.""",
         """Kaynak taramasında 52 akademik kayıt kullanılmıştır. Kaynak türleri bir kitap, 43 dergi makalesi, beş konferans bildirisi, iki yüksek lisans tezi ve bir çevrim içi ön baskıdır. Kaynakların tamamı 2020 ve sonrasında yayımlanmıştır.
 
-Kaynak numaraları [1]–[49] ve [51]–[53] olarak korunmuştur; [50] numaralı kayıt kullanılmamıştır. Kaynak klasöründe bu numaralara karşılık gelen 52 PDF bulunmaktadır.
+Kaynak numaraları 1–49 ve 51–53 olarak korunmuştur; 50 numaralı kayıt kullanılmamıştır. Kaynak klasöründe bu numaralara karşılık gelen 52 PDF bulunmaktadır.
 
 Literatürün bir bölümü meta-sezgisel yöntemlerle global aramayı, diğer bölümü ise gradyan tabanlı yöntemlerle yerel yörünge iyileştirmeyi ele almaktadır. Bu çalışmanın katkısı, bu iki yaklaşımı bağımsız bir sürekli güvenlik doğrulama adımıyla birlikte deneysel olarak incelemektir.""",
         """Deney ortamı 100 × 100 × 50 metre boyutlarında, sekiz dikey silindirik engelden oluşmaktadır. Başlangıç ve hedef noktaları sırasıyla (5, 5, 8) ve (95, 95, 32) olarak tanımlanmıştır.
@@ -128,7 +125,7 @@ Gelecek çalışmalarda zaman parametreleştirme, araç dinamiği ve belirsizlik
 Otuz eşleştirilmiş simülasyon koşusunda hibrit yöntem ortalama rota uzunluğunu yaklaşık 20,11 metre azaltmış, ancak işlem süresini yaklaşık 1,91 saniye artırmıştır. Her iki yöntem de kurtarma sonrası 30 koşunun tamamında 3 metre güvenlik kabulünü sağlamıştır.
 
 Bu bulgular global optimum veya gerçek uçuş başarısı iddiası değildir. Sonraki aşama, fiziksel uçuş dinamiği, çevresel belirsizlik ve kontrollü gerçek sistem doğrulamasını içermelidir.""",
-        """Sunumda öne çıkan kaynaklar bu slaytta listelenmiştir. Tam kaynakça 52 benzersiz kayıttan oluşur ve Kaynaklar klasöründe numaralarıyla eşleştirilmiş 52 PDF bulunmaktadır. Kaynak numaraları [1]–[49] ve [51]–[53] şeklindedir; [50] numarası kullanılmamıştır.
+        """Sunumda öne çıkan kaynaklar bu slaytta listelenmiştir. Tam kaynakça 52 benzersiz kayıttan oluşur ve Kaynaklar klasöründe numaralarıyla eşleştirilmiş 52 PDF bulunmaktadır. Kaynak numaraları 1–49 ve 51–53 şeklindedir; 50 numarası kullanılmamıştır.
 
 Seçili çalışmalar; meta-sezgisel rota planlama, gradyan tabanlı yerel iyileştirme, B-spline temsili ve hibrit optimizasyon konularını kapsamaktadır. Tam bibliyografik kayıtlar raporun kaynakça bölümünde ve depodaki BibTeX dosyasında yer almaktadır.
 
