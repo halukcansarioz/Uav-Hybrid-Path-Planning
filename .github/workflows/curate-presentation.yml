@@ -26,9 +26,21 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libreoffice poppler-utils
           python -m pip install --upgrade pip
-          pip install python-pptx
+          pip install python-pptx python-docx
       - name: Curate slide deck
         run: python scripts/curate_presentation.py
+      - name: Synchronize and finalize report bibliography and statistics
+        run: |
+          python scripts/sync_multiseed_docs.py
+          python scripts/finalize_project_docs.py
+          python scripts/inspect_project_documents.py
+          python scripts/check_project_docs.py
+      - name: Rebuild report PDF from the corrected DOCX
+        run: |
+          rm -f Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf
+          libreoffice --headless --convert-to pdf --outdir Rapor Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx
+          test -s Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf
+          pdfinfo Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf | awk '/Pages:/ {if ($2 < 10) exit 1; print "Report pages:", $2}'
       - name: Validate PowerPoint
         run: |
           python - <<'PY'
@@ -40,7 +52,11 @@ jobs:
           assert 'İlgili Çalışmalar ve Araştırma İhtiyacı' in all_text
           assert 'Yedek Slaytlar' not in all_text
           assert 'EK LİTERATÜR TARAMASI' not in all_text
-          print('Validated 18 presentation slides.')
+          assert '52 kaynak' in all_text
+          assert '53 kaynak' not in all_text
+          assert '74/74' not in all_text
+          assert all(s.has_notes_slide and s.notes_slide.notes_text_frame.text.strip() for s in p.slides)
+          print('Validated 18 oral slides, current source count and formal speaker notes.')
           PY
           libreoffice --headless --convert-to pdf --outdir /tmp Sunum/Sunum_Haluk_Can_Sarioz.pptx
           test "$(pdfinfo /tmp/Sunum_Haluk_Can_Sarioz.pdf | awk '/Pages:/ {print $2}')" = "18"
@@ -57,11 +73,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Sunum/Sunum_Haluk_Can_Sarioz.pptx README.md
+          git add Sunum/Sunum_Haluk_Can_Sarioz.pptx Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf README.md
           if git diff --cached --quiet; then
             echo "No presentation changes."
           else
-            git commit -m "Curate presentation to 18 talk-ready slides [skip ci]"
+            git commit -m "Synchronize 52-source report and 18-slide oral presentation [skip ci]"
             git pull --rebase origin main
             git push origin HEAD:main
           fi
