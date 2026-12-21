@@ -59,9 +59,9 @@ def main() -> int:
 
     # Bibliographic details for sources 11 and 14 were checked against their publisher PDFs.
     source_11_start = bib.find("@article{eren2024bibliometric,")
-    source_11_end = bib.find("\\n}", source_11_start)
+    source_11_end = bib.find(chr(10) + "}", source_11_start)
     source_14_start = bib.find("@article{gezer2025hucresel,")
-    source_14_end = bib.find("\\n}", source_14_start)
+    source_14_end = bib.find(chr(10) + "}", source_14_start)
     source_11 = bib[source_11_start:source_11_end + 2] if source_11_start >= 0 and source_11_end >= 0 else ""
     source_14 = bib[source_14_start:source_14_end + 2] if source_14_start >= 0 and source_14_end >= 0 else ""
     if "author  = {Eren, Tamer and Aksungur, Beyza Nur and Sever, Habibe" not in source_11:
