@@ -11,20 +11,147 @@ if len(prs.slides) == 18 and any(
     "İlgili Çalışmalar ve Araştırma İhtiyacı" in sh.text
     for sh in prs.slides[3].shapes if getattr(sh, "has_text_frame", False)
 ):
-    # Keep the existing oral flow; update only stale bibliography statistics.
+    # This is the intended oral presentation. Keep 18 slides and refresh its
+    # visible source totals and every speaker note without adding appendix slides.
     literature_slide = prs.slides[3]
     for shape_index, value in ((3, "52"), (9, "43"), (18, "52")):
-        if literature_slide.shapes[shape_index].has_text_frame:
-            literature_slide.shapes[shape_index].text = value
+        literature_slide.shapes[shape_index].text = value
+    for shape in prs.slides[3].shapes:
+        if getattr(shape, "has_text_frame", False):
+            shape.text = shape.text.replace("1 kitap", "1 kitap")
+            shape.text = shape.text.replace("44 dergi makalesi", "43 dergi makalesi")
+            shape.text = shape.text.replace("42 PDF dosyası", "52 PDF dosyası")
+
+    # Put the defining PSO equations on the slide; detail and interpretation
+    # are provided in the corresponding formal speaker notes.
+    pso_slide = prs.slides[6]
+    pso_slide.shapes[4].text = (
+        "Hız güncellemesi:\n"
+        "vᵢᵗ⁺¹ = ωvᵢᵗ + c₁r₁(pᵢᵇᵉˢᵗ−xᵢᵗ) + c₂r₂(gᵇᵉˢᵗ−xᵢᵗ)\n"
+        "Konum güncellemesi:\n"
+        "xᵢᵗ⁺¹ = clip(xᵢᵗ + vᵢᵗ⁺¹)\n"
+        "Her iterasyonda parçacıklar güncellenir; kişisel ve sürü en iyileri korunur."
+    )
+    pso_slide.shapes[5].text = (
+        "Taslak rota maliyeti:\n"
+        "F = L + 280Σ[max(0, d_hedef−dⱼ)]² + 22N_ihlal + 10Σ(1−cos θₖ)\n"
+        "L: rota uzunluğu · dⱼ: engel açıklığı · θₖ: ardışık segmentler arası dönüş açısı."
+    )
+    for shape_index in (4, 5):
+        for paragraph in pso_slide.shapes[shape_index].text_frame.paragraphs:
+            for run in paragraph.runs:
+                run.font.size = PPTPt(13)
+
+    # Replace all legacy speaker notes with a formal, technically bounded script.
+    notes = [
+        """Sayın Hocam ve değerli katılımcılar,
+
+Bu sunumda, insansız hava araçları için engellerle çevrili üç boyutlu bir ortamda rota planlama problemini ele alan hibrit optimizasyon çalışmamı sunacağım. Önerilen yapı, PSO ile başlangıç rotasının aranmasını ve bu rotanın kübik B-spline temsili üzerinde analitik gradyanlı L-BFGS-B ile yerel olarak iyileştirilmesini birleştirmektedir.
+
+Çalışmanın temel hedefi, başlangıç ve hedef noktaları arasında en az 3 metre engel açıklığını sağlayan, geometrik açıdan düzgün bir rota üretmektir. Sonuçlar bilgisayar simülasyonlarına dayanmaktadır; gerçek uçuş doğrulaması yapıldığı iddia edilmemektedir.""",
+        """Çalışma alanı 100 × 100 × 50 metre boyutlarında modellenmiş ve ortamda sekiz dikey silindirik engel tanımlanmıştır. Başlangıç noktası (5, 5, 8), hedef noktası (95, 95, 32) olarak belirlenmiştir.
+
+İlk aşamada PSO, engelleri dikkate alan bir waypoint dizisi arar. İkinci aşamada bu taslak rota 20 kontrol noktalı kübik B-spline eğrisine dönüştürülür ve L-BFGS-B ile geometrik olarak iyileştirilir. Son rota, optimizasyon maliyetinden bağımsız bir güvenlik kabul kapısından geçirilir.
+
+Sunum sırasıyla problem, ilgili çalışmalar, matematiksel model, algoritma akışı, deney sonuçları, sınırlılıklar ve sonuç bölümlerinden oluşmaktadır.""",
+        """Problemde iki tekil yöntemin tamamlayıcı sınırlamaları vardır. Gradyan tabanlı yerel yöntemler başlangıç çözümüne duyarlıdır; başlangıç rotası engelin uygun olmayan tarafında bulunursa yerel bir çözüme yakınsayabilir. PSO ise türev bilgisine ihtiyaç duymadan geniş bir çözüm uzayını arar; buna karşılık waypoint'leri doğru parçalarıyla birleştirdiği için keskin köşeli bir taslak üretebilir.
+
+Bu nedenle önerilen hibrit yaklaşımda PSO, başlangıç koridorunu keşfetmek için; L-BFGS-B ise B-spline eğrisini yerel olarak iyileştirmek için kullanılmaktadır. Bu tasarım global optimum garantisi vermez; iki yöntemin güçlü yönlerini ardışık biçimde kullanmayı amaçlar.""",
+        """Kaynak taramasında 52 akademik kayıt kullanılmıştır. Kaynak türleri bir kitap, 43 dergi makalesi, beş konferans bildirisi, iki yüksek lisans tezi ve bir çevrim içi ön baskıdır. Kaynakların tamamı 2020 ve sonrasında yayımlanmıştır.
+
+Kaynak numaraları [1]–[49] ve [51]–[53] olarak korunmuştur; [50] numaralı kayıt kullanılmamıştır. Kaynak klasöründe bu numaralara karşılık gelen 52 PDF bulunmaktadır.
+
+Literatürün bir bölümü meta-sezgisel yöntemlerle global aramayı, diğer bölümü ise gradyan tabanlı yöntemlerle yerel yörünge iyileştirmeyi ele almaktadır. Bu çalışmanın katkısı, bu iki yaklaşımı bağımsız bir sürekli güvenlik doğrulama adımıyla birlikte deneysel olarak incelemektir.""",
+        """Deney ortamı 100 × 100 × 50 metre boyutlarında, sekiz dikey silindirik engelden oluşmaktadır. Başlangıç ve hedef noktaları sırasıyla (5, 5, 8) ve (95, 95, 32) olarak tanımlanmıştır.
+
+Minimum kabul edilen engel açıklığı 3 metredir. Optimizasyon değişkenlerinin irtifa sınırları 3–48 metre olarak belirlenmiştir. Engellere olan uzaklık, silindirin yan yüzeyi ve üst bölgesi dikkate alınarak işaretli uzaklık fonksiyonuyla hesaplanır.
+
+Buradaki model statik engelli geometrik rota planlamasıdır. Hareketli engel algılama, gerçek sensör verisi ve altı serbestlik dereceli uçuş dinamiği bu temel senaryonun kapsamı dışındadır.""",
+        """Hibrit algoritma dört aşamada çalışmaktadır. Önce ortam ve kısıtlar tanımlanır. Ardından 60 parçacık ve 120 iterasyonla PSO taslak rotayı arar. Bu rota 20 kontrol noktalı kübik B-spline olarak temsil edilir ve L-BFGS-B ile iyileştirilir.
+
+Son aşamada rota 10.000 yoğun örnek ve adaptif alt-bölümleme ile incelenir. Bunun yanında her B-spline düğüm aralığı için Lipschitz tabanlı sürekli açıklık sertifikası hesaplanır. Sertifika üretilemeyen aralık güvenli kabul edilmez.
+
+Bu ayrım önemlidir: optimizasyonun maliyet fonksiyonunu azaltması, tek başına çarpışmasızlık kanıtı değildir.""",
+        """Bu slaytta PSO güncelleme denklemleri gösterilmektedir. Hız güncellemesinin ilk terimi atalet bileşenidir; parçacığın önceki hareket yönünü korur. İkinci terim bilişsel bileşendir; parçacığı kendi bulduğu en iyi konuma yöneltir. Üçüncü terim sosyal bileşendir; parçacığı sürünün en iyi çözümüne doğru çeker.
+
+Burada xᵢ parçacığın konumunu, vᵢ hızını, p-best kişisel en iyi konumu ve g-best sürünün en iyi konumunu temsil eder. r₁ ve r₂ [0,1] aralığında rastgele katsayılardır. Atalet katsayısı 0,9'dan 0,4'e doğrusal olarak azaltılır; c₁ ve c₂ 1,7'dir. Hız bileşenleri −8 ile +8 arasında sınırlandırılır.
+
+PSO taslak maliyetinde rota uzunluğu, engel hedefinden sapma, ihlal sayısı ve ardışık segmentler arasındaki dönüş cezalandırılır. Buradaki 3,72 metrelik hedef, eğri yumuşatılırken oluşabilecek sapma için 30 tohumlu karşılaştırmada kullanılan arama payıdır; nihai güvenlik kabul eşiği 3 metredir.""",
+        """Rota, kübik B-spline ile P(u) = Σ Nᵢ,₃(u)Qᵢ biçiminde temsil edilir. Burada Nᵢ,₃(u), üçüncü dereceden B-spline baz fonksiyonudur; Qᵢ ise kontrol noktasıdır.
+
+Toplam 20 kontrol noktasının başlangıç ve hedef uçları sabit tutulur. Böylece 18 iç kontrol noktasının x, y ve z koordinatları optimize edilir ve karar değişkeni sayısı 54 olur.
+
+Kübik B-spline'ın geometrik C² sürekliliği, konumun ve ilk iki geometrik türevin sürekliliğini sağlar. Ancak kodda kullanılan u parametresi normalize eğri parametresidir; zamana karşılık gelmez. Bu nedenle u-türevleri fiziksel hız, ivme veya jerk değerleri olarak yorumlanmamalıdır.""",
+        """Yerel iyileştirme dört bileşenli amaç fonksiyonunu en küçüklemektedir: J(Q) = L(Q) + S(Q) + O(Q) + K(Q).
+
+L, ardışık eğri örnekleri arasındaki Öklid mesafelerinin toplamıdır. S, ikinci ve üçüncü normalize-u türevlerinin karelerini cezalandıran geometrik düzgünlük terimidir. O, engellere yaklaşıldığında artan softplus tabanlı yumuşak ceza terimidir. K ise eğrinin geometrik eğriliğinin karesini cezalandırır.
+
+L-BFGS-B, önceki gradyan ve parametre farklarından yaklaşık Hessian bilgisi oluşturan sınırlı bellekli bir Quasi-Newton yöntemidir. B kutu sınırları sayesinde kontrol noktalarının saha ve irtifa aralıklarında kalmasına yardımcı olur. Yöntem yerel iyileştirme yapar; global optimum garantisi vermez.""",
+        """Güvenlik kabulü optimizasyon maliyetinden bağımsızdır. İlk olarak B-spline eğrisi 10.000 noktada örneklenir. Güvenlik eşiğine yakın aralıklar daha yoğun değerlendirilir.
+
+Sürekli sertifikasyonda işaretli uzaklık fonksiyonunun 1-Lipschitz özelliği kullanılır. Bir aralığın orta noktasındaki uzaklıktan, eğrinin o aralıkta alabileceği en büyük hareket ve sayısal yuvarlama payı çıkarılarak muhafazakâr bir alt sınır oluşturulur. Bu alt sınır 3 metreyi sağlıyorsa aralık sertifikalandırılır; sağlamıyorsa aralık alt bölümlere ayrılır.
+
+Maksimum derinlik veya değerlendirme bütçesi dolarsa aralık güvenli kabul edilmez. Böylece belirsiz bir aralık yanlış biçimde güvenli olarak işaretlenmez.""",
+        """Seed 42 için üç sonuç karşılaştırılmaktadır. Yalnızca gradyan ile oluşturulan çözüm, −0,5757 metre minimum açıklıkla engel bölgesini ihlal etmiştir. Sadece PSO rotası 3,016 metre açıklık sağlamış; ancak parçalı doğrusal yapısı nedeniyle keskin dönüşler içermiştir.
+
+Hibrit çözüm 151,26 metre rota uzunluğu ve 3,3276 metre minimum örneklenmiş açıklık üretmiştir. B-spline geometrisi C² süreklidir; maksimum eğrilik 0,0209 m⁻¹, buna karşılık gelen eğrilik yarıçapı yaklaşık 47,8 metredir.
+
+Bu değerler tek bir seed'e aittir. Yöntemler arası daha genel kıyaslama için sonraki slaytta 30 eşleştirilmiş tohumun sonuçları sunulmaktadır.""",
+        """Otuz eşleştirilmiş tohumlu deneyde, PSO ve hibrit yöntem aynı 3,72 metre arama hedefiyle çalıştırılmış; nihai kabul kapısında her iki yönteme de 3 metre eşiği uygulanmıştır.
+
+Kurtarma mekanizması sonrasında her iki yöntem de 30 koşunun 30'unda güvenlik kabulü almıştır. Ortalama rota uzunluğu PSO için 173,655 metre, hibrit yöntem için 153,546 metredir. Eşleştirilmiş ortalama fark −20,109 metredir; bu yaklaşık yüzde 11,6 azalmaya karşılık gelir.
+
+Hibrit işlem hattı ortalama 1,9097 saniye daha uzun sürmüştür. Bu sonuç, rota uzunluğu bakımından iyileşmenin ek hesaplama süresiyle elde edildiğini gösterir. Ortalama minimum açıklık farkı −0,4591 metredir; yani hibrit rotalar eşiği sağlarken PSO'ya kıyasla daha dar bir açıklık payıyla geçmiştir.""",
+        """İstatistiksel analizde her seed için hibrit sonuç ile PSO sonucu eşleştirilmiş, fark dᵢ = hibritᵢ − PSOᵢ olarak tanımlanmıştır. Ortalama fark d̄, örneklem standart sapması ve t güven aralığı hesaplanmıştır: d̄ ± t₀․₉₇₅,₂₉·s_d/√n.
+
+Rota uzunluğu farkının yüzde 95 eşleştirilmiş t güven aralığı [−28,46; −11,75] metredir. 30.000 tekrarlı eşleştirilmiş bootstrap aralığı [−28,54; −12,89] metredir. Her iki aralık da sıfırı içermediğinden bu örneklemde hibrit yöntemin rota uzunluğu daha düşüktür.
+
+Toplam işlem süresi farkı +1,9097 saniyedir; t aralığı [+0,5365; +3,2828] saniyedir. Bu, hibrit yöntemin bu deney düzeninde daha uzun sürdüğünü göstermektedir. Sonuçlar yalnızca mevcut simülasyon senaryosu ve 30 seed için keşifseldir.""",
+        """Enerji hesabı ana rota optimizasyonunun parçası değildir; üretilen rotaları sonradan karşılaştırmak için kullanılan basitleştirilmiş bir modeldir. Model; seyir süresini, pozitif irtifa değişimlerini ve viraj sonrasında yeniden hızlanmayı hesaba katar.
+
+Modelde ortalama seyir gücü 180 watt, araç kütlesi 1,5 kilogram ve verim katsayısı 0,70 olarak alınmıştır. Otuz eşleştirilmiş koşuda PSO için 5,28 ± 1,01 kJ, hibrit yöntem için 4,04 ± 0,11 kJ tahmini enerji elde edilmiştir.
+
+Yüzde 23,5'lik fark ölçülmüş uçuş enerjisi tasarrufu değildir. Aerodinamik sürükleme, rüzgâr, motor-pervane performans eğrileri ve batarya davranışı bu temel enerji modelinde yer almamaktadır.""",
+        """Arazi deneyi için USGS'nin Jacksboro, Tennessee bölgesine ait sayısal yükseklik modeli kullanılmıştır. Böylece yapay silindirler yerine gerçek topoğrafik yükseklik verisi üzerinde rota planlama değerlendirilmiştir.
+
+Otuz tohumda PSO 22 güvenli rota üretmiş ve güvenli rotaların ortalama uzunluğu 32,74 kilometre olmuştur. Hibrit yöntem 30 koşunun tamamında güvenli kabul almış ve ortalama 25,17 kilometre rota uzunluğu üretmiştir.
+
+USGS verisi gerçek arazi yüksekliklerini temsil etse de rota üretimi ve emniyet değerlendirmesi bilgisayar simülasyonudur. Bu sonuç gerçek bir İHA uçuş testi veya operasyonel emniyet onayı değildir.""",
+        """Çalışmanın sınırlılıkları açık biçimde belirtilmelidir. Temel deney statik engeller ve idealize edilmiş bir 3B simülasyon ortamında gerçekleştirilmiştir. Dinamik engeller, algılama gecikmesi, GPS ve sensör belirsizliği, rüzgâr bozuntusu ve altı serbestlik dereceli uçuş dinamiği ana deneyde modellenmemiştir.
+
+B-spline türevleri normalize u parametresine göredir; fiziksel zaman-parametreli hız, ivme ve jerk sınırları değildir. Enerji değerlendirmesi de sadeleştirilmiş model tahminidir; gerçek uçuş enerjisi ölçülmemiştir.
+
+Gelecek çalışmalarda zaman parametreleştirme, araç dinamiği ve belirsizliklerin eklenmesi; daha geniş senaryo deneyleri ve kontrollü saha testleriyle doğrulama önerilmektedir.""",
+        """Sonuç olarak PSO, engelleri dikkate alan global taslak koridorun aranmasında; kübik B-spline ve L-BFGS-B ise bu taslağın geometrik olarak iyileştirilmesinde kullanılmıştır. Üretilen rota, bağımsız sürekli güvenlik sertifikasyonundan geçirilmiştir.
+
+Otuz eşleştirilmiş simülasyon koşusunda hibrit yöntem ortalama rota uzunluğunu yaklaşık 20,11 metre azaltmış, ancak işlem süresini yaklaşık 1,91 saniye artırmıştır. Her iki yöntem de kurtarma sonrası 30 koşunun tamamında 3 metre güvenlik kabulünü sağlamıştır.
+
+Bu bulgular global optimum veya gerçek uçuş başarısı iddiası değildir. Sonraki aşama, fiziksel uçuş dinamiği, çevresel belirsizlik ve kontrollü gerçek sistem doğrulamasını içermelidir.""",
+        """Sunumda öne çıkan kaynaklar bu slaytta listelenmiştir. Tam kaynakça 52 benzersiz kayıttan oluşur ve Kaynaklar klasöründe numaralarıyla eşleştirilmiş 52 PDF bulunmaktadır. Kaynak numaraları [1]–[49] ve [51]–[53] şeklindedir; [50] numarası kullanılmamıştır.
+
+Seçili çalışmalar; meta-sezgisel rota planlama, gradyan tabanlı yerel iyileştirme, B-spline temsili ve hibrit optimizasyon konularını kapsamaktadır. Tam bibliyografik kayıtlar raporun kaynakça bölümünde ve depodaki BibTeX dosyasında yer almaktadır.
+
+Dinlediğiniz için teşekkür ederim. Sorularınızı yanıtlamaktan memnuniyet duyarım."""
+    ]
+    if len(notes) != len(prs.slides):
+        raise RuntimeError("Speaker-note count does not match slide count.")
+    for slide, note in zip(prs.slides, notes):
+        slide.notes_slide.notes_text_frame.text = note
 
     final_slide = prs.slides[17]
     for shape in final_slide.shapes:
         if getattr(shape, "has_text_frame", False):
             shape.text = shape.text.replace("53 kaynak", "52 kaynak")
             shape.text = shape.text.replace("tam kaynakça depoda 53 kayıt", "tam kaynakça depoda 52 kayıt")
+            shape.text = shape.text.replace("Kod · deney verileri · rapor · sunum · 53 kaynak",
+                                            "Kod · deney verileri · rapor · sunum · 52 kaynak")
+    paired_slide = prs.slides[12]
+    if paired_slide.has_notes_slide:
+        paired_slide.notes_slide.notes_text_frame.text = notes[12]
+
     prs.save(TMP)
     TMP.replace(PPTX)
-    print("Updated the existing 18-slide oral presentation; no extra slides added.")
+    print("Refreshed 18 oral slides, current bibliography totals and formal speaker notes.")
     raise SystemExit(0)
 
 keep_order = [1, 2, 3, 20, 4, 6, 7, 23, 5, 25, 11, 10, 28, 13, 14, 16, 17, 18]
