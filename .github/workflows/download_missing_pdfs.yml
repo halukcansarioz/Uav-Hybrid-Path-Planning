@@ -19,15 +19,12 @@ jobs:
             done
             echo "FAIL $name"
           }
-          get 13_Altun_2025_PSO_GWO.pdf "https://dergipark.org.tr/en/download/article-file/4007009"
-          get 14_Gezer_2025_Hucresel_Otomata.pdf "https://dergipark.org.tr/tr/download/article-file/2579680"
-          get 15_Cosar_2023_Suru_Optimizasyonu.pdf "https://www.epstem.net/en/download/article-file/3625381"
-          get 17_Beskirli_2021_Gradyan_Tabanli.pdf "https://dergipark.org.tr/tr/download/article-file/2030935"
-          get 19_Du_2026_Fixed_Wing.pdf "https://www.sciencedirect.com/science/article/pii/S1000936126000452/pdf" "https://www.sciopen.com/article/pdf/10.1016/j.cja.2026.104108"
-          get 23_Ye_2021_TGK_Planner.pdf "https://arxiv.org/pdf/2008.03468"
-          get 33_Shami_2022_PSO_Review.pdf "https://ieeexplore.ieee.org/ielx7/6287639/9668973/09680690.pdf" "https://ieeexplore.ieee.org/stampPDF/getPDF.jsp?tp=&arnumber=9680690&ref="
-          get 35_Katoch_2021_GA_Review.pdf "https://pmc.ncbi.nlm.nih.gov/articles/PMC7599983/pdf/" "https://europepmc.org/backend/ptpmcrender.fcgi?accid=PMC7599983&blobtype=pdf"
-          get 25_Dogan_2024_Tez.pdf "https://tezara.org/theses/860004"
+          FIG=$(curl -sL -A "$UA" https://api.figshare.com/v2/articles/30144334 | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['files'][0]['download_url'])" 2>/dev/null || true)
+          echo "figshare: $FIG"
+          get 15_Cosar_2023_Suru_Optimizasyonu.pdf "https://dergipark.org.tr/en/download/article-file/3625381" "https://www.epstem.net/en/download/article-file/3625381" "https://www.epstem.net/tr/download/article-file/3625381"
+          get 19_Du_2026_Fixed_Wing.pdf "https://www.sciencedirect.com/science/article/pii/S1000936126000452/pdfft?isDTMRedir=true&download=true" "https://www.sciopen.com/article/pdf/10.1016/j.cja.2026.104108" "https://doi.org/10.1016/j.cja.2026.104108"
+          get 33_Shami_2022_PSO_Review.pdf "$FIG" "https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=9680690" "https://ieeexplore.ieee.org/iel7/6287639/9668973/09680690.pdf"
+          get 35_Katoch_2021_GA_Review.pdf "https://europepmc.org/articles/PMC7599983?pdf=render" "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7599983/pdf/11042_2020_Article_10139.pdf" "https://link.springer.com/content/pdf/10.1007/s11042-020-10139-6.pdf"
           ls -la Kaynaklar/*.pdf | wc -l
       - name: Commit
         run: |
