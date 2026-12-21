@@ -117,7 +117,16 @@ def main():
 
     # Gerçek arazi
     ga = jl("gercek_arazi_summary.json")
-    need(f"{ga['pso']['basarili']}/{ga['pso']['n']}", ["rapor", "sunum", "README"], "arazi PSO başarı")
+    pso_terrain_passed = int(ga["pso"]["basarili"])
+    terrain_trials = int(ga["pso"]["n"])
+    need(f"{pso_terrain_passed}/{terrain_trials}", ["rapor", "README"], "arazi PSO başarı")
+    if not any(token in docs["sunum"] for token in (
+        f"{pso_terrain_passed}/{terrain_trials}",
+        f"{terrain_trials} tohumun {pso_terrain_passed}'sinde",
+        f"{terrain_trials} denemenin {pso_terrain_passed}'sinde",
+        f"{pso_terrain_passed} güvenli rota",
+    )):
+        errors.append("[sunum] arazi PSO başarı oranı anlatım notlarında bulunamadı")
     need(f"{ga['hibrit']['basarili']}/{ga['hibrit']['n']}", ["rapor", "sunum", "README"], "arazi hibrit başarı")
     need(tr(ga["pso"]["uzunluk_km_ort"]), ["rapor", "README"], "arazi PSO uzunluk")
     need(tr(ga["hibrit"]["uzunluk_km_ort"]), ["rapor", "README"], "arazi hibrit uzunluk")
