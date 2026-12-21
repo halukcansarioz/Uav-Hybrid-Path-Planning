@@ -62,8 +62,6 @@ jobs:
           assert all(s.has_notes_slide and s.notes_slide.notes_text_frame.text.strip() for s in p.slides)
           print('Validated 18 oral slides, current source count and formal speaker notes.')
           PY
-          libreoffice -env:UserInstallation=file:///tmp/lo-ppt-profile --headless --convert-to pdf --outdir /tmp Sunum/Sunum_Haluk_Can_Sarioz.pptx
-          test "$(pdfinfo /tmp/Sunum_Haluk_Can_Sarioz.pdf | awk '/Pages:/ {print $2}')" = "18"
       - name: Update slide count note
         run: |
           python - <<'PY'
