@@ -477,10 +477,9 @@ def ensure_table_caption(document, table_index, text):
 
     paragraph.paragraph_format.keep_with_next = True
     paragraph.paragraph_format.keep_together = True
-    # The parameter table is split by a page boundary in the current report.
-    # Keep its caption at the top of the page with the table instead of orphaning it.
+    # Keep captions with their tables, but do not force a fresh page for a compact parameter table.
     if table_index == 9:
-        paragraph.paragraph_format.page_break_before = True
+        paragraph.paragraph_format.page_break_before = False
 
 
 def insert_before(anchor, text, style):
