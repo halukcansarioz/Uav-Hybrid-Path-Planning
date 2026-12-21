@@ -1,6 +1,7 @@
 from pathlib import Path
 import re
 from pptx import Presentation
+from pptx.util import Pt as PPTPt
 
 ROOT = Path(__file__).resolve().parents[1]
 PPTX = ROOT / "Sunum" / "Sunum_Haluk_Can_Sarioz.pptx"
