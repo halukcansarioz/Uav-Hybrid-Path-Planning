@@ -56,6 +56,16 @@ def main() -> int:
         errors.append(f"PDF inventory mismatch: {len(pdfs)} files; source numbers={numbers}.")
     if any(marker.casefold() in bib.casefold() for marker in DELETED_SOURCE_MARKERS):
         errors.append("The deleted source 50 remains in the BibTeX file.")
+
+    # Bibliographic details for sources 11 and 14 were checked against their publisher PDFs.
+    source_11 = re.search(r"@article\\{eren2024bibliometric,[\\s\\S]*?^\\}", bib, flags=re.MULTILINE)
+    source_14 = re.search(r"@article\\{gezer2025hucresel,[\\s\\S]*?^\\}", bib, flags=re.MULTILINE)
+    if source_11 is None or not re.search(r"author\\s*=\\s*\\{Eren, Tamer and Aksungur, Beyza Nur and Sever, Habibe and G", source_11.group(0)):
+        errors.append("Source 11 author order does not match the journal PDF.")
+    if source_14 is None or "pages   = {135--153}" not in source_14.group(0) or "year    = {2025}" not in source_14.group(0):
+        errors.append("Source 14 year/page range does not match the publisher PDF.")
+    if not (ROOT / "Kaynaklar/14_Gezer_2025_Segmented_Cellular_GA_UAV_Path_Planning.pdf").is_file():
+        errors.append("Source 14 PDF filename does not match its verified 2025 metadata.")
     if "52 kaynak" not in readme or "[1]–[49] ve [51]–[53]" not in readme:
         errors.append("README bibliography total or numbering is not synchronized.")
     for marker in ("53 kaynak", "44 dergi makalesi", "42 PDF dosyası", "Ran 74 tests", "74/74"):
@@ -98,6 +108,13 @@ def main() -> int:
             errors.append("DOCX report retains the deleted source 50.")
         if re.search(r"\[\s*50\s*\]", doc_text):
             errors.append("DOCX report cites source [50].")
+        for marker in ("Toplam 38 kaynak", "38 kaynaklık temel literatür", "15 akademik çalışmayı", "53 kaynak", "42 PDF dosyası"):
+            if marker in doc_text:
+                errors.append(f"DOCX report contains obsolete bibliography claim: {marker!r}.")
+        if "İterasyon sayılarının yorumu" not in doc_text:
+            errors.append("DOCX report lacks the explanation of PSO/L-BFGS-B iteration semantics.")
+        if "kabul edilmiş bir çözücü adımıdır" not in doc_text:
+            errors.append("DOCX report lacks the distinction between accepted L-BFGS-B iterations and function evaluations.")
         pptx_text = package_text(
             pptx_path,
             tuple(
