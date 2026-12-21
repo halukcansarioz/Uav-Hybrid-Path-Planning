@@ -15,8 +15,9 @@ aerodinamik sürükleme yoktur; duyarlılık analizleri için opsiyonel `ruzgar_
 """
 from dataclasses import dataclass
 
-import numpy as np
+import numpy as np 
 from scipy.interpolate import BSpline
+
 
 
 # GÖREV: Modelin bütün varsayımları tek yerde; duyarlılık analizinde değiştirilir.
