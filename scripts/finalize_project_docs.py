@@ -871,7 +871,7 @@ def update_docx(stats, summary):
                     f"−%{fmt(default_energy['tasarruf_yuzde'], 1)}"
                 )
 
-    # Ensure a real OOXML whitespace run separates source [14]'s DOI and access hyperlink.
+    # Add a visible en-space inside the hyperlink label; Word stores it in a separate OOXML node.
     for paragraph in iter_doc_paragraphs(doc):
         if not paragraph.text.startswith("[14] Gezer,"):
             continue
@@ -881,22 +881,13 @@ def update_docx(stats, summary):
         ]
         if not hyperlinks:
             continue
-        hyperlink = hyperlinks[0]
-        previous = hyperlink.getprevious()
-        previous_text = ""
-        if previous is not None:
-            previous_text = "".join(
-                node.text or ""
-                for node in previous.iter()
-                if node.tag == "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t"
-            )
-        if not previous_text.endswith(" "):
-            space_run = OxmlElement("w:r")
-            space_text = OxmlElement("w:t")
-            space_text.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
-            space_text.text = " "
-            space_run.append(space_text)
-            hyperlink.addprevious(space_run)
+        text_nodes = [
+            node for node in hyperlinks[0].iter()
+            if node.tag == "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t"
+        ]
+        if text_nodes and not (text_nodes[0].text or "").startswith("\\u2002"):
+            text_nodes[0].text = "\\u2002" + (text_nodes[0].text or "")
+            text_nodes[0].set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
 
     # Update old unit-test counts only when an actual test suite is present.
     test_count = count_unittest_methods()
