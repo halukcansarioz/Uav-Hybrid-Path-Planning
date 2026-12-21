@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
-"""Check consistency of the repository's project title, scope and UI labels."""
+"""Validate source numbering, the Colab notebook and current talk/report assets."""
 
 from __future__ import annotations
 
-import ast
 import json
+import re
 from pathlib import Path
 
+from docx import Document
+from pptx import Presentation
+
 ROOT = Path(__file__).resolve().parents[1]
-TITLE = (
-    "İnsansız Hava Araçları için Meta-Sezgisel ve Gradyan Tabanlı "
-    "Hibrit Optimizasyon ile 3 Boyutlu Rota Planlama"
-)
-TITLE_ASCII = (
-    "Insansiz Hava Araclari icin Meta-Sezgisel ve Gradyan Tabanli "
-    "Hibrit Optimizasyon ile 3 Boyutlu Rota Planlama"
+SOURCE_NUMBERS = list(range(1, 50)) + [51, 52, 53]
+DELETED_SOURCE_MARKERS = (
+    "Hybrid Particle Swarm Optimisation Approach for 3D Path Planning",
+    "Yi, Junkai",
+    "yi2023hybridpso3d",
 )
 
 
@@ -22,114 +23,92 @@ def read(path: str) -> str:
     return (ROOT / path).read_text(encoding="utf-8")
 
 
-def notebook_source(cell: dict) -> str:
-    source = cell.get("source", "")
-    return "".join(source) if isinstance(source, list) else source
-
-
-def count_unittest_methods() -> int:
-    """Count discoverable test methods defined on unittest.TestCase subclasses."""
-    count = 0
-    for path in sorted((ROOT / "Kod/tests").glob("test_*.py")):
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-        for node in ast.walk(tree):
-            if not isinstance(node, ast.ClassDef):
-                continue
-            is_test_case = any(
-                (isinstance(base, ast.Attribute) and base.attr == "TestCase")
-                or (isinstance(base, ast.Name) and base.id == "TestCase")
-                for base in node.bases
-            )
-            if is_test_case:
-                count += sum(
-                    isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef))
-                    and member.name.startswith("test_")
-                    for member in node.body
-                )
-    return count
-
-
 def main() -> int:
     errors: list[str] = []
-
     readme = read("README.md")
-    test_count = count_unittest_methods()
-    expected_ci_line = f"`Ran {test_count} tests — OK` (`{test_count}/{test_count}`)"
-    if f"altındaki {test_count} birim testinin" not in readme:
-        errors.append("README.md unit-test total does not match unittest.TestCase discovery.")
-    if f"{test_count}/{test_count} OK — CI doğrulaması" not in readme:
-        errors.append("README.md unit-test heading does not match unittest.TestCase discovery.")
-    if expected_ci_line not in readme:
-        errors.append("README.md latest CI test summary does not match unittest.TestCase discovery.")
-    if not readme.startswith(f"# {TITLE}"):
-        errors.append("README.md does not start with the approved project title.")
-    if "PSO global optimum garantisi vermez" not in readme:
-        errors.append("README.md must state that PSO does not guarantee a global optimum.")
-    if "Enerji modeli ana optimizasyon amaç fonksiyonunun parçası değildir" not in readme:
-        errors.append("README.md must clarify that energy is not directly optimized.")
-    if "Barzilai–Borwein (BB)" not in readme or "Python/Colab" not in readme or "`L-BFGS-B`" not in readme:
-        errors.append("README.md must distinguish the browser BB demo from Python/Colab L-BFGS-B.")
+    bib = read("Kaynaklar/references.bib")
+    keys = re.findall(r"^\s*@\w+\s*\{\s*([^,\s]+)", bib, flags=re.MULTILINE)
+    pdfs = [
+        p for p in (ROOT / "Kaynaklar").glob("*.pdf")
+        if re.match(r"^(\d+)[_-]", p.name)
+    ]
+    numbers = sorted(int(re.match(r"^(\d+)[_-]", p.name).group(1)) for p in pdfs)
+    if len(keys) != 52 or len(set(keys)) != 52:
+        errors.append(f"BibTeX must contain 52 unique entries; found {len(keys)}.")
+    if len(pdfs) != 52 or numbers != SOURCE_NUMBERS:
+        errors.append(f"PDF inventory mismatch: {len(pdfs)} files; source numbers={numbers}.")
+    if any(marker.casefold() in bib.casefold() for marker in DELETED_SOURCE_MARKERS):
+        errors.append("The deleted source 50 remains in the BibTeX file.")
+    if "52 kaynak" not in readme or "[1]–[49] ve [51]–[53]" not in readme:
+        errors.append("README bibliography total or numbering is not synchronized.")
+    for marker in ("53 kaynak", "44 dergi makalesi", "42 PDF dosyası", "Ran 74 tests", "74/74"):
+        if marker in readme:
+            errors.append(f"README contains obsolete claim: {marker!r}.")
+    for source_path in (
+        "Rapor/PROJE_KONUSU_VE_OZET.md",
+        "Rapor/GRAFIKLER_VE_FORMULLER.md",
+        "Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md",
+    ):
+        if f"]({source_path})" in readme or f"\`{source_path}\`" in readme:
+            errors.append(f"README links to absent supporting document: {source_path}.")
 
-    brief = read("Rapor/PROJE_KONUSU_VE_OZET.md")
-    if TITLE not in brief:
-        errors.append("The project topic summary does not contain the approved title.")
-    if "aerodinamik doğrulama kapsam dışındadır" not in brief.lower():
-        errors.append("The project summary must state that aerodynamic validation is out of scope.")
-    if "Barzilai–Borwein (BB)" not in brief:
-        errors.append("The project summary must identify the browser demo's BB method.")
+    notebook = json.loads(read("Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb"))
+    if notebook.get("nbformat") != 4 or len(notebook.get("cells", [])) < 6:
+        errors.append("Colab notebook structure is incomplete.")
+    notebook_text = "\n".join(
+        "".join(cell.get("source", [])) if isinstance(cell.get("source", []), list)
+        else str(cell.get("source", ""))
+        for cell in notebook.get("cells", [])
+    )
+    if any(marker.casefold() in notebook_text.casefold() for marker in DELETED_SOURCE_MARKERS):
+        errors.append("Colab notebook contains the deleted source 50.")
+    for marker in ("74/74", "Birim Test Paketi", "Kod/tests"):
+        if marker in notebook_text:
+            errors.append(f"Colab notebook contains obsolete test-suite reference: {marker!r}.")
+    for cell in notebook.get("cells", []):
+        if cell.get("cell_type") == "code" and cell.get("execution_count") is not None:
+            errors.append("Colab notebook contains a stale executed-cell count.")
+            break
 
-    if (ROOT / "Kaynaklar/00_KAYNAK_DIZINI.txt").exists() and TITLE_ASCII not in read("Kaynaklar/00_KAYNAK_DIZINI.txt"):
-        errors.append("The bibliography directory still has an inconsistent project title.")
-
-    landing = read("index.html")
-    if "Meta-Sezgisel ve Gradyan Optimizasyonu" not in landing:
-        errors.append("index.html title is not aligned with the project terminology.")
-
-    html = read("CBS/iha_turkiye_harita_rota_planlama.html")
-    if 'option value="bb"' not in html:
-        errors.append("The web demo solver option must use the explicit 'bb' key.")
-    if 'option value="lbfgs"' in html and "lbfgsYon" not in html:
-        errors.append("The web demo's lbfgs option must be backed by the L-BFGS two-loop implementation.")
-    if "C² Optimum" in html or "yapay zekâ yöntemi." in html:
-        errors.append("The web demo contains outdated or overstated terminology.")
-    if "C² Sürekli" not in html or "Barzilai–Borwein (BB)" not in html:
-        errors.append("The web demo's C² or BB terminology is missing.")
-
-    notebook_path = ROOT / "Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb"
-    try:
-        notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
-        cells = notebook.get("cells", [])
-        sources = [notebook_source(cell) for cell in cells]
-        all_source = "\n".join(sources)
-        if not sources or TITLE not in sources[0]:
-            errors.append("The Colab notebook opening cell does not contain the approved title.")
-        if 'PINNED_COMMIT = ""' not in all_source:
-            errors.append("The Colab notebook must default to the latest main HEAD.")
-        if "raw.githubusercontent.com/halukcansarioz/Uav-Hybrid-Path-Planning/main/CBS/" not in all_source:
-            errors.append("The Colab notebook must download the current CBS HTML as fallback.")
-        if f"{test_count}/{test_count} Birim Test Paketi" not in all_source:
-            errors.append("The Colab notebook test-count label does not match the current test suite.")
-        stale_output_cells = [
-            index for index, cell in enumerate(cells)
-            if cell.get("cell_type") == "code"
-            and (cell.get("outputs") or cell.get("execution_count") is not None)
-        ]
-        if stale_output_cells:
-            errors.append(
-                "The Colab notebook contains cached outputs; clear them before publishing "
-                f"(cells: {stale_output_cells})."
+    docx_path = ROOT / "Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx"
+    pdf_path = ROOT / "Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf"
+    pptx_path = ROOT / "Sunum/Sunum_Haluk_Can_Sarioz.pptx"
+    if not docx_path.exists() or not pdf_path.exists() or not pptx_path.exists():
+        errors.append("One or more final report/presentation files are missing.")
+    else:
+        doc = Document(docx_path)
+        doc_text = "\n".join(p.text for p in doc.paragraphs)
+        if any(marker.casefold() in doc_text.casefold() for marker in DELETED_SOURCE_MARKERS):
+            errors.append("DOCX report retains the deleted source 50.")
+        if re.search(r"\[\s*50\s*\]", doc_text):
+            errors.append("DOCX report cites source [50].")
+        prs = Presentation(pptx_path)
+        if len(prs.slides) != 18:
+            errors.append(f"Presentation must contain only 18 talk slides; found {len(prs.slides)}.")
+        all_deck_text = []
+        for slide in prs.slides:
+            all_deck_text.extend(
+                shape.text_frame.text for shape in slide.shapes
+                if getattr(shape, "has_text_frame", False)
             )
-        if "zlib.decompress" in all_source:
-            errors.append("The Colab notebook still contains the stale compressed HTML fallback.")
-    except (json.JSONDecodeError, OSError) as exc:
-        errors.append(f"The Colab notebook is not valid readable JSON: {exc}")
+            if not slide.has_notes_slide or not slide.notes_slide.notes_text_frame.text.strip():
+                errors.append("Every talk slide must include speaker notes.")
+                break
+            all_deck_text.append(slide.notes_slide.notes_text_frame.text)
+        deck_text = "\n".join(all_deck_text)
+        if any(marker.casefold() in deck_text.casefold() for marker in DELETED_SOURCE_MARKERS):
+            errors.append("PPTX presentation retains the deleted source 50.")
+        if re.search(r"\[\s*50\s*\]", deck_text):
+            errors.append("PPTX presentation cites source [50].")
+        if any(marker in deck_text for marker in ("74/74", "53 kaynak", "42 PDF dosyası")):
+            errors.append("PPTX presentation contains obsolete source/test counts.")
 
     if errors:
-        for error in errors:
-            print(f"ERROR: {error}")
+        print("\n".join(f"ERROR: {error}" for error in errors))
         return 1
 
-    print(f"OK: Project title, scope, {test_count}/{test_count} unit tests, Colab and CBS terminology are consistent.")
+    print("OK: 52 BibTeX entries and 52 PDFs use source numbers [1]-[49], [51]-[53].")
+    print("OK: source 50 is absent; Colab notebook, DOCX report and 18-slide oral deck are synchronized.")
     return 0
 
 
