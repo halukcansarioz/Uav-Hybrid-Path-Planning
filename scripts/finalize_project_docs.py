@@ -248,7 +248,7 @@ def remove_reference_50_and_obsolete_test_claims(document):
                 "toplamın yaklaşık %1,9'udur; bu oran %20 sınırının altındadır. DOI ve yayıncı/"
                 "üniversite bağlantıları bibliyografik künyeleri doğrulamak için verilmiştir; "
                 "52 kaynak PDF'i Kaynaklar klasöründe numarasıyla eşleştirilmiştir. "
-                "50 numarası kullanılmamış; kaynak numaraları [1]–[49] ve [51]–[53] olarak korunmuştur.",
+                "50 numaralı kaynak kullanılmamış; numaralar 1–49 ve 51–53 olarak korunmuştur.",
             )
         elif "Bu ek, mevcut 38 kaynağa ilave olarak seçilen 15 akademik çalışmayı" in paragraph.text:
             set_paragraph_text(
