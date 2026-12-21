@@ -69,7 +69,7 @@ def main() -> int:
     if "pages   = {135--154}" not in source_14 or "year    = {2024}" not in source_14:
         errors.append("Source 14 year/page range does not match the publisher PDF.")
     if not (ROOT / "Kaynaklar/14_Gezer_2024_Hucresel_Genetik_Algoritma.pdf").is_file():
-        errors.append("Source 14 PDF filename does not match its verified 2025 metadata.")
+        errors.append("Source 14 PDF filename does not match its verified 2024 metadata.")
     if "52 kaynak" not in readme or "[1]–[49] ve [51]–[53]" not in readme:
         errors.append("README bibliography total or numbering is not synchronized.")
     for marker in ("53 kaynak", "44 dergi makalesi", "42 PDF dosyası", "Ran 74 tests", "74/74"):
@@ -125,7 +125,7 @@ def main() -> int:
         for stale_value in ("5,1685 ± 3,7283 s", "6,2248 ± 3,8361 s", "4,04 ± 0,08"):
             if stale_value in doc_text:
                 errors.append(f"DOCX report retains an obsolete result value: {stale_value!r}.")
-        if not re.search(r"10\\.17341/gazimmfd\\.1156817\\s+•\\s+Erişim Bağlantısı", doc_text):
+        if not re.search(r"10\.17341/gazimmfd\.1156817\s+•\s+Erişim Bağlantısı", doc_text):
             errors.append("Source 14 DOI and access hyperlink separator is missing.")
         pptx_text = package_text(
             pptx_path,
