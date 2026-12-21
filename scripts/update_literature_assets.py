@@ -166,7 +166,7 @@ def update_presentation():
         "[47] PSO ve GA fikirlerini birleştirerek doğrudan 3B İHA rota planlama problemi üzerinde çalışır.",
         "[46] HHPSO, parçacık değişkeni olarak kübik B-spline kontrol noktalarını kullanır.",
         "[49] Coyote–PSO hibriti, 3B kısıtlı İHA rotasını kübik B-spline ile yumuşatır.",
-        "[48] SOS ve sinüs-kosinüs/PSO bileşenlerini birleştirir; [50] PSO'yu bakteriyel arama ve GA operatörleriyle destekler.",
+        "[48] SOS ve sinüs-kosinüs/PSO bileşenlerini birleştiren hibrit bir sürü optimizasyon yöntemidir.",
         "[40], [41] ve [53] meta-sezgisel algoritmaların faydalarını ve yakınsama/yerel optimum sınırlamalarını derler."
     ], 18)
     add_slide(prs, "GRADYAN VE B-SPLINE: YÖRÜNGEYİ İYİLEŞTİRME", [
@@ -212,7 +212,6 @@ def update_presentation():
         "[47] Deng et al. (2023), Improved PSO for 3D UAV Planning — doi.org/10.3390/math11091987",
         "[48] Xiong et al. (2023), Hybrid SOS + Sine-Cosine PSO — doi.org/10.3390/drones7100633",
         "[49] Gupta & Verma (2023), Hybrid Coyote–PSO + B-Spline — doi.org/10.1016/j.asoc.2023.110776",
-        "[50] Yi et al. (2023), Hybrid PSO for 3D UAV Planning — doi.org/10.1504/IJBIC.2023.136105",
         "[51] Debnath et al. (2024), GA + Geometric Obstacle Avoidance — doi.org/10.3390/drones8070302",
         "[52] Huang et al. (2024), 3D APF + Bidirectional RRT* — doi.org/10.3390/drones8120760",
         "[53] Meng et al. (2025), Comprehensive UAV Path Planning Review — doi.org/10.3390/drones9050376"
@@ -225,20 +224,18 @@ def update_readme_counts():
     if not p.exists():
         return
     s = p.read_text(encoding="utf-8")
-    s = s.replace("BibTeX](Kaynaklar/references.bib) (38 kaynak", "BibTeX](Kaynaklar/references.bib) (53 kaynak")
-    s = s.replace("Nihai kaynakça 38 kayıttır", "Nihai kaynakça 53 kayıttır")
-    s = s.replace("(1 kitap, 30 dergi makalesi, 4 bildiri, 2 tez, 1 çevrimiçi ön baskı; internet adresi oranı %2,6 < %20)", "(1 kitap, 44 dergi makalesi, 5 bildiri, 2 tez, 1 çevrimiçi ön baskı; internet adresi oranı %1,9 < %20)")
+    s = s.replace("BibTeX](Kaynaklar/references.bib) (38 kaynak", "BibTeX](Kaynaklar/references.bib) (52 kaynak")
+    s = s.replace("Nihai kaynakça 38 kayıttır", "Nihai kaynakça 52 kayıttır")
+    s = s.replace("(1 kitap, 30 dergi makalesi, 4 bildiri, 2 tez, 1 çevrimiçi ön baskı; internet adresi oranı %2,6 < %20)", "(1 kitap, 43 dergi makalesi, 5 bildiri, 2 tez, 1 çevrimiçi ön baskı; internet adresi oranı %1,9 < %20)")
     s = s.replace("ve ücretsiz erişilebilir olacak şekilde seçilmiştir.", "ve her biri için DOI/yayınevi veya kurumsal kayıt bağlantısı verilmiştir; açık erişimli tam metni bulunan yayınların PDF'leri Kaynaklar klasörüne eklenir.")
     p.write_text(s, encoding="utf-8")
 
 def main():
-    update_report()
-    update_presentation()
-    update_readme_counts()
-    if REPORT_PDF.exists():
-        REPORT_PDF.unlink()
-    subprocess.run(["libreoffice", "--headless", "--convert-to", "pdf", "--outdir", str(REPORT_PDF.parent), str(REPORT)], check=True)
-    print(f"Updated report, presentation and PDF: {REPORT_PDF}")
+    """Legacy literature expansion is intentionally disabled."""
+    print(
+        "Literature expansion is disabled. Validate the existing 52-source "
+        "inventory with scripts/check_project_docs.py."
+    )
 
 if __name__ == "__main__":
     main()
