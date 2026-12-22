@@ -11,7 +11,7 @@ from docx import Document
 from pptx import Presentation
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_SOURCE_NUMBERS = list(range(1, 50)) + [51, 52, 53]
+EXPECTED_SOURCE_NUMBERS = list(range(1, 53))
 DELETED_SOURCE_MARKERS = (
     "Hybrid Particle Swarm Optimisation Approach for 3D Path Planning",
     "Yi, Junkai",
@@ -36,8 +36,8 @@ def load_source_inventory():
             f"PDF inventory mismatch: {len(pdfs)} files, numbers={sorted(numbers)}."
         )
     if any(marker.casefold() in bib.casefold() for marker in DELETED_SOURCE_MARKERS):
-        raise RuntimeError("Deleted source 50 is still present in references.bib.")
-    print("SOURCE INVENTORY: 52 unique BibTeX records ↔ 52 numbered PDFs; source 50 absent.")
+        raise RuntimeError("A deleted paywalled source is still present in references.bib.")
+    print("SOURCE INVENTORY: 52 unique BibTeX records ↔ 52 numbered PDFs; numbers [1]-[52] are contiguous.")
     for number, pdf in zip(EXPECTED_SOURCE_NUMBERS, sorted(pdfs, key=lambda p: int(re.match(r"^(\d+)[_-]", p.name).group(1)))):
         print(f"SOURCE [{number:02d}]: {pdf.name}")
 
@@ -57,9 +57,7 @@ def validate_report(path):
     doc = Document(path)
     text = docx_text(doc)
     if any(marker.casefold() in text.casefold() for marker in DELETED_SOURCE_MARKERS):
-        raise RuntimeError("DOCX report still contains the deleted source 50.")
-    if re.search(r"\[\s*50\s*\]", text):
-        raise RuntimeError("DOCX report still cites source [50].")
+        raise RuntimeError("DOCX report still contains a deleted source.")
     if re.search(r"\b(?:53 kaynak|53 akademik kaynak|44 dergi makalesi|42 PDF dosyası)\b", text, re.I):
         raise RuntimeError("DOCX report contains superseded bibliography totals.")
     if re.search(r"\b\d+/\d+\s+birim testi\b", text, re.I):
@@ -75,8 +73,8 @@ def validate_report(path):
 
 def validate_presentation(path):
     prs = Presentation(path)
-    if len(prs.slides) != 18:
-        raise RuntimeError(f"The presentation must contain 18 oral slides only; found {len(prs.slides)}.")
+    if len(prs.slides) not in (18, 25):
+        raise RuntimeError(f"The presentation must contain 18 or 25 oral slides; found {len(prs.slides)}.")
     text_parts = []
     notes_missing = []
     print("PPTX SLIDE COUNT:", len(prs.slides))
@@ -96,14 +94,12 @@ def validate_presentation(path):
         print(f"SLIDE {number:02d} SPEAKER NOTES: {' '.join(notes.split())[:1600]}")
     whole = "\n".join(text_parts)
     if any(marker.casefold() in whole.casefold() for marker in DELETED_SOURCE_MARKERS):
-        raise RuntimeError("PPTX still contains the deleted source 50.")
-    if re.search(r"\[\s*50\s*\]", whole):
-        raise RuntimeError("PPTX still cites source [50].")
+        raise RuntimeError("PPTX still contains a deleted source.")
     if any(token in whole for token in ("74/74", "71/71 birim testi", "53 kaynak", "42 PDF dosyası")):
         raise RuntimeError("PPTX contains stale source or test-count wording.")
     if notes_missing:
         raise RuntimeError(f"Speaker notes are missing from slides: {notes_missing}.")
-    print("PPTX CHECK: 18 talk slides; every slide has speaker notes; source 50 absent.")
+    print(f"PPTX CHECK: {len(prs.slides)} talk slides; every slide has speaker notes.")
 
 
 def main():

@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_NUMBERS = list(range(1, 50)) + [51, 52, 53]
+SOURCE_NUMBERS = list(range(1, 53))
 DELETED_SOURCE_MARKERS = (
     "Hybrid Particle Swarm Optimisation Approach for 3D Path Planning",
     "Yi, Junkai",
@@ -79,7 +79,7 @@ def main() -> int:
         errors.append("Source 14 year/page range does not match the publisher PDF.")
     if not (ROOT / "Kaynaklar/14_Gezer_2024_Hucresel_Genetik_Algoritma.pdf").is_file():
         errors.append("Source 14 PDF filename does not match its verified 2024 metadata.")
-    if "52 kaynak" not in readme or "[1]–[49] ve [51]–[53]" not in readme:
+    if "52 kaynak" not in readme or "[1]–[52]" not in readme:
         errors.append("README bibliography total or numbering is not synchronized.")
     for marker in ("53 kaynak", "44 dergi makalesi", "42 PDF dosyası", "Ran 74 tests", "74/74"):
         if marker in readme:
@@ -119,8 +119,6 @@ def main() -> int:
         doc_text = package_text(docx_path, ("word/document.xml",))
         if any(marker.casefold() in doc_text.casefold() for marker in DELETED_SOURCE_MARKERS):
             errors.append("DOCX report retains the deleted source 50.")
-        if re.search(r"\[\s*50\s*\]", doc_text):
-            errors.append("DOCX report cites source [50].")
         for marker in ("Toplam 38 kaynak", "38 kaynaklık temel literatür", "15 akademik çalışmayı", "53 kaynak", "42 PDF dosyası"):
             if marker in doc_text:
                 errors.append(f"DOCX report contains obsolete bibliography claim: {marker!r}.")
@@ -146,8 +144,6 @@ def main() -> int:
         )
         if any(marker.casefold() in pptx_text.casefold() for marker in DELETED_SOURCE_MARKERS):
             errors.append("PPTX presentation retains the deleted source 50.")
-        if re.search(r"\[\s*50\s*\]", pptx_text):
-            errors.append("PPTX presentation cites source [50].")
         if any(marker in pptx_text for marker in ("74/74", "53 kaynak", "42 PDF dosyası")):
             errors.append("PPTX presentation contains obsolete source/test counts.")
 
@@ -155,8 +151,8 @@ def main() -> int:
         print("\n".join(f"ERROR: {error}" for error in errors))
         return 1
 
-    print("OK: 52 BibTeX entries and 52 PDFs use source numbers [1]-[49], [51]-[53].")
-    print("OK: source 50 is absent; Colab, DOCX report and oral-slide package are synchronized.")
+    print("OK: 52 BibTeX entries and 52 PDFs use contiguous source numbers [1]-[52].")
+    print("OK: Colab, DOCX report and oral-slide package are synchronized.")
     return 0
 
 
