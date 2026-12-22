@@ -26,52 +26,52 @@
       "total": 30
     },
     "hybrid_lbfgs_converged": {
-      "passed": 27,
+      "passed": 28,
       "total": 30
     }
   },
   "mean_lengths_m": {
     "pso_with_fallback": 173.655,
-    "hybrid_with_fallback": 153.4557
+    "hybrid_with_fallback": 153.5457
   },
   "paired_differences": {
     "length_m": {
       "n_pairs": 30,
-      "mean_difference": -20.1993,
-      "sample_sd": 22.3335,
+      "mean_difference": -20.1093,
+      "sample_sd": 22.3755,
       "paired_t_ci95": [
-        -28.5388,
-        -11.8599
+        -28.4645,
+        -11.7542
       ],
       "paired_bootstrap_percentile_ci95": [
-        -28.6373,
-        -12.9903
+        -28.5433,
+        -12.888
       ]
     },
     "total_pipeline_time_s": {
       "n_pairs": 30,
-      "mean_difference": 0.7932,
-      "sample_sd": 1.9374,
+      "mean_difference": 1.9097,
+      "sample_sd": 3.6773,
       "paired_t_ci95": [
-        0.0698,
-        1.5167
+        0.5365,
+        3.2828
       ],
       "paired_bootstrap_percentile_ci95": [
-        0.0727,
-        1.4196
+        0.5506,
+        3.1121
       ]
     },
     "minimum_clearance_m": {
       "n_pairs": 30,
-      "mean_difference": -0.4578,
-      "sample_sd": 0.3665,
+      "mean_difference": -0.4591,
+      "sample_sd": 0.3638,
       "paired_t_ci95": [
-        -0.5946,
-        -0.3209
+        -0.5949,
+        -0.3233
       ],
       "paired_bootstrap_percentile_ci95": [
-        -0.5971,
-        -0.3365
+        -0.5976,
+        -0.3388
       ]
     }
   }

@@ -134,11 +134,11 @@ Tekil başlangıç değerine bağlı yanlılığı ortadan kaldırmak için `Kod
 
 | Yöntem (`n = 30`) | Başarı Oranı (`≥ 3,0 m`) | Rota Uzunluğu (Ort ± SS) | Min. Açıklık (Ort ± SS) | Maks. Dönüş / Eğrilik | Çalışma Süresi (Ort ± SS) | 
 | ----- | ----- | ----- | ----- | ----- | ----- | 
-| Sadece PSO (Tek Deneme, 60 Parçacık, 3,72 m pay) | %50,00 (15/30) | 274,56 ± 111,86 m | 2,6530 ± 1,3230 m | — | 1,8987 ± 0,0323 s |
-| Sadece PSO + Kurtarma (4-Deneme/Parçacık, 3,72 m pay) | %100,00 (30/30) | 173,66 ± 21,58 m | 3,8214 ± 0,3302 m | — | Opt: 4,3326 ± 3,1207 s · Toplam: 4,3446 ± 3,1266 s |
-| **Hibrit (PSO + L-BFGS-B + Kurtarma, 3,72 m pay)** | **%100,00** (30/30) | **153,46 ± 5,13 m** | **3,3637 ± 0,2981 m** | 1,65 ± 0,65° / 0,0366 ± 0,0164 | Opt: **5,1117 ± 3,1713 s** · Toplam: **5,1378 ± 3,1811 s** |
+| Sadece PSO (Tek Deneme, 60 Parçacık, 3,72 m pay) | %50,00 (15/30) | 274,56 ± 111,86 m | 2,6530 ± 1,3230 m | — | 3,4074 ± 0,0419 s |
+| Sadece PSO + Kurtarma (4-Deneme/Parçacık, 3,72 m pay) | %100,00 (30/30) | 173,66 ± 21,58 m | 3,8214 ± 0,3302 m | — | Opt: 7,8000 ± 5,6305 s · Toplam: 7,8163 ± 5,6384 s |
+| **Hibrit (PSO + L-BFGS-B + Kurtarma, 3,72 m pay)** | **%100,00** (30/30) | **153,55 ± 5,12 m** | **3,3624 ± 0,2956 m** | 1,65 ± 0,65° / 0,0367 ± 0,0163 | Opt: **9,6662 ± 6,0219 s** · Toplam: **9,7260 ± 6,0389 s** |
 
-\* *Eşit güvenlik hedefi ve karşılaştırma notu (n = 30):* Her iki yöntemin küresel PSO aramasında aynı 3,72 m hedef açıklığı kullanılmış, bağımsız son kabul kapısında iki yöntem de 3,0 m eşiğine tabi tutulmuştur. Tek denemede başarı Hibrit 17/30 (%56,67) vs. PSO 15/30 (%50,00); 4 denemelik kurtarma ile PSO 30/30 ve Hibrit 30/30 başarı sağlamıştır. Hibrit L-BFGS-B yakınsaması 27/30 (%90,00). Eşleştirilmiş ortalama rota farkı **-20,20 m** (hibrit − PSO + kurtarma; yaklaşık %11,6 daha kısa), PSO'ya göre rota uzunluğu standart sapması **4,2×** daha düşüktür. Sonuçlar sınırlı sayıdaki idealize edilmiş simülasyon seed'ine aittir.
+\* *Eşit güvenlik hedefi ve karşılaştırma notu (n = 30):* Her iki yöntemin küresel PSO aramasında aynı 3,72 m hedef açıklığı kullanılmış, bağımsız son kabul kapısında iki yöntem de 3,0 m eşiğine tabi tutulmuştur. Tek denemede başarı Hibrit 17/30 (%56,67) vs. PSO 15/30 (%50,00); 4 denemelik kurtarma ile PSO 30/30 ve Hibrit 30/30 başarı sağlamıştır. Hibrit L-BFGS-B yakınsaması 28/30 (%93,33). Eşleştirilmiş ortalama rota farkı **-20,11 m** (hibrit − PSO + kurtarma; yaklaşık %11,6 daha kısa), PSO'ya göre rota uzunluğu standart sapması **4,2×** daha düşüktür. Sonuçlar sınırlı sayıdaki idealize edilmiş simülasyon seed'ine aittir.
 
 > **Simülasyon Sınırı:** Bu çalışmadaki tüm metrikler ve `%100,00 (30/30)` başarı oranı, rüzgâr bozuntusu, sensör/GPS gürültüsü, dinamik engeller ve fiziksel donanım uçuş testlerini içermeyen **idealize edilmiş 3B silindirik engel bilgisayar simülasyonuna** aittir; gerçek uçuş başarısı olarak yorumlanmamalıdır.
 
@@ -151,7 +151,7 @@ Enerji deneyi, aynı 30 seed ve iki yöntem için eşit 3,72 m PSO güvenlik hed
 | Sadece PSO + Kurtarma | 5,28 ± 1,01 |
 | **Hibrit + Kurtarma** | **4,04 ± 0,11** (−%23,5) |
 
-Hibrit yöntem 30 eşleştirilmiş seed'in 30/30 tanesinde daha düşük model enerjisi üretmiştir. Duyarlılık senaryolarında tahmini fark %15,5–%29,3 aralığındadır. Bu aralık gerçek uçuş tasarrufu değildir. Model aerodinamik sürükleme, rüzgâr bozuntusu, motor-pervane performans haritası ve gerçek batarya davranışını içermez; enerji sonuçları ölçüm değil model tahminidir.
+Hibrit yöntem 30 eşleştirilmiş seed'in 30/30 tanesinde daha düşük model enerjisi üretmiştir. Aynı PSO taslağının doğrudan yumuşatıldığı tekil senaryoda (seed = 42) uzunluklar neredeyse eşit olduğundan fark küçüktür (4,22 kJ → 4,12 kJ, −%2,3). Duyarlılık senaryolarında tahmini fark %15,5–%29,3 aralığındadır. Bu aralık gerçek uçuş tasarrufu değildir. Model aerodinamik sürükleme, rüzgâr bozuntusu, motor-pervane performans haritası ve gerçek batarya davranışını içermez; enerji sonuçları ölçüm değil model tahminidir.
 
 ### Rüzgâr Farkındalıklı Optimizasyon (`n = 30`)
 
@@ -261,7 +261,7 @@ if not check["certified"]:
 Bu sertifika, mevcut kodun dikey silindir engel geometrisi ve verilen B-spline/poligon eğrisi için geçerlidir. Konum/harita belirsizliği yalnızca kullanıcı tarafından sağlanan deterministik üst sınırla hesaba katılır; GPS/sensör verisinden otomatik kestirilmez. Gerçek bina/terrain mesh'leri, hareketli engeller, hava sahası veya uçuş dinamiği için sertifika değildir.
 
 ### Eşleştirilmiş 30-tohum istatistiksel değerlendirmesi
-Aynı 30 seed üzerinden PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B + kurtarma) yöntemleri eşleştirilmiştir. Her iki yöntemin küresel PSO arama aşamasında aynı 3,72 m optimizasyon güvenlik hedefi kullanılmış; nihai kabul kapısında iki yöntem de en az 3,0 m açıklık şartına tabi tutulmuştur. Hibrit rota uzunluğu farkı (hibrit − PSO + kurtarma) **-20,20 m**; %95 eşleştirilmiş t güven aralığı **[-28,54; -11,86] m**, 30.000 tekrarlı eşleştirilmiş bootstrap %95 aralığı **[-28,64; -12,99] m** olarak hesaplanmıştır. Toplam işlem süresi farkı **0,79 s**; eşleştirilmiş t güven aralığı **[0,07; 1,52] s**, 30.000 tekrarlı bootstrap %95 aralığı **[0,07; 1,42] s** olarak hesaplanmıştır. Her iki %95 güven aralığı da sıfırın üzerindedir; bu 30 eşleştirilmiş denemede hibrit işlem hattı daha uzun sürmüştür. Hibrit minimum açıklık farkı **-0,46 m** olup bootstrap %95 aralığı **[-0,60; -0,34] m**'dir. PSO + kurtarma güvenlik başarısı 30/30, hibrit başarı 30/30; L-BFGS-B yakınsaması 27/30 olmuştur. Sonuçlar yalnızca mevcut 30 simülasyon seed'i için keşifsel karşılaştırmadır.
+Aynı 30 seed üzerinden PSO + güvenlik kurtarması ile Hibrit (PSO + L-BFGS-B + kurtarma) yöntemleri eşleştirilmiştir. Her iki yöntemin küresel PSO arama aşamasında aynı 3,72 m optimizasyon güvenlik hedefi kullanılmış; nihai kabul kapısında iki yöntem de en az 3,0 m açıklık şartına tabi tutulmuştur. Hibrit rota uzunluğu farkı (hibrit − PSO + kurtarma) **-20,11 m**; %95 eşleştirilmiş t güven aralığı **[-28,46; -11,75] m**, 30.000 tekrarlı eşleştirilmiş bootstrap %95 aralığı **[-28,54; -12,89] m** olarak hesaplanmıştır. Toplam işlem süresi farkı **1,91 s**; eşleştirilmiş t güven aralığı **[0,54; 3,28] s**, 30.000 tekrarlı bootstrap %95 aralığı **[0,55; 3,11] s** olarak hesaplanmıştır. Her iki %95 güven aralığı da sıfırın üzerindedir; bu 30 eşleştirilmiş denemede hibrit işlem hattı daha uzun sürmüştür. Hibrit minimum açıklık farkı **-0,46 m** olup bootstrap %95 aralığı **[-0,60; -0,34] m**'dir. PSO + kurtarma güvenlik başarısı 30/30, hibrit başarı 30/30; L-BFGS-B yakınsaması 28/30 olmuştur. Sonuçlar yalnızca mevcut 30 simülasyon seed'i için keşifsel karşılaştırmadır.
 
 ## Türkiye koridorları ve coğrafi kapsam
 
