@@ -699,7 +699,7 @@ def synchronize_report_citations_and_technical_tables(document):
 
     # Make the 55-record bibliography inventory explicit without claiming 55 local PDFs.
     if not any(
-        "55 benzersiz kaynak kaydı" in paragraph.text
+        "Kaynakça 55 benzersiz kayıt içerir" in paragraph.text
         for paragraph in document.paragraphs
     ):
         headings = [

@@ -154,7 +154,7 @@ def main() -> int:
                 errors.append(f"DOCX report retains an obsolete result value: {stale_value!r}.")
         if "23 Aralık 2026" not in doc_text:
             errors.append("DOCX report cover/metadata is missing the 23 Aralık 2026 submission date.")
-        if "55 benzersiz kaynak kaydı" not in doc_text:
+        if "Kaynakça 55 benzersiz kayıt içerir" not in doc_text:
             errors.append("DOCX report does not state the 55-record / 52-local-PDF bibliography split.")
         report_paragraphs = docx_paragraph_texts(docx_path)
         bib_start = next(
