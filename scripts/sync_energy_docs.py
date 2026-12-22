@@ -63,46 +63,47 @@ def main() -> None:
     readme_path.write_text(readme, encoding="utf-8")
 
     project_path = ROOT / "Rapor" / "PROJE_KONUSU_VE_OZET.md"
-    project = project_path.read_text(encoding="utf-8")
-    old_quote = (
-        "İnsansız Hava Araçları (İHA) için yapay zeka ve gradyan yöntemlerini birleştiren "
-        "hibrit bir rota planlama modeli geliştirilmektedir. Gradyan algoritmaları ile "
-        "engelli ortamlarda yerel minimumlara takılırken, sadece yapay zeka (PSO) kullanımı "
-        "uçuş dinamiğine aykırı keskin köşeli rotalar üretmektedir. Önce yapay zeka ile "
-        "engellerden kaçınan global bir taslak rota oluşturulacak, ardından gradyan "
-        "optimizasyonu devreye girerek bu yörüngeyi pürüzsüzleştirecektir. Böylece ani "
-        "manevralardan arındırılmış, enerji verimli ve aerodinamik açıdan optimum bir uçuş "
-        "rotası elde edilecektir."
-    )
-    new_quote = (
-        "İHA için PSO meta-sezgisel aramasıyla engellerden kaçınan bir başlangıç rota "
-        "oluşturulur; ardından analitik gradyan kullanan L-BFGS-B ile B-spline kontrol "
-        "noktaları iyileştirilerek daha kısa ve geometrik olarak düzgün bir yörünge aranır. "
-        "Güvenlik kabulü ayrı bir doğrulama kapısıyla denetlenir. Enerji tüketimi, ana "
-        "optimizasyon hedefinin parçası değil, eşit güvenlik koşullarında ayrı ve "
-        "basitleştirilmiş bir modelle karşılaştırılan tahmini bir metriktir. Çalışma, "
-        "aerodinamik global optimum veya gerçek uçuşta doğrulanmış enerji tasarrufu iddiası "
-        "taşımaz."
-    )
-    if old_quote not in project:
-        raise ValueError("The project-topic paragraph was not found; refusing a partial update.")
-    project = project.replace(old_quote, new_quote)
-    project = project.replace(
-        "Ayrıca, farklı rotaların tahmini enerji gereksinimlerini karşılaştırmak amacıyla "
-        "uçuş süresi, irtifa kazanımı ve hızlanma maliyetlerini içeren basitleştirilmiş bir "
-        "enerji modeli kullanılır. Bu model, enerji tüketimini ana optimizasyon "
-        "fonksiyonunda doğrudan minimize etmez; rüzgâr, aerodinamik sürükleme ve gerçek "
-        "batarya davranışını da modellemez. Dolayısıyla çalışma, aerodinamik açıdan global "
-        "optimum veya gerçek uçuşta doğrulanmış enerji tasarrufu iddiasında bulunmaz.",
-        "Ayrıca, uçuş süresi, irtifa kazanımı ve hızlanma maliyetlerini içeren basitleştirilmiş "
-        "enerji modeliyle eşit güvenlik hedefi altında 30 seed'lik karşılaştırma yapılır. "
-        f"Son yeniden üretimde PSO ortalaması {fmt(pso_mean)} ± {fmt(pso_sd)} kJ, hibrit "
-        f"ortalaması {fmt(hybrid_mean)} ± {fmt(hybrid_sd)} kJ ve model tahmini fark "
-        f"%{fmt(saving, 1)} olmuştur. Bu metrik ana amaç fonksiyonunda minimize edilmez; "
-        "rüzgâr, aerodinamik sürükleme ve gerçek batarya davranışı model dışıdır. "
-        "Sonuçlar gerçek uçuş tasarrufu kanıtı değildir."
-    )
-    project_path.write_text(project, encoding="utf-8")
+    if project_path.exists():
+        project = project_path.read_text(encoding="utf-8")
+        old_quote = (
+            "İnsansız Hava Araçları (İHA) için yapay zeka ve gradyan yöntemlerini birleştiren "
+            "hibrit bir rota planlama modeli geliştirilmektedir. Gradyan algoritmaları ile "
+            "engelli ortamlarda yerel minimumlara takılırken, sadece yapay zeka (PSO) kullanımı "
+            "uçuş dinamiğine aykırı keskin köşeli rotalar üretmektedir. Önce yapay zeka ile "
+            "engellerden kaçınan global bir taslak rota oluşturulacak, ardından gradyan "
+            "optimizasyonu devreye girerek bu yörüngeyi pürüzsüzleştirecektir. Böylece ani "
+            "manevralardan arındırılmış, enerji verimli ve aerodinamik açıdan optimum bir uçuş "
+            "rotası elde edilecektir."
+        )
+        new_quote = (
+            "İHA için PSO meta-sezgisel aramasıyla engellerden kaçınan bir başlangıç rota "
+            "oluşturulur; ardından analitik gradyan kullanan L-BFGS-B ile B-spline kontrol "
+            "noktaları iyileştirilerek daha kısa ve geometrik olarak düzgün bir yörünge aranır. "
+            "Güvenlik kabulü ayrı bir doğrulama kapısıyla denetlenir. Enerji tüketimi, ana "
+            "optimizasyon hedefinin parçası değil, eşit güvenlik koşullarında ayrı ve "
+            "basitleştirilmiş bir modelle karşılaştırılan tahmini bir metriktir. Çalışma, "
+            "aerodinamik global optimum veya gerçek uçuşta doğrulanmış enerji tasarrufu iddiası "
+            "taşımaz."
+        )
+        if old_quote not in project:
+            raise ValueError("The project-topic paragraph was not found; refusing a partial update.")
+        project = project.replace(old_quote, new_quote)
+        project = project.replace(
+            "Ayrıca, farklı rotaların tahmini enerji gereksinimlerini karşılaştırmak amacıyla "
+            "uçuş süresi, irtifa kazanımı ve hızlanma maliyetlerini içeren basitleştirilmiş bir "
+            "enerji modeli kullanılır. Bu model, enerji tüketimini ana optimizasyon "
+            "fonksiyonunda doğrudan minimize etmez; rüzgâr, aerodinamik sürükleme ve gerçek "
+            "batarya davranışını da modellemez. Dolayısıyla çalışma, aerodinamik açıdan global "
+            "optimum veya gerçek uçuşta doğrulanmış enerji tasarrufu iddiasında bulunmaz.",
+            "Ayrıca, uçuş süresi, irtifa kazanımı ve hızlanma maliyetlerini içeren basitleştirilmiş "
+            "enerji modeliyle eşit güvenlik hedefi altında 30 seed'lik karşılaştırma yapılır. "
+            f"Son yeniden üretimde PSO ortalaması {fmt(pso_mean)} ± {fmt(pso_sd)} kJ, hibrit "
+            f"ortalaması {fmt(hybrid_mean)} ± {fmt(hybrid_sd)} kJ ve model tahmini fark "
+            f"%{fmt(saving, 1)} olmuştur. Bu metrik ana amaç fonksiyonunda minimize edilmez; "
+            "rüzgâr, aerodinamik sürükleme ve gerçek batarya davranışı model dışıdır. "
+            "Sonuçlar gerçek uçuş tasarrufu kanıtı değildir."
+        )
+        project_path.write_text(project, encoding="utf-8")
 
     speech_path = ROOT / "Sunum" / "KONUSMA_METNI.md"
     if speech_path.exists():
@@ -142,12 +143,13 @@ def main() -> None:
         speech_path.write_text(speech, encoding="utf-8")
 
     formulas_path = ROOT / "Rapor" / "GRAFIKLER_VE_FORMULLER.md"
-    formulas = formulas_path.read_text(encoding="utf-8")
-    formulas = formulas.replace(
-        "| 22 | Basitleştirilmiş Modelde Tahmini Enerji Farkı: %23,5 | Havada kalma süresi, tırmanış ve viraj yavaşlama/hızlanma hesabıyla tahmini enerji ortalama %23,5 daha düşük (ölçüm değil, tahmin) |",
-        f"| 22 | Basitleştirilmiş Modelde Tahmini Enerji Farkı: %{fmt(saving, 1)} | Eşit 3,72 m PSO hedefiyle {n} seed'de model tahmini enerji farkı %{fmt(saving, 1)} (ölçüm değil, tahmin) |",
-    )
-    formulas_path.write_text(formulas, encoding="utf-8")
+    if formulas_path.exists():
+        formulas = formulas_path.read_text(encoding="utf-8")
+        formulas = formulas.replace(
+            "| 22 | Basitleştirilmiş Modelde Tahmini Enerji Farkı: %23,5 | Havada kalma süresi, tırmanış ve viraj yavaşlama/hızlanma hesabıyla tahmini enerji ortalama %23,5 daha düşük (ölçüm değil, tahmin) |",
+            f"| 22 | Basitleştirilmiş Modelde Tahmini Enerji Farkı: %{fmt(saving, 1)} | Eşit 3,72 m PSO hedefiyle {n} seed'de model tahmini enerji farkı %{fmt(saving, 1)} (ölçüm değil, tahmin) |",
+        )
+        formulas_path.write_text(formulas, encoding="utf-8")
 
 
 if __name__ == "__main__":
