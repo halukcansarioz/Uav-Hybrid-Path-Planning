@@ -107,6 +107,9 @@
       <button id="btnToggleCharts" type="button" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-sky-300 text-xs font-semibold border border-white/10 transition cursor-pointer">
         Grafikler
       </button>
+      <button id="btnToggleCode" type="button" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-violet-300 text-xs font-semibold border border-white/10 transition cursor-pointer">
+        Kod &amp; İterasyon
+      </button>
       <button id="btnRun" type="button" class="px-3.5 py-1.5 rounded-xl bg-sky-500/90 hover:bg-sky-400 text-slate-950 text-xs font-bold shadow-lg shadow-sky-500/20 transition cursor-pointer">
         Yeniden Hesapla
       </button>
@@ -426,6 +429,27 @@
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- Kod ve İterasyon Paneli: algoritmanın açıklamalı kodu + son çalıştırmanın iterasyon tablosu -->
+  <section id="codeDrawer" class="hidden fixed top-[74px] bottom-12 right-4 z-30 w-[680px] max-w-[calc(100vw-2rem)] glass rounded-2xl p-4 flex flex-col gap-3">
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-xs font-bold text-white">Kod &amp; İterasyon — PSO + L-BFGS Hibrit Optimizasyon</span>
+      <button id="btnCloseCode" type="button" class="w-6 h-6 rounded-lg bg-white/5 hover:bg-white/15 text-slate-300 text-xs font-bold cursor-pointer">✕</button>
+    </div>
+    <div id="codeSummary" class="text-[11px] text-slate-300 leading-relaxed bg-black/35 rounded-xl p-2.5 border border-white/5"></div>
+    <div class="grid grid-cols-2 gap-2">
+      <div class="bg-black/35 rounded-xl border border-white/5 overflow-hidden">
+        <div class="px-2.5 py-1 text-[10.5px] font-bold text-amber-300 border-b border-white/5">Aşama 1 · PSO iterasyonları</div>
+        <div class="max-h-40 overflow-y-auto thin-scroll"><table class="w-full text-[10.5px] mono text-slate-200"><thead class="text-slate-400"><tr><th class="text-left px-2 py-0.5">İter.</th><th class="text-right px-2">En iyi maliyet</th><th class="text-right px-2">Değişim</th></tr></thead><tbody id="tblPso"></tbody></table></div>
+      </div>
+      <div class="bg-black/35 rounded-xl border border-white/5 overflow-hidden">
+        <div class="px-2.5 py-1 text-[10.5px] font-bold text-emerald-300 border-b border-white/5" id="tblGradTitle">Aşama 2 · Gradyan iterasyonları</div>
+        <div class="max-h-40 overflow-y-auto thin-scroll"><table class="w-full text-[10.5px] mono text-slate-200"><thead class="text-slate-400"><tr><th class="text-left px-2 py-0.5">İter.</th><th class="text-right px-2">Maliyet J</th><th class="text-right px-2">Değişim</th></tr></thead><tbody id="tblGrad"></tbody></table></div>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-1.5" id="codeTabs"></div>
+    <pre id="codeView" class="flex-1 min-h-[160px] overflow-auto thin-scroll bg-black/50 rounded-xl p-3 text-[11px] leading-[1.5] mono text-slate-200 border border-white/5 whitespace-pre"></pre>
   </section>
 
   <!-- Sağ Alt Açılır Modern Grafikler Paneli -->
@@ -955,10 +979,13 @@
       for (let i = 1; i < nParticles; i++) if (pbestVal[i] < pbestVal[gIdx]) gIdx = i;
       let gbest = [...pbest[gIdx]], gbestVal = pbestVal[gIdx];
       const hist = [gbestVal];
+      // ---- PSO ANA DÖNGÜSÜ: her tur bir İTERASYON; gbestVal geçmişi "hist" dizisine yazılır ----
       for (let it = 0; it < nIters; it++) {
+        // Atalet ağırlığı 0.85 -> 0.40: erken iterasyonlarda geniş keşif, sonrasında ince arama
         const w = 0.85 - 0.45 * (it / Math.max(1, nIters - 1));
         for (let i = 0; i < nParticles; i++) {
           for (let d = 0; d < dim; d++) {
+            // Hız güncelleme: atalet + kişisel en iyiye çekim (c1) + sürü en iyisine çekim (c2)
             vel[i][d] = w * vel[i][d] + c1 * rng() * (pbest[i][d] - pos[i][d]) + c2 * rng() * (gbest[d] - pos[i][d]);
             const maxV = (d % 3 === 2) ? 0.35 : maxVelXY;
             if (vel[i][d] > maxV) vel[i][d] = maxV;
@@ -1187,6 +1214,7 @@
         return q.map(v => -v);
       };
 
+      // ---- GRADYAN ANA DÖNGÜSÜ: her tur bir İTERASYON (maliyet geçmişi her 4 turda bir kaydedilir) ----
       for (let it = 0; it < nIters; it++) {
         if (solverType === "lbfgs") {
           // Sınırlı bellekli yarı-Newton (L-BFGS): gradyan -> yön -> geri izlemeli adım -> (s, y) kaydı
@@ -1198,6 +1226,7 @@
           }
           let d = lbfgsYon(g);
           if (dot(g, d) >= 0) { lbS.length = 0; lbY.length = 0; d = g.map(v => -0.08 * v); }  // iniş yönü değilse en dik inişe dön
+          // Geri izlemeli doğrusal arama: başlangıç adımı 1.0, Armijo koşulu sağlanana dek yarıya bölünür (en çok 10 deneme)
           let step = 1.0, cand = null, fNew = lastCost, kabul = false;
           for (let ls = 0; ls < 10; ls++) {
             cand = unflatten(x.map((v, t) => v + step * d[t]));
@@ -1786,6 +1815,155 @@
       }
     }
 
+
+    // ======================================================================
+    // KOD & İTERASYON PANELİ
+    // GÖREV: Sunumda gösterim için (1) son çalıştırmanın iterasyon tablolarını,
+    // (2) algoritmanın açıklamalı özet kodunu ve (3) dosyadaki gerçek fonksiyon kaynağını gösterir.
+    // ======================================================================
+    const CODE_SNIPPETS = {
+      "PSO (Aşama 1)": `// AŞAMA 1 — PSO: kaba ve güvenli bir başlangıç rotası bulur (gradyan gerektirmez)
+// Parçacık = 6 ara noktanın (x, y, z) değerleri  ->  6 x 3 = 18 değişkenli aday rota
+for (let it = 0; it < nIters; it++) {                       // <-- her döngü = 1 İTERASYON
+  // Atalet ağırlığı doğrusal azalır: 0.85 -> 0.40 (önce geniş arama, sonra ince arama)
+  const w = 0.85 - 0.45 * (it / (nIters - 1));
+  for (let i = 0; i < nParticles; i++) {                    // her parçacık için
+    for (let d = 0; d < dim; d++) {                         // her boyut için
+      // Hız = atalet + kişisel en iyiye çekim (c1) + sürü en iyisine çekim (c2)
+      vel[i][d] = w * vel[i][d]
+                + c1 * rng() * (pbest[i][d] - pos[i][d])    // bilişsel terim
+                + c2 * rng() * (gbest[d]    - pos[i][d]);   // sosyal terim
+      vel[i][d] = Math.max(-maxV, Math.min(maxV, vel[i][d]));  // hız sınırı
+      pos[i][d] += vel[i][d];                               // konum güncelleme
+    }
+    const val = psoCost(pos[i], nWp, marginKm, nCheckSamples);  // maliyet = uzunluk + engel cezası
+    if (val < pbestVal[i]) {                                // kişisel en iyiyi güncelle
+      pbestVal[i] = val; pbest[i] = [...pos[i]];
+      if (val < gbestVal) { gbestVal = val; gbest = [...pos[i]]; }  // sürü en iyisini güncelle
+    }
+  }
+  hist.push(gbestVal);                                      // yakınsama eğrisi: tablodaki "En iyi maliyet"
+}`,
+      "Maliyet J(x)": `// MALİYET FONKSİYONU — gradyan aşamasının en aza indirdiği J
+// J = Uzunluk + λ_düzgünlük · Σ(ivme²) + Σ engel/yasak-bölge cezası
+function evalTotalCost(ptsArr) {
+  const pts = evalCubicBSpline(ptsArr, 70);                 // kontrol noktalarından kübik B-spline eğrisi
+  let len = 0, obsC = 0, smoothC = 0;
+  for (let k = 0; k < pts.length - 1; k++)
+    len += dist3(pts[k], pts[k + 1]);                       // 1) rota uzunluğu
+  for (let k = 1; k < pts.length - 1; k++) {
+    const ax = pts[k+1][0] - 2*pts[k][0] + pts[k-1][0];     // 2) ikinci türev (ivme) -> düzgünlük
+    const ay = pts[k+1][1] - 2*pts[k][1] + pts[k-1][1];
+    smoothC += (ax*ax + ay*ay) * 15;
+    const c = obstacleClearanceKm(pts[k], relevantObstaclesKm);   // en yakın engele açıklık
+    if (c < marginKm) obsC += (marginKm - c) ** 2 * 30;     // 3) güvenlik payı ihlali -> karesel ceza
+    obsC += airspacePenaltyKm(pts[k]);                      //    yasak hava sahası cezası
+  }
+  return len + smoothW * smoothC + obsC;
+}`,
+      "L-BFGS (Aşama 2)": `// AŞAMA 2 — L-BFGS: PSO rotasını gradyan bilgisiyle inceltir (yarı-Newton)
+const lbMem = 10;                                           // son m=10 (s, y) çifti saklanır
+for (let it = 0; it < nIters; it++) {                       // <-- her döngü = 1 İTERASYON
+  const x = flatten(Q);                                     // kontrol noktaları -> tek vektör
+  const g = analitikGradyan(Q);                             // ∇J(x): uzunluk + düzgünlük + engel terimleri
+  if (lbPrevX) {
+    const sk = x.map((v, t) => v - lbPrevX[t]);             // s_k = x_{k+1} - x_k   (konum farkı)
+    const yk = g.map((v, t) => v - lbPrevG[t]);             // y_k = g_{k+1} - g_k   (gradyan farkı)
+    if (dot(sk, yk) > 1e-10) { lbS.push(sk); lbY.push(yk); }// eğrilik koşulu s·y > 0 ise belleğe ekle
+    if (lbS.length > lbMem) { lbS.shift(); lbY.shift(); }   // en eski çifti at (sınırlı bellek)
+  }
+  let d = lbfgsYon(g);                                      // iki döngülü özyineleme: d = -H·g
+  if (dot(g, d) >= 0) d = g.map(v => -0.08 * v);            // iniş yönü değilse en dik inişe dön
+  // Geri izlemeli doğrusal arama (Armijo): adım yarılanarak yeterli azalma aranır
+  let step = 1.0;
+  for (let ls = 0; ls < 10; ls++) {
+    cand = unflatten(x.map((v, t) => v + step * d[t]));     // aday = x + α·d  (irtifa sınırları korunur)
+    fNew = evalTotalCost(cand);
+    if (fNew <= lastCost + 1e-4 * dot(g, cand - x)) break;  // Armijo: J(x+αd) <= J(x) + c1·α·∇Jᵀd
+    step *= 0.5;                                            // koşul sağlanmadı: adımı yarıya indir
+  }
+  lbPrevX = x; lbPrevG = g;                                 // bir sonraki iterasyon için sakla
+  if (kabul) lastCost = fNew;                               // kabul edilen adım: maliyet düşer
+}`,
+      "İki döngülü özyineleme": `// L-BFGS İKİ DÖNGÜLÜ ÖZYİNELEME — H matrisini saklamadan d = -H·g hesaplar
+function lbfgsYon(g) {
+  const q = g.slice(), k = lbS.length, alp = new Array(k);
+  // 1. döngü: en yeniden en eskiye
+  for (let j = k - 1; j >= 0; j--) {
+    alp[j] = dot(lbS[j], q) / dot(lbY[j], lbS[j]);          // α_j = ρ_j · s_jᵀ q
+    for (let t = 0; t < q.length; t++) q[t] -= alp[j] * lbY[j][t];  // q = q - α_j · y_j
+  }
+  // Başlangıç ölçeği H0 = γ·I ,  γ = s·y / y·y
+  const gamma = k > 0 ? dot(lbS[k-1], lbY[k-1]) / dot(lbY[k-1], lbY[k-1]) : 0.08;
+  for (let t = 0; t < q.length; t++) q[t] *= gamma;
+  // 2. döngü: en eskiden en yeniye
+  for (let j = 0; j < k; j++) {
+    const b = dot(lbY[j], q) / dot(lbY[j], lbS[j]);         // β = ρ_j · y_jᵀ r
+    for (let t = 0; t < q.length; t++) q[t] += lbS[j][t] * (alp[j] - b);  // r = r + s_j (α_j - β)
+  }
+  return q.map(v => -v);                                    // arama yönü d = -H·g
+}`
+    };
+    let codeActiveTab = "PSO (Aşama 1)";
+    let codeLiveSource = "";
+
+    // GÖREV: Gerçek fonksiyon kaynağını (yorum satırlarıyla birlikte) çalışma anında okur.
+    function liveSource() {
+      return "// Dosyadaki GERÇEK kaynak kod (Function.prototype.toString ile canlı okunur)\n\n"
+        + runPSO.toString() + "\n\n" + runGradientBSpline.toString();
+    }
+
+    // GÖREV: Seçili sekmeyi kod görünümüne yazar.
+    function renderCodeTab() {
+      const view = document.getElementById("codeView");
+      view.textContent = codeActiveTab === "Gerçek kaynak" ? liveSource() : CODE_SNIPPETS[codeActiveTab];
+      document.querySelectorAll("#codeTabs button").forEach(b => {
+        const on = b.dataset.tab === codeActiveTab;
+        b.className = "px-2.5 py-1 rounded-lg text-[10.5px] font-semibold border transition cursor-pointer " +
+          (on ? "bg-violet-500/30 text-violet-200 border-violet-400/40" : "bg-white/5 text-slate-300 border-white/10 hover:bg-white/10");
+      });
+    }
+
+    // GÖREV: Sekme düğmelerini kurar.
+    function buildCodeTabs() {
+      const box = document.getElementById("codeTabs");
+      box.innerHTML = "";
+      [...Object.keys(CODE_SNIPPETS), "Gerçek kaynak"].forEach(name => {
+        const b = document.createElement("button");
+        b.type = "button"; b.dataset.tab = name; b.textContent = name;
+        b.addEventListener("click", () => { codeActiveTab = name; renderCodeTab(); });
+        box.appendChild(b);
+      });
+      renderCodeTab();
+    }
+
+    // GÖREV: Maliyet geçmişinden (iterasyon, maliyet, % değişim) tablo satırları üretir.
+    function histRows(hist, stepIt, maxRows, lastIt) {
+      const rows = [], n = hist.length, first = hist[0];
+      const pick = new Set([0, n - 1]);
+      const stride = Math.max(1, Math.ceil(n / maxRows));
+      for (let i = 0; i < n; i += stride) pick.add(i);
+      [...pick].sort((a, b) => a - b).forEach(i => {
+        const ch = first ? (hist[i] - first) / Math.abs(first) * 100 : 0;
+        rows.push(`<tr><td class="px-2 py-px">${i === n - 1 && lastIt !== undefined ? lastIt : i * stepIt}</td><td class="text-right px-2">${hist[i].toFixed(2)}</td><td class="text-right px-2 ${ch <= 0 ? "text-emerald-300" : "text-rose-300"}">${i === 0 ? "—" : ch.toFixed(1) + "%"}</td></tr>`);
+      });
+      return rows.join("");
+    }
+
+    // GÖREV: Her hesaplamadan sonra özet ve iterasyon tablolarını günceller.
+    function updateCodePanel(info) {
+      const solverName = { lbfgs: "L-BFGS (yarı-Newton)", bb: "Barzilai–Borwein + momentum", nesterov: "Nesterov hızlandırılmış gradyan", adam: "Adam", armijo: "Armijo geri izlemeli gradyan inişi" }[info.stage2] || info.stage2;
+      const firstP = info.psoHist[0], lastP = info.psoHist[info.psoHist.length - 1];
+      const firstG = info.hybHist[0], lastG = info.hybHist[info.hybHist.length - 1];
+      document.getElementById("codeSummary").innerHTML =
+        `<b>Aşama 1:</b> ${info.stage1 === "ga" ? "Genetik algoritma" : "PSO"} — ${info.nParticles} parçacık × ${info.stage1Iters} iterasyon, ${info.effWp} ara nokta (${info.effWp * 3} değişken), c1=${info.c1}, c2=${info.c2}, süre ${info.tPsoMs.toFixed(0)} ms<br>` +
+        `<b>Aşama 2:</b> ${solverName} — ${info.effCtrl} kontrol noktası (${(info.effCtrl - 2) * 3} serbest değişken), en çok ${info.gradIters} iterasyon, güvenlik payı ${info.marginKm} km, düzgünlük ağırlığı ${info.smoothW}<br>` +
+        `<b>Maliyet:</b> PSO ${firstP.toFixed(1)} → ${lastP.toFixed(1)} · Gradyan ${firstG.toFixed(1)} → ${lastG.toFixed(1)} · <b>Rota:</b> PSO ${info.lenPso.toFixed(1)} km → Hibrit ${info.lenHyb.toFixed(1)} km`;
+      document.getElementById("tblPso").innerHTML = histRows(info.psoHist, 1, 14, info.stage1Iters);
+      document.getElementById("tblGradTitle").textContent = `Aşama 2 · ${solverName} iterasyonları`;
+      document.getElementById("tblGrad").innerHTML = histRows(info.hybHist, 4, 14, info.gradIters - 1);   // geçmiş her 4 iterasyonda bir kaydedilir
+    }
+
     // GÖREV: Yakınsama (iterasyon-maliyet) ve rota grafiklerini günceller.
     function updateCharts(gradPts, psoPts, hybPts, psoHist, gradHist) {
       if (chartAlt) chartAlt.destroy();
@@ -2100,6 +2278,10 @@
       document.getElementById("mHybSub").textContent  = `${mHyb.len.toFixed(1)} km · κ=${mHyb.maxCurv.toFixed(3)} · Eğim:${mHyb.maxSlopeDeg.toFixed(1)}°`;
 
       updateCharts(resGrad.pts, psoDense, resHyb.pts, resPso.hist, resHyb.hist);
+      // Kod & İterasyon panelini son çalıştırmanın verisiyle doldur
+      updateCodePanel({ stage1, stage2, nParticles, stage1Iters, effWp, effCtrl, gradIters, marginKm, smoothW,
+        c1: c1Val, c2: c2Val, psoHist: resPso.hist, hybHist: resHyb.hist, tPsoMs, tHybMs,
+        lenPso: mPso.len, lenHyb: mHyb.len });
     }
 
     // GÖREV: Haritaya tıklamanın ne yapacağını seçer (başlangıç, hedef, engel ekleme vb.).
@@ -2386,6 +2568,9 @@
     document.getElementById("btnWorldView").addEventListener("click", () => map.setView([24.0, 15.0], 2));
 
     document.getElementById("btnToggleCharts").addEventListener("click", () => document.getElementById("chartsDrawer").classList.toggle("hidden"));
+    document.getElementById("btnToggleCode").addEventListener("click", () => document.getElementById("codeDrawer").classList.toggle("hidden"));
+    document.getElementById("btnCloseCode").addEventListener("click", () => document.getElementById("codeDrawer").classList.add("hidden"));
+    buildCodeTabs();
     document.getElementById("btnCloseCharts").addEventListener("click", () => document.getElementById("chartsDrawer").classList.add("hidden"));
 
     // GÖREV: Uçuş animasyonunu başlatır veya duraklatır.
