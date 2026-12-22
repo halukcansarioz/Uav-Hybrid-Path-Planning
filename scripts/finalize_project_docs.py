@@ -272,7 +272,7 @@ def remove_reference_50_and_obsolete_test_claims(document):
             set_paragraph_text(
                 paragraph,
                 "Toplam 52 akademik kaynak kullanılmıştır; kaynakların tamamı 2020 ve sonrasında yayımlanmıştır. "
-                "Kaynak türleri: 1 kitap, 45 hakemli dergi makalesi, 4 bildiri ve 2 yüksek lisans tezi "
+                "Kaynak türleri: 46 hakemli dergi makalesi, 4 bildiri ve 2 yüksek lisans tezi "
                 "(doğrudan internet adresi oranı %0; üst sınır %20). Kaynak klasöründe bu numaralarla "
                 "eşleştirilmiş 52 PDF bulunmaktadır. Kaynak numaraları [1]–[52] olarak kesintisizdir."
             )
