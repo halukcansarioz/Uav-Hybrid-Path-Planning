@@ -276,7 +276,7 @@ CBS demosundaki Kocaeli–Ankara, İstanbul–Bursa, Ankara–Konya, İzmir–An
 - **GitHub About açıklaması ve Topics:** [`GITHUB_ABOUT_DESCRIPTION.md`](GITHUB_ABOUT_DESCRIPTION.md)
 - **Google Colab:** [`Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb`](Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb)
 - **Türkiye CBS Simülatörü:** [`CBS/iha_turkiye_harita_rota_planlama.html`](CBS/iha_turkiye_harita_rota_planlama.html) · [`CBS Doğrulama Sonuçları`](CBS/cbs_corridor_results.json)
-- **Kaynaklar:** [BibTeX](Kaynaklar/references.bib) (55 kaynak; [1]–[52] 2020 ve sonrası, [53]–[55] kitap)
+- **Kaynaklar:** [BibTeX](Kaynaklar/references.bib) (55 kaynak; hepsi 2020 ve sonrası; [53]–[55] kitap)
 
 > Nihai kaynakça 55 kayıttan oluşur (46 dergi makalesi, 4 bildiri, 3 kitap, 2 yüksek lisans tezi); numaralar [1]–[55] olarak kesintisiz sıralanmıştır. Dağılım 46 dergi makalesi, 4 konferans bildirisi ve 2 tezdir (doğrudan internet adresi oranı %0). Kaynaklar makine öğrenmesi odaklı değildir; gradyan tabanlı/yarı-Newton optimizasyon, meta-sezgisel arama ve İHA rota planlama literatürüne dayanır. [1]–[52] numaralı kayıtların PDF dosyaları Kaynaklar/ klasöründedir (52 yerel PDF). [53]–[55] kitap kayıtları references.bib içinde yayıncı/kitap bağlantılarıyla listelenir; bu üç kayıt için depoda yerel PDF bulunmaz. DOI ve kurumsal kayıt bağlantıları bibliyografik doğrulama amacı taşır. [27] Xu kaydı UNSW resmi öğrenci/tez sayfasında 2026 Master tezi olarak listelenmiştir; PDF'nin ilk sayfası da incelenmiş ve 25 Ekim 2026 teslim tarihi ile Master of Engineering (Telecommunications) derecesi doğrulanmıştır.
 
