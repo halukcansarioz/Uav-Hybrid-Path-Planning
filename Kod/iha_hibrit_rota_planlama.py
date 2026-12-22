@@ -122,17 +122,17 @@ def engel_mesafesi_ve_gradyani_3b(noktalar: np.ndarray):
 def cokgen_ornekle(yol_noktalari: np.ndarray, n_ornek: int = 150) -> np.ndarray:
     """Parçalı doğrusal rotayı yay uzunluğu boyunca eşit aralıklarla örnekler."""
     # Ardışık köşeler arasındaki parçalar ve uzunlukları
-    farklar = np.diff(yol_noktalari, axis=0)
-    uzunluklar = np.linalg.norm(farklar, axis=1)
-    kumulatif = np.concatenate([[0.0], np.cumsum(uzunluklar)])
-    toplam = kumulatif[-1] if kumulatif[-1] > 1e-9 else 1.0
+    farklar = np.diff(yol_noktalari, axis=0)  # ardışık köşeler arası fark vektörleri
+    uzunluklar = np.linalg.norm(farklar, axis=1)  # her parçanın uzunluğu (öklid normu)
+    kumulatif = np.concatenate([[0.0], np.cumsum(uzunluklar)])  # başlangıçtan itibaren birikimli yay uzunluğu
+    toplam = kumulatif[-1] if kumulatif[-1] > 1e-9 else 1.0  # toplam rota uzunluğu (sıfıra bölmeyi önler)
     # Toplam uzunluğu eşit parçalara böl
-    s_eval = np.linspace(0.0, toplam, n_ornek)
-    noktalar = np.zeros((n_ornek, 3))
+    s_eval = np.linspace(0.0, toplam, n_ornek)  # eşit aralıklı n_ornek uzunluk değeri
+    noktalar = np.zeros((n_ornek, 3))  # sonuç dizisi: n_ornek × (x, y, z)
     # x, y ve z için ayrı ayrı doğrusal ara değer hesapla
-    for dim in range(3):
-        noktalar[:, dim] = np.interp(s_eval, kumulatif, yol_noktalari[:, dim])
-    return noktalar
+    for dim in range(3):  # üç eksen için tekrarla
+        noktalar[:, dim] = np.interp(s_eval, kumulatif, yol_noktalari[:, dim])  # doğrusal ara değerle koordinatı hesapla
+    return noktalar  # eşit aralıklı örneklenmiş rota
 
 
 # =====================================================================
@@ -143,29 +143,29 @@ def cokgen_ornekle(yol_noktalari: np.ndarray, n_ornek: int = 150) -> np.ndarray:
 def taslak_maliyet(duz_vektor: np.ndarray, n_wp: int = 6, guvenlik_hedefi: float = GUVENLIK_PAYI) -> float:
     """Aday taslak rotanın (PSO/GA) uzunluk + engel çarpışma + dönüş cezası maliyetini vektörel hesaplar."""
     # 18 sayılık vektörü 6 adet (x, y, z) noktasına çevir, başa ve sona kalkış/hedefi ekle
-    ara_noktalar = duz_vektor.reshape(n_wp, 3)
-    yol = np.vstack([BASLANGIC, ara_noktalar, HEDEF])
-    farklar = np.diff(yol, axis=0)
-    normlar = np.linalg.norm(farklar, axis=1)
-    uzunluk = np.sum(normlar)
+    ara_noktalar = duz_vektor.reshape(n_wp, 3)  # düz vektör → (6, 3) ara nokta matrisi
+    yol = np.vstack([BASLANGIC, ara_noktalar, HEDEF])  # kalkış + ara noktalar + hedef = tam rota
+    farklar = np.diff(yol, axis=0)  # parça vektörleri
+    normlar = np.linalg.norm(farklar, axis=1)  # parça uzunlukları
+    uzunluk = np.sum(normlar)  # 1) toplam rota uzunluğu
 
     # Rota üzerinde 160 noktada engel uzaklığını ölç
-    ornekliler = cokgen_ornekle(yol, n_ornek=160)
-    aciklik = engel_mesafesi_3b(ornekliler)
+    ornekliler = cokgen_ornekle(yol, n_ornek=160)  # rotayı 160 noktaya böl
+    aciklik = engel_mesafesi_3b(ornekliler)  # her noktanın en yakın engele uzaklığı
     # Güvenlik hedefinden ne kadar içeri girilmiş? (girilmemişse 0)
-    ihlal = np.maximum(0.0, guvenlik_hedefi - aciklik)
-    engel_cezasi = np.sum(ihlal ** 2) * 280.0 + np.sum(aciklik < guvenlik_hedefi) * 22.0
+    ihlal = np.maximum(0.0, guvenlik_hedefi - aciklik)  # güvenlik payının ihlal miktarı
+    engel_cezasi = np.sum(ihlal ** 2) * 280.0 + np.sum(aciklik < guvenlik_hedefi) * 22.0  # 2) engel cezası: karesel ihlal + ihlal eden nokta sayısı
 
     # Ardışık iki parça arasındaki açının kosinüsü: 1 = düz, küçüldükçe keskin dönüş
-    payda = normlar[:-1] * normlar[1:]
-    gecerli = payda > 1e-12
-    ic_carpim = np.einsum("ij,ij->i", farklar[:-1], farklar[1:])
-    cos_a = np.ones_like(payda)
-    cos_a[gecerli] = np.clip(ic_carpim[gecerli] / payda[gecerli], -1.0, 1.0)
-    donus_cezasi = np.sum((1.0 - cos_a[gecerli]) * 10.0)
+    payda = normlar[:-1] * normlar[1:]  # ardışık iki parça uzunluğunun çarpımı
+    gecerli = payda > 1e-12  # sıfır uzunluklu parçaları ele
+    ic_carpim = np.einsum("ij,ij->i", farklar[:-1], farklar[1:])  # ardışık parçaların iç çarpımı
+    cos_a = np.ones_like(payda)  # başlangıçta açı kosinüsü 1 (düz)
+    cos_a[gecerli] = np.clip(ic_carpim[gecerli] / payda[gecerli], -1.0, 1.0)  # açı kosinüsü, [-1, 1] aralığına sıkıştırılır
+    donus_cezasi = np.sum((1.0 - cos_a[gecerli]) * 10.0)  # 3) dönüş cezası: keskin dönüş = büyük ceza
 
     # Üç bileşenin toplamı rotanın maliyetidir
-    return float(uzunluk + engel_cezasi + donus_cezasi)
+    return float(uzunluk + engel_cezasi + donus_cezasi)  # maliyet = uzunluk + engel + dönüş
 
 
 # PSO ve GA aynı maliyet fonksiyonunu kullanır
@@ -176,64 +176,64 @@ pso_maliyet = taslak_maliyet
 # Döndürür: (en iyi rota, iterasyonlara göre en iyi maliyet, geçen süre)
 def pso_calistir(n_wp: int = 6, n_parcacik: int = 60, n_iter: int = 120, guvenlik_hedefi: float = GUVENLIK_PAYI):
     """Engellerden kaçınan küresel taslak rota için Parçacık Sürü Optimizasyonu."""
-    t0 = time.perf_counter()
-    dim = n_wp * 3
+    t0 = time.perf_counter()  # süre ölçümünü başlat
+    dim = n_wp * 3  # arama uzayı boyutu: 6 nokta × 3 koordinat = 18
     # Koordinatların çıkamayacağı alt ve üst sınırlar
-    alt_sinir = np.tile([4.0, 4.0, Z_MIN], n_wp)
-    ust_sinir = np.tile([96.0, 96.0, Z_MAX], n_wp)
+    alt_sinir = np.tile([4.0, 4.0, Z_MIN], n_wp)  # her nokta için x, y, z alt sınırı
+    ust_sinir = np.tile([96.0, 96.0, Z_MAX], n_wp)  # her nokta için x, y, z üst sınırı
 
     # Parçacıkları, kalkış-hedef düz çizgisinin çevresine rastgele dağıt
-    duz_hat = np.linspace(BASLANGIC, HEDEF, n_wp + 2)[1:-1].flatten()
-    X = np.zeros((n_parcacik, dim))
-    for i in range(n_parcacik):
-        sapma = np.random.normal(0.0, 20.0, size=dim)
-        X[i] = np.clip(duz_hat + sapma, alt_sinir, ust_sinir)
+    duz_hat = np.linspace(BASLANGIC, HEDEF, n_wp + 2)[1:-1].flatten()  # kalkış-hedef doğrusu üzerindeki 6 ara nokta
+    X = np.zeros((n_parcacik, dim))  # parçacık konumları: 60 × 18
+    for i in range(n_parcacik):  # her parçacığı başlat
+        sapma = np.random.normal(0.0, 20.0, size=dim)  # doğru çevresinde rastgele sapma (σ = 20 m)
+        X[i] = np.clip(duz_hat + sapma, alt_sinir, ust_sinir)  # başlangıç konumu, sınırlar içinde
 
     # Başlangıç hızları rastgele. P_en_iyi: her parçacığın kendi rekoru
-    V = np.random.uniform(-4.0, 4.0, size=(n_parcacik, dim))
-    P_en_iyi = X.copy()
+    V = np.random.uniform(-4.0, 4.0, size=(n_parcacik, dim))  # rastgele başlangıç hızları
+    P_en_iyi = X.copy()  # her parçacığın kişisel en iyi konumu
     P_maliyet = np.array([pso_maliyet(x, n_wp, guvenlik_hedefi=guvenlik_hedefi) for x in X])
 
     # G_en_iyi: tüm sürünün rekoru
-    g_indeks = int(np.argmin(P_maliyet))
-    G_en_iyi = P_en_iyi[g_indeks].copy()
-    G_maliyet = float(P_maliyet[g_indeks])
-    gecmis = [G_maliyet]
+    g_indeks = int(np.argmin(P_maliyet))  # sürünün en iyi parçacığının indeksi
+    G_en_iyi = P_en_iyi[g_indeks].copy()  # sürü en iyi konumu (gbest)
+    G_maliyet = float(P_maliyet[g_indeks])  # sürü en iyi maliyeti
+    gecmis = [G_maliyet]  # yakınsama geçmişi: iterasyon 0 maliyeti
 
     # c1: kendi rekoruna çekim gücü, c2: sürünün rekoruna çekim gücü
-    c1, c2 = 1.7, 1.7
+    c1, c2 = 1.7, 1.7  # bilişsel ve sosyal çekim katsayıları
     # --- İTERASYON DÖNGÜSÜ: aşağıdaki adımlar n_iter kez tekrarlanır ---
-    for it in range(n_iter):
+    for it in range(n_iter):  # <-- İTERASYON: 120 kez tekrarlanır
         # Atalet: başta 0.9 (geniş arama), sonda 0.4 (ince arama)
-        w = 0.9 - 0.5 * (it / max(1, n_iter - 1))
+        w = 0.9 - 0.5 * (it / max(1, n_iter - 1))  # atalet ağırlığı doğrusal azalır
         # Her turda yeni rastgele katsayılar
-        r1 = np.random.rand(n_parcacik, dim)
-        r2 = np.random.rand(n_parcacik, dim)
+        r1 = np.random.rand(n_parcacik, dim)  # kişisel çekim için rastgele katsayılar
+        r2 = np.random.rand(n_parcacik, dim)  # sürü çekimi için rastgele katsayılar
         # 1. adım: yeni hız = atalet + kendi rekoruna çekim + sürünün rekoruna çekim
-        V = w * V + c1 * r1 * (P_en_iyi - X) + c2 * r2 * (G_en_iyi - X)
+        V = w * V + c1 * r1 * (P_en_iyi - X) + c2 * r2 * (G_en_iyi - X)  # PSO hız denklemi
         # Hız çok büyümesin diye sınırla
-        V = np.clip(V, -8.0, 8.0)
+        V = np.clip(V, -8.0, 8.0)  # hız sınırı
         # 2. adım: yeni konum = eski konum + hız (saha dışına çıkmadan)
-        X = np.clip(X + V, alt_sinir, ust_sinir)
+        X = np.clip(X + V, alt_sinir, ust_sinir)  # konum denklemi: x = x + v
 
         # 3. adım: yeni rotaların maliyetini ölç
-        maliyetler = np.array([pso_maliyet(x, n_wp, guvenlik_hedefi=guvenlik_hedefi) for x in X])
+        maliyetler = np.array([pso_maliyet(x, n_wp, guvenlik_hedefi=guvenlik_hedefi) for x in X])  # 60 parçacığın maliyeti
         # 4. adım: kendi rekorunu kıran parçacıkların rekorunu güncelle
-        iyilesen = maliyetler < P_maliyet
-        P_en_iyi[iyilesen] = X[iyilesen]
-        P_maliyet[iyilesen] = maliyetler[iyilesen]
+        iyilesen = maliyetler < P_maliyet  # kişisel rekorunu kıranlar
+        P_en_iyi[iyilesen] = X[iyilesen]  # kişisel en iyi konumları güncelle
+        P_maliyet[iyilesen] = maliyetler[iyilesen]  # kişisel en iyi maliyetleri güncelle
 
         # 5. adım: sürünün rekoru kırıldıysa onu da güncelle
-        en_iyi_aday = int(np.argmin(P_maliyet))
-        if P_maliyet[en_iyi_aday] < G_maliyet:
-            G_maliyet = float(P_maliyet[en_iyi_aday])
-            G_en_iyi = P_en_iyi[en_iyi_aday].copy()
+        en_iyi_aday = int(np.argmin(P_maliyet))  # bu turun en iyi parçacığı
+        if P_maliyet[en_iyi_aday] < G_maliyet:  # sürü rekoru kırıldı mı?
+            G_maliyet = float(P_maliyet[en_iyi_aday])  # yeni sürü rekoru (maliyet)
+            G_en_iyi = P_en_iyi[en_iyi_aday].copy()  # yeni sürü rekoru (konum)
         # Yakınsama grafiği için bu turun en iyi maliyetini kaydet
-        gecmis.append(G_maliyet)
+        gecmis.append(G_maliyet)  # bu iterasyonun sonucunu kaydet
 
-    sure = time.perf_counter() - t0
-    taslak_yol = np.vstack([BASLANGIC, G_en_iyi.reshape(n_wp, 3), HEDEF])
-    return taslak_yol, gecmis, sure
+    sure = time.perf_counter() - t0  # geçen süre (s)
+    taslak_yol = np.vstack([BASLANGIC, G_en_iyi.reshape(n_wp, 3), HEDEF])  # en iyi vektörden tam taslak rota
+    return taslak_yol, gecmis, sure  # rota, yakınsama geçmişi, süre
 
 
 # GÖREV: Aşama 1'in alternatifi. Aynı işi Genetik Algoritma ile yapar (PSO ile kıyaslamak için).
@@ -304,28 +304,28 @@ def ga_calistir(n_wp: int = 6, n_birey: int = 60, n_nesil: int = 120):
 def bspline_matrisleri_olustur(n_ctrl: int, derece: int = 3, n_ornek: int = 150):
     """Kenetli kübik B-spline için normalize u parametresine göre türev matrislerini kurar."""
     # Düğüm vektörü: uçlarda tekrarlı olduğu için eğri tam kalkışta başlar, tam hedefte biter
-    n_ic = n_ctrl - derece - 1
+    n_ic = n_ctrl - derece - 1  # iç düğüm sayısı
     dugumler = np.concatenate([
         np.zeros(derece + 1),
         np.linspace(0.0, 1.0, n_ic + 2)[1:-1] if n_ic > 0 else np.array([]),
         np.ones(derece + 1),
     ])
-    u = np.linspace(0.0, 1.0, n_ornek)
-    B = np.zeros((n_ornek, n_ctrl))
-    d1B = np.zeros((n_ornek, n_ctrl))
-    d2B = np.zeros((n_ornek, n_ctrl))
-    d3B = np.zeros((n_ornek, n_ctrl))
+    u = np.linspace(0.0, 1.0, n_ornek)  # eğri parametresi u ∈ [0, 1]
+    B = np.zeros((n_ornek, n_ctrl))  # konum matrisi (150 × 20)
+    d1B = np.zeros((n_ornek, n_ctrl))  # 1. türev matrisi (hız)
+    d2B = np.zeros((n_ornek, n_ctrl))  # 2. türev matrisi (ivme)
+    d3B = np.zeros((n_ornek, n_ctrl))  # 3. türev matrisi (jerk)
 
     # Her kontrol noktasının eğriye katkısını (baz fonksiyonunu) ayrı ayrı hesapla
-    for j in range(n_ctrl):
-        c = np.zeros(n_ctrl)
-        c[j] = 1.0
-        sp = BSpline(dugumler, c, derece)
-        B[:, j] = sp(u)
-        d1B[:, j] = sp.derivative(1)(u)
-        d2B[:, j] = sp.derivative(2)(u)
-        d3B[:, j] = sp.derivative(3)(u)
-    return B, d1B, d2B, d3B
+    for j in range(n_ctrl):  # her kontrol noktası için
+        c = np.zeros(n_ctrl)  # katsayı vektörü
+        c[j] = 1.0  # yalnızca j. kontrol noktası etkin
+        sp = BSpline(dugumler, c, derece)  # j. baz fonksiyonu
+        B[:, j] = sp(u)  # baz fonksiyonu değerleri
+        d1B[:, j] = sp.derivative(1)(u)  # 1. türevi
+        d2B[:, j] = sp.derivative(2)(u)  # 2. türevi
+        d3B[:, j] = sp.derivative(3)(u)  # 3. türevi
+    return B, d1B, d2B, d3B  # matrisler: P = B·Q, V = d1B·Q, A = d2B·Q, J = d3B·Q
 
 
 # GÖREV: Aşama 2'nin kalbi. Verilen kontrol noktaları için maliyet J'yi ve gradyanını döndürür.
@@ -350,25 +350,25 @@ def amac_ve_analitik_gradyan(
     q = W·Δp, K = (V_hava−|W|)(V_hava+|W|), S = sqrt(q² + K·|Δp|²);
     t_i = |Δp|²/(S+q) (q>=0) veya (S−q)/K (q<0) seçilerek sayısal iptal azaltılır.
     Rüzgâr yokken bu terim Σ‖Δp‖'ye eşittir."""
-    n_ctrl = B.shape[1]
-    n_ornek = B.shape[0]
+    n_ctrl = B.shape[1]  # kontrol noktası sayısı (20)
+    n_ornek = B.shape[0]  # eğri örnek sayısı (150)
     # Kalkış ve hedef sabittir; yalnızca aradaki noktalar (x) optimize edilir
     Q = np.vstack([BASLANGIC, x.reshape(n_ctrl - 2, 3), HEDEF])
 
     # Eğri üzerindeki konum (P) ve normalize u parametresine göre türevler (V, A, J); fiziksel zaman türevleri değildir.
-    P = B @ Q
-    V = d1B @ Q
-    A = d2B @ Q
-    J = d3B @ Q
+    P = B @ Q  # eğri üzerindeki konumlar
+    V = d1B @ Q  # hız (u'ya göre 1. türev)
+    A = d2B @ Q  # ivme (2. türev)
+    J = d3B @ Q  # jerk (3. türev)
 
     # (1) UZUNLUK terimi ve gradyanı
-    dP = np.diff(P, axis=0)
-    seg_len = np.sqrt(np.sum(dP ** 2, axis=1) + 1e-12)
-    uzunluk = np.sum(seg_len)
-    g_seg = dP / seg_len[:, None]
-    G_P_len = np.zeros_like(P)
-    G_P_len[:-1] -= g_seg
-    G_P_len[1:] += g_seg
+    dP = np.diff(P, axis=0)  # ardışık eğri noktaları arası fark
+    seg_len = np.sqrt(np.sum(dP ** 2, axis=1) + 1e-12)  # parça uzunlukları (+1e-12: türev tanımsızlığını önler)
+    uzunluk = np.sum(seg_len)  # toplam eğri uzunluğu
+    g_seg = dP / seg_len[:, None]  # uzunluğun parça yönündeki türevi (birim vektör)
+    G_P_len = np.zeros_like(P)  # uzunluk gradyanı: eğri noktalarına göre
+    G_P_len[:-1] -= g_seg  # parçanın başlangıç noktasına eksi katkı
+    G_P_len[1:] += g_seg  # parçanın bitiş noktasına artı katkı
     if ruzgar is not None:
         # RÜZGÂRLI SÜRE: t_i = (sqrt(q² + K·ds²) − q)/K ; maliyet = V_hava · Σ t_i  [m cinsinden]
         # Rüzgâr yüksekliğe göre değişebilir: W_i = w · (z_orta,i / z_ref)^α  (α = 0: sabit rüzgâr)
@@ -417,7 +417,7 @@ def amac_ve_analitik_gradyan(
         # ∂(V_air t)/∂Δp = V_air·g/S ve ∂t/∂W = −t·g/S.
         air_displacement = dP - W * t_seg[:, None]
         g_dP = v_air * air_displacement / S[:, None]
-        G_P_len = np.zeros_like(P)
+        G_P_len = np.zeros_like(P)  # uzunluk gradyanı: eğri noktalarına göre
         G_P_len[:-1] -= g_dP
         G_P_len[1:] += g_dP
         if shear != 0.0:
@@ -428,37 +428,37 @@ def amac_ve_analitik_gradyan(
             G_P_len[1:, 2] += 0.5 * dt_dz
 
     # (2) PÜRÜZSÜZLÜK terimi: büyük ivme ve jerk cezalandırılır
-    w_a, w_j = 0.015 / n_ornek, 0.00022 / n_ornek
-    puruzsuzluk = w_a * np.sum(A ** 2) + w_j * np.sum(J ** 2)
-    G_Q_smooth = 2.0 * w_a * (d2B.T @ A) + 2.0 * w_j * (d3B.T @ J)
+    w_a, w_j = 0.015 / n_ornek, 0.00022 / n_ornek  # ivme ve jerk ağırlıkları
+    puruzsuzluk = w_a * np.sum(A ** 2) + w_j * np.sum(J ** 2)  # pürüzsüzlük maliyeti
+    G_Q_smooth = 2.0 * w_a * (d2B.T @ A) + 2.0 * w_j * (d3B.T @ J)  # pürüzsüzlük gradyanı (kontrol noktalarına göre)
 
     # (3) ENGEL terimi: engele yaklaştıkça hızla büyüyen yumuşak (softplus) ceza
-    aciklik, grad_d = engel_mesafesi_ve_gradyani_3b(P)
-    ks = 3.5
+    aciklik, grad_d = engel_mesafesi_ve_gradyani_3b(P)  # engel açıklığı ve gradyanı
+    ks = 3.5  # softplus keskinliği
     ihlal = (GUVENLIK_PAYI + 0.72) - aciklik  # +0.72 m: Kübik B-spline köşe kesme/salınım payı (10k eğride >= 3.0 m için)
-    soft_ihlal = np.logaddexp(0.0, ks * ihlal) / ks
-    engel_maliyeti = np.sum(soft_ihlal ** 2) * engel_agirlik
+    soft_ihlal = np.logaddexp(0.0, ks * ihlal) / ks  # yumuşak (türevlenebilir) ihlal
+    engel_maliyeti = np.sum(soft_ihlal ** 2) * engel_agirlik  # engel maliyeti
     # softplus fonksiyonunun türevi sigmoiddir; engel gradyanında kullanılır
     sigmoid = 1.0 / (1.0 + np.exp(-np.clip(ks * ihlal, -60.0, 60.0)))
     G_P_obs = (-2.0 * engel_agirlik * soft_ihlal * sigmoid)[:, None] * grad_d
 
     # (4) EĞRİLİK terimi: kappa = |V x A| / |V|^3 ; keskin dönüşler cezalandırılır
-    w_k = 55.0 / n_ornek
-    v_norm_sq = np.sum(V ** 2, axis=1)
-    v_norm = np.sqrt(v_norm_sq) + 1e-4
-    C = np.cross(V, A)
-    kappa_sq = np.sum(C ** 2, axis=1) / (v_norm ** 6)
-    egrilik_maliyeti = w_k * np.sum(kappa_sq)
+    w_k = 55.0 / n_ornek  # eğrilik ağırlığı
+    v_norm_sq = np.sum(V ** 2, axis=1)  # |V|²
+    v_norm = np.sqrt(v_norm_sq) + 1e-4  # |V| (sıfıra bölmeyi önler)
+    C = np.cross(V, A)  # V × A çapraz çarpımı
+    kappa_sq = np.sum(C ** 2, axis=1) / (v_norm ** 6)  # eğriliğin karesi κ²
+    egrilik_maliyeti = w_k * np.sum(kappa_sq)  # eğrilik maliyeti
 
     # Eğrilik teriminin hıza ve ivmeye göre türevleri (zincir kuralı)
     dL_dC = (2.0 * w_k / (v_norm ** 6))[:, None] * C
     G_V_k = np.cross(A, dL_dC) - (6.0 * w_k * kappa_sq / (v_norm * np.sqrt(v_norm_sq + 1e-12)))[:, None] * V
-    G_A_k = np.cross(dL_dC, V)
+    G_A_k = np.cross(dL_dC, V)  # eğrilik gradyanı: ivmeye göre
 
     # Dört terimin gradyanları matris devrikleriyle kontrol noktalarına taşınıp toplanır
     G_Q = (B.T @ (G_P_len + G_P_obs)) + G_Q_smooth + (d1B.T @ G_V_k) + (d2B.T @ G_A_k)
-    maliyet = float(uzunluk + puruzsuzluk + engel_maliyeti + egrilik_maliyeti)
-    return maliyet, G_Q[1:-1].flatten()
+    maliyet = float(uzunluk + puruzsuzluk + engel_maliyeti + egrilik_maliyeti)  # toplam maliyet J = 4 terimin toplamı
+    return maliyet, G_Q[1:-1].flatten()  # maliyet ve gradyan (uç noktalar sabit olduğundan çıkarılır)
 
 
 # GÖREV: Sınıra dayanmış bir değişkeni daha da dışarı itecek gradyan bileşenlerini sıfırlar.
@@ -639,25 +639,25 @@ def gradyan_bspline_optimize_et(
         or maxiter_lbfgs <= 0
     ):
         raise ValueError("maxiter_lbfgs, L-BFGS-B için pozitif bir tam sayı olmalıdır.")
-    t0 = time.perf_counter()
-    n_ctrl = len(baslangic_ctrl)
-    B, d1B, d2B, d3B = bspline_matrisleri_olustur(n_ctrl, derece=3, n_ornek=n_ornek)
+    t0 = time.perf_counter()  # süre ölçümünü başlat
+    n_ctrl = len(baslangic_ctrl)  # kontrol noktası sayısı
+    B, d1B, d2B, d3B = bspline_matrisleri_olustur(n_ctrl, derece=3, n_ornek=n_ornek)  # B-spline matrislerini kur
 
     # Değişkenler: uçlar hariç kontrol noktaları; lb/ub saha ve irtifa sınırları
-    x0 = baslangic_ctrl[1:-1].flatten()
-    lb = np.tile([2.0, 2.0, Z_MIN], n_ctrl - 2)
-    ub = np.tile([98.0, 98.0, Z_MAX], n_ctrl - 2)
+    x0 = baslangic_ctrl[1:-1].flatten()  # başlangıç vektörü: 18 iç nokta × 3 = 54 değişken
+    lb = np.tile([2.0, 2.0, Z_MIN], n_ctrl - 2)  # alt sınırlar
+    ub = np.tile([98.0, 98.0, Z_MAX], n_ctrl - 2)  # üst sınırlar
     fn = lambda x: amac_ve_analitik_gradyan(x, B, d1B, d2B, d3B, engel_agirlik, ruzgar, ucus_hizi, ruzgar_kesme, ruzgar_z_ref)
-    lbfgs_meta = None
+    lbfgs_meta = None  # SciPy yakınsama bilgisi (yalnızca L-BFGS-B)
 
     # Ana yöntem: SciPy'ın L-BFGS-B çözücüsü
     if yontem == "lbfgs":
-        f0, _ = fn(x0)
-        gecmis = [float(f0)]
-        bounds = list(zip(lb, ub))
+        f0, _ = fn(x0)  # başlangıç maliyeti
+        gecmis = [float(f0)]  # iterasyon geçmişi: ilk değer
+        bounds = list(zip(lb, ub))  # her değişken için (alt, üst) çifti
         def _cb(xk):
-            fk, _ = fn(xk)
-            gecmis.append(float(fk))
+            fk, _ = fn(xk)  # bu iterasyondaki maliyet
+            gecmis.append(float(fk))  # her iterasyonda geçmişe ekle
         # İterasyonları SciPy yürütür: her turda fn çağrılır, maliyet ve gradyan alınır
         res_opt = minimize(
             fn, x0, method="L-BFGS-B", jac=True, bounds=bounds, callback=_cb,
@@ -674,18 +674,18 @@ def gradyan_bspline_optimize_et(
             raise RuntimeError(f"L-BFGS-B olağandışı sonlandı: {res_opt.message}")
         if zorunlu_yakinsama and not res_opt.success:
             raise RuntimeError(f"L-BFGS-B yakınsamadı: {res_opt.message}")
-        x_opt = res_opt.x
+        x_opt = res_opt.x  # optimize edilmiş vektör
     elif yontem == "armijo_gd":
-        x_opt, gecmis = armijo_gd_sifirdan(fn, x0, lb, ub, maxiter=130)
+        x_opt, gecmis = armijo_gd_sifirdan(fn, x0, lb, ub, maxiter=130)  # Armijo geri izlemeli gradyan inişi (elle yazılmış)
     elif yontem == "nesterov":
-        x_opt, gecmis = nesterov_sifirdan(fn, x0, lb, ub, maxiter=130)
+        x_opt, gecmis = nesterov_sifirdan(fn, x0, lb, ub, maxiter=130)  # Nesterov hızlandırılmış gradyan (elle yazılmış)
     elif yontem == "adam":
-        x_opt, gecmis = adam_sifirdan(fn, x0, lb, ub, maxiter=130)
+        x_opt, gecmis = adam_sifirdan(fn, x0, lb, ub, maxiter=130)  # Adam (elle yazılmış)
     else:
         raise ValueError(f"Bilinmeyen gradyan yöntemi: {yontem}")
 
-    sure = time.perf_counter() - t0
-    Q_opt = np.vstack([BASLANGIC, x_opt.reshape(n_ctrl - 2, 3), HEDEF])
+    sure = time.perf_counter() - t0  # geçen süre (s)
+    Q_opt = np.vstack([BASLANGIC, x_opt.reshape(n_ctrl - 2, 3), HEDEF])  # uç noktaları ekleyerek tam kontrol dizisi
     if return_meta:
         return Q_opt, B @ Q_opt, d1B @ Q_opt, d2B @ Q_opt, d3B @ Q_opt, gecmis, sure, lbfgs_meta
     return Q_opt, B @ Q_opt, d1B @ Q_opt, d2B @ Q_opt, d3B @ Q_opt, gecmis, sure
@@ -716,16 +716,16 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
         raise ValueError("guvenlik_payi pozitif ve sonlu olmalıdır.")
     if isinstance(belirsizlik_payi_m, (bool, np.bool_)) or not isinstance(belirsizlik_payi_m, (int, float, np.integer, np.floating)) or not np.isfinite(belirsizlik_payi_m) or belirsizlik_payi_m < 0:
         raise ValueError("belirsizlik_payi_m negatif olmayan sonlu bir sayı olmalıdır.")
-    belirsizlik_payi_m = float(belirsizlik_payi_m)
+    belirsizlik_payi_m = float(belirsizlik_payi_m)  # ondalık sayıya çevir
     if isinstance(n_yogun, (bool, np.bool_)) or not isinstance(n_yogun, (int, np.integer)) or n_yogun < 2:
         raise ValueError("n_yogun en az 2 olan bir tam sayı olmalıdır.")
     if isinstance(adaptif_alt_bolum, (bool, np.bool_)) or not isinstance(adaptif_alt_bolum, (int, np.integer)) or adaptif_alt_bolum < 0:
         raise ValueError("adaptif_alt_bolum negatif olmayan bir tam sayı olmalıdır.")
     if bspline:
-        B_yogun = _bspline_yogun_matris(len(noktalar_veya_Q), n_yogun)
-        P = B_yogun @ noktalar_veya_Q
+        B_yogun = _bspline_yogun_matris(len(noktalar_veya_Q), n_yogun)  # 10.000 noktalı yoğun B-spline matrisi
+        P = B_yogun @ noktalar_veya_Q  # eğriyi 10.000 noktada örnekle
     else:
-        P = cokgen_ornekle(noktalar_veya_Q, n_ornek=n_yogun)
+        P = cokgen_ornekle(noktalar_veya_Q, n_ornek=n_yogun)  # çokgen rota için örnekleme
 
     if not ENGELLER:
         surekli = (
@@ -752,16 +752,16 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
             "surekli_degerlendirilen_nokta": int(surekli["evaluated_points"]),
         }
 
-    d_yogun = engel_mesafesi_3b(P)
-    min_c = float(np.min(d_yogun))
-    toplam_nokta = int(len(P))
+    d_yogun = engel_mesafesi_3b(P)  # her örnek noktanın engele uzaklığı
+    min_c = float(np.min(d_yogun))  # en küçük açıklık
+    toplam_nokta = int(len(P))  # değerlendirilen nokta sayısı
 
     # Kritik segmentlerde vektörel adaptif alt-örnekleme (segment-tabanlı ek kontrol)
     # Sınıra yakın parçaları daha sık örnekle: iki nokta arasında kaçan bir ihlal olmasın
     kritik_mask = np.minimum(d_yogun[:-1], d_yogun[1:]) < (guvenlik_payi + 1.0)
-    kritik_idx = np.where(kritik_mask)[0]
+    kritik_idx = np.where(kritik_mask)[0]  # kritik parçaların indeksleri
     if len(kritik_idx) > 0 and adaptif_alt_bolum > 0:
-        alphas = np.linspace(0.0, 1.0, adaptif_alt_bolum + 2)[1:-1]
+        alphas = np.linspace(0.0, 1.0, adaptif_alt_bolum + 2)[1:-1]  # parça içi ara oranlar
         if bspline:
             n_ctrl = len(noktalar_veya_Q)
             derece = 3
@@ -781,9 +781,9 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
             p1 = P[kritik_idx + 1][:, None, :]
             P_alt = ((1.0 - alphas[None, :, None]) * p0 + alphas[None, :, None] * p1).reshape(-1, 3)
 
-        min_alt = float(np.min(engel_mesafesi_3b(P_alt)))
-        min_c = min(min_c, min_alt)
-        toplam_nokta += int(len(P_alt))
+        min_alt = float(np.min(engel_mesafesi_3b(P_alt)))  # ek örneklerdeki en küçük açıklık
+        min_c = min(min_c, min_alt)  # genel en küçük açıklığı güncelle
+        toplam_nokta += int(len(P_alt))  # ek noktaları say
 
     # Dense/adaptive samples are useful diagnostics but cannot, alone, prove
     # that no short collision exists between samples. Certify every knot span
@@ -799,14 +799,14 @@ def guvenlik_kabul_kontrolu(noktalar_veya_Q, bspline=True, guvenlik_payi=GUVENLI
             uncertainty_margin_m=belirsizlik_payi_m,
         )
     )
-    surekli_min = surekli["min_sampled_clearance_m"]
+    surekli_min = surekli["min_sampled_clearance_m"]  # sürekli doğrulamanın en küçük açıklığı
     if surekli_min is not None and np.isfinite(surekli_min):
         min_c = min(min_c, float(surekli_min))
     # Keep min_aciklik_m as the measured dense/adaptive sample minimum.
     # The conservative mathematical lower bound remains separately available
     # as surekli_dogrulama["certified_min_clearance_m"].
-    surekli_guvenli = bool(surekli["safe"])
-    belirsizlik_duzeltilmis_min_aciklik = min_c - belirsizlik_payi_m
+    surekli_guvenli = bool(surekli["safe"])  # sürekli doğrulama sonucu
+    belirsizlik_duzeltilmis_min_aciklik = min_c - belirsizlik_payi_m  # belirsizlik payı düşülmüş açıklık
     kabul = bool(
         belirsizlik_duzeltilmis_min_aciklik >= guvenlik_payi
         and surekli_guvenli
