@@ -48,6 +48,22 @@ def docx_paragraph_texts(path: Path) -> list[str]:
         for paragraph in root.iter(W_NS + "p")
     ]
 
+
+def docx_table_rows(path: Path) -> list[list[list[str]]]:
+    """Return Word table rows as cell text, preserving table/cell boundaries."""
+    with zipfile.ZipFile(path) as archive:
+        root = ET.fromstring(archive.read("word/document.xml"))
+    tables: list[list[list[str]]] = []
+    for table in root.iter(W_NS + "tbl"):
+        rows: list[list[str]] = []
+        for row in table.findall(W_NS + "tr"):
+            cells: list[str] = []
+            for cell in row.findall(W_NS + "tc"):
+                cells.append("".join(node.text or "" for node in cell.iter(W_NS + "t")))
+            rows.append(cells)
+        tables.append(rows)
+    return tables
+
 def main() -> int:
     errors: list[str] = []
     readme = read("README.md")
@@ -136,6 +152,65 @@ def main() -> int:
         for stale_value in ("5,1685 ± 3,7283 s", "6,2248 ± 3,8361 s", "4,04 ± 0,08"):
             if stale_value in doc_text:
                 errors.append(f"DOCX report retains an obsolete result value: {stale_value!r}.")
+        if "23 Aralık 2026" not in doc_text:
+            errors.append("DOCX report cover/metadata is missing the 23 Aralık 2026 submission date.")
+        if "55 benzersiz kaynak kaydı" not in doc_text:
+            errors.append("DOCX report does not state the 55-record / 52-local-PDF bibliography split.")
+        report_paragraphs = docx_paragraph_texts(docx_path)
+        bib_start = next(
+            (i for i, paragraph in enumerate(report_paragraphs)
+             if paragraph.strip().startswith("[1] ")),
+            len(report_paragraphs),
+        )
+        if not any(
+            "Debnath ve arkadaşları [50]" in paragraph
+            for paragraph in report_paragraphs[:bib_start]
+        ):
+            errors.append("Source [50] is listed but lacks an in-text citation before the bibliography.")
+        report_bib_numbers = [
+            int(match.group(1))
+            for paragraph in report_paragraphs
+            if (match := re.match(r"^\\[(\\d+)\\]\\s", paragraph.strip()))
+        ]
+        if report_bib_numbers != list(range(1, 56)):
+            errors.append(
+                f"DOCX bibliography numbering must be [1]-[55]; found {report_bib_numbers}."
+            )
+        report_tables = docx_table_rows(docx_path)
+        wind_table = next(
+            (table for table in report_tables
+             if table and table[0] and table[0][0].strip() == "Rüzgâr koşulu"),
+            None,
+        )
+        if wind_table is None or len(wind_table[0]) != 4:
+            errors.append("Wind table must contain only its four evidence-backed columns.")
+        elif wind_table[0] != [
+            "Rüzgâr koşulu", "A: rüzgârsız (s)",
+            "B: rüzgâr farkındalıklı (s)", "B−A (s, %)",
+        ]:
+            errors.append(f"Wind table headers are not synchronized: {wind_table[0]}.")
+        hardware_table = next(
+            (table for table in report_tables
+             if table and table[0] and table[0][0].strip() == "Alt Sistem"),
+            None,
+        )
+        if hardware_table is None or not any(
+            len(row) >= 3 and row[0].strip() == "Eşlik Bilgisayarı"
+            and "C++/NLopt hedef portu" in row[2]
+            and "Python/SciPy L-BFGS-B" in row[2]
+            for row in hardware_table
+        ):
+            errors.append("Hardware table must distinguish the proposed C++ port from the Python/SciPy prototype.")
+        qualitative = next(
+            (table for table in report_tables
+             if table and table[0] and table[0][0].strip() == "Ölçüt"),
+            None,
+        )
+        if qualitative is None or any(
+            "global havzada başlar" in " ".join(row).casefold()
+            for row in qualitative
+        ):
+            errors.append("Qualitative comparison table still overstates global-optimum behavior.")
         source14_paragraphs = docx_paragraph_texts(docx_path)
         if not any("10.17341/gazimmfd.1156817 • Erişim Bağlantısı" in paragraph for paragraph in source14_paragraphs):
             errors.append("Source 14 DOI and access hyperlink separator is missing.")
@@ -150,6 +225,10 @@ def main() -> int:
             errors.append("PPTX presentation retains the deleted source 50.")
         if any(marker in pptx_text for marker in ("74/74", "53 kaynak", "42 PDF dosyası")):
             errors.append("PPTX presentation contains obsolete source/test counts.")
+        if "d_hedef" not in pptx_text or "N_ihlal" not in pptx_text:
+            errors.append("PPTX slide 7 does not contain the corrected Turkish objective notation.")
+        if "d_goal" in pptx_text or "N_viol" in pptx_text:
+            errors.append("PPTX slide 7 retains obsolete English objective notation.")
 
     if errors:
         print("\n".join(f"ERROR: {error}" for error in errors))

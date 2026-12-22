@@ -663,6 +663,177 @@ def replace_paragraph_span_by_markers(document, start_marker, end_marker, replac
     return 1
 
 
+def synchronize_report_citations_and_technical_tables(document):
+    """Keep in-text sources and technical table wording aligned with the implemented prototype."""
+    # Cite source [50] in the literature discussion, not only in the bibliography.
+    body_paragraphs = list(document.paragraphs)
+    bibliography_start = next(
+        (i for i, paragraph in enumerate(body_paragraphs)
+         if paragraph.text.strip().startswith("[1] ")),
+        len(body_paragraphs),
+    )
+    if not any(
+        "Debnath ve arkadaşları [50]" in paragraph.text
+        for paragraph in body_paragraphs[:bibliography_start]
+    ):
+        anchors = [
+            paragraph for paragraph in document.paragraphs
+            if paragraph.text.startswith("Literatürde 3B rota planlama problemi")
+        ]
+        if len(anchors) != 1:
+            raise RuntimeError(
+                f"Expected one literature overview paragraph for source [50]; found {len(anchors)}."
+            )
+        anchor = anchors[0]
+        element = OxmlElement("w:p")
+        anchor._p.addnext(element)
+        paragraph = Paragraph(element, anchor._parent)
+        paragraph.style = anchor.style
+        paragraph.add_run(
+            "Debnath ve arkadaşları [50], İHA rota planlamasında genetik algoritma tabanlı "
+            "gezgin satıcı modeliyle geometrik engel kaçınmayı bir araya getirir. Bu çalışma, "
+            "meta-sezgisel arama ile geometrik engel kaçınmanın aynı planlama çerçevesinde "
+            "ele alınmasına örnektir; bu projede ise başlangıç rotası PSO ile aranıp kübik "
+            "B-spline üzerinde SciPy L-BFGS-B ile yerel olarak iyileştirilir."
+        )
+
+    # Make the 55-record bibliography inventory explicit without claiming 55 local PDFs.
+    if not any(
+        "55 benzersiz kaynak kaydı" in paragraph.text
+        for paragraph in document.paragraphs
+    ):
+        headings = [
+            paragraph for paragraph in document.paragraphs
+            if paragraph.text.strip() == "Kaynaklar"
+        ]
+        if len(headings) != 1:
+            raise RuntimeError(f"Expected one Kaynaklar heading; found {len(headings)}.")
+        heading = headings[0]
+        element = OxmlElement("w:p")
+        heading._p.addprevious(element)
+        paragraph = Paragraph(element, heading._parent)
+        paragraph.style = "Normal"
+        paragraph.add_run(
+            "Kaynakça 55 benzersiz kayıt içerir: 46 hakemli dergi makalesi, 4 konferans "
+            "bildirisi, 3 kitap ve 2 yüksek lisans tezi. [1]–[52] numaralı kayıtların PDF "
+            "dosyaları Kaynaklar/ klasöründedir; [53]–[55] kitap kayıtları BibTeX içinde "
+            "çevrim içi bağlantılarıyla sunulur."
+        )
+
+    # The submission date is a single source of truth on both the cover and the metadata table.
+    all_paragraph_text = "\n".join(p.text for p in iter_doc_paragraphs(document))
+    if "23 Aralık 2026" not in all_paragraph_text:
+        raise RuntimeError("The report cover is missing the agreed submission date: 23 Aralık 2026.")
+    date_rows = [
+        row for table in document.tables for row in table.rows
+        if len(row.cells) >= 2 and row.cells[0].text.strip() == "Teslim Tarihi"
+    ]
+    if not date_rows or not any("23 Aralık 2026" in row.cells[1].text for row in date_rows):
+        raise RuntimeError("The report metadata table does not show 23 Aralık 2026.")
+
+    # Tone down claims that could be read as a global-optimum guarantee.
+    comparison_table = next(
+        (table for table in document.tables
+         if table.rows and table.rows[0].cells[0].text.strip() == "Ölçüt"
+         and len(table.rows[0].cells) == 4),
+        None,
+    )
+    if comparison_table is None:
+        raise RuntimeError("Could not locate the four-column qualitative comparison table.")
+    for row in comparison_table.rows:
+        label = row.cells[0].text.strip()
+        if label == "Global Arama Yeteneği":
+            set_paragraph_text(
+                row.cells[3].paragraphs[0],
+                "PSO ile geniş arama; global optimum garantisi yok",
+            )
+        elif label == "Yerel Minimum Riski":
+            set_paragraph_text(
+                row.cells[3].paragraphs[0],
+                "Azaltılabilir (PSO başlangıcı; optimum garantisi yok)",
+            )
+        elif label == "Yörünge Pürüzsüzlüğü":
+            set_paragraph_text(
+                row.cells[1].paragraphs[0],
+                "Yüksek (B-spline ile C² geometrik süreklilik)",
+            )
+
+    # The last wind-table column was copied from terrain runtimes; the wind experiment
+    # records flight-time differences, not per-condition wall-clock runtimes.
+    wind_table = next(
+        (table for table in document.tables
+         if table.rows and table.rows[0].cells[0].text.strip() == "Rüzgâr koşulu"),
+        None,
+    )
+    if wind_table is None:
+        raise RuntimeError("Could not locate the wind experiment table.")
+    if len(wind_table.rows[0].cells) == 5:
+        if wind_table.rows[0].cells[4].text.strip() != "Ort. süre (s)":
+            raise RuntimeError("Unexpected fifth wind-table column; refusing to remove it.")
+        for row in wind_table.rows:
+            last_cell = row.cells[-1]._tc
+            last_cell.getparent().remove(last_cell)
+        grid = wind_table._tbl.tblGrid
+        if len(grid):
+            grid.remove(grid[-1])
+    if len(wind_table.rows[0].cells) != 4:
+        raise RuntimeError("Wind experiment table must have exactly four evidence-backed columns.")
+    for cell, label in zip(
+        wind_table.rows[0].cells,
+        ("Rüzgâr koşulu", "A: rüzgârsız (s)", "B: rüzgâr farkındalıklı (s)", "B−A (s, %)"),
+    ):
+        set_paragraph_text(cell.paragraphs[0], label)
+
+    # The hardware table is a proposed integration architecture, not the code used for the experiments.
+    hardware_table = next(
+        (table for table in document.tables
+         if table.rows and table.rows[0].cells[0].text.strip() == "Alt Sistem"),
+        None,
+    )
+    if hardware_table is None:
+        raise RuntimeError("Could not locate the proposed hardware architecture table.")
+    computer_rows = [
+        row for row in hardware_table.rows
+        if row.cells[0].text.strip() == "Eşlik Bilgisayarı"
+    ]
+    if len(computer_rows) != 1:
+        raise RuntimeError(f"Expected one companion-computer row; found {len(computer_rows)}.")
+    set_paragraph_text(
+        computer_rows[0].cells[2].paragraphs[0],
+        "ESDF haritalama; önerilen C++/NLopt hedef portu "
+        "(mevcut prototip: Python/SciPy L-BFGS-B)",
+    )
+
+    # State explicitly that the real-time figure is a future target, not a measured result.
+    if not any(
+        "15–30 ms değeri ölçülmüş gecikme değildir" in paragraph.text
+        for paragraph in document.paragraphs
+    ):
+        planning_paragraphs = [
+            paragraph for paragraph in document.paragraphs
+            if paragraph.text.startswith("Hibrit Planlama Döngüsü:")
+        ]
+        if len(planning_paragraphs) != 1:
+            raise RuntimeError(
+                f"Expected one hybrid planning-loop paragraph; found {len(planning_paragraphs)}."
+            )
+        anchor = planning_paragraphs[0]
+        element = OxmlElement("w:p")
+        anchor._p.addnext(element)
+        paragraph = Paragraph(element, anchor._parent)
+        paragraph.style = anchor.style
+        paragraph.add_run(
+            "Uygulama ayrımı: C++/NLopt ve 15–30 ms yeniden planlama süresi önerilen gelecek "
+            "entegrasyon hedefidir. Depodaki deney prototipi Python ve SciPy L-BFGS-B ile "
+            "çalıştırılmıştır; 15–30 ms değeri ölçülmüş gecikme değildir."
+        )
+
+    print(
+        "DOCX: source [50] cited in the literature review; 55-record inventory and due date "
+        "confirmed; wind and hardware tables corrected."
+    )
+
+
 def update_docx(stats, summary):
     doc = Document(REPORT)
     update_trajectory_scope_prose(doc)
@@ -746,6 +917,7 @@ def update_docx(stats, summary):
     # Update the existing paired-stats section in place, never leave stale values behind.
     update_report_sections(doc, v)
     remove_reference_50_and_obsolete_test_claims(doc)
+    synchronize_report_citations_and_technical_tables(doc)
     convergence = stats["safety_success"]["hybrid_lbfgs_converged"]
     convergence_marker = "L-BFGS-B tam yakınsama: "
     convergence_paragraphs = [
@@ -1334,11 +1506,46 @@ def update_speaker_script(stats):
     print("Speech script: slide headings, paired runtime statistics and test counts synchronized.")
 
 
+def synchronize_slide_7_notation():
+    """Use the Turkish variable names from the implemented PSO objective on slide 7."""
+    prs = Presentation(DECK)
+    if len(prs.slides) < 7:
+        raise RuntimeError(f"Expected at least 7 slides; found {len(prs.slides)}.")
+    slide = prs.slides[6]
+    replacements = (("d_goal", "d_hedef"), ("N_viol", "N_ihlal"))
+
+    def update_frame(text_frame):
+        for paragraph in text_frame.paragraphs:
+            for old, new in replacements:
+                while old in paragraph.text:
+                    if not replace_run_phrase(paragraph, old, new):
+                        raise RuntimeError(f"Could not update slide 7 notation {old!r}.")
+
+    for shape in slide.shapes:
+        if getattr(shape, "has_text_frame", False):
+            update_frame(shape.text_frame)
+    if slide.has_notes_slide:
+        update_frame(slide.notes_slide.notes_text_frame)
+
+    visible = "\n".join(
+        shape.text for shape in slide.shapes if getattr(shape, "has_text_frame", False)
+    )
+    notes = slide.notes_slide.notes_text_frame.text if slide.has_notes_slide else ""
+    combined = visible + "\n" + notes
+    if "d_hedef" not in combined or "N_ihlal" not in combined:
+        raise RuntimeError("Slide 7 is missing the corrected d_hedef / N_ihlal notation.")
+    if "d_goal" in combined or "N_viol" in combined:
+        raise RuntimeError("Slide 7 still contains obsolete English notation.")
+    prs.save(DECK)
+    print("PPTX: slide 7 formula and speaker notes use d_hedef and N_ihlal.")
+
+
 def main():
     stats = json.loads(STATS.read_text(encoding="utf-8"))
     summary = json.loads(SUMMARY.read_text(encoding="utf-8"))
     update_docx(stats, summary)
     update_pptx(stats, summary)
+    synchronize_slide_7_notation()
     update_speaker_script(stats)
 
 
