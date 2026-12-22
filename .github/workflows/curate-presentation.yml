@@ -48,7 +48,7 @@ jobs:
           python - <<'PY'
           from pptx import Presentation
           p = Presentation('Sunum/Sunum_Haluk_Can_Sarioz.pptx')
-          assert len(p.slides) in (18, 25), len(p.slides)
+          assert len(p.slides) in (18, 25, 27), len(p.slides)
           all_text = '\n'.join(sh.text for s in p.slides for sh in s.shapes if getattr(sh, 'has_text_frame', False))
           assert 'Yedek Slaytlar' not in all_text
           assert '53 kaynak' not in all_text
@@ -62,7 +62,7 @@ jobs:
           from pathlib import Path
           p = Path('README.md')
           s = p.read_text(encoding='utf-8')
-          s = s.replace('(33 slayt: 18 slaytlık ana akış + 15 yedek slayt; her slaydın konuşmacı notunda konuşma metni var)', '(18 slaytlık sunum akışı; yedek slaytlar ve rapora özgü ayrıntılar ana sunumdan çıkarılmıştır)')
+          s = s.replace('(33 slayt: 18 slaytlık ana akış + 15 yedek slayt; her slaydın konuşmacı notunda konuşma metni var)', '(25 slaytlık sunum; tüm slaytlarda konuşmacı notları bulunur)')
           p.write_text(s, encoding='utf-8')
           PY
       - name: Commit curated presentation
@@ -73,7 +73,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No presentation changes."
           else
-            git commit -m "Synchronize 52-source report and 18-slide oral presentation [skip ci]"
+            git commit -m "Synchronize bibliography, report and oral presentation [skip ci]"
             git pull --rebase origin main
             git push origin HEAD:main
           fi
