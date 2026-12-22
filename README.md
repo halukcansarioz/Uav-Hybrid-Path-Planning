@@ -151,7 +151,7 @@ Enerji deneyi, aynı 30 seed ve iki yöntem için eşit 3,72 m PSO güvenlik hed
 | Sadece PSO + Kurtarma | 5,28 ± 1,01 |
 | **Hibrit + Kurtarma** | **4,04 ± 0,11** (−%23,5) |
 
-Hibrit yöntem 30 eşleştirilmiş seed'in 30/30 tanesinde daha düşük model enerjisi üretmiştir. Aynı PSO taslağının doğrudan yumuşatıldığı tekil senaryoda (seed = 42) uzunluklar neredeyse eşit olduğundan fark küçüktür (4,22 kJ → 4,12 kJ, −%2,3). Duyarlılık senaryolarında tahmini fark %15,5–%29,3 aralığındadır. Bu aralık gerçek uçuş tasarrufu değildir. Model aerodinamik sürükleme, rüzgâr bozuntusu, motor-pervane performans haritası ve gerçek batarya davranışını içermez; enerji sonuçları ölçüm değil model tahminidir.
+Hibrit yöntem 30 eşleştirilmiş seed'in 30/30 tanesinde daha düşük model enerjisi üretmiştir. Duyarlılık senaryolarında tahmini fark %15,5–%29,3 aralığındadır. Bu aralık gerçek uçuş tasarrufu değildir. Model aerodinamik sürükleme, rüzgâr bozuntusu, motor-pervane performans haritası ve gerçek batarya davranışını içermez; enerji sonuçları ölçüm değil model tahminidir.
 
 ### Rüzgâr Farkındalıklı Optimizasyon (`n = 30`)
 
