@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+import posixpath
 import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -63,6 +64,21 @@ def docx_table_rows(path: Path) -> list[list[list[str]]]:
             rows.append(cells)
         tables.append(rows)
     return tables
+
+def notes_slide_member(path: Path, slide_number: int) -> str | None:
+    """Resolve a slide's notes XML through its OOXML relationship."""
+    rel_path = f"ppt/slides/_rels/slide{slide_number}.xml.rels"
+    with zipfile.ZipFile(path) as archive:
+        if rel_path not in archive.namelist():
+            return None
+        root = ET.fromstring(archive.read(rel_path))
+    for relation in root:
+        if relation.attrib.get("Type", "").endswith("/notesSlide"):
+            target = relation.attrib.get("Target", "")
+            if target:
+                return posixpath.normpath(posixpath.join("ppt/slides", target))
+    return None
+
 
 def main() -> int:
     errors: list[str] = []
@@ -236,16 +252,19 @@ def main() -> int:
             errors.append("PPTX slide 7 does not contain the corrected Turkish objective notation.")
         if "d_goal" in pptx_text or "N_viol" in pptx_text:
             errors.append("PPTX slide 7 retains obsolete English objective notation.")
-        slide23_text = package_text(
-            pptx_path,
-            ("ppt/slides/slide23.xml", "ppt/notesSlides/notesSlide23.xml"),
+        slide23_notes_member = notes_slide_member(pptx_path, 23)
+        slide23_text = package_text(pptx_path, ("ppt/slides/slide23.xml",))
+        slide23_notes_text = (
+            package_text(pptx_path, (slide23_notes_member,))
+            if slide23_notes_member else ""
         )
-        slide23_normalized = " ".join(slide23_text.split())
         if (
-            re.search(r"\\[46\\]\\s*,\\s*\\[49\\]\\s*,\\s*\\[50\\]", slide23_normalized) is None
-            or re.search(r"\\[50\\]\\s*:\\s*Debnath", slide23_normalized) is None
+            "[46], [49], [50]" not in slide23_text
+            or "GA tabanlı geometrik engel kaçınma" not in slide23_text
+            or "[50]" not in slide23_notes_text
+            or "Debnath" not in slide23_notes_text
         ):
-            errors.append("PPTX slide 23 and speaker notes must cite source [50] accurately.")
+            errors.append("PPTX slide 23 and its related speaker notes must cite source [50] accurately.")
 
     if errors:
         print("\n".join(f"ERROR: {error}" for error in errors))
