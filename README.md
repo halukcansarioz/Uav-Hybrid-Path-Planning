@@ -272,16 +272,16 @@ CBS demosundaki Kocaeli–Ankara, İstanbul–Bursa, Ankara–Konya, İzmir–An
 - **Rapor:** [`Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf`](Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf) · [`DOCX`](Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx)
 - **Eşleştirilmiş istatistikler:** [`Kod/results/paired_stats_summary.json`](Kod/results/paired_stats_summary.json)
 - **Sürekli açıklık doğrulaması:** [`Kod/surekli_guvenlik.py`](Kod/surekli_guvenlik.py)
-- **Sunum:** [`Sunum/Sunum_Haluk_Can_Sarioz.pptx`](Sunum/Sunum_Haluk_Can_Sarioz.pptx) (18 slaytlık sunum akışı; yedek slaytlar ve rapora özgü ayrıntılar ana sunumdan çıkarılmıştır)
+- **Sunum:** [`Sunum/Sunum_Haluk_Can_Sarioz.pptx`](Sunum/Sunum_Haluk_Can_Sarioz.pptx) (27 slayt; tüm slaytlarda konuşmacı notları mevcuttur)
 - **GitHub About açıklaması ve Topics:** [`GITHUB_ABOUT_DESCRIPTION.md`](GITHUB_ABOUT_DESCRIPTION.md)
 - **Google Colab:** [`Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb`](Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb)
 - **Türkiye CBS Simülatörü:** [`CBS/iha_turkiye_harita_rota_planlama.html`](CBS/iha_turkiye_harita_rota_planlama.html) · [`CBS Doğrulama Sonuçları`](CBS/cbs_corridor_results.json)
 - **Kaynaklar:** [BibTeX](Kaynaklar/references.bib) (55 kaynak; [1]–[52] 2020 ve sonrası, [53]–[55] kitap)
 
-> Nihai kaynakça 55 kayıttan oluşur (46 dergi makalesi, 4 bildiri, 3 kitap, 2 yüksek lisans tezi); numaralar [1]–[55] olarak kesintisiz sıralanmıştır. Dağılım 46 dergi makalesi, 4 konferans bildirisi ve 2 tezdir (doğrudan internet adresi oranı %0). Kaynaklar makine öğrenmesi odaklı değildir; gradyan tabanlı/yarı-Newton optimizasyon, meta-sezgisel arama ve İHA rota planlama literatürüne dayanır. Her kayıt, Kaynaklar klasöründeki aynı numaralı PDF ile eşleştirilmiştir; toplam PDF sayısı 52 makale/bildiri/tez + 3 kitap olmak üzere 55 kaynaktır. DOI ve kurumsal kayıt bağlantıları bibliyografik doğrulama amacı taşır. [27] Xu kaydı UNSW resmi öğrenci/tez sayfasında 2026 Master tezi olarak listelenmiştir; PDF'nin ilk sayfası da incelenmiş ve 25 Ekim 2026 teslim tarihi ile Master of Engineering (Telecommunications) derecesi doğrulanmıştır.
+> Nihai kaynakça 55 kayıttan oluşur (46 dergi makalesi, 4 bildiri, 3 kitap, 2 yüksek lisans tezi); numaralar [1]–[55] olarak kesintisiz sıralanmıştır. Dağılım 46 dergi makalesi, 4 konferans bildirisi ve 2 tezdir (doğrudan internet adresi oranı %0). Kaynaklar makine öğrenmesi odaklı değildir; gradyan tabanlı/yarı-Newton optimizasyon, meta-sezgisel arama ve İHA rota planlama literatürüne dayanır. [1]–[52] numaralı kayıtların PDF dosyaları Kaynaklar/ klasöründedir (52 yerel PDF). [53]–[55] kitap kayıtları references.bib içinde yayıncı/kitap bağlantılarıyla listelenir; bu üç kayıt için depoda yerel PDF bulunmaz. DOI ve kurumsal kayıt bağlantıları bibliyografik doğrulama amacı taşır. [27] Xu kaydı UNSW resmi öğrenci/tez sayfasında 2026 Master tezi olarak listelenmiştir; PDF'nin ilk sayfası da incelenmiş ve 25 Ekim 2026 teslim tarihi ile Master of Engineering (Telecommunications) derecesi doğrulanmıştır.
 
 ## Güncelleme Notu: Yorumlu Colab Defterleri
 
 - **Colab defterleri (`Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb` ve `Colab/IHA_Hibrit_Rota_Planlama_Sunum_Demonstrasyonu.ipynb`):** Tüm kod hücreleri satır satır Türkçe yorumlanmıştır (PSO keşif/sömürü döngüsü, B-spline türev matrisleri, analitik gradyan, `L-BFGS-B` ölçütleri `nit`/`status`/`success`, kurtarma döngüsü, bağımsız güvenlik kapısı). Sunumda gösterilecek yerler `▶ SUNUMDA GÖSTER` ile işaretlenmiş, her iki defterin başına "Sunum rehberi" hücresi eklenmiştir.
-- **Sunum:** 25 slayttır ve tüm slaytların konuşma notları mevcuttur.
-- **Kaynakça:** 55 kayıt, [1]–[55] kesintisiz; her kayıt için aynı numaralı PDF `Kaynaklar/` klasöründedir.
+- **Sunum:** 27 slayttır ve tüm slaytların konuşma notları mevcuttur.
+- **Kaynakça:** 55 benzersiz kayıt, [1]–[55] kesintisiz; [1]–[52] için 52 yerel PDF, [53]–[55] kitapları için çevrim içi bibliyografik bağlantılar bulunur.

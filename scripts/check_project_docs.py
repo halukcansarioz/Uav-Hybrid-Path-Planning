@@ -97,6 +97,13 @@ def main() -> int:
         errors.append("Source 14 PDF filename does not match its verified 2024 metadata.")
     if "55 kaynak" not in readme or "[1]–[55]" not in readme or "52" not in readme:
         errors.append("README bibliography total, local PDF count or numbering is not synchronized.")
+
+    if "27 slayt" not in readme or "18 slaytlık sunum" in readme or "25 slayttır" in readme:
+        errors.append("README presentation slide count is not synchronized to the 27-slide deck.")
+    if "52 yerel PDF" not in readme or "bu üç kayıt için depoda yerel PDF bulunmaz" not in readme:
+        errors.append("README must distinguish 52 local PDFs from three linked book records.")
+    if "toplam PDF sayısı 52 makale/bildiri/tez + 3 kitap" in readme:
+        errors.append("README incorrectly counts linked books as locally stored PDFs.")
     if not (ROOT / "GITHUB_ABOUT_DESCRIPTION.md").is_file():
         errors.append("README links to missing GITHUB_ABOUT_DESCRIPTION.md.")
     if not (ROOT / "Kod/tests/test_all.py").is_file():
