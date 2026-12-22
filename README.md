@@ -280,10 +280,8 @@ CBS demosundaki Kocaeli–Ankara, İstanbul–Bursa, Ankara–Konya, İzmir–An
 
 > Nihai kaynakça 52 kayıttan oluşur; numaralar [1]–[52] olarak kesintisiz sıralanmıştır. Dağılım 46 dergi makalesi, 4 konferans bildirisi ve 2 tezdir (doğrudan internet adresi oranı %0). Kaynaklar makine öğrenmesi odaklı değildir; gradyan tabanlı/yarı-Newton optimizasyon, meta-sezgisel arama ve İHA rota planlama literatürüne dayanır. Her kayıt, Kaynaklar klasöründeki aynı numaralı PDF ile eşleştirilmiştir; toplam PDF sayısı 52'dir. DOI ve kurumsal kayıt bağlantıları bibliyografik doğrulama amacı taşır. [27] Xu kaydı UNSW resmi öğrenci/tez sayfasında 2026 Master tezi olarak listelenmiştir; PDF'nin ilk sayfası da incelenmiş ve 25 Ekim 2026 teslim tarihi ile Master of Engineering (Telecommunications) derecesi doğrulanmıştır.
 
-## Güncelleme Notu: Genişletilmiş Sunum, Rapor ve Yorumlu Colab Defterleri
+## Güncelleme Notu: Yorumlu Colab Defterleri
 
-Depodaki sunum, rapor ve iki Colab defteri aşağıdaki eklemelerle güncellenmiştir:
-
-- **Sunum (`Sunum/Sunum_Haluk_Can_Sarioz.pptx` ve `.pdf`):** Mevcut 25 slaytın tamamındaki konuşma notları iterasyon yorumları, geçiş cümleleri ve jüri soru-cevap ipuçlarıyla genişletilmiş; aynı görsel tema ile **L-BFGS-B iterasyon bütçesi / enerji duyarlılığı** (Slayt 26) ve **rüzgâr farkındalıklı deney / mühendislik yol haritası** (Slayt 27) slaytları eklenmiştir.
-- **Rapor (`Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx` ve `.pdf`):** Mevcut tüm bölüm, tablo ve şekiller korunarak sonuna **Ek Bölüm: İterasyon Dinamikleri, Jüri Değerlendirme Notları ve Uygulama Özeti** (özet karşılaştırma tablosu, 4 teknik soru-cevap ve 3 adımlı yol haritası) eklenmiştir.
-- **Colab defterleri (`Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb` ve `Colab/IHA_Hibrit_Rota_Planlama_Sunum_Demonstrasyonu.ipynb`):** Tüm kod hücreleri PSO keşif/sömürü döngüsü, B-spline türev matrisleri, analitik gradyan doğrulaması, `L-BFGS-B` yakınsama ölçütleri (`nit`, `status`, `success`), adaptif kurtarma döngüsü ve bağımsız güvenlik kapısı hakkında ayrıntılı Türkçe yorumlarla zenginleştirilmiştir.
+- **Colab defterleri (`Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb` ve `Colab/IHA_Hibrit_Rota_Planlama_Sunum_Demonstrasyonu.ipynb`):** Tüm kod hücreleri satır satır Türkçe yorumlanmıştır (PSO keşif/sömürü döngüsü, B-spline türev matrisleri, analitik gradyan, `L-BFGS-B` ölçütleri `nit`/`status`/`success`, kurtarma döngüsü, bağımsız güvenlik kapısı). Sunumda gösterilecek yerler `▶ SUNUMDA GÖSTER` ile işaretlenmiş, her iki defterin başına "Sunum rehberi" hücresi eklenmiştir.
+- **Sunum:** 25 slayttır ve tüm slaytların konuşma notları mevcuttur.
+- **Kaynakça:** 52 kayıt, [1]–[52] kesintisiz; her kayıt için aynı numaralı PDF `Kaynaklar/` klasöründedir.

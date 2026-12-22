@@ -213,7 +213,7 @@ def remove_reference_50_and_obsolete_test_claims(document):
                 parent.remove(paragraph._element)
                 removed += 1
 
-    # Replace the obsolete source discussion with the existing, relevant Debnath et al. [51] paper.
+    # Replace the obsolete source discussion with the existing, relevant Debnath et al. [50] paper.
     for paragraph in iter_doc_paragraphs(document):
         text = paragraph.text.strip()
         if text.startswith("Deng ve arkadaşları [47]") and "Yi, Sun ve Chu" in text:
@@ -224,28 +224,20 @@ def remove_reference_50_and_obsolete_test_claims(document):
                 "değişkenleri olarak kübik B-spline kontrol noktalarını kullanır; böylece eğri geometrisini de "
                 "meta-sezgisel aramaya dahil eder. Xiong ve arkadaşlarının çalışması [48], sürü/organizma tabanlı "
                 "yöntemlerle sinüs-kosinüs ve PSO yaklaşımını birleştirerek drone 3B rota planlamayı hedefler. "
-                "Debnath ve arkadaşları [51] ise genetik algoritma tabanlı gezgin satıcı modeli ile geometrik engel "
+                "Debnath ve arkadaşları [50] ise genetik algoritma tabanlı gezgin satıcı modeli ile geometrik engel "
                 "kaçınmayı İHA rota planlamasına entegre eder."
             )
         if text.startswith("Yüksek ilişki:") and "Yi" not in text:
-            if "[50]" in text:
+            if "[53]" in text:
                 set_paragraph_text(
                     paragraph,
-                    "Yüksek ilişki: [40], [41], [45], [48], [53]. Bu çalışmalar global arama, hibrit meta-sezgisel "
+                    "Yüksek ilişki: [40], [41], [45], [48], [52]. Bu çalışmalar global arama, hibrit meta-sezgisel "
                     "algoritmalar, enerji veya kapsamlı literatür değerlendirmesi açısından önemlidir."
                 )
         elif text.startswith("6. Yeni kaynaklar [39]"):
             set_paragraph_text(paragraph, "6. Yeni kaynaklar [39]–[52]")
 
-    # Remove any remaining deleted numeric citation without touching legitimate values such as iteration k=50.
-    for paragraph in iter_doc_paragraphs(document):
-        original = paragraph.text
-        if "[50]" in original:
-            cleaned = original.replace("[50]", "")
-            cleaned = re.sub(r"\s+,", ",", cleaned)
-            cleaned = re.sub(r",\s*,+", ",", cleaned)
-            cleaned = re.sub(r"\s{2,}", " ", cleaned)
-            set_paragraph_text(paragraph, cleaned.strip())
+    # NOTE: [50] is now a valid source (Debnath et al.); it must not be stripped.
 
     # Replace the obsolete 74-test claim with the validations that actually run in CI.
     for paragraph in iter_doc_paragraphs(document):
@@ -432,14 +424,6 @@ def remove_reference_50_and_obsolete_test_claims(document):
             )
     elif iteration_paragraph is None:
         print("Iteration-budget section is absent; no iteration prose changed.")
-
-    # Ensure that the deleted source identifier does not remain anywhere in the visible report.
-    for paragraph in iter_doc_paragraphs(document):
-        if "[50]" in paragraph.text:
-            cleaned = paragraph.text.replace("[50]", "")
-            cleaned = re.sub(r"\s+,", ",", cleaned)
-            cleaned = re.sub(r",\s*,+", ",", cleaned)
-            set_paragraph_text(paragraph, cleaned.strip())
 
     print(
         f"DOCX: removed {removed} obsolete bibliography entry paragraph(s); "
