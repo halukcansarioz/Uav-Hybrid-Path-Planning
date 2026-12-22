@@ -259,7 +259,7 @@ def main() -> int:
             if slide23_notes_member else ""
         )
         if (
-            "[46], [49], [50]" not in slide23_text
+            "[46,49,50]" not in slide23_text
             or "GA tabanlı geometrik engel kaçınma" not in slide23_text
             or "[50]" not in slide23_notes_text
             or "Debnath" not in slide23_notes_text

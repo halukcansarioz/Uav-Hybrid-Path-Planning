@@ -1541,27 +1541,40 @@ def synchronize_slide_7_notation():
 
 
 def synchronize_slide_23_reference50():
-    """Show the missing source [50] in the presentation literature slide and speaker notes."""
+    """Show source [50] on slide 23 while retaining the deck's existing typography."""
     prs = Presentation(DECK)
     if len(prs.slides) < 23:
         raise RuntimeError(f"Expected at least 23 slides; found {len(prs.slides)}.")
     slide = prs.slides[22]
-    texts = {
-        20: ("[46], [49]", "[46], [49], [50]"),
-        21: (
-            "Hibrit PSO ve B-spline temelli 3B rota planlama yaklaşımları.",
-            "PSO/B-spline hibritleri ve GA tabanlı geometrik engel kaçınma.",
-        ),
-    }
-    for index, (old, new) in texts.items():
-        shape = slide.shapes[index]
-        if not getattr(shape, "has_text_frame", False):
-            raise RuntimeError(f"Slide 23 shape {index} is not a text shape.")
-        current = shape.text
-        if old in current:
-            shape.text = current.replace(old, new)
-        elif new not in current:
-            raise RuntimeError(f"Slide 23 shape {index} has unexpected text: {current!r}")
+
+    def set_styled_text(shape_index, value, reference_index):
+        shape = slide.shapes[shape_index]
+        reference = slide.shapes[reference_index]
+        if not getattr(shape, "has_text_frame", False) or not getattr(reference, "has_text_frame", False):
+            raise RuntimeError(f"Slide 23 shapes {shape_index}/{reference_index} must be text shapes.")
+        if shape.text != value:
+            shape.text = value
+        reference_runs = [
+            run for paragraph in reference.text_frame.paragraphs for run in paragraph.runs
+        ]
+        if not reference_runs:
+            raise RuntimeError(f"Slide 23 reference style shape {reference_index} has no text run.")
+        reference_font = reference_runs[0].font
+        for paragraph in shape.text_frame.paragraphs:
+            for run in paragraph.runs:
+                run.font.name = reference_font.name or "Calibri"
+                run.font.size = reference_font.size
+                run.font.bold = reference_font.bold
+                run.font.italic = reference_font.italic
+
+    # The compact label uses the same 11 pt style as the neighboring citation labels.
+    set_styled_text(20, "[46,49,50]", 8)
+    # The explanation uses the same 10 pt style as the neighboring literature descriptions.
+    set_styled_text(
+        21,
+        "PSO/B-spline hibritleri ve GA tabanlı geometrik engel kaçınma.",
+        18,
+    )
 
     old_note = (
         "• [46], [49]: Hibrit PSO ve B-spline temelli 3B rota planlama yaklaşımları."
@@ -1593,10 +1606,12 @@ def synchronize_slide_23_reference50():
     )
     final_notes = notes_frame.text
     combined = visible + "\n" + final_notes
-    if "[46], [49], [50]" not in combined or "[50]: Debnath" not in combined:
+    if "[46,49,50]" not in combined or "[50]: Debnath" not in combined:
         raise RuntimeError("Slide 23 does not visibly and verbally cite source [50].")
     prs.save(DECK)
-    print("PPTX: slide 23 and speaker notes now cite source [50] with the correct method description.")
+    print("PPTX: slide 23 cites [50] with the original slide typography preserved.")
+
+
 
 
 def main():
