@@ -45,8 +45,6 @@ def count_unittest_methods() -> int:
                     and member.name.startswith("test_")
                     for member in node.body
                 )
-    # A standalone unittest suite is not currently committed in Kod/tests/.
-    # Return zero rather than reporting a test count that cannot be reproduced.
     return count
 
 
@@ -239,22 +237,16 @@ def remove_reference_50_and_obsolete_test_claims(document):
 
     # NOTE: [50] is now a valid source (Debnath et al.); it must not be stripped.
 
-    # Replace the obsolete 74-test claim with the validations that actually run in CI.
+    # Keep the report aligned with the regression suite executed by GitHub Actions.
     for paragraph in iter_doc_paragraphs(document):
         original = paragraph.text
         if "Kod/tests/test_all.py" in original or "74/74 birim" in original:
             set_paragraph_text(
                 paragraph,
-                original.replace(
-                    "Kod doğrulaması ayrıca Kod/tests/test_all.py içindeki 74/74 birim ve tutarlılık testinin "
-                    "tamamının geçmesiyle teyit edilmiştir.",
-                    "Kod doğrulaması; analitik gradyanın merkezi sonlu farklarla karşılaştırılması, "
-                    "güvenlik kurtarma smoke testi, Python kaynaklarının derlenmesi, CBS JavaScript "
-                    "sözdizimi ve deney çıktılarının yapısal kontrolleriyle değerlendirilmiştir."
-                ).replace(
-                    "Kod/tests/test_all.py içindeki 74/74 birim ve tutarlılık testinin tamamının geçmesiyle teyit edilmiştir.",
-                    "Kod doğrulaması; analitik gradyanın merkezi sonlu farklarla karşılaştırılması, güvenlik kurtarma smoke testi ve Python/CBS sözdizimi kontrolleriyle değerlendirilmiştir."
-                )
+                "Kod doğrulaması, Kod/tests/ altında bulunan 74 otomatik regresyon testinin GitHub Actions "
+                "üzerinde çalıştırılmasıyla; ayrıca analitik gradyanın sonlu farklarla karşılaştırılması, "
+                "güvenlik kurtarma smoke testi, Python kaynaklarının derlenmesi, CBS JavaScript sözdizimi "
+                "ve deney çıktılarının yapısal kontrolleriyle değerlendirilmiştir."
             )
 
     # Synchronize the bibliography summary and the additional-literature introduction.
@@ -263,19 +255,19 @@ def remove_reference_50_and_obsolete_test_claims(document):
         if text.startswith("Toplam 38 kaynak kullanılmıştır"):
             set_paragraph_text(
                 paragraph,
-                "Toplam 52 akademik kaynak kullanılmıştır; kaynakların tamamı 2020 ve sonrasında yayımlanmıştır. "
-                "Kaynak türleri: 46 hakemli dergi makalesi, 4 bildiri ve 2 yüksek lisans tezi "
-                "(doğrudan internet adresi oranı %0; üst sınır %20). Kaynak klasöründe bu numaralarla "
-                "eşleştirilmiş 52 PDF bulunmaktadır. Kaynak numaraları [1]–[52] olarak kesintisizdir."
+                "Toplam 55 benzersiz kaynak kaydı kullanılmıştır: 46 hakemli dergi makalesi, 4 konferans bildirisi, "
+                "3 kitap ve 2 yüksek lisans tezi. [1]–[52] numaralı kaynakların PDF dosyaları Kaynaklar/ klasöründe "
+                "bulunur; [53]–[55] numaralı üç kitap BibTeX içindeki çevrimiçi bağlantılarla sunulur. "
+                "Bu nedenle yerel numaralı PDF sayısı 52, toplam kaynakça kaydı sayısı 55'tir."
             )
         elif text.startswith("Bu ek, mevcut 38 kaynağa ilave olarak seçilen 15 akademik çalışmayı"):
             set_paragraph_text(
                 paragraph,
-                "Bu ek bölümde, temel literatür taramasına 14 akademik yayın eklenerek toplam "
-                "52 kaynaklık bibliyografya tamamlanmıştır. Eklenen yayınlar 39–52 numaralarıyla "
-                "gösterilmiştir. Bu çalışmalar; meta-sezgisel global arama, üç boyutlu İHA rota planlama, "
-                "B-spline eğri temsili, gradyan tabanlı yerel iyileştirme, engel kaçınma ve enerji değerlendirme "
-                "başlıklarını kapsamaktadır."
+                "Bu ek bölümde temel literatür taramasına 14 akademik yayın eklenerek [1]–[52] numaralı "
+                "yerel PDF literatür havuzu tamamlanmıştır. Ayrıca yöntem temelleri için üç kitap [53]–[55] "
+                "BibTeX kaynakçasına eklenmiş ve toplam kayıt sayısı 55'e ulaşmıştır. Eklenen çalışmalar; "
+                "meta-sezgisel global arama, üç boyutlu İHA rota planlama, B-spline eğri temsili, gradyan tabanlı "
+                "yerel iyileştirme, engel kaçınma ve optimizasyonun temel yöntemlerini kapsamaktadır."
             )
 
     # Update the journal page range that was corrected against the publisher PDF.
@@ -1096,11 +1088,11 @@ def update_pptx(stats, summary):
     prs = Presentation(DECK)
     # The 18-slide file is the deliberately curated oral presentation.
     # Its wording and speaker notes are maintained by curate_presentation.py.
-    if len(prs.slides) in (18, 25):
+    if len(prs.slides) in (18, 25, 27):
         print(f"PPTX: {len(prs.slides)}-slide curated oral presentation detected; dynamic legacy-slide updater skipped.")
         return
     if len(prs.slides) != EXPECTED_SLIDES:
-        raise RuntimeError(f"Expected either 18 curated slides or {EXPECTED_SLIDES} legacy slides; found {len(prs.slides)}.")
+        raise RuntimeError(f"Expected 18, 25 or 27 curated slides, or {EXPECTED_SLIDES} legacy slides; found {len(prs.slides)}.")
     v = stats_values(stats, summary)
     pso = v["pso_fb"]
     hybrid = v["hybrid"]

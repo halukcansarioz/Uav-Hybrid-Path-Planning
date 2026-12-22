@@ -59,8 +59,8 @@ def main() -> int:
     ]
     numbers = sorted(int(re.match(r"^(\d+)[_-]", p.name).group(1)) for p in pdfs)
 
-    if len(keys) != 52 or len(set(keys)) != 52:
-        errors.append(f"BibTeX must contain 52 unique entries; found {len(keys)}.")
+    if len(keys) != 55 or len(set(keys)) != 55:
+        errors.append(f"BibTeX must contain 55 unique entries; found {len(keys)}.")
     if len(pdfs) != 52 or numbers != SOURCE_NUMBERS:
         errors.append(f"PDF inventory mismatch: {len(pdfs)} files; source numbers={numbers}.")
     if any(marker.casefold() in bib.casefold() for marker in DELETED_SOURCE_MARKERS):
@@ -79,8 +79,12 @@ def main() -> int:
         errors.append("Source 14 year/page range does not match the publisher PDF.")
     if not (ROOT / "Kaynaklar/14_Gezer_2024_Hucresel_Genetik_Algoritma.pdf").is_file():
         errors.append("Source 14 PDF filename does not match its verified 2024 metadata.")
-    if "52 kaynak" not in readme or "[1]–[52]" not in readme:
-        errors.append("README bibliography total or numbering is not synchronized.")
+    if "55 kaynak" not in readme or "[1]–[55]" not in readme or "52" not in readme:
+        errors.append("README bibliography total, local PDF count or numbering is not synchronized.")
+    if not (ROOT / "GITHUB_ABOUT_DESCRIPTION.md").is_file():
+        errors.append("README links to missing GITHUB_ABOUT_DESCRIPTION.md.")
+    if not (ROOT / "Kod/tests/test_all.py").is_file():
+        errors.append("The unittest regression suite is missing.")
     for marker in ("53 kaynak", "44 dergi makalesi", "42 PDF dosyası", "Ran 74 tests", "74/74"):
         if marker in readme:
             errors.append(f"README contains obsolete claim: {marker!r}.")
@@ -138,8 +142,8 @@ def main() -> int:
         pptx_text = package_text(
             pptx_path,
             tuple(
-                [f"ppt/slides/slide{i}.xml" for i in range(1, 19)]
-                + [f"ppt/notesSlides/notesSlide{i}.xml" for i in range(1, 19)]
+                [f"ppt/slides/slide{i}.xml" for i in range(1, 28)]
+                + [f"ppt/notesSlides/notesSlide{i}.xml" for i in range(1, 28)]
             ),
         )
         if any(marker.casefold() in pptx_text.casefold() for marker in DELETED_SOURCE_MARKERS):
@@ -151,7 +155,7 @@ def main() -> int:
         print("\n".join(f"ERROR: {error}" for error in errors))
         return 1
 
-    print("OK: 52 BibTeX entries and 52 PDFs use contiguous source numbers [1]-[52].")
+    print("OK: 55 unique BibTeX entries; 52 numbered local PDFs [1]-[52]; three linked books [53]-[55].")
     print("OK: Colab, DOCX report and oral-slide package are synchronized.")
     return 0
 

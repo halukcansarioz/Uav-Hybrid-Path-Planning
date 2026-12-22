@@ -105,7 +105,13 @@ python Kod/experiments/iterasyon_butcesi_deneyi.py
 
 ### Doğrulama Kapsamı
 
-Depoda ayrı bir `Kod/tests` birim test klasörü bulunmadığından artık tarihsel test sayısı iddiası kullanılmamaktadır. GitHub Actions; Python kaynaklarının derlenmesini, CBS JavaScript sözdizimini, deney JSON/CSV çıktılarının yapısını, analitik gradyan ve güvenlik denetimlerini, kaynakça kayıtlarını ve rapor/sunum tutarlılığını kontrol eder. Bu kontroller, bulunmayan birim test paketinin yerine geçtiği iddiasında değildir.
+Depoda `Kod/tests/` altında `unittest` tabanlı bir regresyon paketi bulunur. Paket, kaynak kodundan keşfedilen 74 test metodunu kapsar. GitHub Actions bu testleri Python 3.10–3.13 üzerinde çalıştırır; ayrıca Python kaynaklarının derlenebilirliğini, CBS JavaScript sözdizimini, analitik gradyanın sonlu farklarla tutarlılığını, güvenlik kurtarma akışını, deney çıktılarının yapısını ve rapor/sunum tutarlılığını denetler.
+
+Birim testlerini yerel ortamda çalıştırmak için:
+
+```bash
+python -m unittest discover -s Kod/tests -p "test_*.py" -v
+```
 
 ## Deney Sonuçları (`100 × 100 × 50 m`, 8 Engel, `d_güv = 3,0 m`, `w_obs = 28,0`)
 
@@ -272,16 +278,16 @@ CBS demosundaki Kocaeli–Ankara, İstanbul–Bursa, Ankara–Konya, İzmir–An
 - **Rapor:** [`Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf`](Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf) · [`DOCX`](Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx)
 - **Eşleştirilmiş istatistikler:** [`Kod/results/paired_stats_summary.json`](Kod/results/paired_stats_summary.json)
 - **Sürekli açıklık doğrulaması:** [`Kod/surekli_guvenlik.py`](Kod/surekli_guvenlik.py)
-- **Sunum:** [`Sunum/Sunum_Haluk_Can_Sarioz.pptx`](Sunum/Sunum_Haluk_Can_Sarioz.pptx) (18 slaytlık sunum akışı; yedek slaytlar ve rapora özgü ayrıntılar ana sunumdan çıkarılmıştır)
+- **Sunum:** [`Sunum/Sunum_Haluk_Can_Sarioz.pptx`](Sunum/Sunum_Haluk_Can_Sarioz.pptx) (25 slaytlık sunum; tüm slaytlarda konuşmacı notları bulunur)
 - **GitHub About açıklaması ve Topics:** [`GITHUB_ABOUT_DESCRIPTION.md`](GITHUB_ABOUT_DESCRIPTION.md)
 - **Google Colab:** [`Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb`](Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb)
 - **Türkiye CBS Simülatörü:** [`CBS/iha_turkiye_harita_rota_planlama.html`](CBS/iha_turkiye_harita_rota_planlama.html) · [`CBS Doğrulama Sonuçları`](CBS/cbs_corridor_results.json)
-- **Kaynaklar:** [BibTeX](Kaynaklar/references.bib) (55 kaynak; [1]–[55], tamamı 2020 ve sonrası)
+- **Kaynaklar:** [BibTeX](Kaynaklar/references.bib) (55 kaynakça kaydı; [1]–[55]. İlk 52 kaydın numaralı PDF'si depoda, [53]–[55] kitap kayıtları çevrimiçi bağlantılarla sunulur)
 
-> Nihai kaynakça 55 kayıttan oluşur (46 dergi makalesi, 4 bildiri, 3 kitap, 2 yüksek lisans tezi); numaralar [1]–[55] olarak kesintisiz sıralanmıştır. Dağılım 46 dergi makalesi, 4 konferans bildirisi ve 2 tezdir (doğrudan internet adresi oranı %0). Kaynaklar makine öğrenmesi odaklı değildir; gradyan tabanlı/yarı-Newton optimizasyon, meta-sezgisel arama ve İHA rota planlama literatürüne dayanır. Her kayıt, Kaynaklar klasöründeki aynı numaralı PDF ile eşleştirilmiştir; toplam PDF sayısı 52 makale/bildiri/tez + 3 kitap olmak üzere 55 kaynaktır. DOI ve kurumsal kayıt bağlantıları bibliyografik doğrulama amacı taşır. [27] Xu kaydı UNSW resmi öğrenci/tez sayfasında 2026 Master tezi olarak listelenmiştir; PDF'nin ilk sayfası da incelenmiş ve 25 Ekim 2026 teslim tarihi ile Master of Engineering (Telecommunications) derecesi doğrulanmıştır.
+> Nihai kaynakça 55 benzersiz kayıttan oluşur (46 dergi makalesi, 4 konferans bildirisi, 3 kitap ve 2 yüksek lisans tezi); kayıtlar [1]–[55] olarak kesintisiz numaralanmıştır. [1]–[52] numaralı kaynakların PDF dosyaları `Kaynaklar/` klasöründe bulunur. [53]–[55] numaralı üç kitap ise BibTeX dosyasındaki açık erişim veya yayınevi bağlantılarıyla gösterilir; bu nedenle depodaki numaralı yerel PDF sayısı 52'dir. [1]–[53] arasındaki kaynaklar 2020–2026 dönemine, [54] ve [55] ise temel optimizasyon literatürüne aittir. [27] Xu kaydı UNSW resmi öğrenci/tez sayfasında 2026 Master tezi olarak listelenmiştir; PDF'nin ilk sayfası da incelenmiş ve 25 Ekim 2026 teslim tarihi ile Master of Engineering (Telecommunications) derecesi doğrulanmıştır.
 
 ## Güncelleme Notu: Yorumlu Colab Defterleri
 
 - **Colab defterleri (`Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb` ve `Colab/IHA_Hibrit_Rota_Planlama_Sunum_Demonstrasyonu.ipynb`):** Tüm kod hücreleri satır satır Türkçe yorumlanmıştır (PSO keşif/sömürü döngüsü, B-spline türev matrisleri, analitik gradyan, `L-BFGS-B` ölçütleri `nit`/`status`/`success`, kurtarma döngüsü, bağımsız güvenlik kapısı). Sunumda gösterilecek yerler `▶ SUNUMDA GÖSTER` ile işaretlenmiş, her iki defterin başına "Sunum rehberi" hücresi eklenmiştir.
 - **Sunum:** 25 slayttır ve tüm slaytların konuşma notları mevcuttur.
-- **Kaynakça:** 55 kayıt, [1]–[55] kesintisiz; her kayıt için aynı numaralı PDF `Kaynaklar/` klasöründedir.
+- **Kaynakça:** 55 kayıt, [1]–[55] kesintisiz; 52 numaralı PDF [1]–[52] aralığını kapsar, [53]–[55] kitap kayıtları çevrimiçi bağlantılarla sunulur.

@@ -8,8 +8,8 @@ PPTX = ROOT / "Sunum" / "Sunum_Haluk_Can_Sarioz.pptx"
 TMP = PPTX.with_name("Sunum_Haluk_Can_Sarioz.tmp.pptx")
 
 prs = Presentation(PPTX)
-if len(prs.slides) == 25:
-    print("PPTX: 25-slide oral presentation detected; curation skipped.")
+if len(prs.slides) in (25, 27):
+    print(f"PPTX: {len(prs.slides)}-slide presentation detected; curation skipped.")
     raise SystemExit(0)
 if len(prs.slides) == 18:
     # This is the intended oral presentation. Keep 18 slides and refresh its

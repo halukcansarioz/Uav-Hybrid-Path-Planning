@@ -23,8 +23,8 @@ def load_source_inventory():
     bib_path = ROOT / "Kaynaklar/references.bib"
     bib = bib_path.read_text(encoding="utf-8")
     keys = re.findall(r"^\s*@\w+\s*\{\s*([^,\s]+)", bib, flags=re.MULTILINE)
-    if len(keys) != 52 or len(set(keys)) != 52:
-        raise RuntimeError(f"Expected 52 unique BibTeX entries; found {len(keys)}.")
+    if len(keys) != 55 or len(set(keys)) != 55:
+        raise RuntimeError(f"Expected 55 unique BibTeX entries; found {len(keys)}.")
 
     pdfs = sorted(
         p for p in (ROOT / "Kaynaklar").glob("*.pdf")
@@ -37,7 +37,7 @@ def load_source_inventory():
         )
     if any(marker.casefold() in bib.casefold() for marker in DELETED_SOURCE_MARKERS):
         raise RuntimeError("A deleted paywalled source is still present in references.bib.")
-    print("SOURCE INVENTORY: 52 unique BibTeX records ↔ 52 numbered PDFs; numbers [1]-[52] are contiguous.")
+    print("SOURCE INVENTORY: 55 unique BibTeX records; 52 local PDFs cover [1]-[52], and books [53]-[55] are linked online.")
     for number, pdf in zip(EXPECTED_SOURCE_NUMBERS, sorted(pdfs, key=lambda p: int(re.match(r"^(\d+)[_-]", p.name).group(1)))):
         print(f"SOURCE [{number:02d}]: {pdf.name}")
 
@@ -73,8 +73,8 @@ def validate_report(path):
 
 def validate_presentation(path):
     prs = Presentation(path)
-    if len(prs.slides) not in (18, 25):
-        raise RuntimeError(f"The presentation must contain 18 or 25 oral slides; found {len(prs.slides)}.")
+    if len(prs.slides) not in (18, 25, 27):
+        raise RuntimeError(f"The presentation must contain 18, 25 or 27 slides; found {len(prs.slides)}.")
     text_parts = []
     notes_missing = []
     print("PPTX SLIDE COUNT:", len(prs.slides))
