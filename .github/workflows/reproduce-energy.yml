@@ -79,8 +79,7 @@ jobs:
             Kod/results/enerji_summary.json \
             Kod/results/enerji_trials.csv \
             README.md \
-            Rapor/PROJE_KONUSU_VE_OZET.md \
-            Rapor/GRAFIKLER_VE_FORMULLER.md \
+            Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx
           if ! git diff --cached --quiet; then
             git commit -m "results: reproduce fair 30-seed energy comparison"
           else

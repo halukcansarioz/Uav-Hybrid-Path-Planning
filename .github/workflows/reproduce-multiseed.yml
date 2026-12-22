@@ -97,9 +97,7 @@ jobs:
             Kod/results/paired_stats_summary.json \
             Kod/results/paired_nonparametric_summary.json \
             README.md \
-            Rapor/PROJE_KONUSU_VE_OZET.md \
-            Rapor/GELECEK_CALISMALAR_VE_DOGRULAMA_PLANI.md \
-            Rapor/GRAFIKLER_VE_FORMULLER.md \
+            Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx
 
           if ! git diff --cached --quiet; then
             git commit -m "results: reproduce fair paired 30-seed comparison"
