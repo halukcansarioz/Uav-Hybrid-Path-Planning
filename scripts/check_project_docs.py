@@ -240,7 +240,11 @@ def main() -> int:
             pptx_path,
             ("ppt/slides/slide23.xml", "ppt/notesSlides/notesSlide23.xml"),
         )
-        if "[46], [49], [50]" not in slide23_text or "[50]: Debnath" not in slide23_text:
+        slide23_normalized = " ".join(slide23_text.split())
+        if (
+            re.search(r"\\[46\\]\\s*,\\s*\\[49\\]\\s*,\\s*\\[50\\]", slide23_normalized) is None
+            or re.search(r"\\[50\\]\\s*:\\s*Debnath", slide23_normalized) is None
+        ):
             errors.append("PPTX slide 23 and speaker notes must cite source [50] accurately.")
 
     if errors:
