@@ -170,7 +170,7 @@ def main() -> int:
         report_bib_numbers = [
             int(match.group(1))
             for paragraph in report_paragraphs
-            if (match := re.match(r"^\\[(\\d+)\\]\\s", paragraph.strip()))
+            if (match := re.match(r"^\[(\d+)\]\s", paragraph.strip()))
         ]
         if report_bib_numbers != list(range(1, 56)):
             errors.append(
