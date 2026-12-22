@@ -1540,12 +1540,72 @@ def synchronize_slide_7_notation():
     print("PPTX: slide 7 formula and speaker notes use d_hedef and N_ihlal.")
 
 
+def synchronize_slide_23_reference50():
+    """Show the missing source [50] in the presentation literature slide and speaker notes."""
+    prs = Presentation(DECK)
+    if len(prs.slides) < 23:
+        raise RuntimeError(f"Expected at least 23 slides; found {len(prs.slides)}.")
+    slide = prs.slides[22]
+    texts = {
+        20: ("[46], [49]", "[46], [49], [50]"),
+        21: (
+            "Hibrit PSO ve B-spline temelli 3B rota planlama yaklaşımları.",
+            "PSO/B-spline hibritleri ve GA tabanlı geometrik engel kaçınma.",
+        ),
+    }
+    for index, (old, new) in texts.items():
+        shape = slide.shapes[index]
+        if not getattr(shape, "has_text_frame", False):
+            raise RuntimeError(f"Slide 23 shape {index} is not a text shape.")
+        current = shape.text
+        if old in current:
+            shape.text = current.replace(old, new)
+        elif new not in current:
+            raise RuntimeError(f"Slide 23 shape {index} has unexpected text: {current!r}")
+
+    old_note = (
+        "• [46], [49]: Hibrit PSO ve B-spline temelli 3B rota planlama yaklaşımları."
+    )
+    new_note = (
+        "• [46], [49]: Hibrit PSO/B-spline temelli 3B rota planlama yaklaşımları. "
+        "[50]: Debnath ve arkadaşlarının genetik algoritma tabanlı TSP modeli ve "
+        "geometrik engel kaçınma yaklaşımı."
+    )
+    if not slide.has_notes_slide:
+        raise RuntimeError("Slide 23 is missing speaker notes.")
+    notes_frame = slide.notes_slide.notes_text_frame
+    note_paragraphs = notes_frame.paragraphs
+    note_text = "\n".join(p.text for p in note_paragraphs)
+    if old_note in note_text:
+        changed = False
+        for paragraph in note_paragraphs:
+            if old_note in paragraph.text:
+                if not replace_run_phrase(paragraph, old_note, new_note):
+                    raise RuntimeError("Could not update slide 23 speaker-note source [50].")
+                changed = True
+        if not changed:
+            raise RuntimeError("Slide 23 source [50] speaker-note anchor was not updated.")
+    elif new_note not in note_text:
+        raise RuntimeError("Slide 23 speaker notes do not contain the expected [46]/[49] source group.")
+
+    visible = "\n".join(
+        shape.text for shape in slide.shapes if getattr(shape, "has_text_frame", False)
+    )
+    final_notes = notes_frame.text
+    combined = visible + "\n" + final_notes
+    if "[46], [49], [50]" not in combined or "[50]: Debnath" not in combined:
+        raise RuntimeError("Slide 23 does not visibly and verbally cite source [50].")
+    prs.save(DECK)
+    print("PPTX: slide 23 and speaker notes now cite source [50] with the correct method description.")
+
+
 def main():
     stats = json.loads(STATS.read_text(encoding="utf-8"))
     summary = json.loads(SUMMARY.read_text(encoding="utf-8"))
     update_docx(stats, summary)
     update_pptx(stats, summary)
     synchronize_slide_7_notation()
+    synchronize_slide_23_reference50()
     update_speaker_script(stats)
 
 

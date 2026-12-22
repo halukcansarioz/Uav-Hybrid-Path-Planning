@@ -236,6 +236,12 @@ def main() -> int:
             errors.append("PPTX slide 7 does not contain the corrected Turkish objective notation.")
         if "d_goal" in pptx_text or "N_viol" in pptx_text:
             errors.append("PPTX slide 7 retains obsolete English objective notation.")
+        slide23_text = package_text(
+            pptx_path,
+            ("ppt/slides/slide23.xml", "ppt/notesSlides/notesSlide23.xml"),
+        )
+        if "[46], [49], [50]" not in slide23_text or "[50]: Debnath" not in slide23_text:
+            errors.append("PPTX slide 23 and speaker notes must cite source [50] accurately.")
 
     if errors:
         print("\n".join(f"ERROR: {error}" for error in errors))
