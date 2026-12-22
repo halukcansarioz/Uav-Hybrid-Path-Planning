@@ -1,13 +1,6 @@
 name: Reproduce Fair Energy Comparison
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "Kod/experiments/enerji_deneyi.py"
-      - "Kod/enerji_modeli.py"
-      - "scripts/sync_energy_docs.py"
-      - ".github/workflows/reproduce-energy.yml"
   workflow_dispatch:
 
 permissions:
