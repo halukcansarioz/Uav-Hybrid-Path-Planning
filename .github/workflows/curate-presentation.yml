@@ -37,12 +37,29 @@ jobs:
         run: |
           python scripts/sync_multiseed_docs.py
           python scripts/finalize_project_docs.py
+      - name: Export current report and presentation PDFs
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/uav-report-pdf /tmp/uav-slides-pdf
+          libreoffice --headless --convert-to pdf --outdir /tmp/uav-report-pdf Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx
+          libreoffice --headless --convert-to pdf --outdir /tmp/uav-slides-pdf Sunum/Sunum_Haluk_Can_Sarioz.pptx
+          test -s /tmp/uav-report-pdf/IHA_Hibrit_Rota_Planlama_Raporu.pdf
+          test -s /tmp/uav-slides-pdf/Sunum_Haluk_Can_Sarioz.pdf
+          cp /tmp/uav-report-pdf/IHA_Hibrit_Rota_Planlama_Raporu.pdf Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf
+          cp /tmp/uav-slides-pdf/Sunum_Haluk_Can_Sarioz.pdf Sunum/Sunum_Haluk_Can_Sarioz.pdf
+      - name: Audit final documents and bibliography
+        run: |
           python scripts/inspect_project_documents.py
           python scripts/check_project_docs.py
-      - name: Check report PDF
+      - name: Check exported PDF page counts
         run: |
-          test -s Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf
-          pdfinfo Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf | awk '/Pages:/ {if ($2 < 10) exit 1; print "Report pages:", $2}'
+          set -euo pipefail
+          report_pages=$(pdfinfo Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf | awk '/Pages:/ {print $2}')
+          slide_pages=$(pdfinfo Sunum/Sunum_Haluk_Can_Sarioz.pdf | awk '/Pages:/ {print $2}')
+          pptx_slides=$(python -c "from pptx import Presentation; print(len(Presentation('Sunum/Sunum_Haluk_Can_Sarioz.pptx').slides))")
+          test "$report_pages" -ge 10
+          test "$slide_pages" -eq "$pptx_slides"
+          echo "Report pages: $report_pages; presentation pages/slides: $slide_pages"
       - name: Validate PowerPoint
         run: |
           python - <<'PY'
@@ -69,7 +86,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Sunum/Sunum_Haluk_Can_Sarioz.pptx Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf README.md
+          git add Sunum/Sunum_Haluk_Can_Sarioz.pptx Sunum/Sunum_Haluk_Can_Sarioz.pdf Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf README.md
           if git diff --cached --quiet; then
             echo "No presentation changes."
           else
@@ -85,3 +102,4 @@ jobs:
             Rapor/IHA_Hibrit_Rota_Planlama_Raporu.docx
             Rapor/IHA_Hibrit_Rota_Planlama_Raporu.pdf
             Sunum/Sunum_Haluk_Can_Sarioz.pptx
+            Sunum/Sunum_Haluk_Can_Sarioz.pdf
