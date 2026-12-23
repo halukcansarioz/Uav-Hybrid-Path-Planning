@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_NUMBERS = list(range(1, 53))
+SOURCE_NUMBERS = list(range(1, 39))
 DELETED_SOURCE_MARKERS = (
     "Hybrid Particle Swarm Optimisation Approach for 3D Path Planning",
     "Yi, Junkai",
@@ -91,9 +91,9 @@ def main() -> int:
     ]
     numbers = sorted(int(re.match(r"^(\d+)[_-]", p.name).group(1)) for p in pdfs)
 
-    if len(keys) != 55 or len(set(keys)) != 55:
-        errors.append(f"BibTeX must contain 55 unique entries; found {len(keys)}.")
-    if len(pdfs) != 52 or numbers != SOURCE_NUMBERS:
+    if len(keys) != 41 or len(set(keys)) != 41:
+        errors.append(f"BibTeX must contain 41 unique entries; found {len(keys)}.")
+    if len(pdfs) != 38 or numbers != SOURCE_NUMBERS:
         errors.append(f"PDF inventory mismatch: {len(pdfs)} files; source numbers={numbers}.")
     if any(marker.casefold() in bib.casefold() for marker in DELETED_SOURCE_MARKERS):
         errors.append("The deleted source 50 remains in the BibTeX file.")
@@ -111,14 +111,14 @@ def main() -> int:
         errors.append("Source 14 year/page range does not match the publisher PDF.")
     if not (ROOT / "Kaynaklar/14_Gezer_2024_Hucresel_Genetik_Algoritma.pdf").is_file():
         errors.append("Source 14 PDF filename does not match its verified 2024 metadata.")
-    if "55 kaynak" not in readme or "[1]–[55]" not in readme or "52" not in readme:
+    if "41 kaynak" not in readme or "[1]–[41]" not in readme or "38" not in readme:
         errors.append("README bibliography total, local PDF count or numbering is not synchronized.")
 
     if "27 slayt" not in readme or "18 slaytlık sunum" in readme or "25 slayttır" in readme:
         errors.append("README presentation slide count is not synchronized to the 27-slide deck.")
-    if "52 yerel PDF" not in readme or "bu üç kayıt için depoda yerel PDF bulunmaz" not in readme:
-        errors.append("README must distinguish 52 local PDFs from three linked book records.")
-    if "toplam PDF sayısı 52 makale/bildiri/tez + 3 kitap" in readme:
+    if "38 yerel PDF" not in readme or "bu üç kayıt için depoda yerel PDF bulunmaz" not in readme:
+        errors.append("README must distinguish 38 local PDFs from three linked book records.")
+    if "toplam PDF sayısı 38 makale/bildiri/tez + 3 kitap" in readme:
         errors.append("README incorrectly counts linked books as locally stored PDFs.")
     if not (ROOT / "GITHUB_ABOUT_DESCRIPTION.md").is_file():
         errors.append("README links to missing GITHUB_ABOUT_DESCRIPTION.md.")
@@ -177,27 +177,22 @@ def main() -> int:
                 errors.append(f"DOCX report retains an obsolete result value: {stale_value!r}.")
         if "23 Aralık 2026" not in doc_text:
             errors.append("DOCX report cover/metadata is missing the 23 Aralık 2026 submission date.")
-        if "Kaynakça 55 benzersiz kayıt içerir" not in doc_text:
-            errors.append("DOCX report does not state the 55-record / 52-local-PDF bibliography split.")
+        if "Kaynakça 41 benzersiz kayıt içerir" not in doc_text:
+            errors.append("DOCX report does not state the 41-record / 38-local-PDF bibliography split.")
         report_paragraphs = docx_paragraph_texts(docx_path)
         bib_start = next(
             (i for i, paragraph in enumerate(report_paragraphs)
              if paragraph.strip().startswith("[1] ")),
             len(report_paragraphs),
         )
-        if not any(
-            "Debnath ve arkadaşları [50]" in paragraph
-            for paragraph in report_paragraphs[:bib_start]
-        ):
-            errors.append("Source [50] is listed but lacks an in-text citation before the bibliography.")
         report_bib_numbers = [
             int(match.group(1))
             for paragraph in report_paragraphs
             if (match := re.match(r"^\[(\d+)\]\s", paragraph.strip()))
         ]
-        if report_bib_numbers != list(range(1, 56)):
+        if report_bib_numbers != list(range(1, 42)):
             errors.append(
-                f"DOCX bibliography numbering must be [1]-[55]; found {report_bib_numbers}."
+                f"DOCX bibliography numbering must be [1]-[41]; found {report_bib_numbers}."
             )
         report_tables = docx_table_rows(docx_path)
         wind_table = next(
@@ -259,18 +254,18 @@ def main() -> int:
             if slide23_notes_member else ""
         )
         if (
-            "[46,49,50]" not in slide23_text
-            or "GA tabanlı geometrik engel kaçınma" not in slide23_text
-            or "[50]" not in slide23_notes_text
-            or "Debnath" not in slide23_notes_text
+            "[20], [35]" not in slide23_text
+            or "[7], [22]" not in slide23_text
+            or "41 kayıt" not in slide23_text
+            or "[20], [35]" not in slide23_notes_text
         ):
-            errors.append("PPTX slide 23 and its related speaker notes must cite source [50] accurately.")
+            errors.append("PPTX slide 23 and its speaker notes must show the 41-source literature positioning.")
 
     if errors:
         print("\n".join(f"ERROR: {error}" for error in errors))
         return 1
 
-    print("OK: 55 unique BibTeX entries; 52 numbered local PDFs [1]-[52]; three linked books [53]-[55].")
+    print("OK: 41 unique BibTeX entries; 38 numbered local PDFs [1]-[38]; three linked books [39]-[41].")
     print("OK: Colab, DOCX report and oral-slide package are synchronized.")
     return 0
 

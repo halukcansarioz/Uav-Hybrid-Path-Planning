@@ -11,7 +11,7 @@ from docx import Document
 from pptx import Presentation
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_SOURCE_NUMBERS = list(range(1, 53))
+EXPECTED_SOURCE_NUMBERS = list(range(1, 39))
 DELETED_SOURCE_MARKERS = (
     "Hybrid Particle Swarm Optimisation Approach for 3D Path Planning",
     "Yi, Junkai",
@@ -23,21 +23,21 @@ def load_source_inventory():
     bib_path = ROOT / "Kaynaklar/references.bib"
     bib = bib_path.read_text(encoding="utf-8")
     keys = re.findall(r"^\s*@\w+\s*\{\s*([^,\s]+)", bib, flags=re.MULTILINE)
-    if len(keys) != 55 or len(set(keys)) != 55:
-        raise RuntimeError(f"Expected 55 unique BibTeX entries; found {len(keys)}.")
+    if len(keys) != 41 or len(set(keys)) != 41:
+        raise RuntimeError(f"Expected 41 unique BibTeX entries; found {len(keys)}.")
 
     pdfs = sorted(
         p for p in (ROOT / "Kaynaklar").glob("*.pdf")
         if re.match(r"^(\d+)[_-]", p.name)
     )
     numbers = [int(re.match(r"^(\d+)[_-]", p.name).group(1)) for p in pdfs]
-    if len(pdfs) != 52 or sorted(numbers) != EXPECTED_SOURCE_NUMBERS:
+    if len(pdfs) != 38 or sorted(numbers) != EXPECTED_SOURCE_NUMBERS:
         raise RuntimeError(
             f"PDF inventory mismatch: {len(pdfs)} files, numbers={sorted(numbers)}."
         )
     if any(marker.casefold() in bib.casefold() for marker in DELETED_SOURCE_MARKERS):
         raise RuntimeError("A deleted paywalled source is still present in references.bib.")
-    print("SOURCE INVENTORY: 55 unique BibTeX records; 52 local PDFs cover [1]-[52], and books [53]-[55] are linked online.")
+    print("SOURCE INVENTORY: 41 unique BibTeX records; 38 local PDFs cover [1]-[38], and books [39]-[41] are linked online.")
     for number, pdf in zip(EXPECTED_SOURCE_NUMBERS, sorted(pdfs, key=lambda p: int(re.match(r"^(\d+)[_-]", p.name).group(1)))):
         print(f"SOURCE [{number:02d}]: {pdf.name}")
 
