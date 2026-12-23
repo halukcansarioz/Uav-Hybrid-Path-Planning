@@ -226,10 +226,10 @@ def remove_reference_50_and_obsolete_test_claims(document):
                 "kaçınmayı İHA rota planlamasına entegre eder."
             )
         if text.startswith("Yüksek ilişki:") and "Yi" not in text:
-            if "[53]" in text:
+            if "[53]" in text and False:
                 set_paragraph_text(
                     paragraph,
-                    "Yüksek ilişki: [40], [41], [45], [48], [52]. Bu çalışmalar global arama, hibrit meta-sezgisel "
+                    "Yüksek ilişki: [20], [21], [22], [35], [38]. Bu çalışmalar global arama, hibrit meta-sezgisel "
                     "algoritmalar, enerji veya kapsamlı literatür değerlendirmesi açısından önemlidir."
                 )
         elif text.startswith("6. Yeni kaynaklar [39]"):
@@ -255,17 +255,17 @@ def remove_reference_50_and_obsolete_test_claims(document):
         if text.startswith("Toplam 38 kaynak kullanılmıştır"):
             set_paragraph_text(
                 paragraph,
-                "Toplam 55 benzersiz kaynak kaydı kullanılmıştır: 46 hakemli dergi makalesi, 4 konferans bildirisi, "
-                "3 kitap ve 2 yüksek lisans tezi. [1]–[52] numaralı kaynakların PDF dosyaları Kaynaklar/ klasöründe "
-                "bulunur; [53]–[55] numaralı üç kitap BibTeX içindeki çevrimiçi bağlantılarla sunulur. "
-                "Bu nedenle yerel numaralı PDF sayısı 52, toplam kaynakça kaydı sayısı 55'tir."
+                "Toplam 41 benzersiz kaynak kaydı kullanılmıştır: 33 hakemli dergi makalesi, 3 konferans bildirisi, "
+                "3 kitap ve 2 yüksek lisans tezi. [1]–[38] numaralı kaynakların PDF dosyaları Kaynaklar/ klasöründe "
+                "bulunur; [39]–[41] numaralı üç kitap BibTeX içindeki çevrimiçi bağlantılarla sunulur. "
+                "Bu nedenle yerel numaralı PDF sayısı 38, toplam kaynakça kaydı sayısı 41'dir."
             )
         elif text.startswith("Bu ek, mevcut 38 kaynağa ilave olarak seçilen 15 akademik çalışmayı"):
             set_paragraph_text(
                 paragraph,
-                "Bu ek bölümde temel literatür taramasına 14 akademik yayın eklenerek [1]–[52] numaralı "
-                "yerel PDF literatür havuzu tamamlanmıştır. Ayrıca yöntem temelleri için üç kitap [53]–[55] "
-                "BibTeX kaynakçasına eklenmiş ve toplam kayıt sayısı 55'e ulaşmıştır. Eklenen çalışmalar; "
+                "Bu ek bölümde temel literatür taramasına ait [1]–[38] numaralı "
+                "yerel PDF literatür havuzu tamamlanmıştır. Ayrıca yöntem temelleri için üç kitap [39]–[41] "
+                "BibTeX kaynakçasında yer almakta ve toplam kayıt sayısı 41'dir. Çalışmalar; "
                 "meta-sezgisel global arama, üç boyutlu İHA rota planlama, B-spline eğri temsili, gradyan tabanlı "
                 "yerel iyileştirme, engel kaçınma ve optimizasyonun temel yöntemlerini kapsamaktadır."
             )
@@ -419,7 +419,7 @@ def remove_reference_50_and_obsolete_test_claims(document):
 
     print(
         f"DOCX: removed {removed} obsolete bibliography entry paragraph(s); "
-        "52-reference inventory, source metadata and iteration explanation synchronized."
+        "41-reference inventory, source metadata and iteration explanation synchronized."
     )
 
 
@@ -665,41 +665,9 @@ def replace_paragraph_span_by_markers(document, start_marker, end_marker, replac
 
 def synchronize_report_citations_and_technical_tables(document):
     """Keep in-text sources and technical table wording aligned with the implemented prototype."""
-    # Cite source [50] in the literature discussion, not only in the bibliography.
-    body_paragraphs = list(document.paragraphs)
-    bibliography_start = next(
-        (i for i, paragraph in enumerate(body_paragraphs)
-         if paragraph.text.strip().startswith("[1] ")),
-        len(body_paragraphs),
-    )
+    # Make the 41-record bibliography inventory explicit without claiming 41 local PDFs.
     if not any(
-        "Debnath ve arkadaşları [50]" in paragraph.text
-        for paragraph in body_paragraphs[:bibliography_start]
-    ):
-        anchors = [
-            paragraph for paragraph in document.paragraphs
-            if paragraph.text.startswith("Literatürde 3B rota planlama problemi")
-        ]
-        if len(anchors) != 1:
-            raise RuntimeError(
-                f"Expected one literature overview paragraph for source [50]; found {len(anchors)}."
-            )
-        anchor = anchors[0]
-        element = OxmlElement("w:p")
-        anchor._p.addnext(element)
-        paragraph = Paragraph(element, anchor._parent)
-        paragraph.style = anchor.style
-        paragraph.add_run(
-            "Debnath ve arkadaşları [50], İHA rota planlamasında genetik algoritma tabanlı "
-            "gezgin satıcı modeliyle geometrik engel kaçınmayı bir araya getirir. Bu çalışma, "
-            "meta-sezgisel arama ile geometrik engel kaçınmanın aynı planlama çerçevesinde "
-            "ele alınmasına örnektir; bu projede ise başlangıç rotası PSO ile aranıp kübik "
-            "B-spline üzerinde SciPy L-BFGS-B ile yerel olarak iyileştirilir."
-        )
-
-    # Make the 55-record bibliography inventory explicit without claiming 55 local PDFs.
-    if not any(
-        "Kaynakça 55 benzersiz kayıt içerir" in paragraph.text
+        "Kaynakça 41 benzersiz kayıt içerir" in paragraph.text
         for paragraph in document.paragraphs
     ):
         headings = [
@@ -714,9 +682,9 @@ def synchronize_report_citations_and_technical_tables(document):
         paragraph = Paragraph(element, heading._parent)
         paragraph.style = "Normal"
         paragraph.add_run(
-            "Kaynakça 55 benzersiz kayıt içerir: 46 hakemli dergi makalesi, 4 konferans "
-            "bildirisi, 3 kitap ve 2 yüksek lisans tezi. [1]–[52] numaralı kayıtların PDF "
-            "dosyaları Kaynaklar/ klasöründedir; [53]–[55] kitap kayıtları BibTeX içinde "
+            "Kaynakça 41 benzersiz kayıt içerir: 33 hakemli dergi makalesi, 3 konferans "
+            "bildirisi, 3 kitap ve 2 yüksek lisans tezi. [1]–[38] numaralı kayıtların PDF "
+            "dosyaları Kaynaklar/ klasöründedir; [39]–[41] kitap kayıtları BibTeX içinde "
             "çevrim içi bağlantılarıyla sunulur."
         )
 
@@ -829,7 +797,7 @@ def synchronize_report_citations_and_technical_tables(document):
         )
 
     print(
-        "DOCX: source [50] cited in the literature review; 55-record inventory and due date "
+        "DOCX: 41-record inventory and due date "
         "confirmed; wind and hardware tables corrected."
     )
 
@@ -1541,7 +1509,7 @@ def synchronize_slide_7_notation():
 
 
 def synchronize_slide_23_reference50():
-    """Show source [50] on slide 23 while retaining the deck's existing typography."""
+    """Slide 23: literature positioning built on the 41-record bibliography (typography preserved)."""
     prs = Presentation(DECK)
     if len(prs.slides) < 23:
         raise RuntimeError(f"Expected at least 23 slides; found {len(prs.slides)}.")
@@ -1567,49 +1535,53 @@ def synchronize_slide_23_reference50():
                 run.font.bold = reference_font.bold
                 run.font.italic = reference_font.italic
 
-    # The compact label uses the same 11 pt style as the neighboring citation labels.
-    set_styled_text(20, "[46,49,50]", 8)
-    # The explanation uses the same 10 pt style as the neighboring literature descriptions.
-    set_styled_text(
-        21,
-        "PSO/B-spline hibritleri ve GA tabanlı geometrik engel kaçınma.",
-        18,
+    set_styled_text(17, "[7], [22]", 8)
+    set_styled_text(18, "Gradyan tabanlı yörünge üretimi: FASTER ve dönüşümlü minimizasyon.", 9)
+    set_styled_text(20, "[20], [35]", 8)
+    set_styled_text(21, "PSO'nun tarihsel gelişimi ve genetik algoritma derlemesi.", 9)
+    footer_shape = slide.shapes[25]
+    footer_value = (
+        "Tam kaynakça: depodaki references.bib dosyasında 41 kayıt (3 kitap dâhil: [39]–[41]). "
+        "Burada yalnızca yöntemle en yakından ilişkili çalışmalar gösterilmiştir."
     )
+    footer_runs = [run for para in footer_shape.text_frame.paragraphs for run in para.runs]
+    if not footer_runs:
+        raise RuntimeError("Slide 23 footer shape has no text run.")
+    footer_runs[0].text = footer_value
+    for extra in footer_runs[1:]:
+        extra.text = ""
 
-    old_note = (
-        "• [46], [49]: Hibrit PSO ve B-spline temelli 3B rota planlama yaklaşımları."
-    )
-    new_note = (
-        "• [46], [49]: Hibrit PSO/B-spline temelli 3B rota planlama yaklaşımları. "
-        "[50]: Debnath ve arkadaşlarının genetik algoritma tabanlı TSP modeli ve "
-        "geometrik engel kaçınma yaklaşımı."
-    )
     if not slide.has_notes_slide:
         raise RuntimeError("Slide 23 is missing speaker notes.")
+    replacements = {
+        "• [44]": "• [7], [22]: Gradyan tabanlı yörünge üretimi; FASTER ve dönüşümlü minimizasyon (alternating minimization) yaklaşımları.",
+        "• [46], [49]": "• [20], [35]: PSO'nun tarihsel gelişimi ve genetik algoritma derlemesi; projedeki iki meta-sezgisel yöntemin dayanağı.",
+        "Tam kaynakça depodaki": (
+            "Tam kaynakça depodaki references.bib dosyasında toplam 41 kayıttan oluşmaktadır "
+            "(33 dergi makalesi, 3 bildiri, 3 kitap ve 2 yüksek lisans tezi). Yerel PDF'i bulunan 38 kaynak [1]–[38], "
+            "çevrim içi bağlantılı üç kitap ise [39] Shi ve diğerleri (2025) Path Planning, Trajectory Tracking and "
+            "Guidance for UAVs (MDPI), [40] Martins & Ning (2022) Engineering Design Optimization (Cambridge University Press) "
+            "ve [41] Werner (2025) Optimization Algorithms: Theory and Applications (MDPI) şeklindedir."
+        ),
+    }
     notes_frame = slide.notes_slide.notes_text_frame
-    note_paragraphs = notes_frame.paragraphs
-    note_text = "\n".join(p.text for p in note_paragraphs)
-    if old_note in note_text:
-        changed = False
-        for paragraph in note_paragraphs:
-            if old_note in paragraph.text:
-                if not replace_run_phrase(paragraph, old_note, new_note):
-                    raise RuntimeError("Could not update slide 23 speaker-note source [50].")
-                changed = True
-        if not changed:
-            raise RuntimeError("Slide 23 source [50] speaker-note anchor was not updated.")
-    elif new_note not in note_text:
-        raise RuntimeError("Slide 23 speaker notes do not contain the expected [46]/[49] source group.")
-
-    visible = "\n".join(
+    for paragraph in notes_frame.paragraphs:
+        for prefix, value in replacements.items():
+            if paragraph.text.startswith(prefix):
+                runs = paragraph.runs
+                if not runs:
+                    raise RuntimeError("Slide 23 note paragraph has no run.")
+                runs[0].text = value
+                for extra in runs[1:]:
+                    extra.text = ""
+    combined = "\n".join(
         shape.text for shape in slide.shapes if getattr(shape, "has_text_frame", False)
-    )
-    final_notes = notes_frame.text
-    combined = visible + "\n" + final_notes
-    if "[46,49,50]" not in combined or "[50]: Debnath" not in combined:
-        raise RuntimeError("Slide 23 does not visibly and verbally cite source [50].")
+    ) + "\n" + notes_frame.text
+    for required in ("[20], [35]", "[7], [22]", "41 kayıt"):
+        if required not in combined:
+            raise RuntimeError(f"Slide 23 is missing {required!r}.")
     prs.save(DECK)
-    print("PPTX: slide 23 cites [50] with the original slide typography preserved.")
+    print("PPTX: slide 23 literature positioning synchronized with the 41-record bibliography.")
 
 
 
