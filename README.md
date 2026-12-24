@@ -285,3 +285,14 @@ CBS demosundaki Kocaeli–Ankara, İstanbul–Bursa, Ankara–Konya, İzmir–An
 - **Colab defterleri (`Colab/IHA_Hibrit_Rota_Planlama_Colab.ipynb` ve `Colab/IHA_Hibrit_Rota_Planlama_Sunum_Demonstrasyonu.ipynb`):** Tüm kod hücreleri satır satır Türkçe yorumlanmıştır (PSO keşif/sömürü döngüsü, B-spline türev matrisleri, analitik gradyan, `L-BFGS-B` ölçütleri `nit`/`status`/`success`, kurtarma döngüsü, bağımsız güvenlik kapısı). Sunumda gösterilecek yerler `▶ SUNUMDA GÖSTER` ile işaretlenmiş, her iki defterin başına "Sunum rehberi" hücresi eklenmiştir.
 - **Sunum:** 27 slayttır ve tüm slaytların konuşma notları mevcuttur.
 - **Kaynakça:** 41 benzersiz kayıt, [1]–[41] kesintisiz; [1]–[38] için 38 yerel PDF, [39]–[41] kitapları için çevrim içi bibliyografik bağlantılar bulunur.
+
+---
+
+## Author & Contact
+
+- **Haluk Can Sarıöz** — System & Test Engineer @ TÜBİTAK BİLGEM
+- **Portfolio:** [halukcansarioz.github.io](https://halukcansarioz.github.io/)
+- **LinkedIn:** [halukcan-sarıöz](https://www.linkedin.com/in/halukcan-sar%C4%B1%C3%B6z/)
+- **GitHub:** [@halukcansarioz](https://github.com/halukcansarioz)
+- **X:** [@OzHalukcan](https://x.com/OzHalukcan)
+- **Email:** [halukcansarioz19@gmail.com](mailto:halukcansarioz19@gmail.com)
